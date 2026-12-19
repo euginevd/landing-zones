@@ -15,7 +15,7 @@ spec:
   regions:
     primary: sydney
   environments: [dev]
-  budgetMonthlyUsd:
+  budgetMonthlyAud:
     dev: 500
   contacts:
     team: net-egress@bank.example.com

@@ -18,7 +18,7 @@ module "account" {
   criticality        = "important"
   customer_data      = true
   ticket             = "RITM0012345"
-  monthly_budget_usd = 10000
+  monthly_budget_usd = 6500 # 10000 AUD at 0.65
   budget_emails      = ["aml-agents@bank.example.com", "cc-4521-owner@bank.example.com"]
   decommission       = false
   commit             = var.commit

@@ -8,7 +8,7 @@ module "subscription" {
   data_class     = "restricted"
   criticality    = "important"
   ticket         = "RITM0012401"
-  monthly_budget = 1500
+  monthly_budget = 1500 # AUD
   budget_emails  = ["fraud-agents@bank.example.com"]
   agents         = ["scorer"]
   commit         = var.commit

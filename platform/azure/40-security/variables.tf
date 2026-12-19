@@ -89,7 +89,7 @@ variable "arc_onboarding_group_id" {
 }
 
 variable "cost_centre_budgets" {
-  description = "Monthly budget in USD per cost centre, on the cost-centre tag across the bank."
+  description = "Monthly budget in AUD, the billing currency, per cost centre on the cost-centre tag across the bank."
   type = map(object({
     monthly  = number
     contacts = list(string)

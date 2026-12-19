@@ -8,7 +8,7 @@ module "project" {
   data_class     = "confidential"
   criticality    = "standard"
   ticket         = "RITM0012402"
-  monthly_budget = 1000
+  monthly_budget = 1000 # AUD
   budget_emails  = ["docs-agents@bank.example.com"]
   commit         = var.commit
 }
