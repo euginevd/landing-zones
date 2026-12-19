@@ -1,0 +1,97 @@
+variable "name" {
+  description = "Project name, <team>-<app>-<env>; the project ID adds the bank prefix."
+  type        = string
+}
+
+variable "prefix" {
+  description = "Project ID prefix."
+  type        = string
+}
+
+variable "org_id" {
+  description = "Organisation ID."
+  type        = string
+}
+
+variable "billing_account" {
+  description = "Billing account ID."
+  type        = string
+}
+
+variable "folders" {
+  description = "Target environment folder and the Decommissioned folder (folders/<id>)."
+  type = object({
+    environment    = string
+    decommissioned = string
+  })
+}
+
+variable "network" {
+  description = "Shared VPC host, VPC, reserved range for this environment and region, and subnet size. Null for Sandbox."
+  type = object({
+    host_project  = string
+    vpc           = string
+    region        = string
+    parent_range  = string
+    prefix_length = optional(number, 22)
+  })
+  default = null
+}
+
+variable "github" {
+  description = "Team repo and the environment its deploy SA trusts; pool is the seed's workload identity pool."
+  type = object({
+    owner       = string
+    repository  = string
+    environment = string
+    pool        = string
+  })
+}
+
+variable "team_group" {
+  description = "Team's Entra read-only group email, provisioned to Cloud Identity by SCIM."
+  type        = string
+}
+
+variable "pipeline_group" {
+  description = "Group of deploy service accounts exempt from GR-05."
+  type        = string
+  default     = "cld-pipelines@arcvault.com.au"
+}
+
+variable "grantable_roles" {
+  description = "Roles the team's deploy SA may grant inside its project."
+  type        = list(string)
+  default     = ["roles/viewer", "roles/logging.viewer", "roles/monitoring.viewer", "roles/run.invoker", "roles/aiplatform.user", "roles/storage.objectViewer", "roles/secretmanager.secretAccessor"]
+}
+
+variable "apis" {
+  description = "APIs to enable."
+  type        = list(string)
+  default     = ["compute.googleapis.com", "run.googleapis.com", "storage.googleapis.com", "secretmanager.googleapis.com", "cloudkms.googleapis.com", "logging.googleapis.com", "monitoring.googleapis.com", "iam.googleapis.com", "iamcredentials.googleapis.com", "backupdr.googleapis.com", "osconfig.googleapis.com"]
+}
+
+variable "budget" {
+  description = "Monthly budget in the billing currency, and who is told."
+  type = object({
+    amount   = number
+    contacts = list(string)
+  })
+}
+
+variable "decommission" {
+  description = "Date (YYYY-MM-DD) decommissioning starts, or null."
+  type        = string
+  default     = null
+}
+
+variable "hold_days" {
+  description = "Days in Decommissioned before the project is deleted. Google then keeps it recoverable for 30 more."
+  type        = number
+  default     = 30
+}
+
+variable "labels" {
+  description = "The eight labels plus backup-tier."
+  type        = map(string)
+}

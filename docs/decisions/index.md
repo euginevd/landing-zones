@@ -123,3 +123,4 @@ One record per decision, cross-cloud first, then one folder per cloud. Records c
 | 0009 | [Logging](gcp/0009-logging.md) | GCP | Org-level sinks to locked log buckets in sec-log-archive, exported to Sentinel |
 | 0010 | [Data perimeter](gcp/0010-data-perimeter.md) | GCP | VPC Service Controls around projects that hold customer data |
 | 0011 | [AI](gcp/0011-ai.md) | GCP | Agent Runtime with Agent Identity, Model Armor, an Apigee AI gateway, and regional endpoints only |
+| 0012 | [Native resources for platform layers](gcp/0012-native-resources.md) | GCP | Native google resources for layers 00 to 60, Google's project factory for vending |

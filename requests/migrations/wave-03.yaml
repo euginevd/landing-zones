@@ -1,0 +1,31 @@
+# Third brownfield wave: two fictional legacy GCP projects. Readiness is refreshed by the adoption report.
+apiVersion: v1
+wave: wave-03
+cloud: gcp
+accounts:
+  - id: legacy-payments-api-prod
+    name: legacy-payments-api-prod
+    owner: payments
+    status: moved
+    target: production
+    exceptions: []
+    readiness:
+      iacAdoptionPct: 97
+      longLivedKeys: 0
+      localUsers: 0
+      criticalFindings: 0
+      logsCentral: true
+      checkedAt: "2026-12-18"
+  - id: legacy-analytics-dev
+    name: legacy-analytics-dev
+    owner: data
+    status: remediating
+    target: development
+    exceptions: []
+    readiness:
+      iacAdoptionPct: 64
+      longLivedKeys: 3
+      localUsers: 0
+      criticalFindings: 2
+      logsCentral: true
+      checkedAt: "2026-12-18"
