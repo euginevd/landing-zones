@@ -13,7 +13,7 @@
 | `pipeline/backend.sh` | Backend settings for a root: one state file per folder, named after its path |
 | `aws/delete-default-vpcs.sh` | Vending step: removes default VPCs from a new account |
 | `hooks/` | Scripts the git hooks call |
-| `github/` | Repo settings, ruleset and labels as scripts (not applied) |
+| `github/` | Repo settings, ruleset and labels as scripts |
 
 `github/` scripts, run by hand with an admin token:
 
@@ -21,6 +21,6 @@
 | --- | --- |
 | `configure-repo.sh` (description, topics, visibility, features) | Owner runs it; this sandbox can't change repo settings |
 | `labels.sh` | Yes |
-| `apply-ruleset.sh` + `ruleset-main.json` + `required-checks.json` | No, switched on later |
-| `apply-security-settings.sh` + `allowed-actions.json` | No, switched on later |
+| `apply-ruleset.sh` + `ruleset-main.json` + `required-checks.json` | No; on since 19 December 2026 with `SOLO=1` |
+| `apply-security-settings.sh` + `allowed-actions.json` | No; on since 19 December 2026 with `DEPENDABOT=0` |
 | `apply-environments.sh` | No, switched on later |

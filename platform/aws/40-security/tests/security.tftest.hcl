@@ -201,8 +201,8 @@ run "operations" {
     error_message = "Suspended accounts are left out of host management."
   }
   assert {
-    condition     = length(aws_auditmanager_assessment.bank) == 0 && length(aws_auditmanager_control.this) == 0
-    error_message = "Audit Manager is closed to new accounts, so it is off by default."
+    condition     = length(aws_auditmanager_assessment.bank) == 0 && length(aws_auditmanager_control.this) == 0 && length(aws_s3_bucket.evidence) == 0
+    error_message = "Audit Manager is closed to new accounts, so it and its report bucket are off by default."
   }
   assert {
     condition     = aws_s3_bucket_object_lock_configuration.forensics.rule[0].default_retention[0].years == 7
