@@ -83,6 +83,7 @@ if [ ${#reqs[@]} -gt 0 ]; then
       python3 scripts/vend.py place "$f" >/dev/null 2>&1 && { v_ok=0; bad "placement accepted $f"; }
     done
     [ $v_ok -eq 1 ] && pass "vending refuses misnamed, duplicate, unexplained and ruled-out placements, and networks it can't build"
+    python3 tests/scripts/test_vend.py >/tmp/test-vend.log 2>&1 && pass "vending encodes unsafe values and refuses malformed requests" || { bad "vending regression tests"; cat /tmp/test-vend.log; }
   fi
 fi
 
