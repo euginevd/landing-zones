@@ -1,0 +1,61 @@
+{
+  "name": "data-residency",
+  "properties": {
+    "displayName": "GR-08 Customer data stays in Australia",
+    "description": "Resources tagged data-class restricted must be in Australia East or Australia Southeast.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "Guardrails",
+      "grId": "GR-08",
+      "version": "1.0.0",
+      "source": "https://github.com/euginevd/landing-zones"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect"
+        }
+      },
+      "allowedLocations": {
+        "type": "Array",
+        "defaultValue": [
+          "australiaeast",
+          "australiasoutheast"
+        ],
+        "metadata": {
+          "displayName": "Allowed locations for restricted data",
+          "strongType": "location"
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "tags['data-class']",
+            "equals": "restricted"
+          },
+          {
+            "field": "location",
+            "notIn": "[parameters('allowedLocations')]"
+          },
+          {
+            "field": "location",
+            "notEquals": "global"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

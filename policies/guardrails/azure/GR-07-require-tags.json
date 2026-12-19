@@ -1,0 +1,69 @@
+{
+  "name": "require-tags",
+  "properties": {
+    "displayName": "GR-07 Required tags on resource groups",
+    "description": "Every resource group carries the eight required tags (docs/standards/tagging.md); resources inherit them.",
+    "policyType": "Custom",
+    "mode": "All",
+    "metadata": {
+      "category": "Guardrails",
+      "grId": "GR-07",
+      "version": "1.0.0",
+      "source": "https://github.com/euginevd/landing-zones"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect"
+        }
+      },
+      "tagNames": {
+        "type": "Array",
+        "defaultValue": [
+          "app",
+          "owner",
+          "cost-centre",
+          "environment",
+          "data-class",
+          "criticality",
+          "repo",
+          "commit"
+        ],
+        "metadata": {
+          "displayName": "Required tag names"
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Resources/subscriptions/resourceGroups"
+          },
+          {
+            "count": {
+              "value": "[parameters('tagNames')]",
+              "name": "tag",
+              "where": {
+                "field": "tags",
+                "containsKey": "[current('tag')]"
+              }
+            },
+            "less": "[length(parameters('tagNames'))]"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

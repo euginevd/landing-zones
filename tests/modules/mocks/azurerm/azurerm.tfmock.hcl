@@ -104,7 +104,7 @@ mock_resource "azurerm_management_group_policy_definition" {
 
 mock_resource "azurerm_management_group_policy_assignment" {
   defaults = {
-    id = "/providers/Microsoft.Management/managementGroups/bank/providers/Microsoft.Authorization/policyAssignments/mock"
+    id       = "/providers/Microsoft.Management/managementGroups/bank/providers/Microsoft.Authorization/policyAssignments/mock"
   }
 }
 
@@ -147,5 +147,11 @@ mock_resource "azurerm_network_security_group" {
 mock_resource "azurerm_active_directory_domain_service" {
   defaults = {
     id = "/subscriptions/00000000-0000-0000-0000-000000000103/resourceGroups/rg-mock/providers/Microsoft.AAD/domainServices/aadds-mock/initialReplicaSetId/00000000-0000-0000-0000-0000000000d1"
+  }
+}
+
+mock_resource "azurerm_role_assignment" {
+  defaults = {
+    id = "/providers/Microsoft.Management/managementGroups/bank/providers/Microsoft.Authorization/roleAssignments/00000000-0000-0000-0000-0000000000f1"
   }
 }

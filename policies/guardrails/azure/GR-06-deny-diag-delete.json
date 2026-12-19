@@ -1,0 +1,41 @@
+{
+  "name": "deny-diag-delete",
+  "properties": {
+    "displayName": "GR-06 Logs can't be turned off",
+    "description": "Blocks deleting diagnostic settings and the log stores.",
+    "policyType": "Custom",
+    "mode": "All",
+    "metadata": {
+      "category": "Guardrails",
+      "grId": "GR-06",
+      "version": "1.0.0",
+      "source": "https://github.com/euginevd/landing-zones"
+    },
+    "parameters": {},
+    "policyRule": {
+      "if": {
+        "anyOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Insights/diagnosticSettings"
+          },
+          {
+            "field": "type",
+            "equals": "Microsoft.OperationalInsights/workspaces"
+          }
+        ]
+      },
+      "then": {
+        "effect": "denyAction",
+        "details": {
+          "actionNames": [
+            "delete"
+          ],
+          "cascadeBehaviors": {
+            "resourceGroup": "deny"
+          }
+        }
+      }
+    }
+  }
+}
