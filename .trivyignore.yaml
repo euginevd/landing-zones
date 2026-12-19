@@ -7,7 +7,3 @@ misconfigurations:
     paths: ["platform/aws/10-org/cost.tf", "platform/aws/40-security/operations.tf"]
     statement: Cost export and Audit Manager report buckets. AWS's Data Exports guide says exports are written with S3-managed keys and KMS is applied after delivery, and the Audit Manager bucket must use the key set in that service. Both need a live test first.
     expired_at: 2027-03-31
-  - id: AZU-0012
-    paths: ["blueprints/ai-agent/azure/workload/ai.tf", "**/blueprints/ai-agent/azure/workload/ai.tf"]
-    statement: Public network access is off, so no network rule can let anything in. Fixed in the blueprint; tenants pick it up at the next pin.
-    expired_at: 2027-03-31
