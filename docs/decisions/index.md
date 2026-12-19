@@ -80,6 +80,8 @@ One record per decision, cross-cloud first, then one folder per cloud. Records c
 | 0010 | [Identity](aws/0010-identity.md) | AWS | IAM Identity Center and Managed Microsoft AD in infra-identity |
 | 0011 | [Root access](aws/0011-root-access.md) | AWS | Centralised root access management |
 | 0012 | [Account defaults](aws/0012-account-defaults.md) | AWS | Declarative policies at the root; default VPCs deleted at vending |
+| 0013 | [Hub firewall ownership](aws/0013-hub-firewall.md) | AWS | Terraform owns the hub firewall; Firewall Manager owns WAF, Shield, security group and DNS Firewall policies |
+| 0014 | [Interconnect - multicloud in code](aws/0014-interconnect-multicloud.md) | AWS | DX gateway and hybrid segment in code; the interconnect is ordered outside Terraform for now |
 
 ## Azure
 
