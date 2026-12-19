@@ -37,11 +37,28 @@ run "owner_creates_repo" {
   }
 }
 
+run "only_main_deploys" {
+  command = plan
+
+  assert {
+    condition     = github_repository_environment_deployment_policy.main.branch_pattern == "main" && github_repository_environment_deployment_policy.main.environment == "prod"
+    error_message = "Deploys must come from main."
+  }
+  assert {
+    condition     = github_repository_environment.this.deployment_branch_policy[0].custom_branch_policies && !github_repository_environment.this.deployment_branch_policy[0].protected_branches
+    error_message = "The limit must name main, because a ruleset may not count as a protected branch."
+  }
+}
+
 run "other_folder_adds_environment" {
   command = plan
   variables {
     create      = false
     environment = "dev"
+  }
+  assert {
+    condition     = github_repository_environment_deployment_policy.main.environment == "dev"
+    error_message = "Every environment only deploys from main."
   }
   assert {
     condition     = length(github_repository.this) == 0 && length(github_repository_file.this) == 0

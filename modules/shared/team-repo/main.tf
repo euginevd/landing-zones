@@ -105,9 +105,16 @@ resource "github_repository_environment" "this" {
   }
 
   deployment_branch_policy {
-    protected_branches     = true
-    custom_branch_policies = false
+    protected_branches     = false
+    custom_branch_policies = true
   }
+}
+
+# Named, because "protected branches" is documented for classic branch protection and main uses a ruleset.
+resource "github_repository_environment_deployment_policy" "main" {
+  repository     = local.repo
+  environment    = github_repository_environment.this.environment
+  branch_pattern = "main"
 }
 
 resource "github_actions_environment_variable" "this" {
