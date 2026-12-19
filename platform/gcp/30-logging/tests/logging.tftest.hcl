@@ -8,6 +8,11 @@ override_data {
 }
 
 override_data {
+  target = data.terraform_remote_state.org
+  values = { outputs = { projects = { log_archive = { id = "bank-sec-log-archive", number = "300000000003", folder = "common" } } } }
+}
+
+override_data {
   target = data.terraform_remote_state.identity
   values = { outputs = { break_glass_accounts = ["bg-01@bank.example.com", "bg-02@bank.example.com"] } }
 }
@@ -30,6 +35,10 @@ run "logging" {
   assert {
     condition     = contains(output.data_access_services, "storage.googleapis.com") && contains(output.data_access_services, "bigquery.googleapis.com")
     error_message = "Data Access logs are on for customer data services."
+  }
+  assert {
+    condition     = endswith(google_kms_crypto_key_iam_member.pubsub.member, "@gcp-sa-pubsub.iam.gserviceaccount.com")
+    error_message = "Pub/Sub needs the log key, or the Sentinel topics can't be created."
   }
   assert {
     condition     = strcontains(google_iam_workload_identity_pool_provider.sentinel.attribute_condition, "00000000-0000-0000-0000-00000000a7e0")

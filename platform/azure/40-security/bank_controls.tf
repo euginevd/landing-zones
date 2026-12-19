@@ -53,6 +53,17 @@ resource "azurerm_resource_group" "forensics" {
   tags     = module.tags.tags
 }
 
+module "forensics_key" {
+  source              = "../../../modules/azure/storage-key"
+  providers           = { azurerm = azurerm.forensics }
+  name                = "forensics"
+  resource_group_name = azurerm_resource_group.forensics.name
+  location            = var.location
+  tenant_id           = module.config.tenant_id
+  setup_ips           = var.setup_ips
+  tags                = merge(module.tags.tags, { "data-class" = "restricted" })
+}
+
 resource "azurerm_storage_account" "forensics" {
   provider                        = azurerm.forensics
   name                            = "banklzforensicssyd"
@@ -64,6 +75,18 @@ resource "azurerm_storage_account" "forensics" {
   shared_access_key_enabled       = false
   allow_nested_items_to_be_public = false
   public_network_access           = "Disabled"
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [module.forensics_key.identity_id]
+  }
+  customer_managed_key {
+    key_vault_key_id          = module.forensics_key.key_id
+    user_assigned_identity_id = module.forensics_key.identity_id
+  }
+  network_rules {
+    default_action = "Deny"
+    bypass         = ["AzureServices"]
+  }
   blob_properties {
     versioning_enabled = true
     delete_retention_policy {
@@ -113,6 +136,7 @@ output "bank_controls" {
     hsm_public        = azurerm_key_vault_managed_hardware_security_module.restricted.public_network_access_enabled
     byok_kek          = var.hsm_activated
     forensics_lock    = azurerm_storage_account.forensics.immutability_policy[0].state
+    forensics_cmk     = length(azurerm_storage_account.forensics.customer_managed_key) == 1
     forensics_days    = azurerm_storage_account.forensics.immutability_policy[0].period_since_creation_in_days
     block_moves_in    = azapi_resource_action.subscription_policy.body.blockSubscriptionsIntoTenant
     block_moves_out   = azapi_resource_action.subscription_policy.body.blockSubscriptionsLeavingTenant

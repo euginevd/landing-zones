@@ -15,8 +15,8 @@ variables {
     dns_zone = "gcp-bank-internal"
     dns_name = "gcp.bank.internal."
   }
-  approved_models = ["publishers/google/models/gemini-2.5-pro", "publishers/google/models/gemini-2.5-flash"]
-  teams           = { aml-agents = { models = ["publishers/google/models/gemini-2.5-flash"], tokens_per_minute = 200000 } }
+  approved_models = ["publishers/google/models/gemini-3.5-flash"]
+  teams           = { aml-agents = { models = ["publishers/google/models/gemini-3.5-flash"], tokens_per_minute = 200000 } }
   labels          = { app = "landing-zone", owner = "platform" }
 }
 

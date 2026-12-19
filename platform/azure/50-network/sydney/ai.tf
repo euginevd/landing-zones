@@ -10,7 +10,7 @@ provider "azurerm" {
 }
 
 variable "ai_models" {
-  description = "Approved models, deployed regionally in Australia East and Southeast. Check regional Standard availability before changing."
+  description = "Approved models, deployed regionally in Australia East. Check regional Standard availability before changing."
   type = map(object({
     format   = optional(string, "OpenAI")
     model    = string
@@ -19,8 +19,7 @@ variable "ai_models" {
     capacity = number
   }))
   default = {
-    "gpt-4.1"                = { model = "gpt-4.1", version = "2025-04-14", capacity = 150 }
-    "gpt-4.1-mini"           = { model = "gpt-4.1-mini", version = "2025-04-14", capacity = 150 }
+    "gpt-5.6-sol"            = { model = "gpt-5.6-sol", version = "2026-07-09", capacity = 150 }
     "text-embedding-3-large" = { model = "text-embedding-3-large", version = "1", capacity = 100 }
   }
 }
@@ -35,7 +34,7 @@ variable "ai_teams" {
   default = {
     "aml-agents" = {
       client_ids        = ["00000000-0000-0000-0000-0000000a6e01", "00000000-0000-0000-0000-0000000a6e02"]
-      deployments       = ["gpt-4.1", "text-embedding-3-large"]
+      deployments       = ["gpt-5.6-sol", "text-embedding-3-large"]
       tokens_per_minute = 50000
     }
   }
@@ -47,9 +46,11 @@ module "ai_gateway" {
   code                       = local.r.code
   location                   = local.r.location
   tenant_id                  = module.config.tenant_id
+  setup_ips                  = var.setup_ips
   vnet_prefix                = local.nets.ai_platform
   dns_servers                = [cidrhost(cidrsubnet(local.nets.dns, 4, 0), 4)]
   private_dns_zone_ids       = local.core.private_dns_zone_ids
+  model_locations            = { syd = "australiaeast" } # Microsoft lists no regional Standard models for Southeast
   models                     = var.ai_models
   teams                      = var.ai_teams
   log_analytics_workspace_id = data.terraform_remote_state.logging.outputs.ops_workspace_id

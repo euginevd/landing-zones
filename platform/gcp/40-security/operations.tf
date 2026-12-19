@@ -111,15 +111,23 @@ resource "google_organization_iam_member" "datadog" {
   member   = "serviceAccount:${google_service_account.datadog.email}"
 }
 
+resource "google_kms_crypto_key_iam_member" "pubsub" {
+  crypto_key_id = google_kms_crypto_key.ops.id
+  role          = "roles/cloudkms.cryptoKeyEncrypterDecrypter"
+  member        = "serviceAccount:service-${data.terraform_remote_state.org.outputs.projects.shared_services.number}@gcp-sa-pubsub.iam.gserviceaccount.com"
+}
+
 resource "google_pubsub_topic" "datadog" {
   for_each                   = toset(["alerts", "logs"])
   project                    = local.ops
   name                       = "datadog-${each.key}"
+  kms_key_name               = google_kms_crypto_key.ops.id
   message_retention_duration = "86400s"
   labels                     = local.ops_labels
   message_storage_policy {
     allowed_persistence_regions = ["australia-southeast1", "australia-southeast2"]
   }
+  depends_on = [google_kms_crypto_key_iam_member.pubsub]
 }
 
 resource "google_pubsub_subscription" "datadog" {

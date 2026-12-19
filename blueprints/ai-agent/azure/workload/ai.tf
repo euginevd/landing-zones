@@ -182,6 +182,10 @@ resource "azurerm_storage_account" "agents" {
     key_vault_key_id          = azurerm_key_vault_key.ai["storage"].versionless_id
     user_assigned_identity_id = azurerm_user_assigned_identity.cmk[0].id
   }
+  network_rules {
+    default_action = "Deny"
+    bypass         = ["AzureServices"]
+  }
   tags       = var.tags
   depends_on = [azurerm_role_assignment.cmk]
 }

@@ -8,7 +8,7 @@
     "metadata": {
       "category": "Guardrails",
       "grId": "GR-13",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "source": "https://github.com/euginevd/landing-zones"
     },
     "parameters": {
@@ -37,8 +37,7 @@
       "allowedModels": {
         "type": "Array",
         "defaultValue": [
-          "gpt-4.1",
-          "gpt-4.1-mini",
+          "gpt-5.6-sol",
           "text-embedding-3-large"
         ],
         "metadata": {

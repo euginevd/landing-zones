@@ -64,6 +64,7 @@ One record per decision, cross-cloud first, then one folder per cloud. Records c
 | 0056 | [AI agent inventory](0056-ai-agent-inventory.md) | Tooling | One inventory in ServiceNow, fed by each cloud’s agent registry, with Wiz finding unregistered agents |
 | 0057 | [Crypto readiness](0057-crypto-readiness.md) | Tooling | Crypto inventory, TLS 1.3 with hybrid post-quantum key exchange where supported, and a dated transition plan |
 | 0058 | [Tool hooks from one catalogue](0058-tool-hooks.md) | Tooling | Vendor connectors and server agents from policies/tooling, checked by scripts/check-capabilities.py |
+| 0059 | [Apply the plan that was approved](0059-apply-approved-plan.md) | Delivery | Plan read-only, approve, apply that same plan; new tenant accounts first |
 
 ## AWS
 
@@ -86,6 +87,7 @@ One record per decision, cross-cloud first, then one folder per cloud. Records c
 | 0015 | [Account vending without AFT](aws/0015-vending.md) | AWS | Accounts created in registered OUs and auto-enrolled; AFT 1.25.0 as reference only |
 | 0016 | [AI previews and their fallbacks](aws/0016-ai-preview-fallbacks.md) | AWS | Application inference profiles and per-agent roles until Bedrock Gateway and IAM for agents land in the provider |
 | 0017 | [Controls that live outside Terraform](aws/0017-commercial-and-manual-controls.md) | AWS | Support, Savings Plans, Security Incident Response and circuit orders set up by hand and recorded |
+| 0018 | [Audit Manager off by default](aws/0018-audit-manager-closed.md) | AWS | Closed to new accounts since 30 April 2026; on only where the bank already uses it |
 
 ## Azure
 
@@ -105,9 +107,11 @@ One record per decision, cross-cloud first, then one folder per cloud. Records c
 | 0012 | [Hierarchy first, ALZ policy later](azure/0012-hierarchy-then-policy.md) | Azure | Management groups in 10-org, ALZ archetypes in 40-security, strays land in Decommissioned |
 | 0013 | [Entra Agent ID through msgraph](azure/0013-agent-id-via-graph.md) | Azure | One blueprint per app and one Agent ID per agent, trusting only the runtime managed identity |
 | 0014 | [Native resources where AVM needs azurerm 4.x](azure/0014-native-over-avm-on-azurerm4.md) | Azure | Logging and Virtual WAN built natively on azurerm 5.x until the AVM patterns catch up |
-| 0015 | [AI gateway placement and approved models](azure/0015-ai-gateway-and-models.md) | Azure | Gateway in 50-network Sydney; regional gpt-4.1 family only, enforced by GR-13 |
+| 0015 | [AI gateway placement and approved models](azure/0015-ai-gateway-and-models.md) | Azure | Gateway in 50-network Sydney; regional models only, enforced by GR-13; model list superseded by 0018 |
 | 0016 | [AMBA from the library, Datadog through Event Hubs](azure/0016-operations-feed.md) | Azure | bank-amba architecture, one action group, no Datadog keys in Azure |
 | 0017 | [Bank controls done by hand](azure/0017-manual-bank-controls.md) | Azure | Agreement and reservations, HSM ceremony and Thales import, DR test runs |
+| 0018 | [Move to gpt-5.6-sol in Australia East](azure/0018-approved-models.md) | Azure | gpt-5.6-sol and text-embedding-3-large, regional, Sydney only |
+| 0019 | [Platform stores behind private endpoints](azure/0019-private-platform-stores.md) | Azure | A management network per region for endpoints and runners; named addresses for the first build only |
 
 ## GCP
 
@@ -127,3 +131,4 @@ One record per decision, cross-cloud first, then one folder per cloud. Records c
 | 0012 | [Native resources for platform layers](gcp/0012-native-resources.md) | GCP | Native google resources for layers 00 to 60, Google's project factory for vending |
 | 0013 | [AI gateway placement](gcp/0013-ai-gateway-placement.md) | GCP | Apigee gateway, Model Armor and Agent Gateway from the Sydney network layer; SCC AI protection by hand |
 | 0014 | [Bank controls done by hand](gcp/0014-manual-bank-controls.md) | GCP | Agreement and CUDs, billing export switch, CA and Thales ceremonies, DR test runs |
+| 0015 | [Approved models follow Australian processing](gcp/0015-approved-models.md) | GCP | gemini-3.5-flash only; no embeddings on GCP for now |

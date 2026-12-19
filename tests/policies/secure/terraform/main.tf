@@ -1,7 +1,7 @@
 # The secure counterpart to tests/policies/insecure/terraform. Never apply.
 locals {
   tags = {
-    app = "aml-agents", owner = "aml-agents", "cost-centre" = "cc-4521", environment = "prod",
+    app          = "aml-agents", owner = "aml-agents", "cost-centre" = "cc-4521", environment = "prod",
     "data-class" = "restricted", criticality = "critical", repo = "aml-agents", commit = "0123456789abcdef0123456789abcdef01234567"
   }
 }

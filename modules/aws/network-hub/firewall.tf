@@ -12,12 +12,41 @@ locals {
   }
 }
 
+# Bank key for the firewall's configuration and its logs (GR-04).
+data "aws_caller_identity" "this" {}
+
+resource "aws_kms_key" "firewall" {
+  count                   = local.native ? 1 : 0
+  region                  = var.region
+  description             = "${local.name} network firewall and its logs"
+  enable_key_rotation     = true
+  deletion_window_in_days = 30
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      { Sid = "Root", Effect = "Allow", Principal = { AWS = "arn:aws:iam::${data.aws_caller_identity.this.account_id}:root" }, Action = "kms:*", Resource = "*" },
+      {
+        Sid       = "FirewallLogs"
+        Effect    = "Allow"
+        Principal = { Service = "logs.${var.region}.amazonaws.com" }
+        Action    = ["kms:Encrypt", "kms:Decrypt", "kms:ReEncrypt*", "kms:GenerateDataKey*", "kms:DescribeKey"]
+        Resource  = "*"
+        Condition = { ArnLike = { "kms:EncryptionContext:aws:logs:arn" = "arn:aws:logs:${var.region}:${data.aws_caller_identity.this.account_id}:log-group:/lz/network-firewall/*" } }
+      },
+    ]
+  })
+}
+
 resource "aws_networkfirewall_rule_group" "egress" {
   count    = local.native ? 1 : 0
   region   = var.region
   name     = "${local.name}-egress-allow"
   type     = "STATEFUL"
   capacity = 200
+  encryption_configuration {
+    type   = "CUSTOMER_KMS"
+    key_id = aws_kms_key.firewall[0].arn
+  }
   rule_group {
     rules_source {
       rules_source_list {
@@ -36,6 +65,10 @@ resource "aws_networkfirewall_firewall_policy" "this" {
   count  = local.native ? 1 : 0
   region = var.region
   name   = "${local.name}-policy"
+  encryption_configuration {
+    type   = "CUSTOMER_KMS"
+    key_id = aws_kms_key.firewall[0].arn
+  }
   firewall_policy {
     stateless_default_actions          = ["aws:forward_to_sfe"]
     stateless_fragment_default_actions = ["aws:forward_to_sfe"]
@@ -58,6 +91,10 @@ resource "aws_networkfirewall_firewall" "this" {
   firewall_policy_arn      = aws_networkfirewall_firewall_policy.this[0].arn
   delete_protection        = true
   subnet_change_protection = true
+  encryption_configuration {
+    type   = "CUSTOMER_KMS"
+    key_id = aws_kms_key.firewall[0].arn
+  }
   dynamic "subnet_mapping" {
     for_each = range(2)
     content {
@@ -71,6 +108,7 @@ resource "aws_cloudwatch_log_group" "firewall" {
   region            = var.region
   name              = "/lz/network-firewall/${var.region_code}/${each.key}"
   retention_in_days = var.log_retention_days
+  kms_key_id        = aws_kms_key.firewall[0].arn
 }
 
 resource "aws_networkfirewall_logging_configuration" "this" {

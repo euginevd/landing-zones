@@ -1,6 +1,6 @@
 # 0015. AI gateway placement and the first approved models
 
-- Status: accepted
+- Status: accepted; model list and regions superseded by [0018](0018-approved-models.md)
 - Date: 2026-12-19
 - Area: Azure
 

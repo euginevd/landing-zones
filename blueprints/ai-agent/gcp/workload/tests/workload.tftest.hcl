@@ -76,7 +76,7 @@ run "critical_single_region_refused" {
 run "aml_agents" {
   command = apply
   variables {
-    agents = { image = "australia-southeast1-docker.pkg.dev/bank-aml-agents-prod/agents/aml:1.0.0", models = ["publishers/google/models/gemini-2.5-pro"] }
+    agents = { image = "australia-southeast1-docker.pkg.dev/bank-aml-agents-prod/agents/aml:1.0.0", models = ["publishers/google/models/gemini-3.5-flash"] }
   }
   override_data {
     target = data.terraform_remote_state.network[0]

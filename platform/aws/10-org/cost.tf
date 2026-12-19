@@ -72,6 +72,13 @@ resource "aws_s3_bucket" "cur" {
   bucket = local.cur_bucket
 }
 
+resource "aws_s3_bucket_versioning" "cur" {
+  bucket = aws_s3_bucket.cur.bucket
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
 resource "aws_s3_bucket_public_access_block" "cur" {
   bucket                  = aws_s3_bucket.cur.bucket
   block_public_acls       = true

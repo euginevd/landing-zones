@@ -39,6 +39,13 @@ resource "aws_vpc" "this" {
   tags                 = { Name = "${local.name}-${each.key}" }
 }
 
+# Nothing uses the default security groups, so they allow nothing.
+resource "aws_default_security_group" "this" {
+  for_each = aws_vpc.this
+  region   = var.region
+  vpc_id   = each.value.id
+}
+
 resource "aws_subnet" "this" {
   for_each          = local.subnets
   region            = var.region

@@ -70,7 +70,8 @@ guardrails:
     title: Approved AI models only
     policies:
       - constraint: vertexai.allowedModels
-        allow: [publishers/google/models/gemini-2.5-pro, publishers/google/models/gemini-2.5-flash, publishers/google/models/text-embedding-005]
+        # Only models Google lists for ML processing in Australia (docs/decisions/gcp/0015).
+        allow: [publishers/google/models/gemini-3.5-flash]
   # Secure by default at vending (docs/spec/gcp.md section 5), part of the baseline rather than one GR.
   BASE:
     title: Secure by default

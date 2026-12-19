@@ -107,3 +107,15 @@ variable "quota_template" {
     { service_code = "lambda", quota_code = "L-B99A9384", region = "ap-southeast-2", value = 3000 },
   ]
 }
+
+variable "break_glass_alert_email" {
+  description = "Security team mailbox that break-glass alarms go to. Fictional."
+  type        = string
+  default     = "security-alerts@bank.example.com"
+}
+
+variable "audit_manager" {
+  description = "Collect evidence with AWS Audit Manager. Only for a bank that set it up before AWS closed it to new accounts on 30 April 2026."
+  type        = bool
+  default     = false
+}

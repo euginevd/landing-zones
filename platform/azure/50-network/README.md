@@ -7,10 +7,11 @@ One folder per region, each its own state; only `region.tf` differs, plus `ai.tf
 | modules/shared/ip-plan | The cross-cloud IP plan; the layer refuses to plan if any ranges overlap |
 | modules/azure/network-core | Virtual WAN, DDoS plan, central Private Link zones, AVNM with IPAM pools and security admin rules (Sydney only) |
 | modules/azure/network-hub | Secured hub with routing intent, Azure Firewall Premium or Palo Alto Cloud NGFW, ExpressRoute Direct with MACsec, VPN, DNS Private Resolver |
+| modules/azure/management-network | Private endpoints for state, logs, evidence, cost data and the platform vaults, and the subnet for the pipeline's runners (decision azure/0019) |
 | modules/azure/edge | Front Door Premium with WAF, and the edge policies (Sydney only) |
 | modules/azure/ai-gateway | The shared AI gateway in infra-ai-platform, connected to the Sydney hub (Sydney only) |
 
-Each region also gets a Key Vault for its link secrets. Before the first apply the network team loads the MACsec CAK and CKN and the VPN pre-shared keys (`vpn-psk-<site>`); Terraform reads them, so they never sit in this repo.
+Each region also gets a Key Vault for its link secrets. During the first build, once the vault exists and before the rest is applied, the network team loads the MACsec CAK and CKN and the VPN pre-shared keys (`vpn-psk-<site>`); Terraform reads them, so they never sit in this repo.
 
 Set `firewall = { type = "paloalto", panorama_config_secret_id = "..." }` to run Palo Alto Cloud NGFW in the hubs instead of Azure Firewall Premium.
 

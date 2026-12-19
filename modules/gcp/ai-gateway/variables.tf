@@ -30,7 +30,7 @@ variable "network" {
 }
 
 variable "approved_models" {
-  description = "Model IDs from GR-13 (vertexai.allowedModels), e.g. publishers/google/models/gemini-2.5-pro."
+  description = "Model IDs from GR-13 (vertexai.allowedModels), e.g. publishers/google/models/gemini-3.5-flash."
   type        = list(string)
 }
 

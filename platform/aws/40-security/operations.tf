@@ -49,9 +49,11 @@ resource "aws_ssmquicksetup_configuration_manager" "patching" {
   }
 }
 
-# ---- Audit evidence: AWS Assurance when the provider supports it, Audit Manager until then ----
+# ---- Audit evidence: AWS Assurance when the provider supports it. Audit Manager is closed to new accounts, so it is
+# off unless the bank already uses it (decision aws/0018) ----
 
 resource "aws_auditmanager_organization_admin_account_registration" "this" {
+  count            = var.audit_manager ? 1 : 0
   admin_account_id = local.account_ids["sec-security-tooling"]
 }
 
@@ -67,7 +69,7 @@ locals {
 }
 
 resource "aws_auditmanager_control" "this" {
-  for_each    = local.evidence_controls
+  for_each    = var.audit_manager ? local.evidence_controls : {}
   provider    = aws.security
   name        = "lz-${each.key}"
   description = "${each.value.framework}: ${each.value.text}"
@@ -83,6 +85,7 @@ resource "aws_auditmanager_control" "this" {
 }
 
 resource "aws_auditmanager_framework" "bank" {
+  count           = var.audit_manager ? 1 : 0
   provider        = aws.security
   name            = "lz-apra-cps234-essential-eight"
   description     = "Evidence for APRA CPS 234 and the Essential Eight"
@@ -107,6 +110,14 @@ resource "aws_s3_bucket" "evidence" {
   object_lock_enabled = true
 }
 
+resource "aws_s3_bucket_versioning" "evidence" {
+  provider = aws.security
+  bucket   = aws_s3_bucket.evidence.bucket
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
 resource "aws_s3_bucket_public_access_block" "evidence" {
   provider                = aws.security
   bucket                  = aws_s3_bucket.evidence.bucket
@@ -118,6 +129,7 @@ resource "aws_s3_bucket_public_access_block" "evidence" {
 
 # Assumed by SecOps through the lz-security permission set to own the assessment.
 resource "aws_iam_role" "audit_owner" {
+  count    = var.audit_manager ? 1 : 0
   provider = aws.security
   name     = "lz-audit-evidence"
   assume_role_policy = jsonencode({
@@ -127,22 +139,24 @@ resource "aws_iam_role" "audit_owner" {
 }
 
 resource "aws_iam_role_policy_attachment" "audit_owner" {
+  count      = var.audit_manager ? 1 : 0
   provider   = aws.security
-  role       = aws_iam_role.audit_owner.name
+  role       = aws_iam_role.audit_owner[0].name
   policy_arn = "arn:aws:iam::aws:policy/AWSAuditManagerAdministratorAccess"
 }
 
 resource "aws_auditmanager_assessment" "bank" {
+  count        = var.audit_manager ? 1 : 0
   provider     = aws.security
   name         = "lz-org-assessment"
   description  = "Org-wide evidence, reported monthly to risk"
-  framework_id = aws_auditmanager_framework.bank.id
+  framework_id = aws_auditmanager_framework.bank[0].id
   assessment_reports_destination {
     destination      = "s3://${aws_s3_bucket.evidence.bucket}/reports"
     destination_type = "S3"
   }
   roles {
-    role_arn  = aws_iam_role.audit_owner.arn
+    role_arn  = aws_iam_role.audit_owner[0].arn
     role_type = "PROCESS_OWNER"
   }
   scope {
@@ -163,10 +177,11 @@ resource "aws_auditmanager_assessment" "bank" {
 }
 
 resource "aws_auditmanager_assessment_report" "monthly" {
+  count         = var.audit_manager ? 1 : 0
   provider      = aws.security
   name          = "lz-evidence-report"
   description   = "Evidence report for risk and internal audit"
-  assessment_id = aws_auditmanager_assessment.bank.id
+  assessment_id = aws_auditmanager_assessment.bank[0].id
 }
 
 # ---- Private CA in infra-shared-services, shared with the org ----
@@ -244,6 +259,25 @@ resource "aws_s3_bucket" "forensics" {
   object_lock_enabled = true
 }
 
+resource "aws_kms_key" "forensics" {
+  provider                = aws.forensics
+  description             = "Incident evidence"
+  enable_key_rotation     = true
+  deletion_window_in_days = 30
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "forensics" {
+  provider = aws.forensics
+  bucket   = aws_s3_bucket.forensics.bucket
+  rule {
+    bucket_key_enabled = true
+    apply_server_side_encryption_by_default {
+      sse_algorithm     = "aws:kms"
+      kms_master_key_id = aws_kms_key.forensics.arn
+    }
+  }
+}
+
 resource "aws_s3_bucket_object_lock_configuration" "forensics" {
   provider = aws.forensics
   bucket   = aws_s3_bucket.forensics.bucket
@@ -252,6 +286,14 @@ resource "aws_s3_bucket_object_lock_configuration" "forensics" {
       mode  = "COMPLIANCE"
       years = 7
     }
+  }
+}
+
+resource "aws_s3_bucket_versioning" "forensics" {
+  provider = aws.forensics
+  bucket   = aws_s3_bucket.forensics.bucket
+  versioning_configuration {
+    status = "Enabled"
   }
 }
 

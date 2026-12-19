@@ -25,6 +25,7 @@ All cloud access is OIDC; the only stored secrets are the vending GitHub App key
 | `AWS_PLAN_ROLE_ARN`, `AWS_DEPLOY_ROLE_ARN` | variable | `platform/aws/00-bootstrap` outputs |
 | `AZURE_TENANT_ID`, `AZURE_PLAN_CLIENT_ID`, `AZURE_DEPLOY_CLIENT_ID` | variable | `platform/azure/00-bootstrap` outputs |
 | `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_PLAN_SERVICE_ACCOUNT`, `GCP_DEPLOY_SERVICE_ACCOUNT` | variable | `platform/gcp/00-bootstrap` outputs |
+| `LZ_AZURE_RUNNER` | variable | Label of your own runners in the `runner_subnet_id` from `platform/azure/50-network/<region>`. Needed before any Azure plan, because state has no public access. Private repos only |
 | `LZ_VENDING_APP_ID` / `LZ_VENDING_APP_KEY` | variable / environment secret | The vending GitHub App installed on the bank's organisation |
 | `INFRACOST_API_KEY` | secret | Infracost |
 | `GITLEAKS_LICENSE` | secret | Only once the repo is owned by an organisation |

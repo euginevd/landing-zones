@@ -5,7 +5,7 @@ variable "github_repository" {
 }
 
 variable "runner_subnet_ids" {
-  description = "Private runner subnets allowed to reach state. Empty until the network layer exists."
+  description = "Extra runner subnets allowed to reach state. Leave empty when runners use the private endpoints in 50-network."
   type        = list(string)
   default     = []
 }
@@ -14,4 +14,14 @@ variable "commit" {
   description = "Git commit SHA, stamped by the pipeline."
   type        = string
   default     = "local"
+}
+
+variable "setup_ips" {
+  description = "Public IPv4 addresses allowed in for the first build only, before the private endpoints exist. Empty means private only."
+  type        = list(string)
+  default     = []
+  validation {
+    condition     = alltrue([for ip in var.setup_ips : can(regex("^[0-9]{1,3}(\\.[0-9]{1,3}){3}$", ip))])
+    error_message = "List single addresses, not ranges."
+  }
 }

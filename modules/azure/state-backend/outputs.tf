@@ -3,6 +3,11 @@ output "storage_account_id" {
   value       = azurerm_storage_account.this.id
 }
 
+output "key_vault_id" {
+  description = "Vault holding the state key."
+  value       = azurerm_key_vault.this.id
+}
+
 output "container_id" {
   description = "State container ID, the scope for pipeline data roles."
   value       = azurerm_storage_container.state.id

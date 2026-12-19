@@ -301,7 +301,7 @@ Issue: create the repo as my ongoing go-to reference for multi-cloud landing zon
 
 ### 2.2 Settings
 
-- [ ] Description, topics and website link (bank.example.com)
+- [ ] Description and topics (no website link)
 - [ ] Ruleset on main: pull request required, no force push (required checks added once workflows are on)
 - [ ] Secret scanning with push protection, Dependabot alerts and security updates, private vulnerability reporting
 - [ ] Actions: read-only default token, only pinned or allow-listed actions

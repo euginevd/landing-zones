@@ -91,6 +91,7 @@ Layer 50, per region. Microsoft offers two topologies; the bank uses Virtual WAN
 - One Virtual WAN with a secured hub in each region. Routing intent sends private and internet traffic through the hub’s firewall: Azure Firewall Premium by default, or Palo Alto Cloud NGFW, the bank’s choice, running in the hub as a managed service and managed from Panorama.
 - ExpressRoute Direct from Sydney and Melbourne into the hubs, encrypted with MACsec as in AWS, with site-to-site VPN as backup. Links to AWS and GCP follow docs/spec/network.md.
 - Azure Virtual Network Manager hands out address space from Azure’s block of the IP plan through IPAM pools, and applies security admin rules that team network security groups can’t override.
+- A management network per region with private endpoints for the platform's own stores, and the subnet for pipeline runners (decision azure/0019).
 - DNS Private Resolver and the private DNS zones for private endpoints, all in infra-connectivity, with policy linking new private endpoints automatically.
 - Team VNets in Corp have no public IPs and attach to the hub at vending.
 - Exceptions follow docs/spec/network.md: same trust zone, heavy traffic, approved and recorded.

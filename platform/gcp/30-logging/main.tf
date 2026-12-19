@@ -13,6 +13,11 @@ data "terraform_remote_state" "bootstrap" {
   config  = { bucket = module.config.state.bucket, prefix = "${module.config.state.prefix}/00-bootstrap" }
 }
 
+data "terraform_remote_state" "org" {
+  backend = "gcs"
+  config  = { bucket = module.config.state.bucket, prefix = "${module.config.state.prefix}/10-org" }
+}
+
 data "terraform_remote_state" "identity" {
   backend = "gcs"
   config  = { bucket = module.config.state.bucket, prefix = "${module.config.state.prefix}/20-identity" }
@@ -117,6 +122,12 @@ resource "google_organization_iam_audit_config" "data_access" {
 }
 
 # Sentinel reads logs and Security Command Center findings from Pub/Sub, signing in with federation from Entra.
+resource "google_kms_crypto_key_iam_member" "pubsub" {
+  crypto_key_id = google_kms_crypto_key.logs.id
+  role          = "roles/cloudkms.cryptoKeyEncrypterDecrypter"
+  member        = "serviceAccount:service-${data.terraform_remote_state.org.outputs.projects.log_archive.number}@gcp-sa-pubsub.iam.gserviceaccount.com"
+}
+
 resource "google_pubsub_topic" "sentinel" {
   for_each                   = toset(["logs", "scc-findings"])
   project                    = local.project
@@ -126,6 +137,7 @@ resource "google_pubsub_topic" "sentinel" {
   message_storage_policy {
     allowed_persistence_regions = [local.location, module.config.regions.melbourne.location]
   }
+  depends_on = [google_kms_crypto_key_iam_member.pubsub]
 }
 
 resource "google_pubsub_subscription" "sentinel" {

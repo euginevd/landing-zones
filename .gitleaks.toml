@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Private CA algorithm names, not keys"
+regexTarget = "match"
+regexes = ['''key_algorithm\s*=\s*"EC_(secp384r1|prime256v1)"''']

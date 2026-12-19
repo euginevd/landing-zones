@@ -1,4 +1,14 @@
 # Seven-year immutable copy of activity and Entra logs (docs/spec/azure.md section 4).
+module "archive_key" {
+  source              = "../../../modules/azure/storage-key"
+  name                = "logarch"
+  resource_group_name = azurerm_resource_group.management.name
+  location            = local.location
+  tenant_id           = module.config.tenant_id
+  setup_ips           = var.setup_ips
+  tags                = local.tags
+}
+
 resource "azurerm_storage_account" "archive" {
   name                              = "banklzlogarchsyd"
   resource_group_name               = azurerm_resource_group.management.name
@@ -14,6 +24,14 @@ resource "azurerm_storage_account" "archive" {
   cross_tenant_replication_enabled  = false
   infrastructure_encryption_enabled = true
   public_network_access             = "Disabled"
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [module.archive_key.identity_id]
+  }
+  customer_managed_key {
+    key_vault_key_id          = module.archive_key.key_id
+    user_assigned_identity_id = module.archive_key.identity_id
+  }
 
   immutability_policy {
     state                         = "Locked"

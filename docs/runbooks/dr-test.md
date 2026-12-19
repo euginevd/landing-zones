@@ -11,5 +11,5 @@
 
 1. Before: in code, the tenant's `dr` output and Resilience Hub policy match the tier (checked by the blueprint test), and the latest Resilience Hub assessment shows no policy breach.
 2. Run the test in a change window, recording start and finish times.
-3. Pass if measured RTO and RPO are within the tier's targets and business checks pass. Record the evidence in Audit Manager (manual evidence on the CPS 234 assessment).
+3. Pass if measured RTO and RPO are within the tier's targets and business checks pass. Record the evidence in Audit Manager if the bank uses it (manual evidence on the CPS 234 assessment), otherwise on the change record.
 4. Fail: raise an issue, fix, and retest within 30 days.
