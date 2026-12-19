@@ -1,6 +1,6 @@
 # Images
 
-The README diagrams are draw.io files. Open the `.drawio` file in [draw.io](https://www.drawio.com/) (desktop, web or the VS Code extension), edit it, then export it over the `.svg` beside it: File, Export as, SVG, with "Include a copy of my diagram" off and a 40px border.
+The README diagrams are draw.io files. Open the `.drawio` file in [draw.io](https://www.drawio.com/) (desktop, web or the VS Code extension), edit it, then export it over the `.svg` beside it: File, Export as, SVG, with "Include a copy of my diagram" off and a 40px border. Then run `scripts/docs/svg-for-github.py docs/images/*.svg`. GitHub serves SVGs opened on their own with a policy that blocks embedded images and fonts, so the script inlines each icon and adds system font fallbacks.
 
 | Diagram | Source | Export |
 | --- | --- | --- |
