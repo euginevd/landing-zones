@@ -124,7 +124,7 @@ run "ai_dev_sydney" {
     error_message = "The account must have its own profile on an approved model."
   }
   assert {
-    condition     = length(module.workload.agent_role_arns) == 6
-    error_message = "Each agent gets its own identity."
+    condition     = module.workload.permissions_boundary_arn != null && contains(module.workload.repo.variables, "PERMISSIONS_BOUNDARY_ARN")
+    error_message = "The team repo gets the vended boundary it makes its roles inside (decision aws/0021)."
   }
 }
