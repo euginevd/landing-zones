@@ -1,4 +1,11 @@
-# Azure
+---
+type: reference
+owner: platform team
+status: current
+last-reviewed: 2026-12-19
+---
+
+# Azure spec
 
 
 Follows Microsoft’s Azure landing zone conceptual architecture from the Cloud Adoption Framework, as current in December 2026, built with the Terraform Azure Verified Modules for Platform Landing Zone (ALZ). Regions: Australia East (Sydney, home region), Australia Southeast (Melbourne, its paired region) and Southeast Asia (Singapore). The cross-cloud specs apply here unchanged: [identity](identity.md), [network](network.md), [guardrails](../standards/guardrails.md) and [tooling](tooling.md).
