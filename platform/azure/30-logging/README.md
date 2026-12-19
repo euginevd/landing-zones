@@ -1,6 +1,8 @@
 # Azure 30-logging
 
-Central logging for Azure (docs/spec/azure.md section 4, decision azure/0009). One folder, since Azure keeps one operations workspace for every region.
+Central logging for Azure. Spec: docs/spec/azure.md section 4, decision azure/0009.
+
+## What it builds
 
 | Where | What |
 | --- | --- |
@@ -11,3 +13,15 @@ Central logging for Azure (docs/spec/azure.md section 4, decision azure/0009). O
 Diagnostic settings and the Azure Monitor Agent for every other subscription come from the ALZ DeployIfNotExists policies assigned in `40-security`, with this layer's outputs as their defaults. That layer also adds the GR-06 policies that stop anyone removing a diagnostic setting. Workspaces and the archive carry delete locks, and both workspaces take Entra-authenticated ingestion only.
 
 Built with native `azurerm` 5.x resources rather than `avm-ptn-alz-management`, which still requires `azurerm` 4.x (decision azure/0014).
+
+## State and regions
+
+One state. Azure keeps one operations workspace for every region, in Australia East.
+
+## By hand
+
+None.
+
+## Done when
+
+An action in any subscription shows up in both workspaces, and log settings can't be removed. Tested by `tests/logging.tftest.hcl`.
