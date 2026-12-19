@@ -14,6 +14,8 @@ Everything below is built but switched off, so the first build isn't slowed down
 
 From step 6 on, a person approves every merge.
 
+On this public repo, steps 3 and 6 are on in a form that suits its single maintainer: `DEPENDABOT=0 apply-security-settings.sh` and `SOLO=1 apply-ruleset.sh`. Changes to `main` need a pull request but no second approver, and Dependabot stays off. A bank runs both scripts without those options.
+
 Pipeline done when: a deliberately insecure change gets blocked on its pull request. `tests/policies/insecure/` holds the sample change to try.
 
 ## Repository variables and secrets for plan and apply

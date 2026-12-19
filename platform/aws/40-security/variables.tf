@@ -115,7 +115,7 @@ variable "break_glass_alert_email" {
 }
 
 variable "audit_manager" {
-  description = "Collect evidence with AWS Audit Manager. Only for a bank that set it up before AWS closed it to new accounts on 30 April 2026."
+  description = "Collect evidence with AWS Audit Manager. Only for a bank that set it up before AWS closed it to new accounts on 30 April 2026. Its report bucket then needs the KMS key set in Audit Manager (decision aws/0018)."
   type        = bool
   default     = false
 }

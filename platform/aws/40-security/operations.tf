@@ -105,22 +105,25 @@ resource "aws_auditmanager_framework" "bank" {
 }
 
 resource "aws_s3_bucket" "evidence" {
+  count               = var.audit_manager ? 1 : 0
   provider            = aws.security
   bucket              = "lz-audit-evidence-${local.account_ids["sec-security-tooling"]}"
   object_lock_enabled = true
 }
 
 resource "aws_s3_bucket_versioning" "evidence" {
+  count    = var.audit_manager ? 1 : 0
   provider = aws.security
-  bucket   = aws_s3_bucket.evidence.bucket
+  bucket   = aws_s3_bucket.evidence[0].bucket
   versioning_configuration {
     status = "Enabled"
   }
 }
 
 resource "aws_s3_bucket_public_access_block" "evidence" {
+  count                   = var.audit_manager ? 1 : 0
   provider                = aws.security
-  bucket                  = aws_s3_bucket.evidence.bucket
+  bucket                  = aws_s3_bucket.evidence[0].bucket
   block_public_acls       = true
   block_public_policy     = true
   ignore_public_acls      = true
@@ -152,7 +155,7 @@ resource "aws_auditmanager_assessment" "bank" {
   description  = "Org-wide evidence, reported monthly to risk"
   framework_id = aws_auditmanager_framework.bank[0].id
   assessment_reports_destination {
-    destination      = "s3://${aws_s3_bucket.evidence.bucket}/reports"
+    destination      = "s3://${aws_s3_bucket.evidence[0].bucket}/reports"
     destination_type = "S3"
   }
   roles {

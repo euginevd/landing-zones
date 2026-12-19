@@ -7,7 +7,7 @@
 
 ## Decision
 
-`audit_manager` in `platform/aws/40-security` defaults to `false`. Turn it on only in an organisation that set up Audit Manager before AWS closed it.
+`audit_manager` in `platform/aws/40-security` defaults to `false`. Turn it on only in an organisation that set up Audit Manager before AWS closed it. The evidence bucket is created only then, and needs the same bank KMS key that is set in Audit Manager before reports are written to it.
 
 ## Why
 

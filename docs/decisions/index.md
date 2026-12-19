@@ -88,6 +88,7 @@ One record per decision, cross-cloud first, then one folder per cloud. Records c
 | 0016 | [AI previews and their fallbacks](aws/0016-ai-preview-fallbacks.md) | AWS | Application inference profiles and per-agent roles until Bedrock Gateway and IAM for agents land in the provider |
 | 0017 | [Controls that live outside Terraform](aws/0017-commercial-and-manual-controls.md) | AWS | Support, Savings Plans, Security Incident Response and circuit orders set up by hand and recorded |
 | 0018 | [Audit Manager off by default](aws/0018-audit-manager-closed.md) | AWS | Closed to new accounts since 30 April 2026; on only where the bank already uses it |
+| 0019 | [Cost exports keep S3-managed encryption](aws/0019-cost-export-encryption.md) | AWS | AWS writes exports that way; billing data only, reviewed yearly |
 
 ## Azure
 

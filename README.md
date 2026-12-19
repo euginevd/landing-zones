@@ -75,7 +75,7 @@ Fourteen guardrails, `GR-01` to `GR-14`, each written once in [docs/standards/gu
 | Visibility | GR-06 logs can't be turned off, GR-07 required tags | GR-13 approved AI models only |
 | Network | GR-02 no direct internet | |
 
-The repo's own guardrails are built and switched off on purpose, so the first build wasn't slowed down: Git and agent hooks, eleven workflows (checks, OPA and Checkov, Trivy, Gitleaks, Semgrep, CodeQL, actionlint and zizmor, Infracost, SBOM, plan and apply), the main ruleset and repo security settings. [docs/runbooks/switch-on-guardrails.md](docs/runbooks/switch-on-guardrails.md) switches them on, one at a time.
+The repo's own guardrails are built, and most are switched off on purpose, so the first build wasn't slowed down: Git and agent hooks, and eleven workflows (checks, OPA and Checkov, Trivy, Gitleaks, Semgrep, CodeQL, actionlint and zizmor, Infracost, SBOM, plan and apply). Secret scanning, push protection and a main ruleset for a single maintainer are on. [docs/runbooks/switch-on-guardrails.md](docs/runbooks/switch-on-guardrails.md) switches them on, one at a time.
 
 ## Layout
 

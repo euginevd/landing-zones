@@ -4,6 +4,6 @@ misconfigurations:
     paths: ["modules/aws/edge-region/security_groups.tf"]
     statement: Firewall Manager audit group. It lists what no security group may allow and is never attached.
   - id: AWS-0132
-    paths: ["platform/aws/10-org/cost.tf", "platform/aws/40-security/operations.tf"]
-    statement: Cost export and Audit Manager report buckets. AWS's Data Exports guide says exports are written with S3-managed keys and KMS is applied after delivery, and the Audit Manager bucket must use the key set in that service. Both need a live test first.
-    expired_at: 2027-03-31
+    paths: ["platform/aws/10-org/cost.tf"]
+    statement: Cost exports stay on S3-managed keys, because AWS writes them that way (decision aws/0019). Review yearly.
+    expired_at: 2027-12-31
