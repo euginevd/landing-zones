@@ -1,0 +1,17 @@
+{
+  "_comment": "Added to the ruleset as a required_status_checks rule once each workflow is switched on (docs/runbooks/switch-on-guardrails.md).",
+  "type": "required_status_checks",
+  "parameters": {
+    "strict_required_status_checks_policy": true,
+    "required_status_checks": [
+      { "context": "terraform / check" },
+      { "context": "terraform / tflint" },
+      { "context": "policy / opa-and-checkov" },
+      { "context": "security / trivy" },
+      { "context": "security / gitleaks" },
+      { "context": "security / semgrep" },
+      { "context": "codeql / analyze" },
+      { "context": "workflows / actionlint-and-zizmor" }
+    ]
+  }
+}

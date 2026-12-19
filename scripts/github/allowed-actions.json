@@ -1,0 +1,18 @@
+{
+  "github_owned_allowed": true,
+  "verified_allowed": false,
+  "patterns_allowed": [
+    "hashicorp/setup-terraform@*",
+    "terraform-linters/setup-tflint@*",
+    "open-policy-agent/setup-opa@*",
+    "bridgecrewio/checkov-action@*",
+    "aquasecurity/trivy-action@*",
+    "gitleaks/gitleaks-action@*",
+    "zizmorcore/zizmor-action@*",
+    "infracost/actions/setup@*",
+    "anchore/sbom-action@*",
+    "aws-actions/configure-aws-credentials@*",
+    "azure/login@*",
+    "google-github-actions/auth@*"
+  ]
+}
