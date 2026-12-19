@@ -45,7 +45,7 @@ variable "ai_teams" {
     error_message = "Teams can only be given models on the GR-13 approved list."
   }
   default = {
-    aml-agents = { models = ["publishers/google/models/gemini-3.5-flash"], tokens_per_minute = 400000 }
+    amla = { models = ["publishers/google/models/gemini-3.5-flash"], tokens_per_minute = 400000 }
   }
 }
 

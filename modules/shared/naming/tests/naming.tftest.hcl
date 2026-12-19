@@ -1,5 +1,5 @@
 variables {
-  app         = "aml-agents"
+  app         = "amla"
   environment = "prod"
   region      = "sydney"
 }
@@ -7,15 +7,15 @@ variables {
 run "names_follow_standard" {
   command = plan
   assert {
-    condition     = output.account == "aml-agents-prod"
+    condition     = output.account == "amla-prod"
     error_message = "Account name must be app-env."
   }
   assert {
-    condition     = output.prefix == "aml-agents-prod-syd"
+    condition     = output.prefix == "amla-prod-syd"
     error_message = "Resource prefix must be app-env-region."
   }
   assert {
-    condition     = output.repo == "aml-agents" && output.group_prefix == "cld-aml-agents-prod"
+    condition     = output.repo == "amla" && output.group_prefix == "cld-amla-prod"
     error_message = "Repo and group names are wrong."
   }
   assert {
@@ -30,7 +30,7 @@ run "business_unit_prefix_is_optional" {
     business_unit = "fincrime"
   }
   assert {
-    condition     = output.account == "fincrime-aml-agents-prod" && output.repo == "fincrime-aml-agents"
+    condition     = output.account == "fincrime-amla-prod" && output.repo == "fincrime-amla"
     error_message = "A business unit code must prefix every name."
   }
 }
@@ -38,13 +38,21 @@ run "business_unit_prefix_is_optional" {
 run "long_names_are_cut_with_a_hash" {
   command = plan
   variables {
-    app        = "transaction-risk"
-    max_length = 20
+    business_unit = "fincrime"
+    max_length    = 12
   }
   assert {
-    condition     = length(output.account) <= 20 && can(regex("-[0-9a-f]{4}$", output.account))
+    condition     = length(output.account) <= 12 && can(regex("-[0-9a-f]{4}$", output.account))
     error_message = "Long names must be cut to max_length and end in a 4-character hash."
   }
+}
+
+run "rejects_app_codes_that_are_not_four_letters" {
+  command = plan
+  variables {
+    app = "aml-agents"
+  }
+  expect_failures = [var.app]
 }
 
 run "rejects_unknown_region" {

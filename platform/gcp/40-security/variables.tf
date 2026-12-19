@@ -72,3 +72,9 @@ variable "secops_group" {
   type        = string
   default     = "cld-secops@bank.example.com"
 }
+
+variable "enforce_app_code_tag" {
+  description = "GR-07 app-code check: the app tag must be a four-letter app code (decision 0060). Off until the platform owner switches it on."
+  type        = bool
+  default     = false
+}

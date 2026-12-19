@@ -96,7 +96,7 @@ Every policy type AWS Organizations offers as of December 2026, and how the bank
 | Service control policies (SCPs) | Authorization | Cap what our people and roles can do: writes only by deploy and break-glass roles outside Sandbox, three allowed regions, no turning off logging or security services, no leaving the org, no internet gateways outside infra-network |
 | Resource control policies (RCPs) | Authorization | Only principals inside the org can reach our resources |
 | Declarative policies for EC2 | Management | Secure defaults for every account (5.3) |
-| Tag policies | Management | The eight required tags in Overview 1.14, with allowed values |
+| Tag policies | Management | The six required tags in [tagging.md](../standards/tagging.md), with allowed values |
 | Backup policies | Management | Backup plans by tier, copying to the central vaults |
 | AI services opt-out | Management | Stops AWS using the bank’s data to improve its AI services |
 | Security Hub policies | Management | Security Hub on with the same standards in every account |

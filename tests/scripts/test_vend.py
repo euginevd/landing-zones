@@ -39,9 +39,9 @@ class Hcl(unittest.TestCase):
 
 
 class Requests(unittest.TestCase):
-    def check(self, text, expect_ok=False):
+    def check(self, text, expect_ok=False, name="amla"):
         with tempfile.TemporaryDirectory() as d:
-            f = pathlib.Path(d) / "aml-agents.yaml"
+            f = pathlib.Path(d) / f"{name}.yaml"
             f.write_text(text)
             self.assertEqual(vend.validate(str(f)), expect_ok)
 
@@ -50,11 +50,19 @@ class Requests(unittest.TestCase):
             with self.subTest(text=text):
                 self.check(text)
 
+    def test_app_code_must_be_four_letters(self):
+        req = yaml.safe_load((ROOT / "requests/teams/amla.yaml").read_text())
+        for code in ("aml", "amla1", "aml1", "AMLA", "aml-agents"):
+            with self.subTest(code=code):
+                bad = copy.deepcopy(req)
+                bad["spec"]["app"] = code
+                self.check(yaml.safe_dump(bad, sort_keys=False), name=code)
+
     def test_unsafe_email_is_encoded_in_generated_hcl(self):
-        req = yaml.safe_load((ROOT / "requests/teams/aml-agents.yaml").read_text())
+        req = yaml.safe_load((ROOT / "requests/teams/amla.yaml").read_text())
         bad = copy.deepcopy(req)
         bad["spec"]["contacts"]["budget"] = ['x${file("/etc/passwd")}"@bank.example.com']
-        files = dict(vend.tenant_files(bad, "requests/teams/aml-agents.yaml", "aws"))
+        files = dict(vend.tenant_files(bad, "requests/teams/amla.yaml", "aws"))
         main = next(iter(files.values()))["main.tf"]
         self.assertIn('"x$${file(\\"/etc/passwd\\")}\\"@bank.example.com"', main)
         out = subprocess.run(["terraform", "fmt", "-check", "-"], input=main, capture_output=True, text=True)
@@ -71,7 +79,7 @@ class Cli(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(dir=ROOT)
         self.dir = pathlib.Path(self.tmp.name)
-        self.tenant = {p: p.read_bytes() for p in (ROOT / "tenants/aml-agents").rglob("*") if p.is_file() and ".terraform" not in p.parts}
+        self.tenant = {p: p.read_bytes() for p in (ROOT / "tenants/amla").rglob("*") if p.is_file() and ".terraform" not in p.parts}
 
     def tearDown(self):
         changed = [p for p, b in self.tenant.items() if not p.exists() or p.read_bytes() != b]
@@ -87,9 +95,9 @@ class Cli(unittest.TestCase):
         return str(f)
 
     def changed_request(self, sub, email):
-        req = yaml.safe_load((ROOT / "requests/teams/aml-agents.yaml").read_text())
+        req = yaml.safe_load((ROOT / "requests/teams/amla.yaml").read_text())
         req["spec"]["contacts"]["budget"] = [email]
-        return self.write(sub, "aml-agents.yaml", yaml.safe_dump(req, sort_keys=False))
+        return self.write(sub, "amla.yaml", yaml.safe_dump(req, sort_keys=False))
 
     def assert_refused(self, out):
         self.assertNotEqual(out.returncode, 0, out.stdout)
@@ -98,7 +106,7 @@ class Cli(unittest.TestCase):
     def test_malformed_requests_fail_cleanly(self):
         for text in ("apiVersion: v1\nspec: 3\n", "apiVersion: v1\nspec: null\n", "apiVersion: v1\nspec: []\n", "spec: [unclosed", ""):
             with self.subTest(text=text):
-                f = self.write("m", "aml-agents.yaml", text)
+                f = self.write("m", "amla.yaml", text)
                 for command in ("validate", "place", "generate"):
                     self.assert_refused(cli(command, f))
 

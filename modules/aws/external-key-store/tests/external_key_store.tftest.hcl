@@ -3,7 +3,7 @@ mock_provider "aws" {
 }
 
 variables {
-  name   = "aml-agents-prod"
+  name   = "amla-prod"
   region = "ap-southeast-2"
   proxy = {
     uri_endpoint              = "https://xks.syd.hsm.bank.internal"

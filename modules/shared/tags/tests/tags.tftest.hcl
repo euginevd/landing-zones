@@ -1,20 +1,20 @@
 variables {
-  app         = "aml-agents"
-  owner       = "aml-agents"
+  app         = "amla"
+  owner       = "amla-owners"
   cost_centre = "cc-4521"
   environment = "prod"
   data_class  = "restricted"
   criticality = "critical"
 }
 
-run "builds_all_eight_tags" {
+run "builds_the_six_required_tags" {
   command = plan
   assert {
-    condition     = length(output.tags) == 8
-    error_message = "Expected exactly eight required tags."
+    condition     = length(output.keys) == 6 && length(output.tags) == 8
+    error_message = "Expected six required tags, plus repo and commit."
   }
   assert {
-    condition     = output.tags["cost-centre"] == "cc-4521" && output.tags["data-class"] == "restricted"
+    condition     = output.tags["cost-centre"] == "cc-4521" && output.tags["data-classification"] == "restricted" && output.tags["app-code"] == "amla"
     error_message = "Tag keys must be lowercase with dashes."
   }
 }
@@ -44,4 +44,12 @@ run "rejects_bad_cost_centre" {
     cost_centre = "4521"
   }
   expect_failures = [var.cost_centre]
+}
+
+run "rejects_app_codes_that_are_not_four_letters" {
+  command = plan
+  variables {
+    app = "aml1"
+  }
+  expect_failures = [var.app]
 }

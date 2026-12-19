@@ -3,7 +3,7 @@
 data "aws_caller_identity" "this" {}
 
 locals {
-  cost_tags  = ["app", "owner", "cost-centre", "environment", "data-class", "criticality", "repo", "commit"]
+  cost_tags  = ["app-code", "environment", "owner", "cost-centre", "data-classification", "criticality"]
   cur_bucket = "bank-lz-cur-${data.aws_caller_identity.this.account_id}"
 }
 

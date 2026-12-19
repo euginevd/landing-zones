@@ -1,18 +1,18 @@
 variable "app" {
-  description = "ServiceNow application ID, for example aml-agents."
+  description = "App code from the CMDB: exactly four lowercase letters, for example amla."
   type        = string
   validation {
-    condition     = can(regex("^[a-z][a-z0-9-]{1,15}$", var.app))
-    error_message = "app must be 2 to 16 lowercase letters, digits or dashes."
+    condition     = can(regex("^[a-z]{4}$", var.app))
+    error_message = "app must be exactly four lowercase letters."
   }
 }
 
 variable "owner" {
-  description = "Owning app code, up to 16 characters."
+  description = "Owning team's group ID from the CMDB, for example amla-owners. Never an email."
   type        = string
   validation {
-    condition     = can(regex("^[a-z][a-z0-9-]{1,15}$", var.owner))
-    error_message = "owner must be an app code of 2 to 16 lowercase letters, digits or dashes."
+    condition     = can(regex("^[a-z][a-z0-9-]{1,29}[a-z0-9]$", var.owner))
+    error_message = "owner must be a group ID of 3 to 31 lowercase letters, digits or dashes."
   }
 }
 

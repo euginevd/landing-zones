@@ -10,7 +10,7 @@ allowed_regions := {"sydney", "melbourne", "singapore", "global", "australia"}
 
 australian_regions := {"sydney", "melbourne", "australia"}
 
-required_tags := {"app", "owner", "cost-centre", "environment", "data-class", "criticality", "repo", "commit"}
+required_tags := {"app-code", "environment", "owner", "cost-centre", "data-classification", "criticality"}
 
 # Resource types that carry tags or labels and must have all eight.
 taggable(rc) if {
@@ -199,10 +199,19 @@ deny contains msg if {
 	msg := sprintf("GR-07 %s is missing tags %v", [rc.address, sort(missing)])
 }
 
+# GR-07 The app-code tag is a four-letter app code from the CMDB
+deny contains msg if {
+	some rc in plan.changes
+	taggable(rc)
+	app := plan.tags(rc)["app-code"]
+	not regex.match(`^[a-z]{4}$`, app)
+	msg := sprintf("GR-07 %s has app-code tag %q, not a four-letter app code", [rc.address, app])
+}
+
 # GR-08 Customer data stays in Australia
 deny contains msg if {
 	some rc in plan.changes
-	plan.tags(rc)["data-class"] == "restricted"
+	plan.tags(rc)["data-classification"] == "restricted"
 	r := plan.region(rc)
 	not r in australian_regions
 	r != "global"

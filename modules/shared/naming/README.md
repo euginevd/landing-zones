@@ -7,7 +7,7 @@ Names from docs/standards/naming.md for every cloud: account (`team-app-env`), r
 
 | Name | Description | Type | Default | Required |
 | --- | --- | --- | --- | --- |
-| `app` | App code, up to 16 characters. | `string` | n/a | yes |
+| `app` | App code from the CMDB: exactly four lowercase letters, for example amla. | `string` | n/a | yes |
 | `environment` | Environment code: sbx, dev, test or prod. | `string` | n/a | yes |
 | `business_unit` | Optional business unit code, up to 8 characters, prefixed to every name. Null for app-env names. | `string` | `null` | no |
 | `max_length` | Cloud name length limit for the account or project name, for example 30 for GCP project IDs. | `number` | `64` | no |

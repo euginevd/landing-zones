@@ -90,7 +90,7 @@ run "ai_gateway" {
     error_message = "Model accounts are private and keyless."
   }
   assert {
-    condition     = contains(output.ai_gateway.teams, "aml-agents") && alltrue([for d in values(output.ai_gateway.deployments) : d.sku == "Standard"])
+    condition     = contains(output.ai_gateway.teams, "amla") && alltrue([for d in values(output.ai_gateway.deployments) : d.sku == "Standard"])
     error_message = "The AML agents get regional deployments only."
   }
   assert {
@@ -103,7 +103,7 @@ run "model_not_on_gr13" {
   command = plan
   variables {
     ai_models = { "o3" = { model = "o3", version = "2025-04-16", capacity = 10 } }
-    ai_teams  = { "aml-agents" = { client_ids = ["00000000-0000-0000-0000-0000000a6e01"], deployments = ["o3"], tokens_per_minute = 1000 } }
+    ai_teams  = { "amla" = { client_ids = ["00000000-0000-0000-0000-0000000a6e01"], deployments = ["o3"], tokens_per_minute = 1000 } }
   }
   expect_failures = [terraform_data.ai_models_guard]
 }

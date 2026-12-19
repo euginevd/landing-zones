@@ -2,7 +2,7 @@
   "name": "data-residency",
   "properties": {
     "displayName": "GR-08 Customer data stays in Australia",
-    "description": "Resources tagged data-class restricted must be in Australia East or Australia Southeast.",
+    "description": "Resources tagged data-classification restricted must be in Australia East or Australia Southeast.",
     "policyType": "Custom",
     "mode": "Indexed",
     "metadata": {
@@ -40,7 +40,7 @@
       "if": {
         "allOf": [
           {
-            "field": "tags['data-class']",
+            "field": "tags['data-classification']",
             "equals": "restricted"
           },
           {

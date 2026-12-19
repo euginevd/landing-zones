@@ -8,7 +8,7 @@ run "state" {
     project_id = "bank-sec-tf-seed"
     name       = "bank-lz-tfstate-syd"
     location   = "australia-southeast1"
-    labels     = { app = "landing-zone" }
+    labels     = { app = "plat" }
   }
   assert {
     condition     = output.protection.versioning && output.protection.uniform && output.protection.public == "enforced" && output.protection.cmk && output.protection.hsm

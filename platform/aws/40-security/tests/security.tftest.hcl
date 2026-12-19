@@ -248,7 +248,7 @@ run "ai_kill_switch" {
 run "ai_kill_switch_takes_account_ids_only" {
   command = plan
   variables {
-    ai_suspended_accounts = ["aml-agents-prod"]
+    ai_suspended_accounts = ["amla-prod"]
   }
   expect_failures = [var.ai_suspended_accounts]
 }

@@ -44,7 +44,7 @@ You need Terraform 1.17.3, Python 3 with `pyyaml` and `jsonschema`, and OPA and 
 git clone https://github.com/euginevd/landing-zones.git && cd landing-zones
 scripts/check.sh modules/aws/team-vpc                    # fmt, validate and the mocked tests for one module
 scripts/policy-test.sh                                    # guardrails, placement, vending and tenant drift
-python3 scripts/vend.py place requests/teams/aml-agents.yaml   # see where a sample team lands, and why
+python3 scripts/vend.py place requests/teams/amla.yaml   # see where a sample team lands, and why
 ```
 
 ## Architecture overview

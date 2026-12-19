@@ -11,7 +11,7 @@ run "edge" {
     apps = {
       "payments-portal" = { hostnames = ["pay.bank.example.com"], region = "australia-southeast1", service_attachment = "projects/bank-payments-portal-prod/regions/australia-southeast1/serviceAttachments/portal" }
     }
-    labels      = { app = "landing-zone" }
+    labels      = { app = "plat" }
     hub_network = "projects/bank-infra-network/global/networks/vpc-hub"
     hub_subnets = { "australia-southeast1" = "projects/bank-infra-network/regions/australia-southeast1/subnetworks/snet-hub-syd" }
   }

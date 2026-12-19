@@ -3,7 +3,7 @@ package guardrails_test
 import data.guardrails
 import rego.v1
 
-tags := {"app": "a", "owner": "o", "cost-centre": "cc-1000", "environment": "dev", "data-class": "internal", "criticality": "standard", "repo": "r", "commit": "c"}
+tags := {"app-code": "amla", "environment": "dev", "owner": "amla-owners", "cost-centre": "cc-1000", "data-classification": "internal", "criticality": "standard"}
 
 bucket(region, t) := {"resource_changes": [{"address": "aws_s3_bucket.b", "type": "aws_s3_bucket", "change": {"actions": ["create"], "after": {"region": region, "tags": t}}}]}
 
@@ -17,12 +17,18 @@ test_bucket_in_virginia_is_denied if {
 }
 
 test_missing_tags_are_denied if {
-	some m in guardrails.deny with input as bucket("ap-southeast-2", {"app": "a"})
+	some m in guardrails.deny with input as bucket("ap-southeast-2", {"app-code": "amla"})
 	startswith(m, "GR-07")
 }
 
+test_app_tag_that_is_not_a_four_letter_code_is_denied if {
+	t := object.union(tags, {"app-code": "aml-agents"})
+	some m in guardrails.deny with input as bucket("ap-southeast-2", t)
+	contains(m, "four-letter app code")
+}
+
 test_restricted_data_in_singapore_is_denied if {
-	t := object.union(tags, {"data-class": "restricted"})
+	t := object.union(tags, {"data-classification": "restricted"})
 	some m in guardrails.deny with input as bucket("ap-southeast-1", t)
 	startswith(m, "GR-08")
 }

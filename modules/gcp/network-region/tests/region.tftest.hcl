@@ -17,7 +17,7 @@ variables {
     id = "projects/${p}/global/networks/vpc-${k}", self_link = "https://www.googleapis.com/compute/v1/projects/${p}/global/networks/vpc-${k}", project = p
   } }
   hub_id = "projects/bank-infra-network/locations/global/hubs/ncc-lz"
-  labels = { app = "landing-zone" }
+  labels = { app = "plat" }
 }
 
 run "sydney" {

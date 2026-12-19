@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- GR-07 app-code check: the `app-code` tag must be four lowercase letters. On every plan through the tags module and OPA; in AWS, Azure and GCP built but off behind `enforce_app_code_tag`.
 - Private VPCs from the request form: vending builds one from IPAM and attaches it to Cloud WAN (decision aws/0020).
 - Shared endpoints for Step Functions, EventBridge, AppConfig, Bedrock Agents and AgentCore Gateway.
 - `check.sh --changed` also checks callers and anything that reads a changed policy, template or mock.
@@ -20,6 +21,9 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - The guardrail catalogue states each control's domain and phase, and exactly where GR-02, 05, 06, 13 and 14 stop.
 - aml-agents moves to the important tier with a test account, six agents and a private VPC per account.
 - Request budgets are in AUD (`budgetMonthlyAud`). Azure and GCP budgets use them as is; AWS budgets convert to USD at `AUD_TO_USD` in `scripts/vend.py`.
+- App codes are exactly four lowercase letters from the CMDB (decision 0060). The example teams are now `amla`, `doca` and `frda`, and the platform's code is `plat`. Requests carry a readable `appName`.
+- Six mandatory tags instead of eight: `app-code`, `environment`, `owner` (a team group ID), `cost-centre`, `data-classification` and `criticality`. `repo` and `commit` are still stamped by the pipeline but no longer mandatory (decision 0060).
+- The ServiceNow form is short: app code, workload type, environments and budgets, with the rest read from the CMDB record. `x-source` in the request schema says who fills each field.
 
 ### Fixed
 - Vending escapes request values in generated Terraform and rejects malformed request files.

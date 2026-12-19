@@ -13,7 +13,7 @@ Runs in the management account. Creates a team account in a Control Tower regist
 | `name` | Account name, app-env (from shared/naming). | `string` | n/a | yes |
 | `ou_id` | OU the account is created in. It must be registered with Control Tower, so the account is enrolled on arrival. | `string` | n/a | yes |
 | `suspended_ou_id` | Suspended OU, for decommissioned accounts. | `string` | n/a | yes |
-| `tags` | The eight mandatory tags, plus backup. | `map(string)` | n/a | yes |
+| `tags` | The six mandatory tags, plus backup. | `map(string)` | n/a | yes |
 | `data_residency_policy_id` | GR-08 data residency SCP, attached when the account holds Australian customer data. Null to skip. | `string` | `null` | no |
 | `decommission` | True moves the account to Suspended. Closing it after log retention is a separate, later change. | `bool` | `false` | no |
 | `email_domain` | Domain for account root emails; each account gets aws+<name>@<domain>, a shared mailbox. | `string` | `"bank.example.com"` | no |

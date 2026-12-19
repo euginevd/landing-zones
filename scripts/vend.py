@@ -2,8 +2,8 @@
 """Vend from a request file: validate it, recommend a cloud, and generate its tenant folders.
 
   vend.py validate requests/teams/*.yaml requests/migrations/*.yaml
-  vend.py place    requests/teams/aml-agents.yaml    # markdown for the PR comment
-  vend.py generate requests/teams/aml-agents.yaml    # writes tenants/<app>/<cloud>/<env>/<region>/
+  vend.py place    requests/teams/amla.yaml    # markdown for the PR comment
+  vend.py generate requests/teams/amla.yaml    # writes tenants/<app>/<cloud>/<env>/<region>/
   vend.py generate --check requests/teams/*.yaml              # fails if tenant folders drift from their requests
 """
 import argparse
@@ -149,7 +149,7 @@ def aws_files(req, request_path, env, region, primary, env_regions):
     hdr = HEADER.format(request=request_path)
     envs = spec["environments"]
     template_values = {
-        "repo": repo, "app": app, "ticket": req["metadata"]["ticket"], "cloud": "aws",
+        "repo": repo, "app": app, "app_name": spec["appName"], "ticket": req["metadata"]["ticket"], "cloud": "aws",
         "environments": ", ".join(envs), "cost_centre": spec["costCentre"], "data_class": spec["dataClass"],
     }
     tv = "\n".join(f'    {k:<12} = {hcl(v)}' for k, v in template_values.items())
@@ -515,7 +515,7 @@ def common(req, request_path, env, cloud):
     repo = app
     envs = spec["environments"]
     template_values = {
-        "repo": repo, "app": app, "ticket": req["metadata"]["ticket"], "cloud": cloud,
+        "repo": repo, "app": app, "app_name": spec["appName"], "ticket": req["metadata"]["ticket"], "cloud": cloud,
         "environments": ", ".join(envs), "cost_centre": spec["costCentre"], "data_class": spec["dataClass"],
     }
     labels = {

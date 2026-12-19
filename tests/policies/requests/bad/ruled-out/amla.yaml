@@ -1,0 +1,37 @@
+# Must fail: placed on a cloud the placement rules rule out.
+apiVersion: v1
+kind: Create
+metadata:
+  ticket: RITM0012345
+  requestedBy: amla-product-owner
+  approvedBy: cc-4521-owner
+spec:
+  app: amla
+  appName: Example app
+  owner: amla-owners
+  costCentre: cc-4521
+  workloadType: ai-agent
+  dataClass: restricted
+  customerData: true
+  criticality: critical
+  regions:
+    primary: sydney
+    recovery: melbourne
+  environments: [dev, prod]
+  budgetMonthlyAud:
+    dev: 2000
+    prod: 10000
+  contacts:
+    team: amla@bank.example.com
+    budget: [amla@bank.example.com, cc-4521-owner@bank.example.com]
+  techStack: [python, containers]
+  aiServices: [bedrock-agentcore, claude]
+  agents: [triage, smr-drafter]
+  dependsOn:
+    - { system: transaction-monitoring, cloud: onprem, volume: high }
+  materialProvider: true
+  exitPlan: docs/exit-plans/amla.md in the team repo
+placement:
+  cloud: azure
+  decidedBy: platform
+  overrideReason: Team preference

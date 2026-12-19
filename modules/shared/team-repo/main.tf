@@ -17,7 +17,7 @@ locals {
 resource "github_repository" "this" {
   count                  = var.create ? 1 : 0
   name                   = var.name
-  description            = "Workload repo for ${var.name}, vended by landing-zones"
+  description            = "${lookup(var.template_values, "app_name", var.name)} (${var.name}), vended by landing-zones"
   visibility             = "private"
   auto_init              = true
   has_issues             = true

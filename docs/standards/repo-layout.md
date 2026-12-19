@@ -84,12 +84,12 @@ landing-zones/
 │   ├── placement/
 │   ├── schemas/
 │   └── teams/
-│       └── aml-agents.yaml
+│       └── amla.yaml
 ├── scripts/
 ├── templates/
 │   └── team-repo/
 ├── tenants/
-│   └── aml-agents/
+│   └── amla/
 │       └── aws/
 │           ├── dev/
 │           │   └── sydney/

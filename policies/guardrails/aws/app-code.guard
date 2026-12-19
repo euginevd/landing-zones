@@ -1,0 +1,4 @@
+# GR-07 The app-code tag is a four-letter app code from the CMDB (decision 0060).
+rule app_code_tag_is_four_letters when tags.'app-code' exists {
+  tags.'app-code' == /^[a-z]{4}$/
+}

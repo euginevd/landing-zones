@@ -4,8 +4,8 @@ module "config" {
 
 module "tags" {
   source      = "../../../modules/shared/tags"
-  app         = "landing-zone"
-  owner       = "platform"
+  app         = "plat"
+  owner       = "plat-owners"
   cost_centre = "cc-1000"
   environment = "prod"
   data_class  = "confidential"

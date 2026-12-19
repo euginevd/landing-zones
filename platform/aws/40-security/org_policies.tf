@@ -1,13 +1,11 @@
 locals {
   tag_keys = [
-    { key = "app", values = [] },
+    { key = "app-code", values = [] },
+    { key = "environment", values = ["sbx", "dev", "test", "prod"] },
     { key = "owner", values = [] },
     { key = "cost-centre", values = [] },
-    { key = "environment", values = ["sbx", "dev", "test", "prod"] },
-    { key = "data-class", values = ["public", "internal", "confidential", "restricted"] },
+    { key = "data-classification", values = ["public", "internal", "confidential", "restricted"] },
     { key = "criticality", values = ["critical", "important", "standard"] },
-    { key = "repo", values = [] },
-    { key = "commit", values = [] },
   ]
   tag_enforced_for = [
     "ec2:instance", "ec2:volume", "ec2:vpc", "ec2:subnet", "ec2:security-group", "s3:bucket", "rds:db",
@@ -64,7 +62,7 @@ locals {
     }
     "lz-tag-policy" = {
       type        = "TAG_POLICY"
-      description = "GR-07 the eight required tags, with allowed values"
+      description = "GR-07 the six required tags, with allowed values"
       content     = templatefile("${local.guardrails}/tag-policy.json.tftpl", { tags = local.tag_keys, enforced_for = local.tag_enforced_for })
       targets     = { root = local.root_id }
     }

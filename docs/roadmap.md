@@ -41,7 +41,7 @@ The baseline that must be live in every cloud before the first account is vended
 | Area | Day one | Phase two |
 | --- | --- | --- |
 | Guardrails | GR-01 to GR-09 in docs/standards/guardrails.md, from allowed regions to no long-lived keys | GR-10 to GR-14: encryption in transit, approved services, data perimeter, approved AI models, backups by tier |
-| Tags | app, owner, cost-centre, environment, data-class and criticality from the request, plus repo and commit from the pipeline | expiry, for temporary resources |
+| Tags | app-code, environment, owner, cost-centre, data-classification and criticality, plus repo and commit from the pipeline | expiry, for temporary resources |
 | Standards | Naming, tagging, data classification, environments, identity, guardrails, placement, GitHub | Resilience, backup, cost, keys and secrets, compliance mapping |
 | Security services | Audit logging, posture checks and threat detection on in every account | Data discovery, investigations, the security data lake |
 | Access | Entra ID groups, read-only console access, deploy roles, break-glass | Domain services, multi-region identity |

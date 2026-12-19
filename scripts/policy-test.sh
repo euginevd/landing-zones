@@ -103,12 +103,12 @@ if [ ${#reqs[@]} -gt 0 ]; then
     vb=tests/policies/requests/bad
     v_ok=1
     expect_refused "misnamed request" "file must be named after spec/app" python3 scripts/vend.py validate $vb/name/aml.yaml || v_ok=0
-    expect_refused "two requests for one app" "requested by more than one file" python3 scripts/vend.py validate requests/teams/fraud-agents.yaml $vb/override/fraud-agents.yaml || v_ok=0
-    expect_refused "override with no reason" "record placement/overrideReason" python3 scripts/vend.py generate --check $vb/override/fraud-agents.yaml || v_ok=0
-    expect_refused "ruled-out placement" "is ruled out" python3 scripts/vend.py generate --check $vb/ruled-out/aml-agents.yaml || v_ok=0
-    expect_refused "internet egress in the schema" "'egress' is not one of" python3 scripts/vend.py validate $vb/network/net-egress.yaml || v_ok=0
-    expect_refused "on-prem without a VPC" "'vpc' is a required property" python3 scripts/vend.py validate $vb/network/net-onprem.yaml || v_ok=0
-    for f in $vb/network/net-{azure,sandbox}.yaml; do
+    expect_refused "two requests for one app" "requested by more than one file" python3 scripts/vend.py validate requests/teams/frda.yaml $vb/override/frda.yaml || v_ok=0
+    expect_refused "override with no reason" "record placement/overrideReason" python3 scripts/vend.py generate --check $vb/override/frda.yaml || v_ok=0
+    expect_refused "ruled-out placement" "is ruled out" python3 scripts/vend.py generate --check $vb/ruled-out/amla.yaml || v_ok=0
+    expect_refused "internet egress in the schema" "'egress' is not one of" python3 scripts/vend.py validate $vb/network/nete.yaml || v_ok=0
+    expect_refused "on-prem without a VPC" "'vpc' is a required property" python3 scripts/vend.py validate $vb/network/neto.yaml || v_ok=0
+    for f in $vb/network/{neta,nets}.yaml; do
       python3 scripts/vend.py validate "$f" >/dev/null 2>&1 || { v_ok=0; bad "$f should pass the schema and fail placement"; }
       expect_refused "placement of $f" "^- Network: " python3 scripts/vend.py place "$f" || v_ok=0
     done

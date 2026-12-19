@@ -1,17 +1,17 @@
 # Tagging standard
 
-Eight tags are mandatory on every resource. Six come from the request, and two are stamped by the pipeline so every resource maps back to its code. Anything without them shows up as click ops.
+Six tags are mandatory on every resource ([decision 0060](../decisions/0060-appcode.md)). Each one drives a control on its own. The requester picks the app code and environments on the form; the rest come from the app's CMDB record.
 
-| Tag | Set by | Allowed values | Example |
-| --- | --- | --- | --- |
-| `app` | Request, the ServiceNow application ID | 2 to 16 lowercase characters and dashes | `aml-agents` |
-| `owner` | Request | app code, up to 16 characters | `aml-agents` |
-| `cost-centre` | Request | `cc-` and 4 digits | `cc-4521` |
-| `environment` | Vending | `sbx`, `dev`, `test`, `prod` | `prod` |
-| `data-class` | Request | `public`, `internal`, `confidential`, `restricted` | `restricted` |
-| `criticality` | Request | `critical`, `important`, `standard` | `critical` |
-| `repo` | Pipeline, automatic | the repo name | `aml-agents` |
-| `commit` | Pipeline, automatic | a 40-character Git SHA | |
+| Tag | Comes from | Allowed values | Example | What it drives |
+| --- | --- | --- | --- | --- |
+| `app-code` | Form, picked from the CMDB | exactly four lowercase letters | `amla` | Join key to the CMDB, names and cost reports |
+| `environment` | Form | `sbx`, `dev`, `test`, `prod` | `prod` | Policies that differ between prod and non-prod |
+| `owner` | CMDB | the owning team's group ID, never an email | `amla-owners` | Who gets paged and who's accountable |
+| `cost-centre` | CMDB | `cc-` and 4 digits | `cc-4521` | Chargeback and budgets |
+| `data-classification` | CMDB | `public`, `internal`, `confidential`, `restricted` | `restricted` | Encryption, DLP and placement rules |
+| `criticality` | CMDB | `critical`, `important`, `standard` | `critical` | Backup and DR policy |
+
+The pipeline also stamps `repo` and `commit` on everything it deploys, so every resource maps back to its code and IaC adoption can be measured ([iac.md](iac.md)). They aren't mandatory and no guardrail checks them. Anything else about the app, such as its readable name or support contact, stays on the CMDB record and is found through the app code.
 
 Phase two adds `expiry` (a date, `YYYY-MM-DD`) for temporary resources.
 
@@ -27,6 +27,12 @@ VPCs also carry `segment` (`prod` or `nonprod`). It picks their Cloud WAN segmen
 - Azure: the require-tags policy assignment at the `bank` management group.
 - GCP: labels checked by the OPA rule in `policies/tagging/` on every plan.
 - Everywhere: `modules/shared/tags` builds the map, and `policies/tagging/` holds the rule as code.
+
+The `app-code` value must be a four-letter app code ([decision 0060](../decisions/0060-appcode.md)). `modules/shared/tags` and the OPA rule check it on every plan. In the clouds the check is built but off until the platform owner sets `enforce_app_code_tag` in each `40-security` layer:
+
+- AWS: an AWS Config Guard rule (`policies/guardrails/aws/app-code.guard`). Detective only, because tag policies can't match a pattern.
+- Azure: `GR-07-app-code.json`, added to the GR-07 set on resource groups; resources inherit the tag.
+- GCP: the `lzBucketAppCodeLabel` custom constraint on buckets. Like every custom constraint, it also runs in dry-run on Transitional.
 
 ## Exceptions
 

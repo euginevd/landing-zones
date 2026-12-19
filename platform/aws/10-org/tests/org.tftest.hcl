@@ -65,8 +65,8 @@ run "cost_split_by_cost_centre" {
   command = plan
 
   assert {
-    condition     = length(aws_ce_cost_allocation_tag.this) == 8 && aws_ce_cost_allocation_tag.this["cost-centre"].status == "Active"
-    error_message = "All eight mandatory tags must be active for billing."
+    condition     = length(aws_ce_cost_allocation_tag.this) == 6 && aws_ce_cost_allocation_tag.this["cost-centre"].status == "Active"
+    error_message = "All six mandatory tags must be active for billing."
   }
   assert {
     condition     = one(one(aws_ce_cost_category.cost_centre.rule).inherited_value).dimension_key == "cost-centre"

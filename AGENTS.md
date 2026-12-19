@@ -67,7 +67,7 @@ scripts/vend.py                # regenerate tenant folders from requests/teams/*
 ## 6. Conventions
 
 20. Names follow [naming.md](docs/standards/naming.md): lowercase with dashes, `app-env` for accounts and `app-env-region-type` for resources.
-21. Every resource carries the eight tags in [tagging.md](docs/standards/tagging.md): `default_tags` on AWS, a `tags` variable on Azure, `labels` on GCP.
+21. Every resource carries the six mandatory tags in [tagging.md](docs/standards/tagging.md): `default_tags` on AWS, a `tags` variable on Azure, `labels` on GCP.
 22. Each folder has `versions.tf`, `variables.tf`, `main.tf` (or files by concern), `outputs.tf` and `tests/`. Backends are partial and configured at init.
 23. Platform layers apply in number order and read earlier layers through remote state. Tenants call blueprints, blueprints call modules, and nothing calls a tenant. Never hand-edit `tenants/`.
 24. Guardrail code carries its GR ID in its name, description or metadata.
