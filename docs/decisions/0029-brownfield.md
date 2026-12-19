@@ -1,13 +1,22 @@
+---
+status: accepted
+date: 2026-12-19
+owner: platform team
+clouds: aws, azure, gcp
+---
+
 # 0029. Brownfield
 
-- Status: accepted
-- Date: 2026-12-19
-- Area: Governance
+## Context
+
+The bank already runs workloads in the cloud that don't meet the guardrails yet.
 
 ## Decision
 
-Transitional area per cloud; guardrails in audit mode, then deny
+Transitional area per cloud; guardrails in audit mode, then deny.
 
-## Why
+Brings the existing estate in without breaking it.
 
-Brings the existing estate in without breaking it
+## Consequences
+
+- Existing accounts land in a Transitional area with guardrails in audit mode, then move to deny.

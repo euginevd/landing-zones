@@ -1,9 +1,18 @@
-# 0020. Team VPCs from the request form
+---
+status: accepted
+date: 2026-12-19
+owner: network team
+clouds: aws
+supersedes: 0030 (tenant network patterns)
+---
 
-- Status: accepted
-- Date: 2026-12-19
-- Area: AWS
-- Supersedes: the "tenant network patterns" part of [0030](../0030-parked.md)
+# 0020. Team VPCs
+
+> Supersedes [0030](../0030-parked.md) (tenant network patterns).
+
+## Context
+
+AI agents need private subnets, and teams aren't allowed to build their own networks.
 
 ## Decision
 
@@ -19,17 +28,17 @@ The VPC is built by `modules/aws/team-vpc` in the team's own account, attached t
 
 It's built for AWS first. Placement refuses the option on another cloud, and for Sandbox, which has no segment.
 
-## Why
-
-AI agents need private subnets to run in, and teams aren't allowed to build their own networks. A few fixed choices keep every VPC inside the IP plan and behind the same inspection, which a free-form network setting wouldn't.
-
-A VPC per account was chosen over subnets in one shared VPC. Each team's network stays in its own account, with its own limits, cost and blast radius, and Cloud WAN already does the joining up.
+A few fixed choices keep every VPC inside the IP plan and behind the same inspection, which a free-form network setting wouldn't.
 
 The shared interface endpoints save every team from paying for its own set.
 
-## What follows from it
+## Consequences
 
 - IPAM pools match on a `segment` tag, not `environment`, because dev and test share the nonprod pool.
 - The core network is shared with the workload OUs. AWS only allows that share from us-east-1 ([Cloud WAN guide](https://docs.aws.amazon.com/network-manager/latest/cloudwan/cloudwan-share-network.html)).
 - The network team accepts each prod attachment. A team can ask to join prod but can't let itself in.
 - Internet access stays a separate decision. `none` is the only value until there's a need for more.
+
+## Alternatives
+
+- Subnets in one shared VPC: a VPC per account keeps each team's limits, cost and blast radius in its own account, and Cloud WAN already does the joining up.

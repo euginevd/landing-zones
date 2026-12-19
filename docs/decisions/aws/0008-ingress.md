@@ -1,13 +1,23 @@
+---
+status: accepted
+date: 2026-12-19
+owner: network team
+clouds: aws
+---
+
 # 0008. Ingress
 
-- Status: accepted
-- Date: 2026-12-19
-- Area: AWS
+## Context
+
+Apps need public entry points without public subnets in team accounts.
 
 ## Decision
 
-CloudFront with cross-account VPC origins
+CloudFront with cross-account VPC origins.
 
-## Why
+No public subnets in team accounts, with WAF and Shield in one place.
 
-No public subnets in team accounts, with WAF and Shield in one place
+## Consequences
+
+- Team accounts have no public subnets.
+- WAF and Shield are managed in one place.

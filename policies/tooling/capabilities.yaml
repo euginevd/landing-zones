@@ -36,7 +36,7 @@ capabilities:
     need: required
     done_when: Every running server in every cloud reports a healthy agent.
     aws: { status: built, evidence: [modules/aws/tool-connectors/main.tf, policies/tooling/connectors.yaml] }
-    azure: { status: manual, evidence: [docs/decisions/0058-tool-hooks.md], note: Approved images and Azure Arc carry the agent; Defender for Servers is the fallback }
+    azure: { status: manual, evidence: [docs/decisions/0058-connectors.md], note: Approved images and Azure Arc carry the agent; Defender for Servers is the fallback }
     gcp: { status: built, evidence: [modules/gcp/tool-connectors/main.tf] }
   vulnerabilities:
     need: required

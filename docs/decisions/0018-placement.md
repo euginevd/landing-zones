@@ -1,20 +1,21 @@
+---
+status: accepted
+date: 2026-12-19
+owner: cloud centre of excellence
+clouds: aws, azure, gcp
+---
+
 # 0018. Placement
 
-- Status: accepted
-- Date: 2026-12-19
-- Area: Delivery
+## Context
+
+Teams would otherwise pick a cloud by preference, not by policy, regulation or contracts.
 
 ## Decision
 
-The cloud workload placement standard recommends the cloud and region; the platform team approves
+The cloud workload placement standard recommends the cloud and region; the platform team approves.
 
-## Why
-
-Placement follows policy, regulation and cloud agreements, not personal preference
-
-## Detail
-
-*Workload placement means deciding which cloud and region an application runs in.*
+Placement follows policy, regulation and cloud agreements, not personal preference.
 
 The cloud workload placement standard reads a request, recommends a cloud and region, and explains why. The platform team approves or overrides it, and any override reason is recorded on the pull request. The rules live in requests/placement/ and change by pull request like any other code.
 
@@ -46,3 +47,8 @@ A comment on the pull request with the recommended cloud and region, the rules t
 - Approval: the architecture review board approves changes, with risk consulted.
 - Where it lives: the standard in docs/standards/placement.md, the rules as code in requests/placement/.
 - Changes: by pull request, reviewed yearly and whenever a cloud contract or risk limit changes.
+
+## Consequences
+
+- Every request gets a recommended cloud and region with reasons.
+- Overrides are allowed but the reason is recorded.

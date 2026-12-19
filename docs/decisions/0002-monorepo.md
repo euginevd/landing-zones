@@ -1,25 +1,30 @@
+---
+status: accepted
+date: 2026-12-19
+owner: platform team
+clouds: aws, azure, gcp
+---
+
 # 0002. Monorepo
 
-- Status: accepted
-- Date: 2026-12-19
-- Area: Platform
+## Context
+
+One platform team runs three clouds that share a request schema, placement policy, standards and guardrails.
 
 ## Decision
 
-One repo for all clouds
-
-## Why
-
-Shared schema, policy and standards change once, not per cloud (see 2)
-
-## Detail
-
-*A monorepo keeps many related projects in one repository instead of spreading them across many.*
-
-One repo, not one per cloud. Splitting by cloud is common when a separate team owns each cloud; here one platform team runs all three, and the parts that matter most are shared.
+One repo for all clouds.
 
 - One request schema, one placement policy and one set of standards and guardrails serve all three clouds. Split three ways, a tagging change becomes three pull requests that drift apart.
 - An agent gets the whole picture from one clone.
 - GitHub as code and Wiz as code are cross-cloud too, so they fit as extra platform folders rather than more repos.
 
-The usual worries are handled in the layout: small state per folder limits blast radius, CODEOWNERS controls who changes what, and the pipeline only runs what changed. If modules ever need their own release cycle, they can split out into their own repo later.
+## Consequences
+
+- A cross-cloud change is one pull request.
+- Blast radius is limited by small state per folder, CODEOWNERS and running only what changed.
+- Modules can split into their own repo later if they need their own release cycle.
+
+## Alternatives
+
+- One repo per cloud: common when each cloud has its own team, but shared parts would drift.

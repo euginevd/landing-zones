@@ -1,13 +1,22 @@
+---
+status: accepted
+date: 2026-12-19
+owner: platform team
+clouds: gcp
+---
+
 # 0002. Vending
 
-- Status: accepted
-- Date: 2026-12-19
-- Area: GCP
+## Context
+
+GCP needs project vending on the same request flow as AWS and Azure.
 
 ## Decision
 
-Google’s project factory module, run by GitHub Actions
+Google’s project factory module, run by GitHub Actions.
 
-## Why
+The same request-to-project flow as AWS and Azure.
 
-The same request-to-project flow as AWS and Azure
+## Consequences
+
+- Projects are created by the same request flow as AWS accounts and Azure subscriptions.

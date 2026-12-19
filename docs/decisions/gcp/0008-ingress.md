@@ -1,13 +1,22 @@
+---
+status: accepted
+date: 2026-12-19
+owner: network team
+clouds: gcp
+---
+
 # 0008. Ingress
 
-- Status: accepted
-- Date: 2026-12-19
-- Area: GCP
+## Context
+
+Apps need public entry points without public endpoints in team projects.
 
 ## Decision
 
-Global external Application Load Balancer with Cloud Armor, reaching apps through Private Service Connect
+Global external Application Load Balancer with Cloud Armor, reaching apps through Private Service Connect.
 
-## Why
+No public endpoints in team projects, like the other clouds.
 
-No public endpoints in team projects, like the other clouds
+## Consequences
+
+- Team projects have no public endpoints.
