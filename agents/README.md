@@ -1,6 +1,6 @@
 # Agent skills and prompts
 
-Shared skills and prompts for coding agents, so every agent in the repo works the same way. AGENTS.md at the root is the entry point.
+Shared skills and prompts for coding agents, so every agent in the repo works the same way. AGENTS.md at the root is the entry point. Claude Code 2.1.277 or later reads it directly, so there is no CLAUDE.md.
 
 | File | Use |
 | --- | --- |
