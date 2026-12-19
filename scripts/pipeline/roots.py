@@ -29,7 +29,7 @@ def cloud(path):
     parts = path.parts
     if parts[0] == "platform":
         return "azure" if parts[1] == "shared" else parts[1]
-    return parts[3]
+    return parts[-3]  # tenants/<app>/<cloud>/<env>/<region>
 
 
 def order(path):

@@ -2,8 +2,8 @@
 """Vend from a request file: validate it, recommend a cloud, and generate its tenant folders.
 
   vend.py validate requests/teams/*.yaml requests/migrations/*.yaml
-  vend.py place    requests/teams/fincrime-aml-agents.yaml    # markdown for the PR comment
-  vend.py generate requests/teams/fincrime-aml-agents.yaml    # writes tenants/<team>/<app>/<cloud>/<env>/<region>/
+  vend.py place    requests/teams/aml-agents.yaml    # markdown for the PR comment
+  vend.py generate requests/teams/aml-agents.yaml    # writes tenants/<app>/<cloud>/<env>/<region>/
   vend.py generate --check requests/teams/*.yaml              # fails if tenant folders drift from their requests
 """
 import argparse
@@ -26,9 +26,9 @@ SOURCE = "git::https://github.com/euginevd/landing-zones.git//blueprints"
 
 # Blueprint versions tenants are pinned to, as commit SHAs (immutable; tags can move). Bump, regenerate, roll out.
 BLUEPRINT_VERSIONS = {
-    ("ai-agent", "aws"): "c80b2c058eb97762757d807040965c736e5f750e",  # ai-agent/aws v1.2.0
-    ("ai-agent", "azure"): "c80b2c058eb97762757d807040965c736e5f750e",  # ai-agent/azure v1.0.0
-    ("ai-agent", "gcp"): "c80b2c058eb97762757d807040965c736e5f750e",  # ai-agent/gcp v1.0.0
+    ("ai-agent", "aws"): "8ca18ec17f59ab7263ec0c07a763bdac41cc9f3d",  # ai-agent/aws v1.2.0
+    ("ai-agent", "azure"): "8ca18ec17f59ab7263ec0c07a763bdac41cc9f3d",  # ai-agent/azure v1.0.0
+    ("ai-agent", "gcp"): "8ca18ec17f59ab7263ec0c07a763bdac41cc9f3d",  # ai-agent/gcp v1.0.0
 }
 GCP_DEFAULT_MODELS = ["publishers/google/models/gemini-2.5-pro"]
 
@@ -87,17 +87,17 @@ def folders(req):
 
 def aws_files(req, request_path, env, region, primary, env_regions):
     spec = req["spec"]
-    team, app = spec["team"], spec["app"]
+    app = spec["app"]
     ref = BLUEPRINT_VERSIONS[(spec["workloadType"], "aws")]
     src = f"{SOURCE}/{spec['workloadType']}/aws"
-    account_name = f"{team}-{app}-{env}"
-    repo = f"{team}-{app}"
+    account_name = f"{app}-{env}"
+    repo = app
     owns_repo = primary and env == spec["environments"][0]
-    tenant_key = f"tenants/{team}/{app}/aws/{env}"
+    tenant_key = f"tenants/{app}/aws/{env}"
     hdr = HEADER.format(request=request_path)
     envs = spec["environments"]
     template_values = {
-        "repo": repo, "app": app, "team": team, "ticket": req["metadata"]["ticket"], "cloud": "aws",
+        "repo": repo, "app": app, "ticket": req["metadata"]["ticket"], "cloud": "aws",
         "environments": ", ".join(envs), "cost_centre": spec["costCentre"], "data_class": spec["dataClass"],
     }
     tv = "\n".join(f'    {k:<12} = "{v}"' for k, v in template_values.items())
@@ -155,7 +155,6 @@ variable "home_region" {
         main = hdr + platform_state + f"""
 module "account" {{
   source             = "{src}/account?ref={ref}"
-  team               = "{team}"
   app                = "{app}"
   environment        = "{env}"
   cost_centre        = "{spec['costCentre']}"
@@ -271,7 +270,7 @@ provider "github" {{
   owner = "{GITHUB_OWNER}"
 }}
 """
-    mocks = "../../../../../../tests/modules/mocks"
+    mocks = "../../../../../tests/modules/mocks"  # from tenants/<app>/<cloud>/<env>/<region>/tests
     identity_mock = f"""mock_provider "aws" {{
   alias  = "identity"
   source = "{mocks}/aws"
@@ -344,7 +343,7 @@ run "vends_{env}_{region}" {{
 
   assert {{
     condition     = module.account.account_name == "{account_name}"
-    error_message = "Account name must follow team-app-env."
+    error_message = "Account name must follow app-env."
   }}
   assert {{
     condition     = module.account.parent_id == "{ou}"
@@ -388,7 +387,7 @@ override_data {{
     outputs = {{
       execution_role_arn = "arn:aws:iam::300000000001:role/AWSControlTowerExecution"
       tags = {{
-        app = "{app}", owner = "{team}", cost-centre = "{spec['costCentre']}", environment = "{env}"
+        app = "{app}", owner = "{app}", cost-centre = "{spec['costCentre']}", environment = "{env}"
         data-class = "{spec['dataClass']}", criticality = "{spec['criticality']}", repo = "{repo}", commit = "local"
       }}
     }}
@@ -412,19 +411,19 @@ run "regional_{env}_{region}" {{
 
 def common(req, request_path, env, cloud):
     spec = req["spec"]
-    team, app = spec["team"], spec["app"]
-    repo = f"{team}-{app}"
+    app = spec["app"]
+    repo = app
     envs = spec["environments"]
     template_values = {
-        "repo": repo, "app": app, "team": team, "ticket": req["metadata"]["ticket"], "cloud": cloud,
+        "repo": repo, "app": app, "ticket": req["metadata"]["ticket"], "cloud": cloud,
         "environments": ", ".join(envs), "cost_centre": spec["costCentre"], "data_class": spec["dataClass"],
     }
     labels = {
-        "app": app, "owner": team, "cost-centre": spec["costCentre"], "environment": env, "data-class": spec["dataClass"],
+        "app": app, "owner": app, "cost-centre": spec["costCentre"], "environment": env, "data-class": spec["dataClass"],
         "criticality": spec["criticality"], "repo": repo, "backup-tier": f"tier-{spec['criticality']}",
     }
     return {
-        "spec": spec, "team": team, "app": app, "repo": repo, "envs": envs, "hdr": HEADER.format(request=request_path),
+        "spec": spec, "app": app, "repo": repo, "envs": envs, "hdr": HEADER.format(request=request_path),
         "src": f"{SOURCE}/{spec['workloadType']}/{cloud}", "ref": BLUEPRINT_VERSIONS[(spec["workloadType"], cloud)],
         "tv": "\n".join(f'    {k:<12} = "{v}"' for k, v in template_values.items()),
         "labels": "{ " + ", ".join(f'"{k}" = "{v}"' for k, v in labels.items()) + " }",
@@ -459,7 +458,6 @@ def azure_files(req, request_path, env, region, env_regions):
     }, "azurerm")
     main = hdr + f"""module "subscription" {{
   source         = "{src}/subscription?ref={ref}"
-  team           = "{c['team']}"
   app            = "{c['app']}"
   environment    = "{env}"
   region         = "{region}"
@@ -478,7 +476,6 @@ module "workload" {{
   providers = {{
     azurerm = azurerm.team
   }}
-  team             = "{c['team']}"
   app              = "{c['app']}"
   environment      = "{env}"
   region           = "{region}"
@@ -541,7 +538,7 @@ provider "github" {
   owner = "%s"
 }
 """ % GITHUB_OWNER
-    mocks = "../../../../../../tests/modules/mocks"
+    mocks = "../../../../../tests/modules/mocks"  # from tenants/<app>/<cloud>/<env>/<region>/tests
     pool = "prod" if env == "prod" else "nonprod"
     test = hdr + f"""mock_provider "azapi" {{
   source = "{mocks}/azapi"
@@ -622,7 +619,7 @@ def gcp_files(req, request_path, env, region, env_regions):
     c = common(req, request_path, env, "gcp")
     spec, hdr, src, ref = c["spec"], c["hdr"], c["src"], c["ref"]
     agents = c["agents"]
-    project_id = f"bank-{c['team']}-{c['app']}-{env}"[:30]
+    project_id = f"bank-{c['app']}-{env}"[:30]
     versions = hcl_versions(hdr, {
         "google": ("hashicorp/google", "8.12.0"), "google-beta": ("hashicorp/google-beta", "8.12.0"),
         "azuread": ("hashicorp/azuread", "3.10.0"), "github": ("integrations/github", "6.13.0"),
@@ -631,7 +628,6 @@ def gcp_files(req, request_path, env, region, env_regions):
         "{ image = \"australia-southeast1-docker.pkg.dev/%s/agents/%s:initial\", models = %s }" % (project_id, c["app"], json.dumps(GCP_DEFAULT_MODELS)))
     main = hdr + f"""module "project" {{
   source         = "{src}/project?ref={ref}"
-  team           = "{c['team']}"
   app            = "{c['app']}"
   environment    = "{env}"
   region         = "{region}"
@@ -646,7 +642,6 @@ def gcp_files(req, request_path, env, region, env_regions):
 
 module "workload" {{
   source                     = "{src}/workload?ref={ref}"
-  team                       = "{c['team']}"
   app                        = "{c['app']}"
   environment                = "{env}"
   region                     = "{region}"
@@ -705,7 +700,7 @@ provider "github" {{
   owner = "{GITHUB_OWNER}"
 }}
 """
-    mocks = "../../../../../../tests/modules/mocks"
+    mocks = "../../../../../tests/modules/mocks"  # from tenants/<app>/<cloud>/<env>/<region>/tests
     vpc = {"prod": "prod", "test": "nonprod", "dev": "dev"}.get(env, "dev")
     folder = {"prod": "folders/200000000003", "test": "folders/200000000004", "dev": "folders/200000000005", "sbx": "folders/200000000006"}[env]
     test = hdr + f"""mock_provider "google" {{
@@ -780,7 +775,7 @@ def tenant_files(req, rel, cloud):
     """(folder, files) for every tenant folder. Azure and GCP: one folder per environment; DR spans regions inside it."""
     spec = req["spec"]
     for env, region, primary, env_regions in folders(req):
-        folder = pathlib.Path("tenants") / spec["team"] / spec["app"] / cloud / env / region
+        folder = pathlib.Path("tenants") / spec["app"] / cloud / env / region
         if cloud == "aws":
             yield folder, aws_files(req, rel, env, region, primary, env_regions)
         elif primary:
