@@ -1,49 +1,61 @@
 # Changelog
 
-Versions follow semantic versioning for the repo as a whole. Tenants pin blueprints by commit SHA in `scripts/vend.py`. See [docs/compatibility.md](docs/compatibility.md) for what each release was tested with.
+One line per user-facing change, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) style, with [semantic versioning](https://semver.org/) for the repo as a whole. Tenants pin blueprints by commit SHA in `scripts/vend.py`, and [docs/compatibility.md](docs/compatibility.md) lists what each release was tested with.
+
+This file keeps the current and previous year. Older years move to `docs/changelog/<year>.md`, linked at the bottom. Fuller notes go in each GitHub release.
 
 ## Unreleased
 
-- Teams can ask for a private network on the request form. On AWS, vending builds a VPC from the IP plan, attaches it to Cloud WAN and gives the team repo its IDs (#105, decision aws/0020).
-- Team accounts can now attach to the core network, and draw ranges from the right IPAM pool in dev and test (#105).
-- The shared ECR endpoints resolve under the names AWS clients use, and the hub shares endpoints for Step Functions, EventBridge, AppConfig, Bedrock Agents and AgentCore Gateway (#105).
-- aml-agents moves to the important tier, gains a test account, six agents and a private VPC in each account, and drops its Melbourne folder, which only critical apps get (#105).
+### Added
+- Private VPCs from the request form: vending builds one from IPAM and attaches it to Cloud WAN (decision aws/0020).
+- Shared endpoints for Step Functions, EventBridge, AppConfig, Bedrock Agents and AgentCore Gateway.
+- `check.sh --changed` also checks callers and anything that reads a changed policy, template or mock.
+- Draw.io architecture and vending diagrams with official cloud icons.
+- Renovate config, staged off as an alternative to Dependabot.
+
+### Changed
+- AGENTS.md is now the SRE team's operating manual: change classes, SDLC gates, commands and a review checklist.
+- README restructured as a reference architecture.
+- The guardrail catalogue states each control's domain and phase, and exactly where GR-02, 05, 06, 13 and 14 stop.
+- aml-agents moves to the important tier with a test account, six agents and a private VPC per account.
+
+### Fixed
+- Vending escapes request values in generated Terraform and rejects malformed request files.
+- The AWS region guardrail allows the global RAM calls the Cloud WAN share needs.
+- AppConfig is an approved AWS service, matching its endpoint.
+- Team VPC sizes are validated (/18 to /26).
 
 ## 1.3.0, 19 December 2026
 
-A refinement pass that fixed only genuine gaps.
+### Changed
+- Guardrails classified per cloud, with residual risk kept apart from accepted risk and a rollback for audit to deny.
+- Framework mapping checked against the ISM catalogue, CPS 230 and CPS 234, with CPG 235 added.
 
-- Guardrails classified per cloud for all 14 controls, including procedural layers and the principals each native control exempts. Residual risks are kept apart from accepted risks, and audit-to-deny has a rollback (#98).
-- Exceptions must be scoped, time-bound (12 months), traceable and revocable, checked with bad samples (#98).
-- Framework mapping corrected against ASD's ISM catalogue and the current CPS 230 and CPS 234. CPG 235 added. Platform, workload and organisation responsibilities split (#98).
-- Log delivery health runbook, tool offboarding, resilience targets versus demonstrated results, platform failure scenarios, and traffic that bypasses central inspection (#98).
-- AWS deploy roles can't change their own trust or other pipeline roles. GCP blocks external IPv6. Team deploy workflows pass values through env, closing an injection path and fixing a broken tags value. The trust-boundary check refuses `${{ }}` in scripts and deploys without concurrency (#100).
-- Vending refuses offshore recovery of confidential data, a recovery region equal to the primary, critical workloads without recovery, blocked or unexplained placements, duplicate apps and orphaned tenant folders (#100).
-- Brownfield promotion also blocks on public exposure, overlapping ranges and resources outside approved regions, with entry, quarantine, rollback and exit documented. Tenants re-pinned (this release).
+### Added
+- Exceptions must be scoped, time-bound, traceable and revocable.
+- Runbooks for log delivery health and tool offboarding; resilience targets kept apart from demonstrated results.
+- Vending refuses unsafe placements, missing recovery for critical apps, duplicate apps and orphaned tenants.
+- Brownfield promotion blocks on public exposure, overlapping ranges and unapproved regions.
+
+### Fixed
+- AWS deploy roles can't change their own trust. GCP blocks external IPv6. Team workflows no longer pass expressions into scripts.
 
 ## 1.2.0, 19 December 2026
 
-From two reviews of the repo, taken where they held up against the code.
+### Added
+- OPA and Checkov on every real plan, and apply uses the plan the reviewer approved.
+- Control matrix, AI agent standard with a kill switch and eval gate, trust-boundary checks, five architecture diagrams and a compatibility matrix.
 
-- OPA guardrails and Checkov run on every real plan, and merges apply the same plan the reviewer approved (#76).
-- Azure platform stores get private endpoints and a runner subnet; break-glass alarms reach security from every region; Pub/Sub keys fixed; retired models replaced (#76, #78, #80).
-- Repo security settings and the main ruleset are on for this repo (#80).
-- README reframed around how the landing zones would be built going into 2027 (#86).
-- Guardrails say what they actually enforce: native prevention, pipeline prevention or detection in each cloud, with residual gaps for GR-05 to GR-12 (#82).
-- Portability narrowed to app portability; infrastructure is rebuilt by vending and managed services are migrated (#82).
-- CPS 230 materiality is the bank's own assessment (#82).
-- Control matrix with framework mapping, implementation, enforcement, tests, limits and owner, checked by the policy tests (#84).
-- AI agent standard splitting platform and app-owner responsibilities; a tested kill switch in each cloud; an eval gate before team deploys (#88).
-- Trust-boundary checks for OIDC subjects, plan identities, untrusted triggers, action pinning and the attested saved-plan apply (#90).
-- Five architecture diagrams (#92).
-- Compatibility matrix, this changelog and a low-cost path for practitioners; tenants re-pinned (this release).
+### Changed
+- Guardrails say what they actually enforce in each cloud. Portability is app portability. CPS 230 materiality is the bank's own call.
+- Repo security settings and the main ruleset are on.
 
 ## 1.1.0, 19 December 2026
 
-- The bank is unnamed: bank.example.com, the `bank` prefix and "a fictional Australian bank" (#70, #71).
-- Names are app-env, with an optional business unit prefix; tenants live in `tenants/<app>/<cloud>/<env>/<region>` (#73, #74).
+### Changed
+- The bank is unnamed, and names are `app-env` with an optional business unit prefix.
 
 ## 1.0.0, 19 December 2026
 
-- AWS, Azure and GCP landing zones, 13 build steps each, vending, brownfield intake and AI agent blueprints (#44 to #65).
-- Cross-cloud pipeline, built and switched off (#66); tooling hooks (#67); README and production guide (#68).
+### Added
+- AWS, Azure and GCP landing zones, vending, brownfield intake, AI agent blueprints, a cross-cloud pipeline built and switched off, and tooling hooks.

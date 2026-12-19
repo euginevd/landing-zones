@@ -1,0 +1,18 @@
+// Renovate dependency updates, built but switched off: an alternative to .github/dependabot.yml.disabled, so switch on one, not both.
+// To switch on: install the Renovate GitHub app on this repo and rename this file to renovate.json5 (docs/runbooks/switch-on-guardrails.md).
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended", ":dependencyDashboard", "helpers:pinGitHubActionDigests"],
+  timezone: "Australia/Sydney",
+  schedule: ["before 9am on monday"],
+  minimumReleaseAge: "7 days",   // AGENTS.md rule 19: latest stable, at least seven days old
+  labels: ["type: change", "dependencies"],
+  enabledManagers: ["terraform", "terraform-version", "github-actions"],
+  ignorePaths: ["tenants/**"],    // tenants are generated: change the blueprint, then re-vend
+  packageRules: [
+    { matchManagers: ["terraform"], matchDepTypes: ["provider", "required_provider"], groupName: "terraform providers" },
+    { matchManagers: ["terraform"], matchDepTypes: ["module"], groupName: "terraform modules" },
+    { matchManagers: ["github-actions"], groupName: "github actions" },
+    { matchUpdateTypes: ["major"], dependencyDashboardApproval: true }
+  ]
+}
