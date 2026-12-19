@@ -28,9 +28,9 @@ SOURCE = "git::https://github.com/euginevd/landing-zones.git//blueprints"
 
 # Blueprint versions tenants are pinned to, as commit SHAs (immutable; tags can move). Bump, regenerate, roll out.
 BLUEPRINT_VERSIONS = {
-    ("ai-agent", "aws"): "a03a8a76efbe55e7f3502304488dd669d2966367",  # team repos deploy from main by name (#157)
-    ("ai-agent", "azure"): "a03a8a76efbe55e7f3502304488dd669d2966367",  # team repos deploy from main by name (#157)
-    ("ai-agent", "gcp"): "a03a8a76efbe55e7f3502304488dd669d2966367",  # team repos deploy from main by name (#157)
+    ("ai-agent", "aws"): "5d4d9050bb2e02a240970ea7cd5718c04f930217",  # four-letter app codes, six mandatory tags (#191)
+    ("ai-agent", "azure"): "5d4d9050bb2e02a240970ea7cd5718c04f930217",  # four-letter app codes, six mandatory tags (#191)
+    ("ai-agent", "gcp"): "5d4d9050bb2e02a240970ea7cd5718c04f930217",  # four-letter app codes, six mandatory tags (#191)
 }
 # AWS Budgets work in US dollars only; requests are in AUD. One fixed rate, reviewed each quarter by FinOps.
 AUD_TO_USD = 0.65
@@ -210,6 +210,7 @@ variable "home_region" {
 module "account" {{
   source             = "{src}/account?ref={ref}"
   app                = "{app}"
+  owner              = {hcl(spec['owner'])}
   environment        = "{env}"
   cost_centre        = {hcl(spec['costCentre'])}
   data_class         = {hcl(spec['dataClass'])}
@@ -519,7 +520,7 @@ def common(req, request_path, env, cloud):
         "environments": ", ".join(envs), "cost_centre": spec["costCentre"], "data_class": spec["dataClass"],
     }
     labels = {
-        "app": app, "owner": app, "cost-centre": spec["costCentre"], "environment": env, "data-class": spec["dataClass"],
+        "app-code": app, "environment": env, "owner": spec["owner"], "cost-centre": spec["costCentre"], "data-classification": spec["dataClass"],
         "criticality": spec["criticality"], "repo": repo, "backup-tier": f"tier-{spec['criticality']}",
     }
     return {
@@ -559,6 +560,7 @@ def azure_files(req, request_path, env, region, env_regions):
     main = hdr + f"""module "subscription" {{
   source         = "{src}/subscription?ref={ref}"
   app            = {hcl(c['app'])}
+  owner          = {hcl(spec['owner'])}
   environment    = "{env}"
   region         = "{region}"
   cost_centre    = {hcl(spec['costCentre'])}
@@ -729,6 +731,7 @@ def gcp_files(req, request_path, env, region, env_regions):
     main = hdr + f"""module "project" {{
   source         = "{src}/project?ref={ref}"
   app            = {hcl(c['app'])}
+  owner          = {hcl(spec['owner'])}
   environment    = "{env}"
   region         = "{region}"
   cost_centre    = {hcl(spec['costCentre'])}
