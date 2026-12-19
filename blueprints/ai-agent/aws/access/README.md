@@ -1,0 +1,22 @@
+# ai-agent/aws/access
+
+AI agent blueprint, access part: runs in infra-identity and gives the team read-only console access.
+
+The blueprint overview is in [../README.md](../README.md).
+
+<!-- BEGIN_TF_DOCS -->
+## Inputs
+
+| Name | Description | Type | Default | Required |
+| --- | --- | --- | --- | --- |
+| `account_id` | The vended account (from the account part). | `string` | n/a | yes |
+| `readonly_group` | Entra group given read-only access (from the account part). | `string` | n/a | yes |
+| `home_region` | Home region. | `string` | `"ap-southeast-2"` | no |
+| `state_bucket` | Platform state bucket. | `string` | `"bank-lz-tfstate-syd"` | no |
+
+## Outputs
+
+| Name | Description |
+| --- | --- |
+| `groups` | Groups with access to the account. |
+<!-- END_TF_DOCS -->

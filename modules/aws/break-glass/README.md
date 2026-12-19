@@ -1,3 +1,26 @@
 # aws/break-glass
 
 Two emergency IAM users in the management account, independent of Entra, and a `lz-break-glass` role in every member account (deployed by a service-managed StackSet) that only those users can assume, with MFA. Every sign-in and every assume raises an alarm. Passwords are set by hand and vaulted in BeyondTrust; no access keys exist.
+
+<!-- BEGIN_TF_DOCS -->
+## Inputs
+
+| Name | Description | Type | Default | Required |
+| --- | --- | --- | --- | --- |
+| `alert_email` | Security team address for break-glass alarms. | `string` | n/a | yes |
+| `regions` | Regions the alarm rule is deployed to in each account. | `list(string)` | n/a | yes |
+| `security_account_id` | Account that receives break-glass events (sec-security-tooling). | `string` | n/a | yes |
+| `target_ou_ids` | OUs the break-glass role is deployed to (normally the root). | `list(string)` | n/a | yes |
+| `max_session_seconds` | Break-glass session length. | `number` | `3600` | no |
+| `role_name` | Name of the break-glass role deployed in every member account. | `string` | `"lz-break-glass"` | no |
+| `user_names` | The two emergency IAM users in the management account. Passwords are set by hand and vaulted in BeyondTrust; hardware keys are held in a safe. | `list(string)` | `["breakglass-1", "breakglass-2"]` | no |
+
+## Outputs
+
+| Name | Description |
+| --- | --- |
+| `alarm_topic_arn` | SNS topic for break-glass sign-in alarms. |
+| `assume_event_pattern` | EventBridge pattern for break-glass role use, for the central alarm in sec-security-tooling. |
+| `role_name` | Break-glass role name in every account. SCPs exempt it. |
+| `user_arns` | The two break-glass users. |
+<!-- END_TF_DOCS -->

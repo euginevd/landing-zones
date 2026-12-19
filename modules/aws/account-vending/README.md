@@ -1,3 +1,29 @@
-# account-vending
+# aws/account-vending
 
 Runs in the management account. Creates a team account in a Control Tower registered OU, so automatic enrolment baselines it on arrival; attaches the GR-08 data residency SCP when the account holds customer data; and sets a monthly budget with alerts at 80% and 100%. Decommission moves the account to Suspended; closing it is a later change, once log retention has passed.
+
+<!-- BEGIN_TF_DOCS -->
+## Inputs
+
+| Name | Description | Type | Default | Required |
+| --- | --- | --- | --- | --- |
+| `backup_tier` | Backup tier tag for the account (tier-critical, tier-important or tier-standard). | `string` | n/a | yes |
+| `budget_emails` | Who gets budget alerts: the team's and the cost centre owner's mailboxes. | `list(string)` | n/a | yes |
+| `monthly_budget_usd` | Monthly budget in USD, the currency AWS cost data is kept in. Alerts go out at 80% (forecast and actual) and 100% (actual). | `number` | n/a | yes |
+| `name` | Account name, app-env (from shared/naming). | `string` | n/a | yes |
+| `ou_id` | OU the account is created in. It must be registered with Control Tower, so the account is enrolled on arrival. | `string` | n/a | yes |
+| `suspended_ou_id` | Suspended OU, for decommissioned accounts. | `string` | n/a | yes |
+| `tags` | The eight mandatory tags, plus backup. | `map(string)` | n/a | yes |
+| `data_residency_policy_id` | GR-08 data residency SCP, attached when the account holds Australian customer data. Null to skip. | `string` | `null` | no |
+| `decommission` | True moves the account to Suspended. Closing it after log retention is a separate, later change. | `bool` | `false` | no |
+| `email_domain` | Domain for account root emails; each account gets aws+<name>@<domain>, a shared mailbox. | `string` | `"bank.example.com"` | no |
+
+## Outputs
+
+| Name | Description |
+| --- | --- |
+| `account_id` | New account ID. |
+| `account_name` | Account name. |
+| `execution_role_arn` | Role the pipeline assumes for the account's first baseline. |
+| `parent_id` | OU the account sits in. |
+<!-- END_TF_DOCS -->
