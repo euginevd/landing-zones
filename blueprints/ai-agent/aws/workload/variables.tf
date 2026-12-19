@@ -76,3 +76,27 @@ variable "template_values" {
   type        = map(string)
   default     = {}
 }
+
+variable "agents" {
+  description = "The app's agents; each gets its own IAM role and AgentCore workload identity."
+  type        = list(string)
+  default     = ["agent"]
+}
+
+variable "model_profile" {
+  description = "Approved cross-region (Australia) inference profile the app's own profile copies from."
+  type        = string
+  default     = "au.anthropic.claude-sonnet-5-5-v1:0"
+}
+
+variable "state_bucket" {
+  description = "Platform state bucket."
+  type        = string
+  default     = "arcvault-lz-tfstate-syd"
+}
+
+variable "home_region" {
+  description = "Home region."
+  type        = string
+  default     = "ap-southeast-2"
+}

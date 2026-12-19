@@ -5,7 +5,7 @@ locals {
   files = var.create ? {
     for f in fileset(local.template_dir, "**") :
     trimsuffix(f, ".tftpl") => endswith(f, ".tftpl") ? templatefile("${local.template_dir}/${f}", var.template_values) : file("${local.template_dir}/${f}")
-    if f != "TEMPLATE.md"
+    if f != "TEMPLATE.md" && !strcontains(f, ".terraform")
   } : {}
   repo = var.create ? github_repository.this[0].name : var.name
 }

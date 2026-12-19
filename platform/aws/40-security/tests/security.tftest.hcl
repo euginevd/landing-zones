@@ -13,6 +13,10 @@ mock_provider "aws" {
   alias  = "backup_admin"
   source = "../../../tests/modules/mocks/aws"
 }
+mock_provider "aws" {
+  alias  = "ai_platform"
+  source = "../../../tests/modules/mocks/aws"
+}
 
 override_data {
   target = data.terraform_remote_state.bootstrap
@@ -37,6 +41,7 @@ override_data {
         "sec-backup-admin"      = "200000000004"
         "infra-network"         = "200000000011"
         "infra-shared-services" = "200000000012"
+        "infra-ai-platform"     = "200000000013"
       }
       ou_ids = {
         security          = "ou-abcd-security"
@@ -142,5 +147,34 @@ run "backups_are_copied_and_locked" {
   assert {
     condition     = length(aws_kms_replica_key.backup) == 2 && aws_kms_key.backup.multi_region
     error_message = "The backup key must replicate to all three regions."
+  }
+}
+
+# Done when (part): an approved model is allowed and a blocked model is refused, by the GR-13 SCP.
+run "approved_models_only" {
+  command = plan
+
+  variables {
+    approved = "arn:aws:bedrock:ap-southeast-2:300000000001:inference-profile/au.anthropic.claude-sonnet-5-5-v1:0"
+    blocked  = "arn:aws:bedrock:ap-southeast-2::foundation-model/deepseek.r1-v1:0"
+  }
+
+  assert {
+    condition = anytrue([for p in jsondecode(aws_organizations_policy.this["lz-scp-ai"].content).Statement[0].NotResource :
+    can(regex("^${replace(replace(p, ".", "\\."), "*", ".*")}$", var.approved))])
+    error_message = "An approved model must fall outside the deny."
+  }
+  assert {
+    condition = !anytrue([for p in jsondecode(aws_organizations_policy.this["lz-scp-ai"].content).Statement[0].NotResource :
+    can(regex("^${replace(replace(p, ".", "\\."), "*", ".*")}$", var.blocked))])
+    error_message = "A model outside the allow-list must be denied."
+  }
+  assert {
+    condition     = jsondecode(aws_organizations_policy.this["lz-scp-ai"].content).Statement[1].Condition.Null["aws:SourceVpce"] == "true"
+    error_message = "Bedrock calls that don't come through a VPC endpoint (or an AWS service) must be denied."
+  }
+  assert {
+    condition     = contains([for k, a in local.attachments : a.target if startswith(k, "lz-scp-ai|")], "r-abcd") && contains([for k, a in local.attachments : a.target if startswith(k, "lz-bedrock-policy|")], "r-abcd")
+    error_message = "The AI SCP and the org-wide guardrail apply at the root."
   }
 }

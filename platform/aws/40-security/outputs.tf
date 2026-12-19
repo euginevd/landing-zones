@@ -17,3 +17,16 @@ output "guardduty_detector_ids" {
   description = "GuardDuty detector IDs in sec-security-tooling by region."
   value       = { for r, d in aws_guardduty_detector.this : r => d.id }
 }
+
+output "bedrock_guardrail" {
+  description = "Org-wide Bedrock guardrail and the version the Bedrock policy enforces."
+  value = {
+    arn     = aws_bedrock_guardrail.default.guardrail_arn
+    version = aws_bedrock_guardrail_version.default.version
+  }
+}
+
+output "agent_registry_arn" {
+  description = "Agent Registry in infra-ai-platform: the fleet view of every agent."
+  value       = aws_agentregistry_registry.agents.registry_arn
+}
