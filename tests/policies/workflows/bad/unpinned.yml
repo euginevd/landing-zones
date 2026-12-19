@@ -1,0 +1,12 @@
+# Must fail: an action pinned to a movable tag.
+name: unpinned
+on: push
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false

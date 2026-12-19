@@ -22,3 +22,4 @@ Things that went wrong or surprised us, so the next person or agent doesn't repe
 - List and tuple values don't compare equal in assertions. Compare with `one()`, an index or `join()`.
 - Several provider schemas are strict even under mocks (azapi bodies especially). Check the schema of each new resource before writing it.
 - Tenants call blueprints pinned to a commit, so a change to blueprints and tenants takes two pull requests: merge the blueprints, then re-pin `BLUEPRINT_VERSIONS` to that merge and regenerate the tenants.
+- The team repo templates passed JSON tags as `-var="tags=${{ vars.TAGS_JSON }}"`. The shell strips the JSON's inner quotes, so the value would never have parsed. Pass workflow values through `env` (`TF_VAR_tags`), which also closes the script injection path; `check-trust-boundaries.py` now refuses `${{ }}` inside `run`.

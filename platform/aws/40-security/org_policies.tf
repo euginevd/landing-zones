@@ -39,9 +39,13 @@ locals {
     }
     "lz-scp-pipeline-only" = {
       type        = "SERVICE_CONTROL_POLICY"
-      description = "GR-05 only the pipeline writes, outside Sandbox"
-      content     = templatefile("${local.guardrails}/scp-pipeline-only.json.tftpl", { writer_roles = var.deploy_role_patterns })
-      targets     = local.non_sandbox_ous
+      description = "GR-05 only the pipeline writes, outside Sandbox, and deploy identities can't change their own trust or permissions"
+      content = templatefile("${local.guardrails}/scp-pipeline-only.json.tftpl", {
+        writer_roles         = var.deploy_role_patterns
+        identity_admins      = var.identity_admin_roles
+        protected_identities = ["arn:aws:iam::*:role/*-deploy", "arn:aws:iam::*:role/*-plan", "arn:aws:iam::*:role/lz-*", "arn:aws:iam::*:role/AWSControlTowerExecution", "arn:aws:iam::*:oidc-provider/*"]
+      })
+      targets = local.non_sandbox_ous
     }
     "lz-scp-data-residency" = {
       type        = "SERVICE_CONTROL_POLICY"

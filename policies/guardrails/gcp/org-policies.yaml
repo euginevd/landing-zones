@@ -12,6 +12,8 @@ guardrails:
     policies:
       - constraint: compute.vmExternalIpAccess
         deny: [all]
+      - constraint: compute.disableVpcExternalIpv6
+        enforce: true
       - constraint: compute.skipDefaultNetworkCreation
         enforce: true
       - constraint: sql.restrictPublicIp

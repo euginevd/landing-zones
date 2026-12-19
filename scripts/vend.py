@@ -48,6 +48,9 @@ def validate(path):
     errors = sorted(validator.iter_errors(doc), key=lambda e: list(e.path))
     for e in errors:
         print(f"{path}: {'/'.join(map(str, e.path)) or '(root)'}: {e.message}", file=sys.stderr)
+    if not errors and "wave" not in doc and pathlib.Path(path).stem != doc["spec"]["app"]:
+        print(f"{path}: file must be named after spec/app ({doc['spec']['app']}.yaml), so one app has one request", file=sys.stderr)
+        return False
     workload = doc.get("spec", {}).get("workloadType")
     if not errors and workload and workload not in {w for w, _ in BLUEPRINT_VERSIONS}:
         print(f"{path}: spec/workloadType: no {workload} blueprint yet; only {', '.join(sorted({w for w, _ in BLUEPRINT_VERSIONS}))} can be vended", file=sys.stderr)
@@ -793,6 +796,13 @@ def generate(path, check):
     cloud = req["placement"]["cloud"]
     if (req["spec"]["workloadType"], cloud) not in BLUEPRINT_VERSIONS:
         sys.exit(f"{path}: no {req['spec']['workloadType']} blueprint for {cloud} yet")
+    r = place(path)
+    if r["errors"]:
+        sys.exit(f"{path}: placement blocks it: {'; '.join(sorted(r['errors']))}")
+    if cloud in r["ruledOut"]:
+        sys.exit(f"{path}: {cloud} is ruled out ({r['ruledOut'][cloud]}); an override can't bring it back")
+    if cloud != r["cloud"] and not req["placement"].get("overrideReason"):
+        sys.exit(f"{path}: placed on {cloud} but the recommendation is {r['cloud']}; record placement/overrideReason")
     rel = pathlib.Path(path).resolve().relative_to(ROOT).as_posix()
     with tempfile.TemporaryDirectory() as tmp:
         for folder, files in tenant_files(req, rel, cloud):
@@ -825,6 +835,15 @@ def main():
     p.add_argument("files", nargs="+")
     a = p.parse_args()
     ok = True
+    apps = {}
+    for f in a.files:
+        doc = load(f)
+        if "wave" not in doc:
+            apps.setdefault(doc.get("spec", {}).get("app"), []).append(f)
+    for app, fs in apps.items():
+        if len(fs) > 1:
+            print(f"spec/app {app} is requested by more than one file: {', '.join(fs)}", file=sys.stderr)
+            ok = False
     for f in a.files:
         if not validate(f):
             ok = False
@@ -835,7 +854,26 @@ def main():
             ok = ok and not r["errors"]
         elif a.command == "generate":
             ok = generate(f, a.check) and ok
+    if a.command == "generate" and a.check and ok:
+        ok = orphans(a.files) and ok
     sys.exit(0 if ok else 1)
+
+
+def orphans(files):
+    """Tenant folders no request asks for: a removed request or environment must be decommissioned, not left behind."""
+    requested = {pathlib.Path(f).resolve() for f in files}
+    if not {p.resolve() for p in (ROOT / "requests/teams").glob("*.yaml")} <= requested:
+        return True
+    expected = set()
+    for f in files:
+        req = load(f)
+        if "placement" in req:
+            expected |= {folder.as_posix() for folder, _ in tenant_files(req, "", req["placement"]["cloud"])}
+    found = {p.parent.relative_to(ROOT).as_posix() for p in (ROOT / "tenants").rglob("main.tf") if ".terraform" not in p.parts}
+    left = sorted(found - expected)
+    if left:
+        print("Tenant folders with no request; decommission them through their request first:", *left, sep="\n  ", file=sys.stderr)
+    return not left
 
 
 if __name__ == "__main__":
