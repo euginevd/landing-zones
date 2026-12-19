@@ -1,6 +1,6 @@
 # AWS first deploy
 
-For a bank adopting this repo. Nothing here has been applied; this is the order the code expects.
+For a bank adopting this repo. This is the order the code expects. Run it in a sandbox organisation first.
 
 1. **00-bootstrap**, with a local backend the first time, then migrate state into the bucket it creates. This creates the organisation, Security OU, core accounts and the Control Tower landing zone.
 2. In the Control Tower console or with `UpdateLandingZone`, switch on **automatic account enrolment**. The provider has no argument for it (decision aws/0015).
