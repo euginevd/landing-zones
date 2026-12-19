@@ -27,8 +27,8 @@ variable "netmask_length" {
   type        = number
   default     = 22
   validation {
-    condition     = var.netmask_length >= 18 && var.netmask_length <= 26
-    error_message = "The IPAM pools allocate /18 to /26."
+    condition     = floor(var.netmask_length) == var.netmask_length && var.netmask_length >= 18 && var.netmask_length <= 26
+    error_message = "The IPAM pools allocate whole prefixes from /18 to /26."
   }
 }
 
@@ -56,8 +56,20 @@ variable "route_cidrs" {
   description = "Private ranges to route to the core network."
   type        = list(string)
   validation {
-    condition     = !contains(var.route_cidrs, "0.0.0.0/0")
+    condition     = alltrue([for c in var.route_cidrs : can(cidrnetmask(c)) && try(cidrhost(c, 0) == split("/", c)[0], false)])
+    error_message = "Each route must be a valid IPv4 CIDR with no host bits set."
+  }
+  validation {
+    condition     = alltrue([for c in var.route_cidrs : try(tonumber(split("/", c)[1]) > 0, false)])
     error_message = "A team VPC has no default route (GR-02)."
+  }
+  validation {
+    # The enterprise and on-premises ranges all sit inside RFC 1918.
+    condition = alltrue([for c in var.route_cidrs : try(anytrue([
+      for p in ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"] :
+      tonumber(split("/", c)[1]) >= tonumber(split("/", p)[1]) && cidrhost("${split("/", c)[0]}/${split("/", p)[1]}", 0) == split("/", p)[0]
+    ]), false)])
+    error_message = "Team VPCs route only private (RFC 1918) ranges to the core network."
   }
 }
 
