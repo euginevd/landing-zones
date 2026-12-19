@@ -23,3 +23,13 @@ output "backup_vault" {
   description = "Local backup vault."
   value       = module.workload.backup_vault
 }
+
+output "vpc_id" {
+  description = "The team's private VPC."
+  value       = module.workload.vpc_id
+}
+
+output "subnet_ids" {
+  description = "Private subnet IDs, one per availability zone."
+  value       = module.workload.subnet_ids
+}

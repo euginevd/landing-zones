@@ -11,3 +11,8 @@ variable "home_region" {
   default     = "ap-southeast-2"
 }
 
+variable "commit" {
+  description = "Git commit SHA, set by the pipeline."
+  type        = string
+  default     = "local"
+}
