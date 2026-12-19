@@ -21,3 +21,13 @@ output "repo" {
     variables   = module.repo[0].variables
   } : null
 }
+
+output "inference_profile_arn" {
+  description = "The app's application inference profile in this region."
+  value       = aws_bedrock_inference_profile.app.arn
+}
+
+output "agent_role_arns" {
+  description = "Agent name => IAM role (account-level folders only)."
+  value       = { for k, r in aws_iam_role.agent : k => r.arn }
+}

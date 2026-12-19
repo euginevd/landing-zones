@@ -67,19 +67,8 @@ variable "approved_model_arns" {
     "arn:aws:bedrock:ap-southeast-2:*:inference-profile/au.*",
     "arn:aws:bedrock:ap-southeast-4:*:inference-profile/au.*",
     "arn:aws:bedrock:ap-southeast-2:*:application-inference-profile/*",
+    "arn:aws:bedrock:ap-southeast-4:*:application-inference-profile/*",
   ]
-}
-
-variable "bedrock_guardrail" {
-  description = "Org-wide Bedrock guardrail (from infra-ai-platform) applied by the Bedrock policy."
-  type = object({
-    arn     = string
-    version = string
-  })
-  default = {
-    arn     = "arn:aws:bedrock:ap-southeast-2:200000000013:guardrail/lz-default"
-    version = "1"
-  }
 }
 
 variable "control_tower_controls" {

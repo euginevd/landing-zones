@@ -41,3 +41,15 @@ provider "aws" {
     tags = module.tags.tags
   }
 }
+
+# infra-ai-platform: org-wide Bedrock guardrail and the agent registry.
+provider "aws" {
+  alias  = "ai_platform"
+  region = var.home_region
+  assume_role {
+    role_arn = "arn:aws:iam::${local.account_ids["infra-ai-platform"]}:role/AWSControlTowerExecution"
+  }
+  default_tags {
+    tags = module.tags.tags
+  }
+}

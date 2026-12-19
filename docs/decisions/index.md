@@ -83,6 +83,7 @@ One record per decision, cross-cloud first, then one folder per cloud. Records c
 | 0013 | [Hub firewall ownership](aws/0013-hub-firewall.md) | AWS | Terraform owns the hub firewall; Firewall Manager owns WAF, Shield, security group and DNS Firewall policies |
 | 0014 | [Interconnect - multicloud in code](aws/0014-interconnect-multicloud.md) | AWS | DX gateway and hybrid segment in code; the interconnect is ordered outside Terraform for now |
 | 0015 | [Account vending without AFT](aws/0015-vending.md) | AWS | Accounts created in registered OUs and auto-enrolled; AFT 1.25.0 as reference only |
+| 0016 | [AI previews and their fallbacks](aws/0016-ai-preview-fallbacks.md) | AWS | Application inference profiles and per-agent roles until Bedrock Gateway and IAM for agents land in the provider |
 
 ## Azure
 

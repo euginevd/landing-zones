@@ -9,12 +9,6 @@
       "Condition": { "ArnNotLike": { "aws:PrincipalARN": ${jsonencode(exempt_roles)} } }
     },
     {
-      "Sid": "GR13ApprovedModelsOnly",
-      "Effect": "Deny",
-      "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream", "bedrock:Converse", "bedrock:ConverseStream", "bedrock:CreateModelInvocationJob"],
-      "NotResource": ${jsonencode(approved_model_arns)}
-    },
-    {
       "Sid": "GR10TlsOnlyOnCreate",
       "Effect": "Deny",
       "Action": ["elasticloadbalancing:CreateListener", "elasticloadbalancing:ModifyListener"],

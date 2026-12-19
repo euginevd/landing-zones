@@ -106,14 +106,22 @@ locals {
       content     = file("${local.guardrails}/chatbot-policy-prod.json")
       targets     = { prod = local.ou_ids["workloads_prod"] }
     }
+    "lz-scp-ai" = {
+      type        = "SERVICE_CONTROL_POLICY"
+      description = "GR-13 approved models only, Bedrock only through VPC endpoints or AWS services, guardrails can't be removed"
+      content = templatefile("${local.guardrails}/scp-ai.json.tftpl", {
+        approved_model_arns = var.approved_model_arns
+        exempt_roles        = ["arn:aws:iam::*:role/AWSControlTowerExecution", "arn:aws:iam::*:role/lz-break-glass"]
+      })
+      targets = { root = local.root_id }
+    }
     # --- Phase two: Policy Staging first, in audit, then promoted ---
     "lz-scp-approved-services" = {
       type        = "SERVICE_CONTROL_POLICY"
-      description = "GR-10 TLS on load balancers, GR-11 approved services only, GR-13 approved AI models only"
+      description = "GR-10 TLS on load balancers, GR-11 approved services only"
       content = templatefile("${local.guardrails}/scp-approved-services.json.tftpl", {
-        approved_services   = distinct(var.approved_services)
-        approved_model_arns = var.approved_model_arns
-        exempt_roles        = ["arn:aws:iam::*:role/AWSControlTowerExecution", "arn:aws:iam::*:role/lz-break-glass"]
+        approved_services = distinct(var.approved_services)
+        exempt_roles      = ["arn:aws:iam::*:role/AWSControlTowerExecution", "arn:aws:iam::*:role/lz-break-glass"]
       })
       targets = { policy_staging = local.ou_ids["policy_staging"] }
     }
@@ -128,10 +136,10 @@ locals {
       description = "GR-13 org-wide Bedrock guardrail on every inference"
       content = templatefile("${local.guardrails}/bedrock-policy.json.tftpl", {
         region            = var.home_region
-        guardrail_arn     = var.bedrock_guardrail.arn
-        guardrail_version = var.bedrock_guardrail.version
+        guardrail_arn     = aws_bedrock_guardrail.default.guardrail_arn
+        guardrail_version = aws_bedrock_guardrail_version.default.version
       })
-      targets = { policy_staging = local.ou_ids["policy_staging"] }
+      targets = { root = local.root_id }
     }
   }
 

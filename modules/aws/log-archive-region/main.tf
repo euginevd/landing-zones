@@ -23,7 +23,7 @@ resource "aws_kms_key" "logs" {
       {
         Sid       = "LogDelivery"
         Effect    = "Allow"
-        Principal = { Service = ["delivery.logs.amazonaws.com", "route53.amazonaws.com", "cloudfront.amazonaws.com"] }
+        Principal = { Service = ["delivery.logs.amazonaws.com", "route53.amazonaws.com", "cloudfront.amazonaws.com", "bedrock.amazonaws.com"] }
         Action    = ["kms:GenerateDataKey*", "kms:Decrypt", "kms:Encrypt"]
         Resource  = "*"
         Condition = { StringEquals = { "aws:SourceOrgID" = var.org_id } }
@@ -109,7 +109,7 @@ resource "aws_s3_bucket_policy" "logs" {
       {
         Sid       = "LogDeliveryWrite"
         Effect    = "Allow"
-        Principal = { Service = ["delivery.logs.amazonaws.com", "logging.s3.amazonaws.com"] }
+        Principal = { Service = ["delivery.logs.amazonaws.com", "logging.s3.amazonaws.com", "bedrock.amazonaws.com"] }
         Action    = "s3:PutObject"
         Resource  = "${aws_s3_bucket.logs.arn}/*"
         Condition = { StringEquals = { "aws:SourceOrgID" = var.org_id } }

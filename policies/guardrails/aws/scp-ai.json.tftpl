@@ -1,0 +1,31 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "GR13ApprovedModelsOnly",
+      "Effect": "Deny",
+      "Action": [
+        "bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream", "bedrock:Converse", "bedrock:ConverseStream",
+        "bedrock:CreateModelInvocationJob", "bedrock:CreateInferenceProfile", "bedrock:CreateProvisionedModelThroughput"
+      ],
+      "NotResource": ${jsonencode(approved_model_arns)}
+    },
+    {
+      "Sid": "GR13BedrockOnlyThroughEndpoints",
+      "Effect": "Deny",
+      "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream", "bedrock:Converse", "bedrock:ConverseStream"],
+      "Resource": "*",
+      "Condition": {
+        "Null": { "aws:SourceVpce": "true" },
+        "BoolIfExists": { "aws:ViaAWSService": "false" }
+      }
+    },
+    {
+      "Sid": "GR13GuardrailsCantBeRemoved",
+      "Effect": "Deny",
+      "Action": ["bedrock:DeleteGuardrail", "bedrock:DeleteEnforcedGuardrailConfiguration", "bedrock:PutEnforcedGuardrailConfiguration"],
+      "Resource": "*",
+      "Condition": { "ArnNotLike": { "aws:PrincipalARN": ${jsonencode(exempt_roles)} } }
+    }
+  ]
+}

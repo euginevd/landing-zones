@@ -3,6 +3,13 @@ mock_provider "aws" {
 }
 mock_provider "github" {}
 
+override_data {
+  target = data.terraform_remote_state.bootstrap
+  values = {
+    outputs = { core_account_ids = { "sec-log-archive" = "200000000001" } }
+  }
+}
+
 variables {
   account_name  = "fincrime-aml-agents-prod"
   repo          = "fincrime-aml-agents"
@@ -14,6 +21,7 @@ variables {
   owns_repo     = true
   environments  = ["dev", "prod"]
   backup_tier   = "tier-critical"
+  agents        = ["triage", "smr-drafter"]
   team_slug     = "fincrime-aml-agents"
   tags = {
     app        = "aml-agents", owner = "fincrime", cost-centre = "cc-4521", environment = "prod"
@@ -57,5 +65,27 @@ run "secondary_region" {
   assert {
     condition     = length(module.baseline) == 0 && length(module.repo) == 0 && aws_backup_vault.local.region == "ap-southeast-4"
     error_message = "Secondary region folders only add regional pieces."
+  }
+}
+
+# Done when (part): the account calls an approved model privately, through its own profile, with logs in Log Archive.
+run "private_approved_model" {
+  command = apply
+
+  assert {
+    condition     = endswith(aws_bedrock_inference_profile.app.model_source[0].copy_from, "inference-profile/au.anthropic.claude-sonnet-5-5-v1:0")
+    error_message = "The app's profile must copy an approved Australian inference profile."
+  }
+  assert {
+    condition     = length(output.agent_role_arns) == 2
+    error_message = "Each agent gets its own role."
+  }
+  assert {
+    condition     = aws_bedrock_model_invocation_logging_configuration.this.logging_config[0].s3_config[0].bucket_name == "lz-log-archive-syd-200000000001"
+    error_message = "Model invocations must be logged to Log Archive."
+  }
+  assert {
+    condition     = aws_bedrockagentcore_gateway.this.authorizer_type == "AWS_IAM"
+    error_message = "The tool gateway only takes signed calls from the account's own agents."
   }
 }
