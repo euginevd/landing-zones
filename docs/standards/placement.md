@@ -1,8 +1,10 @@
 ---
-policy: Information Security Policy v3.2
+type: standard
 owner: Cloud Centre of Excellence
-reviewed: 2026-12-19
+status: current
+last-reviewed: 2026-12-19
 next-review: 2027-12-19
+policy: Information Security Policy v3.2
 phase: day one
 ---
 
@@ -41,3 +43,12 @@ A pull request comment with the recommended cloud and region, the rules that dec
 ## Ownership
 
 The Cloud Centre of Excellence maintains it; the architecture review board approves changes with risk consulted. Reviewed yearly and whenever a cloud contract or risk limit changes.
+
+## Enforcement
+
+- The rules are code in `requests/placement/` (OPA), with tests.
+- `scripts/vend.py generate` refuses a placement the rules rule out, or an override with no reason.
+
+## Exceptions
+
+Exceptions go in the [exceptions register](../../policies/exceptions/README.md): one control, one scope, an owner, platform and security approval, and an expiry within 12 months.

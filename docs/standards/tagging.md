@@ -1,8 +1,10 @@
 ---
-policy: Information Security Policy v3.2
+type: standard
 owner: Cloud Centre of Excellence
-reviewed: 2026-12-19
+status: current
+last-reviewed: 2026-12-19
 next-review: 2027-12-19
+policy: Information Security Policy v3.2
 phase: day one
 ---
 
@@ -29,9 +31,13 @@ Backup tags are separate and optional: `backup` = `tier-critical`, `tier-importa
 
 VPCs also carry `segment` (`prod` or `nonprod`). It picks their Cloud WAN segment, and the IPAM pools refuse a VPC without it.
 
-Enforced by:
+## Enforcement
 
 - AWS: tag policy (management policy) plus `default_tags` in every provider block.
 - Azure: the require-tags policy assignment at the `bank` management group.
 - GCP: labels checked by the OPA rule in `policies/tagging/` on every plan.
 - Everywhere: `modules/shared/tags` builds the map, and `policies/tagging/` holds the rule as code.
+
+## Exceptions
+
+Exceptions go in the [exceptions register](../../policies/exceptions/README.md): one control, one scope, an owner, platform and security approval, and an expiry within 12 months.

@@ -1,8 +1,10 @@
 ---
-policy: Information Security Policy v3.2
+type: standard
 owner: Security Architecture
-reviewed: 2026-12-19
+status: current
+last-reviewed: 2026-12-19
 next-review: 2027-12-19
+policy: Information Security Policy v3.2
 phase: phase two
 ---
 
@@ -34,3 +36,13 @@ TLS 1.3 everywhere, with hybrid post-quantum key exchange where each cloud suppo
 | Public edge (CloudFront, Front Door, Cloud Load Balancing) | 2027 | 2029 |
 | Internal TLS (Private CA) | 2028 | 2030 |
 | Code and image signing | 2028 | 2030 |
+
+## Enforcement
+
+- GR-04 requires customer-managed keys; the external key stores are built in each cloud's `40-security`.
+- GR-09 refuses stored keys and secrets.
+- Vault runs outside this repo ([decision 0045](../decisions/0045-secrets.md)).
+
+## Exceptions
+
+Exceptions go in the [exceptions register](../../policies/exceptions/README.md): one control, one scope, an owner, platform and security approval, and an expiry within 12 months.

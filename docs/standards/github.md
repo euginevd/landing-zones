@@ -1,8 +1,10 @@
 ---
-policy: Information Security Policy v3.2
+type: standard
 owner: Cloud Platform
-reviewed: 2026-12-19
+status: current
+last-reviewed: 2026-12-19
 next-review: 2027-12-19
+policy: Information Security Policy v3.2
 phase: day one
 ---
 
@@ -24,3 +26,12 @@ Created at vending from `templates/team-repo/`, named after the app, with the te
 ## Agent identities
 
 Each coding agent runs under its own GitHub identity (a GitHub App or machine user), separate from the engineer who started it. Agents open pull requests and never merge. Commits carry no AI attribution trailers; the agent identity on the pull request is the record.
+
+## Enforcement
+
+- `scripts/github/apply-ruleset.sh`, `apply-security-settings.sh` and `apply-environments.sh` apply the settings as code.
+- `scripts/check-trust-boundaries.py` checks the workflows.
+
+## Exceptions
+
+Exceptions go in the [exceptions register](../../policies/exceptions/README.md): one control, one scope, an owner, platform and security approval, and an expiry within 12 months.
