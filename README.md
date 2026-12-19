@@ -179,7 +179,3 @@ The repo's own guardrails are built but switched off, so each can be turned on i
 | [Decision records](docs/decisions/index.md) | Why each choice was made, per cloud |
 | [Trust boundaries](docs/standards/trust-boundaries.md) | Who and what can cross each boundary, and the tests that prove it |
 | [Runbooks](docs/runbooks/README.md) | First deploy, DR tests, incident response, the AI kill switch and more |
-
-## Licence
-
-[MIT](LICENSE)
