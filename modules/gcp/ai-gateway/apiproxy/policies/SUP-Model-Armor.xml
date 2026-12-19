@@ -1,0 +1,5 @@
+<SanitizeUserPrompt name="SUP-Model-Armor">
+  <IgnoreUnresolvedVariables>false</IgnoreUnresolvedVariables>
+  <TemplateName>projects/{organization.name}/locations/{system.region.name}/templates/lz-default</TemplateName>
+  <UserPromptSource>{jsonPath('$.contents[-1].parts[-1].text',request.content,true)}</UserPromptSource>
+</SanitizeUserPrompt>

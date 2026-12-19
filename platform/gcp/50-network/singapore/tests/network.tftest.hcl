@@ -1,6 +1,9 @@
 mock_provider "google" {
   source = "../../../../tests/modules/mocks/google"
 }
+mock_provider "google-beta" {
+  source = "../../../../tests/modules/mocks/google"
+}
 
 override_data {
   target = data.terraform_remote_state.org

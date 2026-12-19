@@ -32,3 +32,24 @@ variable "commit" {
   type        = string
   default     = "local"
 }
+
+variable "ai_teams" {
+  description = "Teams given models through the AI gateway, added by request (Sydney only)."
+  type = map(object({
+    models            = list(string)
+    tokens_per_minute = number
+  }))
+  validation {
+    condition     = alltrue(flatten([for t in values(var.ai_teams) : [for m in t.models : contains(local.approved_models, m)]]))
+    error_message = "Teams can only be given models on the GR-13 approved list."
+  }
+  default = {
+    fincrime-aml-agents = { models = ["publishers/google/models/gemini-2.5-pro", "publishers/google/models/text-embedding-005"], tokens_per_minute = 400000 }
+  }
+}
+
+variable "ai_proxy_bundle" {
+  description = "Zipped modules/gcp/ai-gateway/apiproxy, built by the pipeline."
+  type        = string
+  default     = null
+}

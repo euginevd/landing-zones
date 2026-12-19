@@ -1,0 +1,3 @@
+<VerifyAPIKey name="VA-Team-Product">
+  <APIKey ref="request.header.x-lz-team-key"/>
+</VerifyAPIKey>

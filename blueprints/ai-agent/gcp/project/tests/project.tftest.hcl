@@ -29,6 +29,11 @@ override_data {
   } } }
 }
 
+override_data {
+  target = data.terraform_remote_state.security[0]
+  values = { outputs = { perimeter = { name = "accessPolicies/500000000001/servicePerimeters/lz_customer_data" } } }
+}
+
 variables {
   team           = "fincrime"
   app            = "aml-agents"
@@ -48,6 +53,10 @@ run "vend" {
   assert {
     condition     = output.project_id == "arcv-fincrime-aml-agents-prod" && output.folder == "folders/200000000003" && output.subnet.attached
     error_message = "One request gives a project in Production on the prod Shared VPC."
+  }
+  assert {
+    condition     = output.perimeter == "accessPolicies/500000000001/servicePerimeters/lz_customer_data"
+    error_message = "Restricted data puts the project inside the customer data perimeter."
   }
   assert {
     condition     = one(output.deploy_identity.subjects) == "repo:arcvault/fincrime-aml-agents:environment:prod"

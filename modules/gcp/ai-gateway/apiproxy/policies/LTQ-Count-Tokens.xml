@@ -1,0 +1,14 @@
+<LLMTokenQuota name="LTQ-Count-Tokens" type="rollingwindow">
+  <CountOnly>true</CountOnly>
+  <EnforceOnly>false</EnforceOnly>
+  <UseQuotaConfigInAPIProduct stepName="VA-Team-Product">
+    <DefaultConfig>
+      <Allow>1000</Allow>
+      <Interval>1</Interval>
+      <TimeUnit>minute</TimeUnit>
+    </DefaultConfig>
+  </UseQuotaConfigInAPIProduct>
+  <Identifier ref="client_id"/>
+  <LLMTokenUsageSource>{jsonPath('$.usageMetadata.totalTokenCount',response.content,true)}</LLMTokenUsageSource>
+  <LLMModelSource>{jsonPath('$.modelVersion',response.content,true)}</LLMModelSource>
+</LLMTokenQuota>

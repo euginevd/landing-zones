@@ -25,3 +25,8 @@ output "edge" {
   description = "Central load balancer (Sydney only)."
   value       = local.create_global ? { address = module.edge[0].address, waf = module.edge[0].waf, apps = module.edge[0].apps } : null
 }
+
+output "ai_gateway" {
+  description = "AI gateway URL, Agent Gateways and team products (Sydney only)."
+  value       = local.create_global ? { url = module.ai_gateway[0].url, agent_gateways = module.ai_gateway[0].agent_gateways, teams = module.ai_gateway[0].team_products, model_armor = module.ai_gateway[0].model_armor } : null
+}
