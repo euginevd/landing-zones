@@ -89,3 +89,29 @@ run "private_approved_model" {
     error_message = "The tool gateway only takes signed calls from the account's own agents."
   }
 }
+
+# Step 13 done when (part): a DR test for one critical workload passes.
+run "critical_workload_dr" {
+  command = plan
+
+  assert {
+    condition     = output.dr.pattern == "active-active" && join(",", output.dr.regions) == "sydney,melbourne"
+    error_message = "A critical prod workload runs active-active across Sydney and Melbourne."
+  }
+  assert {
+    condition     = length(output.dr.regions) >= output.dr.min_regions
+    error_message = "It must run in at least the tier's number of regions."
+  }
+  assert {
+    condition     = aws_resiliencehub_resiliency_policy.this[0].policy[0].region[0].rpo == "5m"
+    error_message = "Critical RPO is five minutes."
+  }
+}
+
+run "critical_prod_in_one_region_fails" {
+  command = plan
+  variables {
+    regions = ["sydney"]
+  }
+  expect_failures = [aws_resiliencehub_resiliency_policy.this]
+}

@@ -115,7 +115,6 @@ locals {
       })
       targets = { root = local.root_id }
     }
-    # --- Phase two: Policy Staging first, in audit, then promoted ---
     "lz-scp-approved-services" = {
       type        = "SERVICE_CONTROL_POLICY"
       description = "GR-10 TLS on load balancers, GR-11 approved services only"
@@ -123,8 +122,9 @@ locals {
         approved_services = distinct(var.approved_services)
         exempt_roles      = ["arn:aws:iam::*:role/AWSControlTowerExecution", "arn:aws:iam::*:role/lz-break-glass"]
       })
-      targets = { policy_staging = local.ou_ids["policy_staging"] }
+      targets = { root = local.root_id } # Promoted from Policy Staging at step 13; the root is now at the five-SCP limit.
     }
+    # --- Phase two: Policy Staging first, in audit, then promoted ---
     "lz-rcp-data-perimeter" = {
       type        = "RESOURCE_CONTROL_POLICY"
       description = "GR-10 TLS 1.2+ and GR-12 data perimeter: only our identities reach our resources"

@@ -27,3 +27,15 @@ variable "commit" {
   type        = string
   default     = "local"
 }
+
+variable "finops_email" {
+  description = "FinOps team mailbox for cost anomaly alerts."
+  type        = string
+  default     = "finops@arcvault.com.au"
+}
+
+variable "org_monthly_budget_usd" {
+  description = "Whole-organisation monthly budget."
+  type        = number
+  default     = 250000
+}

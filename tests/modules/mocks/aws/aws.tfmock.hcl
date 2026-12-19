@@ -239,3 +239,15 @@ mock_data "aws_kms_alias" {
     target_key_id  = "mrk-00000000000000000000000000000001"
   }
 }
+
+mock_resource "aws_ce_anomaly_monitor" {
+  defaults = {
+    arn = "arn:aws:ce::111111111111:anomalymonitor/00000000-0000-0000-0000-000000000001"
+  }
+}
+
+mock_resource "aws_ram_resource_share" {
+  defaults = {
+    arn = "arn:aws:ram:ap-southeast-2:200000000011:resource-share/00000000-0000-0000-0000-000000000001"
+  }
+}

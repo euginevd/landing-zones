@@ -17,6 +17,14 @@ mock_provider "aws" {
   alias  = "ai_platform"
   source = "../../../tests/modules/mocks/aws"
 }
+mock_provider "aws" {
+  alias  = "shared_services"
+  source = "../../../tests/modules/mocks/aws"
+}
+mock_provider "aws" {
+  alias  = "forensics"
+  source = "../../../tests/modules/mocks/aws"
+}
 
 override_data {
   target = data.terraform_remote_state.bootstrap
@@ -42,6 +50,7 @@ override_data {
         "infra-network"         = "200000000011"
         "infra-shared-services" = "200000000012"
         "infra-ai-platform"     = "200000000013"
+        "sec-forensics"         = "200000000005"
       }
       ou_ids = {
         security          = "ou-abcd-security"
@@ -94,9 +103,9 @@ run "people_cannot_write_outside_sandbox" {
     error_message = "The root may hold at most five SCPs, including FullAWSAccess."
   }
 
-  # Day-one controls are live; phase-two controls start in Policy Staging only.
+  # Day-one controls are live; phase-two controls start in Policy Staging only (approved services was promoted at step 13).
   assert {
-    condition     = toset([for k, a in aws_organizations_policy_attachment.this : a.target_id if startswith(k, "lz-scp-approved-services|") || startswith(k, "lz-rcp-data-perimeter|")]) == toset(["ou-abcd-staging"])
+    condition     = toset([for k, a in aws_organizations_policy_attachment.this : a.target_id if startswith(k, "lz-rcp-data-perimeter|")]) == toset(["ou-abcd-staging"])
     error_message = "Phase-two controls must start on Policy Staging."
   }
   assert {
@@ -176,5 +185,45 @@ run "approved_models_only" {
   assert {
     condition     = contains([for k, a in local.attachments : a.target if startswith(k, "lz-scp-ai|")], "r-abcd") && contains([for k, a in local.attachments : a.target if startswith(k, "lz-bedrock-policy|")], "r-abcd")
     error_message = "The AI SCP and the org-wide guardrail apply at the root."
+  }
+}
+
+# Step 12 done when: an instance can be reached without SSH, and an audit evidence report runs.
+run "operations" {
+  command = plan
+
+  assert {
+    condition     = contains([for d in aws_ssmquicksetup_configuration_manager.host_management.configuration_definition : d.type], "AWSQuickSetupType-DHMC")
+    error_message = "Default Host Management must give every instance Session Manager access, with no SSH."
+  }
+  assert {
+    condition     = !strcontains([for d in aws_ssmquicksetup_configuration_manager.host_management.configuration_definition : d.parameters.TargetOrganizationalUnits][0], "ou-abcd-suspended")
+    error_message = "Suspended accounts are left out of host management."
+  }
+  assert {
+    condition     = aws_auditmanager_assessment_report.monthly.name == "lz-evidence-report" && length(aws_auditmanager_control.this) == 6
+    error_message = "The evidence report must run against the CPS 234 and Essential Eight controls."
+  }
+  assert {
+    condition     = aws_s3_bucket_object_lock_configuration.forensics.rule[0].default_retention[0].years == 7
+    error_message = "Incident evidence is kept seven years."
+  }
+}
+
+# Step 13 done when (part): an unapproved service is refused.
+run "unapproved_service_refused" {
+  command = plan
+
+  assert {
+    condition     = !contains([for a in jsondecode(aws_organizations_policy.this["lz-scp-approved-services"].content).Statement[0].NotAction : a], "lightsail:*")
+    error_message = "A service that hasn't been risk-assessed must fall inside the deny."
+  }
+  assert {
+    condition     = contains([for a in jsondecode(aws_organizations_policy.this["lz-scp-approved-services"].content).Statement[0].NotAction : a], "bedrock:*")
+    error_message = "Approved services must stay allowed."
+  }
+  assert {
+    condition     = contains([for k, a in local.attachments : a.target if startswith(k, "lz-scp-approved-services|")], "r-abcd")
+    error_message = "The allow-list applies org-wide."
   }
 }

@@ -53,3 +53,27 @@ provider "aws" {
     tags = module.tags.tags
   }
 }
+
+# infra-shared-services: Private CA.
+provider "aws" {
+  alias  = "shared_services"
+  region = var.home_region
+  assume_role {
+    role_arn = "arn:aws:iam::${local.account_ids["infra-shared-services"]}:role/AWSControlTowerExecution"
+  }
+  default_tags {
+    tags = module.tags.tags
+  }
+}
+
+# sec-forensics: incident evidence.
+provider "aws" {
+  alias  = "forensics"
+  region = var.home_region
+  assume_role {
+    role_arn = "arn:aws:iam::${local.account_ids["sec-forensics"]}:role/AWSControlTowerExecution"
+  }
+  default_tags {
+    tags = module.tags.tags
+  }
+}
