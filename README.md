@@ -53,7 +53,7 @@ python3 scripts/vend.py place requests/teams/aml-agents.yaml   # see where a sam
   <img src="docs/images/architecture.svg" alt="End-to-end architecture: a team request and policy check, the control plane with vending, blueprints and the keyless pipeline deploying into each of AWS, Azure and Google Cloud landing zones with their governance, identity, network, security, workload and AI services, and the shared on-premises, identity, security operations and enterprise tools underneath" width="100%">
 </p>
 
-Each cloud gets its own native landing zone, not a lowest-common-denominator abstraction. What stays the same is the intent, the guardrails, the naming and tagging, and the way teams ask for a home. Five more diagrams, from the enterprise view to brownfield migration, are in [docs/architecture.md](docs/architecture.md).
+Each cloud gets its own native landing zone, not a lowest-common-denominator abstraction. What stays the same is the intent, the guardrails, the naming and tagging, and the way teams ask for a home. More diagrams, from the enterprise view to brownfield migration and a network and identity low-level design per cloud, are in [docs/architecture.md](docs/architecture.md).
 
 ### Architecture principles
 

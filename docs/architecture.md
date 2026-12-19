@@ -5,7 +5,7 @@ status: current
 last-reviewed: 2026-12-19
 ---
 
-# Architecture in five diagrams
+# Architecture diagrams
 
 Each diagram is drawn from the specs and code it links to; where they differ, the specs win.
 
@@ -125,3 +125,15 @@ flowchart LR
 ```
 
 Specs: the 60-transitional layer in each cloud and [decision records](decisions/README.md).
+
+## Low-level design, per cloud
+
+For reviewers and SREs: the network (hub and spoke, inspection path, address plan, DNS, private endpoints and hybrid links) and identity and deploy trust (Entra ID to roles, the pipeline's OIDC path, break-glass) for each cloud, drawn from the modules and layers that build them.
+
+| Cloud | Network | Identity and deploy trust |
+| --- | --- | --- |
+| AWS | [aws-network.svg](images/aws-network.svg) | [aws-identity.svg](images/aws-identity.svg) |
+| Azure | [azure-network.svg](images/azure-network.svg) | [azure-identity.svg](images/azure-identity.svg) |
+| Google Cloud | [gcp-network.svg](images/gcp-network.svg) | [gcp-identity.svg](images/gcp-identity.svg) |
+
+Each cloud's [platform README](../platform/) shows its layer diagram and links these two.

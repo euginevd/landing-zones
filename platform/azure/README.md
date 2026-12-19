@@ -22,6 +22,18 @@ Each layer reads the ones below it from remote state and never writes to them ([
 
 [`lib/`](lib/) holds the bank's ALZ library, layered on the Azure Landing Zones Library.
 
+## Low-level design
+
+<p align="center">
+  <img src="../../docs/images/azure-network.svg" alt="Azure network: on-premises, hybrid links, the regional hub with its inspection point, team spokes, the public edge and the address plan" width="100%">
+</p>
+
+<p align="center">
+  <img src="../../docs/images/azure-identity.svg" alt="Azure identity and deploy trust: people through Entra ID and PIM, the pipeline through GitHub OIDC, and break-glass with its alert" width="100%">
+</p>
+
+Sources: [azure-network.drawio](../../docs/images/azure-network.drawio), [azure-identity.drawio](../../docs/images/azure-identity.drawio).
+
 ## Regions
 
 Australia East (Sydney), Australia Southeast (Melbourne) and Southeast Asia (Singapore). Sydney applies first in the per-region layers and creates the global pieces; the other two read them from Sydney's state.
