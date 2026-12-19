@@ -15,6 +15,7 @@ fail=0
 pass() { printf 'ok    %s\n' "$1"; }
 bad() { printf 'FAIL  %s\n' "$1"; fail=1; }
 
+opa version >/dev/null 2>&1 || { bad "opa can't run; every policy result below is meaningless"; echo "Policy tests failed"; exit 1; }
 opa test policies/opa requests/placement -v >/tmp/opa-test.log 2>&1 && pass "opa unit tests ($(grep -c '^data\.' /tmp/opa-test.log || true) tests)" || { bad "opa unit tests"; cat /tmp/opa-test.log; }
 
 for f in tests/policies/insecure/*/GR-*.json; do
@@ -44,7 +45,15 @@ fi
 # The same gate the plan and apply workflows run on a real plan.
 gate_ok=1
 for f in tests/policies/secure/*.json; do scripts/pipeline/plan-policy.sh "$f" >/dev/null 2>&1 || { gate_ok=0; bad "plan gate blocked $f"; }; done
-for c in aws azure gcp; do scripts/pipeline/plan-policy.sh "tests/policies/insecure/$c/GR-01.json" >/dev/null 2>&1 && { gate_ok=0; bad "plan gate let $c GR-01 through"; }; done
+# A denial is exit 1 naming GR-01; anything else (exit 0, or 2 when OPA can't run) fails the test.
+for c in aws azure gcp; do
+  out=$(scripts/pipeline/plan-policy.sh "tests/policies/insecure/$c/GR-01.json" 2>&1); rc=$?
+  [ $rc -eq 1 ] && grep -q '"GR-01 ' <<<"$out" || { gate_ok=0; bad "plan gate did not deny $c GR-01 (exit $rc)"; printf '%s\n' "$out" | tail -5; }
+done
+broken=$(mktemp -d); printf '#!/bin/sh\nexit 1\n' >"$broken/opa"; chmod +x "$broken/opa"
+gate_rc=0; PATH="$broken:$PATH" scripts/pipeline/plan-policy.sh tests/policies/insecure/aws/GR-01.json >/dev/null 2>&1 || gate_rc=$?
+rm -rf "$broken"
+[ $gate_rc -eq 2 ] || { gate_ok=0; bad "plan gate with a broken OPA exited $gate_rc, not 2"; }
 [ $gate_ok -eq 1 ] && pass "plan gate blocks insecure plans and passes secure ones"
 
 python3 scripts/check-exceptions.py >/tmp/exceptions.log 2>&1 && pass "$(cat /tmp/exceptions.log)" || { bad "exceptions register"; cat /tmp/exceptions.log; }
