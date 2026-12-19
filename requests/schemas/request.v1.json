@@ -58,7 +58,6 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "team",
         "app",
         "costCentre",
         "workloadType",
@@ -71,13 +70,10 @@
         "contacts"
       ],
       "properties": {
-        "team": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9]{1,7}$"
-        },
         "app": {
           "type": "string",
-          "pattern": "^[a-z][a-z0-9-]{1,15}$"
+          "pattern": "^[a-z][a-z0-9-]{1,15}$",
+          "description": "App code: names the account, subscription or project (app-env), the team repo and the owner tag"
         },
         "costCentre": {
           "type": "string",
