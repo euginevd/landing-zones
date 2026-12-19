@@ -3,7 +3,7 @@
 
 *Typically a private repo; shown here as public for sharing purposes, with fictional names, policies and data.*
 
-landing-zones is a public Terraform repo for a fictional Australian bank’s landing zones across AWS, Azure and GCP, in Sydney, Melbourne and Singapore. Teams ask for what they need through ServiceNow, and vending gives them an account, their own repo, a deploy role and read-only console access, so nothing gets built by hand. Workloads are built to move: an app on AWS today can move to Azure or GCP later without a rebuild (see 1.15). Engineers and their AI agents work from the same repo, where standards and code sit side by side.
+landing-zones is a public Terraform repo for a fictional Australian bank’s landing zones across AWS, Azure and GCP, in Sydney, Melbourne and Singapore. Teams ask for what they need through ServiceNow, and vending gives them an account, their own repo, a deploy role and read-only console access, so nothing gets built by hand. Workloads are built to move: an app on AWS today can move to Azure or GCP later with planned rework rather than a rewrite (see 1.15). Engineers and their AI agents work from the same repo, where standards and code sit side by side.
 
 *A landing zone is the pre-built, secured cloud foundation (accounts, identity, network, logging and guardrails) that every workload lands on.*
 
@@ -269,7 +269,13 @@ Tag keys are lowercase with dashes in every cloud, so the same keys work as AWS 
 
 ### 1.15 Portability
 
-An app deployed on one cloud today should be able to move to another later, with weeks of rework rather than a rebuild. The landing zone makes that possible; each team keeps its own app portable.
+An app deployed on one cloud today should be able to move to another later with planned rework rather than a rewrite. Three things move differently:
+
+- The app: containers, open standards and the AI gateway keep the code itself largely unchanged.
+- The infrastructure: the landing zone, its guardrails and the team's account, subscription or project are rebuilt in the new cloud by vending, from the same request. Nothing about the old cloud's infrastructure carries over.
+- Managed services and data: anything cloud-specific (queues, managed databases, identity integrations, AI services) is replaced and its data migrated. This is usually most of the effort, and the exit plan says how.
+
+The landing zone makes the first two cheap; each team keeps its own app portable and owns the third.
 
 - Same everywhere: request format, blueprint names, naming, tags, guardrail IDs, trust zones and the IP plan. Cloud is just a field on the request.
 - Containers first: managed Kubernetes or serverless containers are the default runtime, with images in Artifactory rather than one cloud’s registry.
