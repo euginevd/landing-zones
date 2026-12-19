@@ -25,4 +25,8 @@ variable "service_accounts" {
     condition     = alltrue([for v in values(var.service_accounts) : alltrue([for s in v.subjects : !strcontains(s, "*")])])
     error_message = "Subjects must be exact; no wildcards."
   }
+  validation {
+    condition     = alltrue([for k, v in var.service_accounts : alltrue([for s in v.subjects : s != "pull_request"]) if !endswith(k, "-plan")])
+    error_message = "Only a plan service account may trust pull requests."
+  }
 }

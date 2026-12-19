@@ -29,3 +29,11 @@ run "no_wildcards" {
   }
   expect_failures = [var.service_accounts]
 }
+
+run "pull_requests_only_plan" {
+  command = plan
+  variables {
+    service_accounts = { "sa-lz-deploy" = { description = "deploy", repository = "euginevd/landing-zones", subjects = ["pull_request"] } }
+  }
+  expect_failures = [var.service_accounts]
+}

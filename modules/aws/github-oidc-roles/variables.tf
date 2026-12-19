@@ -28,6 +28,10 @@ variable "deploy_subjects" {
   description = "OIDC subjects allowed to assume the deploy role. Defaults to the main branch and the prod and dev environments."
   type        = list(string)
   default     = null
+  validation {
+    condition     = var.deploy_subjects == null || alltrue([for s in coalesce(var.deploy_subjects, []) : !strcontains(s, "*") && !strcontains(s, ":pull_request")])
+    error_message = "Deploy subjects must be exact, with no wildcards and no pull_request subject: pull requests never deploy."
+  }
 }
 
 variable "deploy_policy_arns" {

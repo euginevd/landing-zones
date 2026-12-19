@@ -46,3 +46,27 @@ run "reuses_existing_provider" {
     error_message = "Should not create a second OIDC provider."
   }
 }
+
+run "plan_role_writes_only_the_lock" {
+  command = apply
+  assert {
+    condition     = jsondecode(aws_iam_role_policy.plan_state[0].policy).Statement[1].Resource == ["arn:aws:s3:::bank-tfstate-syd/*.tflock"] && !contains(jsondecode(aws_iam_role_policy.plan_state[0].policy).Statement[0].Action, "s3:PutObject")
+    error_message = "The plan role may read state and take the lock, never write state."
+  }
+}
+
+run "deploy_subjects_with_wildcards_refused" {
+  command = plan
+  variables {
+    deploy_subjects = ["repo:euginevd/landing-zones:*"]
+  }
+  expect_failures = [var.deploy_subjects]
+}
+
+run "pull_requests_never_deploy" {
+  command = plan
+  variables {
+    deploy_subjects = ["repo:euginevd/landing-zones:pull_request"]
+  }
+  expect_failures = [var.deploy_subjects]
+}
