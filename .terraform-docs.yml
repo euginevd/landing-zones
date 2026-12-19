@@ -1,0 +1,13 @@
+# Regenerates the Inputs and Outputs tables in module and blueprint READMEs:
+#   terraform-docs -c .terraform-docs.yml <folder>
+formatter: markdown table
+sections:
+  show: [inputs, outputs]
+sort:
+  by: required
+output:
+  file: README.md
+  mode: inject
+settings:
+  anchor: false
+  escape: false

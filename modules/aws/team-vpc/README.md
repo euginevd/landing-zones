@@ -1,4 +1,4 @@
-# team-vpc
+# aws/team-vpc
 
 A team's private VPC, built in the team's own account when its request asks for one (`network.vpc: true`).
 
@@ -15,3 +15,31 @@ A team's private VPC, built in the team's own account when its request asks for 
 The prod segment needs the network team to accept each new attachment. On a first prod apply, accept it in Network Manager and run the apply again if the routes fail.
 
 The module adds no security groups beyond locking the default one. Those belong to the app.
+
+<!-- BEGIN_TF_DOCS -->
+## Inputs
+
+| Name | Description | Type | Default | Required |
+| --- | --- | --- | --- | --- |
+| `core_network_arn` | Cloud WAN core network ARN, for routes. | `string` | n/a | yes |
+| `core_network_id` | Cloud WAN core network ID. | `string` | n/a | yes |
+| `dns_profile_id` | The region's shared Route 53 Profile. | `string` | n/a | yes |
+| `flow_log_bucket_arn` | Log Archive bucket for VPC flow logs in this region. | `string` | n/a | yes |
+| `ipam_pool_id` | IPAM pool for the region and segment. | `string` | n/a | yes |
+| `name` | VPC name, app-env-region-vpc. | `string` | n/a | yes |
+| `region` | AWS region. | `string` | n/a | yes |
+| `route_cidrs` | Private ranges to route to the core network. | `list(string)` | n/a | yes |
+| `segment` | Cloud WAN segment the VPC joins, and the IPAM pool's required tag value: prod or nonprod. | `string` | n/a | yes |
+| `tags` | Mandatory tags. | `map(string)` | n/a | yes |
+| `az_count` | Availability zones: three for critical workloads, two for the rest. | `number` | `2` | no |
+| `netmask_length` | VPC size. The pools allow /18 to /26. | `number` | `22` | no |
+
+## Outputs
+
+| Name | Description |
+| --- | --- |
+| `attachment_state` | Cloud WAN attachment state. Prod waits on the network team's acceptance. |
+| `cidr` | Range IPAM gave the VPC. |
+| `subnet_ids` | Private subnet IDs, one per availability zone. |
+| `vpc_id` | VPC ID. |
+<!-- END_TF_DOCS -->

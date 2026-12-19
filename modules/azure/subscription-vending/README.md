@@ -8,3 +8,35 @@ One team subscription from a request file (docs/spec/azure.md section 9), built 
 - Reader for the team's Entra group, and a monthly budget with alerts at 80% and 100% actual and 100% forecast.
 
 Decommissioning runs in steps from one field, `decommission = "YYYY-MM-DD"`: the subscription moves to Decommissioned, its VNet leaves the hub, and every role assignment but the platform's goes (steps 1 and 2). Logs stay where they are (step 3). After `hold_days` (30) the next pipeline run cancels it (step 4); Azure deletes it about 90 days later. ServiceNow and the request archive are step 5, in the pipeline.
+
+<!-- BEGIN_TF_DOCS -->
+## Inputs
+
+| Name | Description | Type | Default | Required |
+| --- | --- | --- | --- | --- |
+| `billing_scope` | Billing scope (enrollment or MCA invoice section) for new subscriptions. | `string` | n/a | yes |
+| `budget` | Monthly budget in the billing currency, with alert contacts. | `object(…)` | n/a | yes |
+| `github` | Team repo (owner/name) and the GitHub environments its deploy identity trusts. | `object(…)` | n/a | yes |
+| `location` | Primary region. | `string` | n/a | yes |
+| `management_groups` | Management group IDs (names): corp, online and decommissioned. | `object(…)` | n/a | yes |
+| `name` | Subscription name from modules/shared/naming: app-env. | `string` | n/a | yes |
+| `network` | Team VNet: IPAM pool for the environment, prefix length, the regional hub, and DNS servers. | `object(…)` | n/a | yes |
+| `tags` | Tags from modules/shared/tags, plus backup-tier. | `map(string)` | n/a | yes |
+| `team_group_object_id` | Entra group of the team's people, given Reader only. | `string` | n/a | yes |
+| `workload` | Production or DevTest offer. | `string` | n/a | yes |
+| `assignable_roles` | Role definition GUIDs the team's deploy identity may grant to its own workload identities. | `list(string)` | see `variables.tf` | no |
+| `decommission` | Decommission request date (YYYY-MM-DD), or null while the subscription is active. | `string` | `null` | no |
+| `hold_days` | Days in Decommissioned before the subscription is cancelled. | `number` | `30` | no |
+| `internet_facing` | Approved internet-facing app: Online instead of Corp. | `bool` | `false` | no |
+
+## Outputs
+
+| Name | Description |
+| --- | --- |
+| `deploy_identity` | Team deploy identity: client ID for AZURE_CLIENT_ID, and its trusted subjects. |
+| `lifecycle` | Decommission state: hub connection, people's access, cancel date and whether cancel runs now. |
+| `management_group` | Where the subscription sits: Corp, Online or Decommissioned. |
+| `rbac_condition` | Condition on the deploy identity's RBAC admin role. |
+| `subscription_id` | Subscription ID. |
+| `vnet_id` | Team VNet ID. |
+<!-- END_TF_DOCS -->
