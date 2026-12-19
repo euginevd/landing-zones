@@ -20,7 +20,7 @@ data "terraform_remote_state" "primary" {
 }
 
 module "workload" {
-  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/workload?ref=bcf1a63168b1c73b9f529fa811cc66bf358b9571"
+  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/workload?ref=a5b0ea1c0fb3b41484d7d01d37428369c1827176"
   providers = {
     aws = aws.account
   }
