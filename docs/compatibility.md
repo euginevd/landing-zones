@@ -1,3 +1,10 @@
+---
+type: reference
+owner: platform team
+status: current
+last-reviewed: 2026-12-19
+---
+
 # Compatibility matrix
 
 What release 1.3.0 was built and tested with. Everything is pinned to an exact version; nothing floats. Tests run with mocked providers only (see the README), so this records what the code was validated against, not what has been deployed. Baseline dated 19 December 2026.

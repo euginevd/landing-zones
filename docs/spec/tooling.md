@@ -1,4 +1,11 @@
-# Tooling
+---
+type: reference
+owner: security engineering
+status: current
+last-reviewed: 2026-12-19
+---
+
+# Tooling spec
 
 
 ## 1. Overview
@@ -81,7 +88,7 @@ Security works in three layers. The native services in each cloud are the sensor
 | Logs out to the SIEM | Security Lake | Log Analytics | Log sinks | Sentinel |
 | Compliance evidence | AWS Assurance, Audit Manager | Defender for Cloud regulatory compliance | Security Command Center compliance | Wiz frameworks |
 
-Each cloud tab says how its native services are set up; the sections below cover the tools on top.
+Each cloud's spec (aws.md, azure.md, gcp.md) says how its native services are set up; the sections below cover the tools on top.
 
 ### 3.1 CNAPP
 

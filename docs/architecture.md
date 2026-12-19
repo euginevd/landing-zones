@@ -1,3 +1,10 @@
+---
+type: explanation
+owner: platform team
+status: current
+last-reviewed: 2026-12-19
+---
+
 # Architecture in five diagrams
 
 Each diagram is drawn from the specs and code it links to; where they differ, the specs win.

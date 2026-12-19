@@ -1,4 +1,11 @@
-# AWS
+---
+type: reference
+owner: platform team
+status: current
+last-reviewed: 2026-12-19
+---
+
+# AWS spec
 
 
 Follows AWS’s multi-account guidance and the AWS Security Reference Architecture (SRA), as current in December 2026. Base: AWS Control Tower landing zone 4.0. Regions: ap-southeast-2 (Sydney, home region), ap-southeast-4 (Melbourne) and ap-southeast-1 (Singapore), all governed by Control Tower.

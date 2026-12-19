@@ -1,4 +1,11 @@
-# GCP
+---
+type: reference
+owner: platform team
+status: current
+last-reviewed: 2026-12-19
+---
+
+# GCP spec
 
 
 Follows Google’s enterprise foundations blueprint and its landing zone design guides, as current in December 2026. The blueprint’s terraform-example-foundation is the reference; the repo builds its own numbered layers from Google’s Cloud Foundation Toolkit and Fabric modules, run by GitHub Actions instead of Cloud Build. Regions: australia-southeast1 (Sydney, home region), australia-southeast2 (Melbourne) and asia-southeast1 (Singapore). The cross-cloud specs apply here unchanged: [identity](identity.md), [network](network.md), [guardrails](../standards/guardrails.md) and [tooling](tooling.md).
