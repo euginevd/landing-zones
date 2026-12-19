@@ -1,19 +1,16 @@
-> [!IMPORTANT]
-> **Disclaimer:** a repo like this is typically private; it's shown here as public for sharing purposes, with fictional names, policies and data for a fictional Australian bank. Every ID and address is a placeholder, and nothing here has been applied to a real cloud.
-
 <div align="center">
 
 # landing-zones
 
 **Secure-by-default landing zones for AWS, Azure and GCP, in one Terraform monorepo.**<br>
-Built for a fictional Australian bank in Sydney, Melbourne and Singapore. Teams ask with one request file; vending does the rest.
+How I'd build them for a bank going into 2027. Teams ask with one request file, and vending does the rest.
 
 [![Terraform](https://img.shields.io/badge/Terraform-1.17.3-844FBA?logo=terraform&logoColor=white)](.terraform-version)
 [![AWS provider](https://img.shields.io/badge/aws-6.75.0-232F3E?logo=amazonwebservices&logoColor=white)](platform/aws)
 [![azurerm](https://img.shields.io/badge/azurerm-5.16.0-0078D4?logo=microsoftazure&logoColor=white)](platform/azure)
 [![google](https://img.shields.io/badge/google-8.12.0-4285F4?logo=googlecloud&logoColor=white)](platform/gcp)
 [![Tests](https://img.shields.io/badge/terraform%20test-85%20folders%2C%20188%20runs-2EA44F)](#test-it-without-a-cloud)
-[![Guardrails](https://img.shields.io/badge/guardrails-built%2C%20switched%20off-E3B341)](docs/runbooks/switch-on-guardrails.md)
+[![Guardrails](https://img.shields.io/badge/guardrails-14%20across%203%20clouds-2EA44F)](#guardrails)
 [![Licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 [How it works](#how-it-works) · [What a team gets](#what-a-team-gets) · [Guardrails](#guardrails) · [Layout](#layout) · [Test it](#test-it-without-a-cloud) · [Take it to production](docs/guides/production.md)
@@ -22,9 +19,13 @@ Built for a fictional Australian bank in Sydney, Melbourne and Singapore. Teams 
 
 ## Why
 
-A bank running in three clouds needs the same answers in each: where data may live, who can change what, how logs are kept, how traffic is inspected, how keys are held, and how a new team gets started without a ticket queue. This repo is those answers as code. One intent ([docs/intent.md](docs/intent.md)), one spec per cloud, about a hundred decision records, and Terraform that follows them, tested end to end with mocked providers.
+I design cloud security and landing zones for a living. This is how I'd build them going into 2027, starting fresh, with what I've learned from that work and the services each cloud offers now.
 
-It's a reference you can read, run the tests on, and fork. It's kept current: providers, modules and actions are pinned to their latest releases going into 2027.
+The bank is fictional, and so are its names, IDs, policies and data. A repo like this would normally be private. I've made it public so you can read it, run the tests and take what's useful.
+
+A bank running in three clouds needs the same answers in each: where data may live, who can change what, how logs are kept, how traffic is inspected, how keys are held, and how a new team gets started without a ticket queue. This repo is those answers as code. One intent ([docs/intent.md](docs/intent.md)), one spec per cloud, about a hundred decision records, and Terraform that follows them, tested with mocked providers.
+
+I keep it current: providers, modules and actions are pinned to their latest releases going into 2027.
 
 ## How it works
 
@@ -75,7 +76,7 @@ Fourteen guardrails, `GR-01` to `GR-14`, each written once in [docs/standards/gu
 | Visibility | GR-06 logs can't be turned off, GR-07 required tags | GR-13 approved AI models only |
 | Network | GR-02 no direct internet | |
 
-The repo's own guardrails are built, and most are switched off on purpose, so the first build wasn't slowed down: Git and agent hooks, and eleven workflows (checks, OPA and Checkov, Trivy, Gitleaks, Semgrep, CodeQL, actionlint and zizmor, Infracost, SBOM, plan and apply). Secret scanning, push protection and a main ruleset for a single maintainer are on. [docs/runbooks/switch-on-guardrails.md](docs/runbooks/switch-on-guardrails.md) switches them on, one at a time.
+The repo has guardrails of its own, which you switch on in the order that suits your team: Git and agent hooks, and eleven workflows (checks, OPA and Checkov, Trivy, Gitleaks, Semgrep, CodeQL, actionlint and zizmor, Infracost, SBOM, plan and apply). Secret scanning, push protection and a main ruleset for a single maintainer are already on. [The switch-on guide](docs/runbooks/switch-on-guardrails.md) covers the rest, one at a time.
 
 ## Layout
 
