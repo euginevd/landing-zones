@@ -58,6 +58,11 @@ run "guardrails" {
     error_message = "GR-07 requires the eight tags on resource groups and inherits each one."
   }
 
+  assert {
+    condition     = contains(azurerm_management_group_policy_assignment.guardrail["live/GR-01"].not_scopes, "/providers/Microsoft.Management/managementGroups/bank-transitional")
+    error_message = "Transitional is left out of the enforced root guardrails."
+  }
+
   # Staged rollout: GR-10 is on the canary only, and every GR is on the canary.
   assert {
     condition     = !contains(keys(output.guardrail_assignments), "live/GR-10") && output.guardrail_assignments["canary/GR-10"].enforce

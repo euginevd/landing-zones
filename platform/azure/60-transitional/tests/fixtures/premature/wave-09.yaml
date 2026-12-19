@@ -1,0 +1,16 @@
+apiVersion: v1
+wave: wave-09
+cloud: azure
+accounts:
+  - id: "00000000-0000-0000-0000-000000000499"
+    name: legacy-rushed-prod
+    owner: markets
+    status: moved
+    target: corp
+    exceptions: [EXC-9999]
+    readiness:
+      iacAdoptionPct: 60
+      longLivedKeys: 1
+      localUsers: 0
+      criticalFindings: 2
+      logsCentral: false

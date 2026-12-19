@@ -73,11 +73,12 @@ locals {
     }
   }
 
+  # Transitional is left out of root assignments; 60-transitional assigns the same sets there in DoNotEnforce.
   # Canary always gets every GR; live only once a GR reaches the live stage.
   all_guardrails = merge(local.guardrails, local.guardrails_phase_two)
   assignments = merge(
-    { for gr, g in local.all_guardrails : "canary/${gr}" => merge(g, { gr = gr, mg = local.cmg_id[g.scope], enforce = var.guardrail_stages[gr] != "canary-audit" }) },
-    { for gr, g in local.all_guardrails : "live/${gr}" => merge(g, { gr = gr, mg = local.mg_id[g.scope], enforce = true }) if var.guardrail_stages[gr] == "live" }
+    { for gr, g in local.all_guardrails : "canary/${gr}" => merge(g, { gr = gr, mg = local.cmg_id[g.scope], enforce = var.guardrail_stages[gr] != "canary-audit", not_scopes = g.scope == "root" ? [local.cmg_id.transitional] : [] }) },
+    { for gr, g in local.all_guardrails : "live/${gr}" => merge(g, { gr = gr, mg = local.mg_id[g.scope], enforce = true, not_scopes = g.scope == "root" ? [local.mg_id.transitional] : [] }) if var.guardrail_stages[gr] == "live" }
   )
 }
 
@@ -119,6 +120,7 @@ resource "azurerm_management_group_policy_assignment" "guardrail" {
   management_group_id  = each.value.mg
   policy_definition_id = azurerm_management_group_policy_set_definition.guardrail[each.value.gr].id
   enforce              = each.value.enforce
+  not_scopes           = each.value.not_scopes
   location             = each.value.modify ? var.location : null
   metadata             = jsonencode({ grId = each.value.gr, stage = var.guardrail_stages[each.value.gr] })
 

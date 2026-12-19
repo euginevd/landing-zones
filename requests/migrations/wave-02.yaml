@@ -1,0 +1,31 @@
+# Second brownfield wave: two fictional legacy Azure subscriptions. Readiness is refreshed by the adoption report.
+apiVersion: v1
+wave: wave-02
+cloud: azure
+accounts:
+  - id: "00000000-0000-0000-0000-000000000401"
+    name: legacy-trading-prod
+    owner: markets
+    status: moved
+    target: corp
+    exceptions: []
+    readiness:
+      iacAdoptionPct: 96
+      longLivedKeys: 0
+      localUsers: 0
+      criticalFindings: 0
+      logsCentral: true
+      checkedAt: "2026-12-18"
+  - id: "00000000-0000-0000-0000-000000000402"
+    name: legacy-loans-dev
+    owner: lending
+    status: remediating
+    target: corp
+    exceptions: []
+    readiness:
+      iacAdoptionPct: 71
+      longLivedKeys: 2
+      localUsers: 0
+      criticalFindings: 1
+      logsCentral: false
+      checkedAt: "2026-12-18"
