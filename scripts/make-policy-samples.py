@@ -61,7 +61,7 @@ insecure = {
     "GR-02": plan(rc("google_compute_instance", "vm", {"zone": "australia-southeast1-a", "network_interface": [{"access_config": [{"nat_ip": ""}]}], "labels": TAGS})),
     "GR-03": plan(rc("google_storage_bucket", "public", {"location": "australia-southeast1", "public_access_prevention": "inherited", "encryption": [{}], "labels": TAGS})),
     "GR-04": plan(rc("google_storage_bucket", "gmek", {"location": "australia-southeast1", "public_access_prevention": "enforced", "encryption": [], "labels": TAGS})),
-    "GR-05": plan(rc("google_project_iam_member", "editor", {"project": "x", "role": "roles/editor", "member": "user:alice@arcvault.com.au"})),
+    "GR-05": plan(rc("google_project_iam_member", "editor", {"project": "x", "role": "roles/editor", "member": "user:alice@bank.example.com"})),
     "GR-06": plan(rc("google_logging_project_exclusion", "drop", {"project": "x", "filter": "severity<ERROR"})),
     "GR-07": plan(rc("google_storage_bucket", "unlabelled", {"location": "australia-southeast1", "public_access_prevention": "enforced", "encryption": [{}], "labels": untagged})),
     "GR-08": plan(rc("google_storage_bucket", "sgp", {"location": "asia-southeast1", "public_access_prevention": "enforced", "encryption": [{}], "labels": TAGS})),

@@ -22,19 +22,19 @@ variable "guardrail_stages" {
 variable "pipeline_group" {
   description = "Group holding every team deploy service account (added at vending), exempt from GR-05."
   type        = string
-  default     = "cld-pipelines@arcvault.com.au"
+  default     = "cld-pipelines@bank.example.com"
 }
 
 variable "secops_email" {
   description = "SecOps mailbox. Fictional."
   type        = string
-  default     = "secops@arcvault.com.au"
+  default     = "secops@bank.example.com"
 }
 
 variable "platform_email" {
   description = "Platform team mailbox for alerts and budgets. Fictional."
   type        = string
-  default     = "cloud-platform@arcvault.com.au"
+  default     = "cloud-platform@bank.example.com"
 }
 
 variable "datadog_principal" {
@@ -70,5 +70,5 @@ variable "thales_server_certificate" {
 variable "secops_group" {
   description = "SecOps group that copies evidence to sec-forensics. Fictional."
   type        = string
-  default     = "cld-secops@arcvault.com.au"
+  default     = "cld-secops@bank.example.com"
 }

@@ -51,7 +51,7 @@ variable "budget_emails" {
 variable "github_owner" {
   description = "GitHub organisation for team repos."
   type        = string
-  default     = "arcvault"
+  default     = "bank"
 }
 
 variable "subnet_prefix_length" {

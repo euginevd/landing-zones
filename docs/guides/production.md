@@ -10,7 +10,7 @@ This repo is a reference for a fictional bank. Nothing in it has been applied to
 
 ## 2. Replace the placeholders
 
-Search for `arcvault`, `arcv`, `ArcVault` and the fictional IDs, and replace each with yours. The main places:
+Search for the `bank` name prefix, `bank.example.com`, `bank.internal` and the fictional IDs, and replace each with yours. The main places:
 
 | What | Where |
 | --- | --- |

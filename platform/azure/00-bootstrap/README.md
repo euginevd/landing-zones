@@ -4,7 +4,7 @@ Run once by hand from a Global Administrator's workstation, then never again out
 
 Creates, in infra-management:
 
-- Terraform state: storage account `arcvaultlztfstatesyd` with versioning, 90-day soft delete, an HSM-backed customer-managed key, Entra-only access and a delete lock. The azurerm backend locks state with blob leases.
+- Terraform state: storage account `banklztfstatesyd` with versioning, 90-day soft delete, an HSM-backed customer-managed key, Entra-only access and a delete lock. The azurerm backend locks state with blob leases.
 - `id-lz-plan`: Reader on the tenant root group, trusted for pull requests and the `azure-plan` environment.
 - `id-lz-deploy`: Owner on the tenant root group, trusted only for the `azure-prod` environment.
 

@@ -30,7 +30,7 @@ override_data {
   target = data.terraform_remote_state.bootstrap
   values = {
     outputs = {
-      organization_id  = "o-arcvault01"
+      organization_id  = "o-bank000001"
       root_id          = "r-abcd"
       landing_zone_arn = "arn:aws:controltower:ap-southeast-2:111111111111:landingzone/MOCK"
       core_account_ids = { "sec-log-archive" = "200000000001" }
@@ -64,7 +64,7 @@ override_data {
         transitional      = "ou-abcd-transitional"
         suspended         = "ou-abcd-suspended"
       }
-      ou_arns = { workloads = "arn:aws:organizations::111111111111:ou/o-arcvault01/ou-abcd-workloads" }
+      ou_arns = { workloads = "arn:aws:organizations::111111111111:ou/o-bank000001/ou-abcd-workloads" }
     }
   }
 }

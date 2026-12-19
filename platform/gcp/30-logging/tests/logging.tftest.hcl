@@ -4,12 +4,12 @@ mock_provider "google" {
 
 override_data {
   target = data.terraform_remote_state.bootstrap
-  values = { outputs = { service_accounts = { deploy = { member = "serviceAccount:sa-lz-deploy@arcv-sec-tf-seed.iam.gserviceaccount.com" } } } }
+  values = { outputs = { service_accounts = { deploy = { member = "serviceAccount:sa-lz-deploy@bank-sec-tf-seed.iam.gserviceaccount.com" } } } }
 }
 
 override_data {
   target = data.terraform_remote_state.identity
-  values = { outputs = { break_glass_accounts = ["bg-01@arcvault.com.au", "bg-02@arcvault.com.au"] } }
+  values = { outputs = { break_glass_accounts = ["bg-01@bank.example.com", "bg-02@bank.example.com"] } }
 }
 
 # Step 4 done when: an action in any project reaches sec-log-archive and Sentinel, and log sinks can't be removed.

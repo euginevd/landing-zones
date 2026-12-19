@@ -49,7 +49,7 @@ variables {
   criticality    = "critical"
   ticket         = "RITM0012345"
   monthly_budget = 8000
-  budget_emails  = ["payments-fraud@arcvault.com.au"]
+  budget_emails  = ["payments-fraud@bank.example.com"]
 }
 
 run "vend" {
@@ -59,7 +59,7 @@ run "vend" {
     error_message = "One request gives a Corp subscription connected to the hub."
   }
   assert {
-    condition     = one(output.deploy_identity.subjects) == "repo:arcvault/payments-fraud-agents:environment:prod"
+    condition     = one(output.deploy_identity.subjects) == "repo:bank/payments-fraud-agents:environment:prod"
     error_message = "The deploy identity trusts only the team's repo."
   }
   assert {

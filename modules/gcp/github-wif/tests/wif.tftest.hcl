@@ -3,7 +3,7 @@ mock_provider "google" {
 }
 
 variables {
-  project_id    = "arcv-sec-tf-seed"
+  project_id    = "bank-sec-tf-seed"
   github_owners = ["euginevd"]
   service_accounts = {
     "sa-lz-deploy" = { description = "deploy", repository = "euginevd/landing-zones", subjects = ["environment:gcp-prod"] }

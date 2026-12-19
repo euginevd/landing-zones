@@ -70,7 +70,7 @@ locals {
 
   state = {
     resource_group_name  = "rg-lz-tfstate-syd"
-    storage_account_name = "arcvaultlztfstatesyd"
+    storage_account_name = "banklztfstatesyd"
     container_name       = "tfstate"
     subscription_id      = local.subscriptions.management
     tenant_id            = local.tenant_id

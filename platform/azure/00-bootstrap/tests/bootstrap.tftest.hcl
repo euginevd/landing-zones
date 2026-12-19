@@ -6,7 +6,7 @@ run "bootstrap" {
   command = apply
 
   assert {
-    condition     = output.state_backend.storage_account_name == "arcvaultlztfstatesyd" && output.state_backend.use_oidc
+    condition     = output.state_backend.storage_account_name == "banklztfstatesyd" && output.state_backend.use_oidc
     error_message = "State backend must be the shared account, signed in with OIDC."
   }
   assert {

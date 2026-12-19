@@ -5,35 +5,35 @@ mock_provider "google-beta" {}
 
 override_module {
   target  = module.project
-  outputs = { project_id = "arcv-fincrime-aml-agents-prod", project_number = "300000000001" }
+  outputs = { project_id = "bank-fincrime-aml-agents-prod", project_number = "300000000001" }
 }
 
 variables {
   name            = "fincrime-aml-agents-prod"
-  prefix          = "arcv"
+  prefix          = "bank"
   org_id          = "100000000001"
   billing_account = "0A0A0A-0B0B0B-0C0C0C"
   folders         = { environment = "folders/200000000003", decommissioned = "folders/200000000009" }
   network = {
-    host_project = "arcv-infra-vpc-prod"
-    vpc          = "projects/arcv-infra-vpc-prod/global/networks/vpc-prod"
+    host_project = "bank-infra-vpc-prod"
+    vpc          = "projects/bank-infra-vpc-prod/global/networks/vpc-prod"
     region       = "australia-southeast1"
-    parent_range = "projects/arcv-infra-vpc-prod/locations/global/internalRanges/ir-prod-sydney"
+    parent_range = "projects/bank-infra-vpc-prod/locations/global/internalRanges/ir-prod-sydney"
   }
-  github     = { owner = "arcvault", repository = "fincrime-aml-agents", environment = "prod", pool = "projects/100000000101/locations/global/workloadIdentityPools/github" }
-  team_group = "cld-fincrime-aml-agents-prod-readonly@arcvault.com.au"
-  budget     = { amount = 10000, contacts = ["fincrime-aml-agents@arcvault.com.au"] }
+  github     = { owner = "bank", repository = "fincrime-aml-agents", environment = "prod", pool = "projects/100000000101/locations/global/workloadIdentityPools/github" }
+  team_group = "cld-fincrime-aml-agents-prod-readonly@bank.example.com"
+  budget     = { amount = 10000, contacts = ["fincrime-aml-agents@bank.example.com"] }
   labels     = { app = "aml-agents", "backup-tier" = "tier-critical" }
 }
 
 run "vend" {
   command = apply
   assert {
-    condition     = output.project_id == "arcv-fincrime-aml-agents-prod" && output.folder == "folders/200000000003" && output.subnet.attached
+    condition     = output.project_id == "bank-fincrime-aml-agents-prod" && output.folder == "folders/200000000003" && output.subnet.attached
     error_message = "One request gives a project in Production on the prod Shared VPC."
   }
   assert {
-    condition     = one(output.deploy_identity.subjects) == "repo:arcvault/fincrime-aml-agents:environment:prod"
+    condition     = one(output.deploy_identity.subjects) == "repo:bank/fincrime-aml-agents:environment:prod"
     error_message = "The deploy SA trusts only the team repo's environment."
   }
   assert {

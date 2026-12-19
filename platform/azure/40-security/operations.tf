@@ -212,7 +212,7 @@ resource "azurerm_role_assignment" "arc_onboarding" {
 
 # Cost: daily FOCUS-style exports for the whole enrolment, and a budget per cost centre on the cost-centre tag.
 resource "azurerm_storage_account" "cost" {
-  name                            = "arcvaultlzcostsyd"
+  name                            = "banklzcostsyd"
   resource_group_name             = azurerm_resource_group.operations.name
   location                        = var.location
   account_tier                    = "Standard"

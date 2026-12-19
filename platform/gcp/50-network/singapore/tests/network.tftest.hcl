@@ -13,8 +13,8 @@ override_data {
 override_data {
   target = data.terraform_remote_state.sydney[0]
   values = { outputs = { core = {
-    hub_id = "projects/arcv-infra-network/locations/global/hubs/ncc-lz"
-    networks = { for k, p in { hub = "arcv-infra-network", prod = "arcv-infra-vpc-prod", nonprod = "arcv-infra-vpc-nonprod", dev = "arcv-infra-vpc-dev" } : k => {
+    hub_id = "projects/bank-infra-network/locations/global/hubs/ncc-lz"
+    networks = { for k, p in { hub = "bank-infra-network", prod = "bank-infra-vpc-prod", nonprod = "bank-infra-vpc-nonprod", dev = "bank-infra-vpc-dev" } : k => {
       id = "projects/${p}/global/networks/vpc-${k}", self_link = "https://www.googleapis.com/compute/v1/projects/${p}/global/networks/vpc-${k}", project = p
     } }
   } } }

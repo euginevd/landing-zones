@@ -86,4 +86,4 @@ guardrails:
       - constraint: compute.setNewProjectDefaultToZonalDNSOnly
         enforce: true
       - constraint: essentialcontacts.allowedContactDomains
-        allow: ["@arcvault.com.au"]
+        allow: ["@bank.example.com"]

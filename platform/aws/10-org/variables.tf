@@ -7,13 +7,13 @@ variable "home_region" {
 variable "state_bucket" {
   description = "Terraform state bucket, from 00-bootstrap."
   type        = string
-  default     = "arcvault-lz-tfstate-syd"
+  default     = "bank-lz-tfstate-syd"
 }
 
 variable "email_domain" {
   description = "Domain for account root emails. Fictional."
   type        = string
-  default     = "arcvault.com.au"
+  default     = "bank.example.com"
 }
 
 variable "control_tower_baseline_version" {
@@ -31,7 +31,7 @@ variable "commit" {
 variable "finops_email" {
   description = "FinOps team mailbox for cost anomaly alerts."
   type        = string
-  default     = "finops@arcvault.com.au"
+  default     = "finops@bank.example.com"
 }
 
 variable "org_monthly_budget_usd" {

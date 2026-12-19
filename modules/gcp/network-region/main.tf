@@ -121,7 +121,7 @@ resource "google_compute_interconnect" "this" {
   link_type            = var.interconnect.link_type
   requested_link_count = var.interconnect.links
   location             = var.interconnect.location
-  customer_name        = "Arcvault Bank"
+  customer_name        = "Bank"
   noc_contact_email    = var.interconnect.noc_contact
   admin_enabled        = true
   macsec_enabled       = true

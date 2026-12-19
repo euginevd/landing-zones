@@ -6,7 +6,7 @@ variables {
   account_id                  = "200000000001"
   region                      = "ap-southeast-2"
   region_code                 = "syd"
-  org_id                      = "o-arcvault01"
+  org_id                      = "o-bank000001"
   meta_store_manager_role_arn = "arn:aws:iam::200000000001:role/AmazonSecurityLakeMetaStoreManagerV2"
 }
 
@@ -25,7 +25,7 @@ run "logs_are_locked_and_collected_from_every_account" {
     error_message = "Sources must cover every account (accounts unset)."
   }
   assert {
-    condition     = strcontains(aws_s3_bucket_policy.logs.policy, "o-arcvault01")
+    condition     = strcontains(aws_s3_bucket_policy.logs.policy, "o-bank000001")
     error_message = "Only the org may deliver logs."
   }
 }

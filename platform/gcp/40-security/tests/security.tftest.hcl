@@ -4,12 +4,12 @@ mock_provider "google" {
 
 override_data {
   target = data.terraform_remote_state.bootstrap
-  values = { outputs = { service_accounts = { deploy = { member = "serviceAccount:sa-lz-deploy@arcv-sec-tf-seed.iam.gserviceaccount.com" } } } }
+  values = { outputs = { service_accounts = { deploy = { member = "serviceAccount:sa-lz-deploy@bank-sec-tf-seed.iam.gserviceaccount.com" } } } }
 }
 
 override_data {
   target = data.terraform_remote_state.identity
-  values = { outputs = { break_glass_accounts = ["bg-01@arcvault.com.au", "bg-02@arcvault.com.au"] } }
+  values = { outputs = { break_glass_accounts = ["bg-01@bank.example.com", "bg-02@bank.example.com"] } }
 }
 
 override_data {
@@ -20,9 +20,9 @@ override_data {
     policy_staging = "folders/200000000007", transitional = "folders/200000000008", decommissioned = "folders/200000000009"
     }
     projects = {
-      ai_platform     = { id = "arcv-infra-ai-platform", number = "300000000006", folder = "common" }
-      shared_services = { id = "arcv-infra-shared-services", number = "300000000007", folder = "common" }
-      network         = { id = "arcv-infra-network", number = "300000000008", folder = "network" }
+      ai_platform     = { id = "bank-infra-ai-platform", number = "300000000006", folder = "common" }
+      shared_services = { id = "bank-infra-shared-services", number = "300000000007", folder = "common" }
+      network         = { id = "bank-infra-network", number = "300000000008", folder = "network" }
     }
   } }
 }
@@ -39,7 +39,7 @@ run "security" {
     error_message = "GR-05 covers every folder but Sandbox."
   }
   assert {
-    condition     = contains(output.pipeline_only.exceptions, "principal://iam.googleapis.com/projects/-/serviceAccounts/sa-lz-deploy@arcv-sec-tf-seed.iam.gserviceaccount.com") && length(output.pipeline_only.exceptions) == 4
+    condition     = contains(output.pipeline_only.exceptions, "principal://iam.googleapis.com/projects/-/serviceAccounts/sa-lz-deploy@bank-sec-tf-seed.iam.gserviceaccount.com") && length(output.pipeline_only.exceptions) == 4
     error_message = "Only the deploy service accounts and break-glass are exempt."
   }
   assert {
@@ -55,7 +55,7 @@ run "security" {
     error_message = "Phase-two guardrails start on Policy Staging."
   }
   assert {
-    condition     = one(google_org_policy_policy.guardrail["org/iam.allowedPolicyMemberDomains"].spec[0].rules[0].values).allowed_values[0] == "is:C00arcv01"
+    condition     = one(google_org_policy_policy.guardrail["org/iam.allowedPolicyMemberDomains"].spec[0].rules[0].values).allowed_values[0] == "is:C00bank01"
     error_message = "Only the bank's Cloud Identity customer can be granted roles."
   }
   assert {

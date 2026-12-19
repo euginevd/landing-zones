@@ -38,8 +38,8 @@ variable "artifactory" {
     goo = string
   })
   default = {
-    apt = "https://artifactory.arcvault.internal/artifactory/debian-agents"
-    yum = "https://artifactory.arcvault.internal/artifactory/rpm-agents"
-    goo = "https://artifactory.arcvault.internal/artifactory/api/nuget/googet-agents"
+    apt = "https://artifactory.bank.internal/artifactory/debian-agents"
+    yum = "https://artifactory.bank.internal/artifactory/rpm-agents"
+    goo = "https://artifactory.bank.internal/artifactory/api/nuget/googet-agents"
   }
 }

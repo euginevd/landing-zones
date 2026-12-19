@@ -1,6 +1,6 @@
 # Seven-year immutable copy of activity and Entra logs (docs/spec/azure.md section 4).
 resource "azurerm_storage_account" "archive" {
-  name                              = "arcvaultlzlogarchsyd"
+  name                              = "banklzlogarchsyd"
   resource_group_name               = azurerm_resource_group.management.name
   location                          = local.location
   account_kind                      = "StorageV2"

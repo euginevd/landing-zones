@@ -34,7 +34,7 @@ run "identity" {
     error_message = "Domain services must have NTLMv1, TLS 1.0 and RC4 off."
   }
   assert {
-    condition     = output.domain_services.trust == "corp.arcvault.com.au" && output.domain_services.range == "10.100.3.0/24"
+    condition     = output.domain_services.trust == "corp.bank.example.com" && output.domain_services.range == "10.100.3.0/24"
     error_message = "Domain services must trust on-premises AD and use the identity range."
   }
 }

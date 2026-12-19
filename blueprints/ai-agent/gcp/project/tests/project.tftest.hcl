@@ -8,7 +8,7 @@ mock_provider "azuread" {
 
 override_module {
   target  = module.project.module.project
-  outputs = { project_id = "arcv-fincrime-aml-agents-prod", project_number = "300000000001" }
+  outputs = { project_id = "bank-fincrime-aml-agents-prod", project_number = "300000000001" }
 }
 
 override_data {
@@ -24,8 +24,8 @@ override_data {
 override_data {
   target = data.terraform_remote_state.network[0]
   values = { outputs = { core = {
-    networks        = { prod = { id = "projects/arcv-infra-vpc-prod/global/networks/vpc-prod" } }
-    internal_ranges = { "sydney/prod" = { id = "projects/arcv-infra-vpc-prod/locations/global/internalRanges/ir-prod-sydney", cidr = "10.128.0.0/15" } }
+    networks        = { prod = { id = "projects/bank-infra-vpc-prod/global/networks/vpc-prod" } }
+    internal_ranges = { "sydney/prod" = { id = "projects/bank-infra-vpc-prod/locations/global/internalRanges/ir-prod-sydney", cidr = "10.128.0.0/15" } }
   } } }
 }
 
@@ -44,14 +44,14 @@ variables {
   criticality    = "critical"
   ticket         = "RITM0012345"
   monthly_budget = 10000
-  budget_emails  = ["fincrime-aml-agents@arcvault.com.au"]
+  budget_emails  = ["fincrime-aml-agents@bank.example.com"]
 }
 
 # Step 9 done when (part): one request file produces a project the team can deploy to.
 run "vend" {
   command = apply
   assert {
-    condition     = output.project_id == "arcv-fincrime-aml-agents-prod" && output.folder == "folders/200000000003" && output.subnet.attached
+    condition     = output.project_id == "bank-fincrime-aml-agents-prod" && output.folder == "folders/200000000003" && output.subnet.attached
     error_message = "One request gives a project in Production on the prod Shared VPC."
   }
   assert {
@@ -59,7 +59,7 @@ run "vend" {
     error_message = "Restricted data puts the project inside the customer data perimeter."
   }
   assert {
-    condition     = one(output.deploy_identity.subjects) == "repo:arcvault/fincrime-aml-agents:environment:prod"
+    condition     = one(output.deploy_identity.subjects) == "repo:bank/fincrime-aml-agents:environment:prod"
     error_message = "The deploy SA trusts only the team's repo."
   }
   assert {

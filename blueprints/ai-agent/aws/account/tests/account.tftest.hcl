@@ -33,7 +33,7 @@ variables {
   customer_data      = true
   ticket             = "RITM0012345"
   monthly_budget_usd = 10000
-  budget_emails      = ["fincrime-aml-agents@arcvault.com.au"]
+  budget_emails      = ["fincrime-aml-agents@bank.example.com"]
 }
 
 run "prod_account" {
