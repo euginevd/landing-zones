@@ -6,3 +6,5 @@
 | `teams/` | One request file per app, named `<app>.yaml`. A tenant folder with no request fails the drift check, so decommission through the request before removing it |
 | `placement/` | The placement policy as code |
 | `migrations/` | Brownfield migration waves and their status |
+
+Requests can come from a ServiceNow form instead of a hand-written file; see [Connecting ServiceNow](../docs/guides/servicenow.md).

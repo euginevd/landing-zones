@@ -6,7 +6,7 @@ How a request becomes a vended account, how changes reach the repo, and the guar
 
 Teams ask for what they need, not for a cloud. The platform team recommends where it lands, based on company policy and cloud agreements.
 
-In this repo, ServiceNow is optional. The request file format and the placement policy live here, so a request can also be raised by hand as a pull request.
+In this repo, ServiceNow is optional. The request file format and the placement policy live here, so a request can also be raised by hand as a pull request. How to build the ServiceNow side, and what's built today, is in [Connecting ServiceNow](../guides/servicenow.md).
 
 ## Request types
 
