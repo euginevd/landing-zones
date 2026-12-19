@@ -14,6 +14,16 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 fail=0
 pass() { printf 'ok    %s\n' "$1"; }
 bad() { printf 'FAIL  %s\n' "$1"; fail=1; }
+# A negative test passes only if the tool ran, refused (exit 1, no traceback) and gave the expected reason.
+expect_refused() {
+  local label=$1 reason=$2 out rc; shift 2
+  out=$("$@" 2>&1); rc=$?
+  if [ $rc -eq 0 ]; then bad "$label: accepted"
+  elif [ $rc -ne 1 ] || grep -q '^Traceback' <<<"$out"; then bad "$label: the tool failed (exit $rc), not a refusal"; printf '%s\n' "$out" | tail -3
+  elif ! grep -qE "$reason" <<<"$out"; then bad "$label: refused, but not for: $reason"; printf '%s\n' "$out" | tail -3
+  else return 0; fi
+  return 1
+}
 
 opa version >/dev/null 2>&1 || { bad "opa can't run; every policy result below is meaningless"; echo "Policy tests failed"; exit 1; }
 opa test policies/opa requests/placement -v >/tmp/opa-test.log 2>&1 && pass "opa unit tests ($(grep -c '^data\.' /tmp/opa-test.log || true) tests)" || { bad "opa unit tests"; cat /tmp/opa-test.log; }
@@ -57,15 +67,22 @@ rm -rf "$broken"
 [ $gate_ok -eq 1 ] && pass "plan gate blocks insecure plans and passes secure ones"
 
 python3 scripts/check-exceptions.py >/tmp/exceptions.log 2>&1 && pass "$(cat /tmp/exceptions.log)" || { bad "exceptions register"; cat /tmp/exceptions.log; }
-bad_exc=$(ls tests/policies/exceptions/bad/EXC-*.yaml | wc -l)
-refused=$(python3 scripts/check-exceptions.py --dir tests/policies/exceptions/bad 2>&1 | grep -c '^EXC-')
-[ "$refused" -eq "$bad_exc" ] && pass "exceptions check refuses all $bad_exc bad samples" || bad "exceptions check refused $refused of $bad_exc bad samples"
+exc_ok=1
+for e in "EXC-0101-wildcard.yaml: scope must name" "EXC-0102-too-long.yaml: expires more than 12 months" "EXC-0103-no-security.yaml: approved_by needs platform and security"; do
+  expect_refused "exceptions check, ${e%%:*}" "^$e" python3 scripts/check-exceptions.py --dir tests/policies/exceptions/bad || exc_ok=0
+done
+[ "$(ls tests/policies/exceptions/bad/EXC-*.yaml | wc -l)" -eq 3 ] || { exc_ok=0; bad "a bad exception sample has no expected reason in policy-test.sh"; }
+[ $exc_ok -eq 1 ] && pass "exceptions check refuses all 3 bad samples, each for its own reason"
 
 python3 scripts/check-capabilities.py >/tmp/caps.log 2>&1 && pass "$(cat /tmp/caps.log)" || { bad "tooling capabilities"; cat /tmp/caps.log; }
 python3 scripts/check-controls.py >/tmp/controls.log 2>&1 && pass "$(cat /tmp/controls.log)" || { bad "control matrix"; cat /tmp/controls.log; }
 python3 scripts/check-trust-boundaries.py >/tmp/trust.log 2>&1 && pass "$(cat /tmp/trust.log)" || { bad "trust boundaries"; cat /tmp/trust.log; }
 wf_ok=1
-for f in tests/policies/workflows/bad/*.yml; do python3 scripts/check-trust-boundaries.py "$f" >/dev/null 2>&1 && { wf_ok=0; bad "trust boundary check let $f through"; }; done
+wb=tests/policies/workflows/bad
+expect_refused "trust boundary check, injection" 'expands \$\{\{ \}\} directly' python3 scripts/check-trust-boundaries.py $wb/injection.yml || wf_ok=0
+expect_refused "trust boundary check, race" 'without a concurrency group' python3 scripts/check-trust-boundaries.py $wb/race.yml || wf_ok=0
+expect_refused "trust boundary check, unpinned" "isn't pinned to a commit SHA" python3 scripts/check-trust-boundaries.py $wb/unpinned.yml || wf_ok=0
+[ "$(ls $wb/*.yml | wc -l)" -eq 3 ] || { wf_ok=0; bad "a bad workflow sample has no expected reason in policy-test.sh"; }
 [ $wf_ok -eq 1 ] && pass "trust boundary check refuses injection, racing deploys and unpinned actions"
 
 python3 tests/scripts/test_check.py >/tmp/test-check.log 2>&1 && pass "check.sh fails on a bad base ref or missing folder" || { bad "check.sh regression tests"; cat /tmp/test-check.log; }
@@ -85,13 +102,15 @@ if [ ${#reqs[@]} -gt 0 ]; then
     python3 scripts/vend.py generate --check "${reqs[@]}" >/tmp/drift.log 2>&1 && pass "tenant folders match their requests" || { bad "tenant drift"; cat /tmp/drift.log; }
     vb=tests/policies/requests/bad
     v_ok=1
-    python3 scripts/vend.py validate $vb/name/*.yaml >/dev/null 2>&1 && { v_ok=0; bad "vending accepted a request not named after its app"; }
-    python3 scripts/vend.py validate requests/teams/fraud-agents.yaml $vb/override/fraud-agents.yaml >/dev/null 2>&1 && { v_ok=0; bad "vending accepted two requests for one app"; }
-    for f in $vb/override/*.yaml $vb/ruled-out/*.yaml; do python3 scripts/vend.py generate --check "$f" >/dev/null 2>&1 && { v_ok=0; bad "vending generated $f"; }; done
-    for f in $vb/network/net-{egress,onprem}.yaml; do python3 scripts/vend.py validate "$f" >/dev/null 2>&1 && { v_ok=0; bad "the request schema accepted $f"; }; done
+    expect_refused "misnamed request" "file must be named after spec/app" python3 scripts/vend.py validate $vb/name/aml.yaml || v_ok=0
+    expect_refused "two requests for one app" "requested by more than one file" python3 scripts/vend.py validate requests/teams/fraud-agents.yaml $vb/override/fraud-agents.yaml || v_ok=0
+    expect_refused "override with no reason" "record placement/overrideReason" python3 scripts/vend.py generate --check $vb/override/fraud-agents.yaml || v_ok=0
+    expect_refused "ruled-out placement" "is ruled out" python3 scripts/vend.py generate --check $vb/ruled-out/aml-agents.yaml || v_ok=0
+    expect_refused "internet egress in the schema" "'egress' is not one of" python3 scripts/vend.py validate $vb/network/net-egress.yaml || v_ok=0
+    expect_refused "on-prem without a VPC" "'vpc' is a required property" python3 scripts/vend.py validate $vb/network/net-onprem.yaml || v_ok=0
     for f in $vb/network/net-{azure,sandbox}.yaml; do
       python3 scripts/vend.py validate "$f" >/dev/null 2>&1 || { v_ok=0; bad "$f should pass the schema and fail placement"; }
-      python3 scripts/vend.py place "$f" >/dev/null 2>&1 && { v_ok=0; bad "placement accepted $f"; }
+      expect_refused "placement of $f" "^- Network: " python3 scripts/vend.py place "$f" || v_ok=0
     done
     [ $v_ok -eq 1 ] && pass "vending refuses misnamed, duplicate, unexplained and ruled-out placements, and networks it can't build"
     python3 tests/scripts/test_vend.py >/tmp/test-vend.log 2>&1 && pass "vending encodes unsafe values and refuses malformed requests" || { bad "vending regression tests"; cat /tmp/test-vend.log; }
