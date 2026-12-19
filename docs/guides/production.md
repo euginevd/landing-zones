@@ -43,7 +43,7 @@ scripts/check.sh && scripts/policy-test.sh && scripts/tflint.sh
 4. Remove the admin credential you used. From here only the pipeline writes (GR-05), and break-glass is for emergencies.
 5. Set the repository variables listed in [the switch-on runbook](../runbooks/switch-on-guardrails.md#repository-variables-and-secrets-for-plan-and-apply). The only stored secrets are the vending GitHub App key and the Infracost key.
 6. Install the vending GitHub App on your organisation with only the permissions the `apply` workflow asks for.
-7. Run `terraform providers lock` for your platforms against the real registry, and decide whether to commit lock files (this repo doesn't, because its build sandbox couldn't reach the registry).
+7. Run `terraform providers lock -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_arm64` in every root you deploy (platform layers and tenants) against the real registry, and commit the lock files. Deployable roots should always have verified lock files, so a provider can't change between plan and apply or between runs. This repo doesn't ship them only because its build sandbox couldn't reach the registry to verify the hashes.
 
 ## 4. Switch on the guardrails
 
@@ -56,7 +56,7 @@ Cloud guardrails go the same way: each GR starts in the policy staging area in a
 Before anything touches production, take the design through your risk and compliance teams. For an Australian bank that means at least:
 
 - **APRA CPS 234** (information security): the guardrail catalogue, key custody, logging and incident response map onto its requirements. `policies/controls/` has the control mapping and `docs/runbooks/` the incident runbooks; check both against your own control library.
-- **APRA CPS 230** (operational risk and resilience): DR tiers, tested restores and the material service provider gates in the placement policy. Each cloud is a material arrangement; record the exit plans.
+- **APRA CPS 230** (operational risk and resilience): DR tiers, tested restores and the material service provider gates in the placement policy. Whether a cloud provider, or a service run on it, is a material arrangement is your own assessment: run your materiality assessment for each provider and each critical operation it supports, and record exit plans and APRA notifications for the ones that are.
 - **CPG 235** and your data classification: confirm the data class rules (GR-08, the VPC Service Controls perimeter, external keys for restricted data) match your policy.
 - **Essential Eight**: patching cadence, MFA, admin privilege and backups as configured.
 - **Privacy Act and OAIC** notification duties, wired into the incident runbooks.
