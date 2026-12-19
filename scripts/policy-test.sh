@@ -51,6 +51,7 @@ python3 scripts/check-exceptions.py >/tmp/exceptions.log 2>&1 && pass "$(cat /tm
 
 python3 scripts/check-capabilities.py >/tmp/caps.log 2>&1 && pass "$(cat /tmp/caps.log)" || { bad "tooling capabilities"; cat /tmp/caps.log; }
 python3 scripts/check-controls.py >/tmp/controls.log 2>&1 && pass "$(cat /tmp/controls.log)" || { bad "control matrix"; cat /tmp/controls.log; }
+python3 scripts/check-trust-boundaries.py >/tmp/trust.log 2>&1 && pass "$(cat /tmp/trust.log)" || { bad "trust boundaries"; cat /tmp/trust.log; }
 
 python3 scripts/azure/check-alz-lib.py >/tmp/alzlib.log 2>&1 && pass "azure ALZ library consistent, canary mirrors live" || { bad "azure ALZ library"; cat /tmp/alzlib.log; }
 
