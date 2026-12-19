@@ -92,3 +92,18 @@ variable "commit" {
   type        = string
   default     = "local"
 }
+
+variable "quota_template" {
+  description = "Service quotas raised in every new account at vending."
+  type = list(object({
+    service_code = string
+    quota_code   = string
+    region       = string
+    value        = number
+  }))
+  default = [
+    { service_code = "ec2", quota_code = "L-1216C47A", region = "ap-southeast-2", value = 256 },
+    { service_code = "vpc", quota_code = "L-F678F1CE", region = "ap-southeast-2", value = 10 },
+    { service_code = "lambda", quota_code = "L-B99A9384", region = "ap-southeast-2", value = 3000 },
+  ]
+}

@@ -1,12 +1,28 @@
 mock_provider "aws" {
   source = "../../../../tests/modules/mocks/aws"
 }
+mock_provider "aws" {
+  alias  = "management"
+  source = "../../../../tests/modules/mocks/aws"
+}
+mock_provider "aws" {
+  alias  = "observability"
+  source = "../../../../tests/modules/mocks/aws"
+}
+
+override_data {
+  target = data.terraform_remote_state.org
+  values = {
+    outputs = { account_ids = { "infra-observability" = "200000000016" } }
+  }
+}
 
 override_data {
   target = data.terraform_remote_state.bootstrap
   values = {
     outputs = {
       organization_id  = "o-arcvault01"
+      root_id          = "r-abcd"
       core_account_ids = { "sec-log-archive" = "200000000001" }
     }
   }
@@ -31,5 +47,18 @@ run "sydney_creates_global_roles_and_replicates" {
   assert {
     condition     = length(aws_iam_role.meta_store) == 1 && local.replicate_to == ["ap-southeast-4"]
     error_message = "Sydney creates the Security Lake roles and replicates to Melbourne."
+  }
+}
+
+run "metrics_logs_and_traces_reach_observability" {
+  command = plan
+
+  assert {
+    condition     = jsondecode(aws_oam_sink_policy.this.policy).Statement[0].Condition.StringEquals["aws:PrincipalOrgID"] == "o-arcvault01"
+    error_message = "Only accounts in the org can link to the sink."
+  }
+  assert {
+    condition     = one(aws_cloudformation_stack_instances.oam_link.deployment_targets).organizational_unit_ids == toset(["r-abcd"])
+    error_message = "Every account, including new ones, links to the sink."
   }
 }

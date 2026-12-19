@@ -84,6 +84,7 @@ One record per decision, cross-cloud first, then one folder per cloud. Records c
 | 0014 | [Interconnect - multicloud in code](aws/0014-interconnect-multicloud.md) | AWS | DX gateway and hybrid segment in code; the interconnect is ordered outside Terraform for now |
 | 0015 | [Account vending without AFT](aws/0015-vending.md) | AWS | Accounts created in registered OUs and auto-enrolled; AFT 1.25.0 as reference only |
 | 0016 | [AI previews and their fallbacks](aws/0016-ai-preview-fallbacks.md) | AWS | Application inference profiles and per-agent roles until Bedrock Gateway and IAM for agents land in the provider |
+| 0017 | [Controls that live outside Terraform](aws/0017-commercial-and-manual-controls.md) | AWS | Support, Savings Plans, Security Incident Response and circuit orders set up by hand and recorded |
 
 ## Azure
 

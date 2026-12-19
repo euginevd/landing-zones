@@ -31,3 +31,8 @@ output "agent_role_arns" {
   description = "Agent name => IAM role (account-level folders only)."
   value       = { for k, r in aws_iam_role.agent : k => r.arn }
 }
+
+output "dr" {
+  description = "DR pattern and targets for this workload's tier."
+  value       = merge(local.dr, { regions = var.regions })
+}

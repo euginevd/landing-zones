@@ -1,0 +1,266 @@
+# Operations (docs/spec/aws.md section 12): Session Manager and patching org-wide, audit evidence, Private CA, quotas.
+
+locals {
+  ssm_targets = {
+    TargetType                = "*"
+    TargetOrganizationalUnits = join(",", [for k, v in local.ou_ids : v if !contains(["workloads", "suspended"], k)])
+    TargetRegions             = join(",", var.regions)
+  }
+}
+
+# Every EC2 instance gets the SSM role by default, so Session Manager works with no SSH, key pairs or bastions.
+resource "aws_ssmquicksetup_configuration_manager" "host_management" {
+  name        = "lz-host-management"
+  description = "Default Host Management, agent updates and inventory, org-wide"
+  configuration_definition {
+    type = "AWSQuickSetupType-DHMC"
+    parameters = merge(local.ssm_targets, {
+      UpdateSSMAgent = "true"
+    })
+  }
+  configuration_definition {
+    type = "AWSQuickSetupType-SSMHostMgmt"
+    parameters = merge(local.ssm_targets, {
+      UpdateSSMAgent       = "true"
+      CollectInventory     = "true"
+      ScanInstances        = "true"
+      UpdateEc2LaunchAgent = "true"
+    })
+  }
+}
+
+# Essential Eight: scan daily, install weekly; critical patches are pushed out of cycle within 48 hours.
+resource "aws_ssmquicksetup_configuration_manager" "patching" {
+  name        = "lz-patch-policy"
+  description = "Patch policy for Essential Eight patching targets"
+  configuration_definition {
+    type = "AWSQuickSetupType-PatchPolicy"
+    parameters = merge(local.ssm_targets, {
+      ConfigurationOptionsPatchOperation = "ScanAndInstall"
+      ConfigurationOptionsScanValue      = "cron(0 13 * * ? *)"
+      ConfigurationOptionsInstallValue   = "cron(0 15 ? * SAT *)"
+      PatchBaselineUseDefault            = "default"
+      RebootOption                       = "RebootIfNeeded"
+      RateControlConcurrency             = "10%"
+      RateControlErrorThreshold          = "2%"
+      IsPolicyAttachAllowed              = "true"
+      OutputLogEnableS3                  = "false"
+    })
+  }
+}
+
+# ---- Audit evidence: AWS Assurance when the provider supports it, Audit Manager until then ----
+
+resource "aws_auditmanager_organization_admin_account_registration" "this" {
+  admin_account_id = local.account_ids["sec-security-tooling"]
+}
+
+locals {
+  evidence_controls = {
+    "cps234-36-mfa-privileged" = { framework = "APRA CPS 234", text = "Privileged access needs MFA", type = "AWS_Security_Hub", keyword = "IAM.6" }
+    "cps234-36-logging"        = { framework = "APRA CPS 234", text = "Security events are logged centrally", type = "AWS_Config", keyword = "CLOUD_TRAIL_ENABLED" }
+    "cps234-36-encryption"     = { framework = "APRA CPS 234", text = "Data at rest is encrypted", type = "AWS_Config", keyword = "S3_BUCKET_SERVER_SIDE_ENCRYPTION_ENABLED" }
+    "e8-patch-os"              = { framework = "Essential Eight", text = "Operating systems are patched", type = "AWS_Config", keyword = "EC2_MANAGEDINSTANCE_PATCH_COMPLIANCE_STATUS_CHECK" }
+    "e8-restrict-admin"        = { framework = "Essential Eight", text = "Administrative privileges are restricted", type = "AWS_Security_Hub", keyword = "IAM.1" }
+    "e8-backups"               = { framework = "Essential Eight", text = "Regular backups", type = "AWS_Config", keyword = "BACKUP_PLAN_MIN_FREQUENCY_AND_MIN_RETENTION_CHECK" }
+  }
+}
+
+resource "aws_auditmanager_control" "this" {
+  for_each    = local.evidence_controls
+  provider    = aws.security
+  name        = "lz-${each.key}"
+  description = "${each.value.framework}: ${each.value.text}"
+  control_mapping_sources {
+    source_name          = each.value.keyword
+    source_set_up_option = "System_Controls_Mapping"
+    source_type          = each.value.type
+    source_keyword = [{
+      keyword_input_type = "SELECT_FROM_LIST"
+      keyword_value      = each.value.keyword
+    }]
+  }
+}
+
+resource "aws_auditmanager_framework" "bank" {
+  provider        = aws.security
+  name            = "lz-apra-cps234-essential-eight"
+  description     = "Evidence for APRA CPS 234 and the Essential Eight"
+  compliance_type = "APRA CPS 234"
+  dynamic "control_sets" {
+    for_each = toset([for c in local.evidence_controls : c.framework])
+    content {
+      name = control_sets.value
+      dynamic "controls" {
+        for_each = { for k, c in local.evidence_controls : k => c if c.framework == control_sets.value }
+        content {
+          id = aws_auditmanager_control.this[controls.key].id
+        }
+      }
+    }
+  }
+}
+
+resource "aws_s3_bucket" "evidence" {
+  provider            = aws.security
+  bucket              = "lz-audit-evidence-${local.account_ids["sec-security-tooling"]}"
+  object_lock_enabled = true
+}
+
+resource "aws_s3_bucket_public_access_block" "evidence" {
+  provider                = aws.security
+  bucket                  = aws_s3_bucket.evidence.bucket
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+# Assumed by SecOps through the lz-security permission set to own the assessment.
+resource "aws_iam_role" "audit_owner" {
+  provider = aws.security
+  name     = "lz-audit-evidence"
+  assume_role_policy = jsonencode({
+    Version   = "2012-10-17"
+    Statement = [{ Effect = "Allow", Principal = { AWS = "arn:aws:iam::${local.account_ids["sec-security-tooling"]}:root" }, Action = "sts:AssumeRole", Condition = { ArnLike = { "aws:PrincipalArn" = "arn:aws:iam::*:role/aws-reserved/sso.amazonaws.com/*/AWSReservedSSO_lz-security_*" } } }]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "audit_owner" {
+  provider   = aws.security
+  role       = aws_iam_role.audit_owner.name
+  policy_arn = "arn:aws:iam::aws:policy/AWSAuditManagerAdministratorAccess"
+}
+
+resource "aws_auditmanager_assessment" "bank" {
+  provider     = aws.security
+  name         = "lz-org-assessment"
+  description  = "Org-wide evidence, reported monthly to risk"
+  framework_id = aws_auditmanager_framework.bank.id
+  assessment_reports_destination {
+    destination      = "s3://${aws_s3_bucket.evidence.bucket}/reports"
+    destination_type = "S3"
+  }
+  roles {
+    role_arn  = aws_iam_role.audit_owner.arn
+    role_type = "PROCESS_OWNER"
+  }
+  scope {
+    dynamic "aws_accounts" {
+      for_each = toset(values(local.account_ids))
+      content {
+        id = aws_accounts.value
+      }
+    }
+    dynamic "aws_services" {
+      for_each = toset(["s3", "ec2", "iam", "cloudtrail", "kms", "backup"])
+      content {
+        service_name = aws_services.value
+      }
+    }
+  }
+  depends_on = [aws_auditmanager_organization_admin_account_registration.this]
+}
+
+resource "aws_auditmanager_assessment_report" "monthly" {
+  provider      = aws.security
+  name          = "lz-evidence-report"
+  description   = "Evidence report for risk and internal audit"
+  assessment_id = aws_auditmanager_assessment.bank.id
+}
+
+# ---- Private CA in infra-shared-services, shared with the org ----
+
+resource "aws_acmpca_certificate_authority" "root" {
+  provider                        = aws.shared_services
+  type                            = "ROOT"
+  usage_mode                      = "GENERAL_PURPOSE"
+  permanent_deletion_time_in_days = 30
+  key_storage_security_standard   = "FIPS_140_2_LEVEL_3_OR_HIGHER"
+  certificate_authority_configuration {
+    key_algorithm     = "EC_secp384r1"
+    signing_algorithm = "SHA384WITHECDSA"
+    subject {
+      common_name  = "ArcVault Internal Root CA"
+      organization = "ArcVault Bank (fictional)"
+      country      = "AU"
+    }
+  }
+}
+
+resource "aws_acmpca_certificate_authority" "issuing" {
+  provider                        = aws.shared_services
+  type                            = "SUBORDINATE"
+  usage_mode                      = "GENERAL_PURPOSE"
+  permanent_deletion_time_in_days = 30
+  key_storage_security_standard   = "FIPS_140_2_LEVEL_3_OR_HIGHER"
+  certificate_authority_configuration {
+    key_algorithm     = "EC_prime256v1"
+    signing_algorithm = "SHA256WITHECDSA"
+    subject {
+      common_name  = "ArcVault Internal Issuing CA 1"
+      organization = "ArcVault Bank (fictional)"
+      country      = "AU"
+    }
+  }
+}
+
+resource "aws_ram_resource_share" "pca" {
+  provider                  = aws.shared_services
+  name                      = "lz-private-ca"
+  allow_external_principals = false
+}
+
+resource "aws_ram_resource_association" "pca" {
+  provider           = aws.shared_services
+  resource_share_arn = aws_ram_resource_share.pca.arn
+  resource_arn       = aws_acmpca_certificate_authority.issuing.arn
+}
+
+resource "aws_ram_principal_association" "pca" {
+  provider           = aws.shared_services
+  resource_share_arn = aws_ram_resource_share.pca.arn
+  principal          = data.aws_organizations_organization.this.arn
+}
+
+# ---- Quotas applied to every new account at vending ----
+
+resource "aws_servicequotas_template_association" "this" {}
+
+resource "aws_servicequotas_template" "this" {
+  for_each     = { for q in var.quota_template : "${q.service_code}/${q.quota_code}/${q.region}" => q }
+  aws_region   = each.value.region
+  service_code = each.value.service_code
+  quota_code   = each.value.quota_code
+  value        = each.value.value
+  depends_on   = [aws_servicequotas_template_association.this]
+}
+
+# ---- Incident evidence in sec-forensics, kept seven years ----
+
+resource "aws_s3_bucket" "forensics" {
+  provider            = aws.forensics
+  bucket              = "lz-forensics-${local.account_ids["sec-forensics"]}"
+  object_lock_enabled = true
+}
+
+resource "aws_s3_bucket_object_lock_configuration" "forensics" {
+  provider = aws.forensics
+  bucket   = aws_s3_bucket.forensics.bucket
+  rule {
+    default_retention {
+      mode  = "COMPLIANCE"
+      years = 7
+    }
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "forensics" {
+  provider                = aws.forensics
+  bucket                  = aws_s3_bucket.forensics.bucket
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+data "aws_organizations_organization" "this" {}

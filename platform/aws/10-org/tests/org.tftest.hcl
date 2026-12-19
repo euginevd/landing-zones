@@ -60,3 +60,20 @@ run "org_structure" {
     error_message = "infra-network must sit in the Infrastructure OU."
   }
 }
+
+run "cost_split_by_cost_centre" {
+  command = plan
+
+  assert {
+    condition     = length(aws_ce_cost_allocation_tag.this) == 8 && aws_ce_cost_allocation_tag.this["cost-centre"].status == "Active"
+    error_message = "All eight mandatory tags must be active for billing."
+  }
+  assert {
+    condition     = one(one(aws_ce_cost_category.cost_centre.rule).inherited_value).dimension_key == "cost-centre"
+    error_message = "Spend must split by the cost-centre tag."
+  }
+  assert {
+    condition     = aws_bcmdataexports_export.cur.export[0].data_query[0].table_configurations["COST_AND_USAGE_REPORT"]["INCLUDE_RESOURCES"] == "TRUE"
+    error_message = "CUR 2.0 must include resource IDs."
+  }
+}
