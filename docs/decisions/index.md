@@ -101,6 +101,8 @@ One record per decision, cross-cloud first, then one folder per cloud. Records c
 | 0009 | [Logging](azure/0009-logging.md) | Azure | One operations workspace in Management, a Sentinel workspace in Security |
 | 0010 | [Monitoring](azure/0010-monitoring.md) | Azure | Azure Monitor Baseline Alerts through policy |
 | 0011 | [AI](azure/0011-ai.md) | Azure | Microsoft Foundry in team subscriptions, a shared AI gateway on API Management, regional model deployments… |
+| 0012 | [Hierarchy first, ALZ policy later](azure/0012-hierarchy-then-policy.md) | Azure | Management groups in 10-org, ALZ archetypes in 40-security, strays land in Decommissioned |
+| 0013 | [Entra Agent ID through msgraph](azure/0013-agent-id-via-graph.md) | Azure | One blueprint per app and one Agent ID per agent, trusting only the runtime managed identity |
 
 ## GCP
 

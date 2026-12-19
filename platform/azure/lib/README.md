@@ -1,0 +1,12 @@
+# Bank ALZ library
+
+A local library for the `alz` provider, layered on the Azure Landing Zones Library `platform/alz` at `2026.12.1`.
+
+| File | Use |
+| --- | --- |
+| `bank-hierarchy`, `bank-canary-hierarchy` architectures | Management groups only, created by `10-org` |
+| `bank`, `bank-canary` architectures | Same groups with `exists: true` and the ALZ archetypes, assigned by `40-security` |
+| `hierarchy_only` archetype | Empty, so `10-org` creates groups without policy |
+| `transitional` archetype | Empty at the library level; `60-transitional` assigns the landing zone policies in DoNotEnforce |
+
+Bump the `ref` in `alz_library_metadata.json` with the module version, and run `scripts/azure/check-alz-lib.py`.

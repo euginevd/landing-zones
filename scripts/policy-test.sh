@@ -7,6 +7,7 @@
 #  4. OPA request and placement policies against the request files.
 #  5. Checkov, with the custom checks in policies/checkov, must fail the insecure Terraform in
 #     tests/policies/insecure/terraform and pass the secure Terraform.
+#  6. The Azure ALZ library: archetypes exist and the canary hierarchy mirrors the live one.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 fail=0
@@ -36,6 +37,8 @@ if [ -d tests/policies/insecure/terraform ] && command -v checkov >/dev/null; th
   checkov -d tests/policies/secure/terraform --external-checks-dir policies/checkov --framework terraform --check CKV_LZ_1,CKV_LZ_3,CKV_LZ_7,CKV_LZ_9 --compact --quiet --skip-download >/tmp/checkov-secure.log 2>&1 \
     && pass "checkov passes the secure Terraform" || { bad "checkov failed the secure Terraform"; cat /tmp/checkov-secure.log; }
 fi
+
+python3 scripts/azure/check-alz-lib.py >/tmp/alzlib.log 2>&1 && pass "azure ALZ library consistent, canary mirrors live" || { bad "azure ALZ library"; cat /tmp/alzlib.log; }
 
 shopt -s nullglob
 reqs=(requests/teams/*.yaml)
