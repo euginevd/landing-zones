@@ -16,7 +16,7 @@ spec:
     primary: sydney
     recovery: melbourne
   environments: [dev, test, prod]
-  budgetMonthlyUsd:
+  budgetMonthlyAud:
     dev: 2000
     test: 2000
     prod: 10000

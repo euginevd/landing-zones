@@ -35,7 +35,7 @@ variable "finops_email" {
 }
 
 variable "org_monthly_budget_usd" {
-  description = "Whole-organisation monthly budget."
+  description = "Whole-organisation monthly budget in USD, the only currency AWS Budgets supports."
   type        = number
   default     = 250000
 }

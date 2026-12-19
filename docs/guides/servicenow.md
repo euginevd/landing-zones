@@ -32,7 +32,7 @@ One catalog item per request type: "Request a cloud account" (Create), "Change a
 | Criticality | `spec.criticality` | Choice: critical, important, standard |
 | Primary region, recovery region | `spec.regions.primary`, `.recovery` | Choice: sydney, melbourne, singapore |
 | Environments | `spec.environments` | Multiple choice, for example dev, prod |
-| Monthly budget per environment (USD) | `spec.budgetMonthlyUsd` | One number per environment chosen |
+| Monthly budget per environment (AUD) | `spec.budgetMonthlyAud` | One number per environment chosen. Azure and GCP budgets use it as is; AWS budgets are in USD, so vending converts at one fixed rate (`AUD_TO_USD` in `scripts/vend.py`) |
 | Team contact, budget contacts | `spec.contacts.team`, `.budget` | Team mailboxes, never a personal email |
 | Tech stack, AI services, agents | `spec.techStack`, `spec.aiServices`, `spec.agents` | Optional lists; agents only for ai-agent |
 | Depends on | `spec.dependsOn` | Optional rows: system, cloud, volume |

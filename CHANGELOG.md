@@ -12,12 +12,14 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - `check.sh --changed` also checks callers and anything that reads a changed policy, template or mock.
 - Draw.io architecture and vending diagrams with official cloud icons.
 - Renovate config, staged off as an alternative to Dependabot.
+- Per-cloud platform READMEs with layer, network and identity diagrams, and a guide for connecting ServiceNow.
 
 ### Changed
 - AGENTS.md is now the SRE team's operating manual: change classes, SDLC gates, commands and a review checklist.
 - README restructured as a reference architecture.
 - The guardrail catalogue states each control's domain and phase, and exactly where GR-02, 05, 06, 13 and 14 stop.
 - aml-agents moves to the important tier with a test account, six agents and a private VPC per account.
+- Request budgets are in AUD (`budgetMonthlyAud`). Azure and GCP budgets use them as is; AWS budgets convert to USD at `AUD_TO_USD` in `scripts/vend.py`.
 
 ### Fixed
 - Vending escapes request values in generated Terraform and rejects malformed request files.

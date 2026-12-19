@@ -32,6 +32,8 @@ BLUEPRINT_VERSIONS = {
     ("ai-agent", "azure"): "a03a8a76efbe55e7f3502304488dd669d2966367",  # team repos deploy from main by name (#157)
     ("ai-agent", "gcp"): "a03a8a76efbe55e7f3502304488dd669d2966367",  # team repos deploy from main by name (#157)
 }
+# AWS Budgets work in US dollars only; requests are in AUD. One fixed rate, reviewed each quarter by FinOps.
+AUD_TO_USD = 0.65
 GCP_DEFAULT_MODELS = ["publishers/google/models/gemini-3.5-flash"]
 
 AWS_REGIONS = {"sydney": "ap-southeast-2", "melbourne": "ap-southeast-4", "singapore": "ap-southeast-1"}
@@ -214,7 +216,7 @@ module "account" {{
   criticality        = {hcl(spec['criticality'])}
   customer_data      = {hcl(spec['customerData'])}
   ticket             = {hcl(req['metadata']['ticket'])}
-  monthly_budget_usd = {hcl(spec['budgetMonthlyUsd'].get(env, 0))}
+  monthly_budget_usd = {round(spec['budgetMonthlyAud'].get(env, 0) * AUD_TO_USD)} # {hcl(spec['budgetMonthlyAud'].get(env, 0))} AUD at {AUD_TO_USD}
   budget_emails      = {hcl(spec['contacts']['budget'])}
   decommission       = {str(env in req.get('decommission', {}).get('environments', [])).lower()}
   commit             = var.commit
@@ -563,7 +565,7 @@ def azure_files(req, request_path, env, region, env_regions):
   data_class     = {hcl(spec['dataClass'])}
   criticality    = {hcl(spec['criticality'])}
   ticket         = {hcl(req['metadata']['ticket'])}
-  monthly_budget = {hcl(spec['budgetMonthlyUsd'].get(env, 0))}
+  monthly_budget = {hcl(spec['budgetMonthlyAud'].get(env, 0))} # AUD
   budget_emails  = {hcl(spec['contacts']['budget'])}
   agents         = {hcl(agents)}
   commit         = var.commit
@@ -733,7 +735,7 @@ def gcp_files(req, request_path, env, region, env_regions):
   data_class     = {hcl(spec['dataClass'])}
   criticality    = {hcl(spec['criticality'])}
   ticket         = {hcl(req['metadata']['ticket'])}
-  monthly_budget = {hcl(spec['budgetMonthlyUsd'].get(env, 0))}
+  monthly_budget = {hcl(spec['budgetMonthlyAud'].get(env, 0))} # AUD
   budget_emails  = {hcl(spec['contacts']['budget'])}
   commit         = var.commit
 }}

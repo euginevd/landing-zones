@@ -15,7 +15,7 @@ spec:
   regions:
     primary: sydney
   environments: [dev, prod]
-  budgetMonthlyUsd:
+  budgetMonthlyAud:
     dev: 1000
     prod: 4000
   contacts:
