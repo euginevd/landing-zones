@@ -60,8 +60,8 @@ capabilities:
     need: required
     done_when: Every critical app has a tested restore from the immutable copy.
     aws: { status: built, evidence: [platform/aws/40-security/backup.tf, docs/runbooks/dr-test.md] }
-    azure: { status: built, evidence: [modules/azure/backup-vault, docs/runbooks/dr-test-azure.md] }
-    gcp: { status: built, evidence: [modules/gcp/backup, docs/runbooks/dr-test-gcp.md] }
+    azure: { status: built, evidence: [modules/azure/backup-vault, docs/runbooks/dr-test.md] }
+    gcp: { status: built, evidence: [modules/gcp/backup, docs/runbooks/dr-test.md] }
     note: Commvault connects through its connector role; native immutable vaults are the fallback and are always on.
   intake:
     need: common

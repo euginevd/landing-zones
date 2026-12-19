@@ -1,8 +1,20 @@
+---
+type: runbook
+owner: security operations
+status: current
+last-reviewed: 2026-12-19
+---
+
 # Log delivery health
 
-GR-06 stops people turning logging off. It doesn't prove logs arrive. Use this runbook to set up and run the checks that do. They aren't in Terraform: the queries belong in the bank's SIEM, and their thresholds depend on its traffic.
+| | |
+| --- | --- |
+| Use when | Setting up, and then running, the checks that logs arrive, cover everything and stay intact |
+| Who | Security operations |
+| Why | GR-06 stops people turning logging off, but doesn't prove logs arrive |
+| If a check fails | A high-severity SOC ticket, escalated to the platform on-call if not fixed within four hours. A gap that covers a security incident is reported with it |
 
-Owner: security operations. A failed check is a high-severity SOC ticket, escalated to the platform on-call if it isn't fixed within four hours. A gap that covers a security incident is reported with that incident.
+The checks aren't in Terraform: the queries belong in the bank's SIEM, and their thresholds depend on its traffic.
 
 ## Delivery: are logs still arriving?
 
