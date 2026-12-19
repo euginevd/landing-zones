@@ -1,0 +1,20 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.3",
+  "resource_changes": [
+    {
+      "address": "google_service_account_key.key",
+      "type": "google_service_account_key",
+      "name": "key",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "service_account_id": "x"
+        }
+      }
+    }
+  ]
+}

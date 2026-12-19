@@ -1,0 +1,20 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.3",
+  "resource_changes": [
+    {
+      "address": "azuread_application_password.secret",
+      "type": "azuread_application_password",
+      "name": "secret",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "application_id": "x"
+        }
+      }
+    }
+  ]
+}

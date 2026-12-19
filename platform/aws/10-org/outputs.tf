@@ -12,3 +12,8 @@ output "delegated_admins" {
   description = "Service principal to delegated admin account name."
   value       = local.delegated_admins
 }
+
+output "ou_arns" {
+  description = "OU ARNs by key (Security excluded; it's registered by the landing zone)."
+  value       = local.ou_arns
+}

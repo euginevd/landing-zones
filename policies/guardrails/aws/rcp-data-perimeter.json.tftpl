@@ -1,0 +1,45 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "GR12OnlyOurIdentitiesReachOurResources",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": ["s3:*", "sts:AssumeRole", "kms:*", "secretsmanager:*", "sqs:*", "bedrock-agentcore:*"],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEqualsIfExists": { "aws:PrincipalOrgID": "${org_id}" },
+        "BoolIfExists": { "aws:PrincipalIsAWSService": "false" },
+        "Null": { "aws:SourceOrgID": "true" }
+      }
+    },
+    {
+      "Sid": "GR12ServicesActOnlyForUs",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": ["s3:*", "sqs:*", "kms:*", "secretsmanager:*"],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEqualsIfExists": { "aws:SourceOrgID": "${org_id}" },
+        "Null": { "aws:SourceAccount": "false" },
+        "Bool": { "aws:PrincipalIsAWSService": "true" }
+      }
+    },
+    {
+      "Sid": "GR10EnforceTls",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": ["s3:*", "sqs:*", "kms:*", "secretsmanager:*", "sts:*"],
+      "Resource": "*",
+      "Condition": { "BoolIfExists": { "aws:SecureTransport": "false" } }
+    },
+    {
+      "Sid": "GR10MinimumTls12",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:*",
+      "Resource": "*",
+      "Condition": { "NumericLessThan": { "s3:TlsVersion": "1.2" } }
+    }
+  ]
+}

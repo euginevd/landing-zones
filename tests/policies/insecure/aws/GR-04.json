@@ -1,0 +1,29 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.3",
+  "resource_changes": [
+    {
+      "address": "aws_s3_bucket_server_side_encryption_configuration.sse",
+      "type": "aws_s3_bucket_server_side_encryption_configuration",
+      "name": "sse",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "region": "ap-southeast-2",
+          "rule": [
+            {
+              "apply_server_side_encryption_by_default": [
+                {
+                  "sse_algorithm": "AES256"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

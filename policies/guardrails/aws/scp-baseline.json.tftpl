@@ -1,0 +1,56 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "GR01DenyUnapprovedRegions",
+      "Effect": "Deny",
+      "NotAction": [
+        "a4b:*", "account:*", "aws-portal:*", "budgets:*", "ce:*", "chatbot:*", "cloudfront:*", "cur:*",
+        "globalaccelerator:*", "health:*", "iam:*", "kms:*", "networkmanager:*", "organizations:*",
+        "pricing:*", "route53:*", "route53domains:*", "s3:GetAccountPublic*", "s3:ListAllMyBuckets",
+        "s3:PutAccountPublic*", "shield:*", "sso:*", "sts:*", "support:*", "trustedadvisor:*", "waf:*",
+        "wafv2:*", "controltower:*", "controlcatalog:*", "securityhub:*", "bedrock:*"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": { "aws:RequestedRegion": ${jsonencode(allowed_regions)} },
+        "ArnNotLike": { "aws:PrincipalARN": ${jsonencode(exempt_roles)} }
+      }
+    },
+    {
+      "Sid": "GR06ProtectLogsAndSecurityServices",
+      "Effect": "Deny",
+      "Action": [
+        "cloudtrail:DeleteTrail", "cloudtrail:StopLogging", "cloudtrail:UpdateTrail", "cloudtrail:PutEventSelectors",
+        "config:DeleteConfigurationRecorder", "config:DeleteDeliveryChannel", "config:StopConfigurationRecorder",
+        "guardduty:DeleteDetector", "guardduty:DisassociateFromAdministratorAccount", "guardduty:UpdateDetector",
+        "securityhub:DisableSecurityHub", "securityhub:DisassociateFromAdministratorAccount",
+        "access-analyzer:DeleteAnalyzer", "macie2:DisableMacie", "inspector2:Disable",
+        "securitylake:DeleteDataLake", "logs:DeleteLogGroup", "ec2:DeleteFlowLogs",
+        "route53resolver:DeleteResolverQueryLogConfig", "route53resolver:DisassociateResolverQueryLogConfig"
+      ],
+      "Resource": "*",
+      "Condition": { "ArnNotLike": { "aws:PrincipalARN": ${jsonencode(exempt_roles)} } }
+    },
+    {
+      "Sid": "GR09DenyLongLivedKeys",
+      "Effect": "Deny",
+      "Action": ["iam:CreateAccessKey", "iam:CreateUser", "iam:CreateLoginProfile"],
+      "Resource": "*",
+      "Condition": { "ArnNotLike": { "aws:PrincipalARN": ${jsonencode(exempt_roles)} } }
+    },
+    {
+      "Sid": "DenyLeavingOrgAndRootUse",
+      "Effect": "Deny",
+      "Action": ["organizations:LeaveOrganization", "account:CloseAccount"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyRootUser",
+      "Effect": "Deny",
+      "Action": "*",
+      "Resource": "*",
+      "Condition": { "StringLike": { "aws:PrincipalArn": "arn:aws:iam::*:root" } }
+    }
+  ]
+}

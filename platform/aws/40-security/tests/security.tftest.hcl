@@ -1,0 +1,146 @@
+mock_provider "aws" {
+  source = "../../../tests/modules/mocks/aws"
+}
+mock_provider "aws" {
+  alias  = "security"
+  source = "../../../tests/modules/mocks/aws"
+}
+mock_provider "aws" {
+  alias  = "backup_vault"
+  source = "../../../tests/modules/mocks/aws"
+}
+mock_provider "aws" {
+  alias  = "backup_admin"
+  source = "../../../tests/modules/mocks/aws"
+}
+
+override_data {
+  target = data.terraform_remote_state.bootstrap
+  values = {
+    outputs = {
+      organization_id  = "o-arcvault01"
+      root_id          = "r-abcd"
+      landing_zone_arn = "arn:aws:controltower:ap-southeast-2:111111111111:landingzone/MOCK"
+      core_account_ids = { "sec-log-archive" = "200000000001" }
+    }
+  }
+}
+
+override_data {
+  target = data.terraform_remote_state.org
+  values = {
+    outputs = {
+      account_ids = {
+        "sec-log-archive"       = "200000000001"
+        "sec-security-tooling"  = "200000000002"
+        "sec-backup-vault"      = "200000000003"
+        "sec-backup-admin"      = "200000000004"
+        "infra-network"         = "200000000011"
+        "infra-shared-services" = "200000000012"
+      }
+      ou_ids = {
+        security          = "ou-abcd-security"
+        infrastructure    = "ou-abcd-infra"
+        workloads         = "ou-abcd-workloads"
+        workloads_prod    = "ou-abcd-prod"
+        workloads_nonprod = "ou-abcd-nonprod"
+        sandbox           = "ou-abcd-sandbox"
+        policy_staging    = "ou-abcd-staging"
+        exceptions        = "ou-abcd-exceptions"
+        transitional      = "ou-abcd-transitional"
+        suspended         = "ou-abcd-suspended"
+      }
+      ou_arns = { workloads = "arn:aws:organizations::111111111111:ou/o-arcvault01/ou-abcd-workloads" }
+    }
+  }
+}
+
+run "people_cannot_write_outside_sandbox" {
+  command = apply
+
+  # GR-05 is attached to every OU except Sandbox (and Workloads is covered by its Prod and NonProd children).
+  assert {
+    condition     = !contains([for k, a in aws_organizations_policy_attachment.this : a.target_id if startswith(k, "lz-scp-pipeline-only|")], "ou-abcd-sandbox")
+    error_message = "GR-05 must not apply to Sandbox."
+  }
+  assert {
+    condition = alltrue([for ou in ["ou-abcd-prod", "ou-abcd-nonprod", "ou-abcd-infra", "ou-abcd-security", "ou-abcd-transitional"] :
+    contains([for k, a in aws_organizations_policy_attachment.this : a.target_id if startswith(k, "lz-scp-pipeline-only|")], ou)])
+    error_message = "GR-05 must apply to every OU outside Sandbox."
+  }
+  # The SCP denies every write unless the caller is a deploy or break-glass role. An SSO user's
+  # role (AWSReservedSSO_lz-platform-admin_...) matches none of the writer patterns.
+  assert {
+    condition = (
+      jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[0].Effect == "Deny" &&
+      contains(jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[0].Condition.ArnNotLike["aws:PrincipalARN"], "arn:aws:iam::*:role/*-deploy") &&
+      !anytrue([for p in jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[0].Condition.ArnNotLike["aws:PrincipalARN"] : strcontains(p, "AWSReservedSSO_lz-platform-admin")])
+    )
+    error_message = "GR-05 must deny writes by people and allow only deploy and break-glass roles."
+  }
+
+  # Every guardrail statement carries its GR ID, and every SCP fits AWS's size limit.
+  assert {
+    condition     = alltrue([for k, p in aws_organizations_policy.this : length(p.content) <= 5120 if p.type == "SERVICE_CONTROL_POLICY" || p.type == "RESOURCE_CONTROL_POLICY"])
+    error_message = "SCPs and RCPs must fit in 5,120 characters."
+  }
+  assert {
+    condition     = length([for k, a in local.attachments : k if a.target == "r-abcd" && startswith(k, "lz-scp-")]) <= 4
+    error_message = "The root may hold at most five SCPs, including FullAWSAccess."
+  }
+
+  # Day-one controls are live; phase-two controls start in Policy Staging only.
+  assert {
+    condition     = toset([for k, a in aws_organizations_policy_attachment.this : a.target_id if startswith(k, "lz-scp-approved-services|") || startswith(k, "lz-rcp-data-perimeter|")]) == toset(["ou-abcd-staging"])
+    error_message = "Phase-two controls must start on Policy Staging."
+  }
+  assert {
+    condition     = strcontains(aws_organizations_policy.this["lz-declarative-ec2"].content, "block_bidirectional")
+    error_message = "VPC Block Public Access must be bidirectional (GR-02)."
+  }
+}
+
+run "findings_from_every_account_reach_security_hub" {
+  command = apply
+  assert {
+    condition     = aws_securityhub_organization_configuration.this.organization_configuration[0].configuration_type == "CENTRAL"
+    error_message = "Security Hub must use central configuration."
+  }
+  assert {
+    condition     = aws_securityhub_configuration_policy_association.root.target_id == "r-abcd" && aws_securityhub_configuration_policy.baseline.configuration_policy[0].service_enabled
+    error_message = "Security Hub must be on for every account under the root."
+  }
+  assert {
+    condition     = toset(aws_securityhub_aggregator_v2.this.linked_regions) == toset(["ap-southeast-4", "ap-southeast-1"])
+    error_message = "Findings from Melbourne and Singapore must aggregate into Sydney."
+  }
+  assert {
+    condition     = alltrue([for c in aws_guardduty_organization_configuration.this : c.auto_enable_organization_members == "ALL"])
+    error_message = "GuardDuty must cover every account."
+  }
+  assert {
+    condition     = length(aws_guardduty_organization_configuration_feature.this) == 3 * 6
+    error_message = "Every GuardDuty protection plan in every region."
+  }
+}
+
+run "backups_are_copied_and_locked" {
+  command = apply
+  assert {
+    condition     = alltrue([for l in aws_backup_vault_lock_configuration.central : l.changeable_for_days == 3 && l.max_retention_days >= 2555])
+    error_message = "Central vaults must be in compliance-mode Vault Lock for seven years."
+  }
+  assert {
+    condition = alltrue([for p, plan in jsondecode(aws_organizations_policy.backup.content).plans :
+    length(plan.rules[keys(plan.rules)[0]].copy_actions) == 2])
+    error_message = "Every tier copies to the central vault and to Melbourne."
+  }
+  assert {
+    condition     = jsondecode(aws_organizations_policy.backup.content).plans["lz-tier-critical"].selections.tags["tier-critical-by-tag"].tag_key["@@assign"] == "backup"
+    error_message = "Resources opt in by the backup tag."
+  }
+  assert {
+    condition     = length(aws_kms_replica_key.backup) == 2 && aws_kms_key.backup.multi_region
+    error_message = "The backup key must replicate to all three regions."
+  }
+}

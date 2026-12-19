@@ -1,0 +1,74 @@
+# Organization conformance pack: AWS Config rules mapped to APRA CPS 234 and the Essential Eight.
+# GR-04 (bank-owned keys) and GR-14 (backups by tier) are detective controls built here.
+Resources:
+  GR04S3DefaultEncryptionKms:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: gr04-s3-default-encryption-kms
+      Source: { Owner: AWS, SourceIdentifier: S3_DEFAULT_ENCRYPTION_KMS }
+  GR04EncryptedVolumes:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: gr04-encrypted-volumes
+      Source: { Owner: AWS, SourceIdentifier: ENCRYPTED_VOLUMES }
+  GR04RdsStorageEncrypted:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: gr04-rds-storage-encrypted
+      Source: { Owner: AWS, SourceIdentifier: RDS_STORAGE_ENCRYPTED }
+  GR04KeyRotation:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: gr04-cmk-backing-key-rotation-enabled
+      Source: { Owner: AWS, SourceIdentifier: CMK_BACKING_KEY_ROTATION_ENABLED }
+  GR04KeysNotPendingDeletion:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: gr04-kms-cmk-not-scheduled-for-deletion
+      Source: { Owner: AWS, SourceIdentifier: KMS_CMK_NOT_SCHEDULED_FOR_DELETION }
+  GR14BackupPlanFrequency:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: gr14-backup-plan-min-frequency-and-min-retention-check
+      Source: { Owner: AWS, SourceIdentifier: BACKUP_PLAN_MIN_FREQUENCY_AND_MIN_RETENTION_CHECK }
+  GR14EbsProtected:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: gr14-ebs-resources-protected-by-backup-plan
+      Source: { Owner: AWS, SourceIdentifier: EBS_RESOURCES_PROTECTED_BY_BACKUP_PLAN }
+  GR14RdsProtected:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: gr14-rds-resources-protected-by-backup-plan
+      Source: { Owner: AWS, SourceIdentifier: RDS_RESOURCES_PROTECTED_BY_BACKUP_PLAN }
+  E8MfaForConsole:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: e8-root-account-hardware-mfa-enabled
+      Source: { Owner: AWS, SourceIdentifier: ROOT_ACCOUNT_HARDWARE_MFA_ENABLED }
+  E8PatchCompliance:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: e8-ec2-managedinstance-patch-compliance-status-check
+      Source: { Owner: AWS, SourceIdentifier: EC2_MANAGEDINSTANCE_PATCH_COMPLIANCE_STATUS_CHECK }
+  E8Imdsv2:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: e8-ec2-imdsv2-check
+      Source: { Owner: AWS, SourceIdentifier: EC2_IMDSV2_CHECK }
+  Cps234CloudTrailEnabled:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: cps234-cloudtrail-enabled
+      Source: { Owner: AWS, SourceIdentifier: CLOUD_TRAIL_ENABLED }
+  Cps234NoUnrestrictedSsh:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: cps234-restricted-ssh
+      Source: { Owner: AWS, SourceIdentifier: INCOMING_SSH_DISABLED }
+  Cps234NoAccessKeys:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: gr09-iam-user-no-access-keys
+      Source: { Owner: AWS, SourceIdentifier: ACCESS_KEYS_ROTATED }
+      InputParameters: { maxAccessKeyAge: "0" }

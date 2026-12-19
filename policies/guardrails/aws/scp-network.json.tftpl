@@ -1,0 +1,30 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "GR02NoInternetGatewaysOutsideInfraNetwork",
+      "Effect": "Deny",
+      "Action": [
+        "ec2:CreateInternetGateway", "ec2:AttachInternetGateway", "ec2:CreateEgressOnlyInternetGateway",
+        "ec2:ModifyVpcBlockPublicAccessOptions", "ec2:CreateVpcBlockPublicAccessExclusion",
+        "ec2:DeleteVpcBlockPublicAccessExclusion", "ec2:ModifyVpcBlockPublicAccessExclusion",
+        "ec2:AssociateAddress", "ec2:AllocateAddress"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": { "aws:PrincipalAccount": ${jsonencode(network_accounts)} },
+        "ArnNotLike": { "aws:PrincipalARN": ${jsonencode(exempt_roles)} }
+      }
+    },
+    {
+      "Sid": "GR02NoPublicIpsOnLaunch",
+      "Effect": "Deny",
+      "Action": "ec2:RunInstances",
+      "Resource": "arn:aws:ec2:*:*:network-interface/*",
+      "Condition": {
+        "Bool": { "ec2:AssociatePublicIpAddress": "true" },
+        "StringNotEquals": { "aws:PrincipalAccount": ${jsonencode(network_accounts)} }
+      }
+    }
+  ]
+}

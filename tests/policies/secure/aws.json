@@ -1,0 +1,83 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.3",
+  "resource_changes": [
+    {
+      "address": "aws_s3_bucket.data",
+      "type": "aws_s3_bucket",
+      "name": "data",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "bucket": "fincrime-aml-agents-prod-syd-bucket",
+          "region": "ap-southeast-2",
+          "tags": {
+            "app": "aml-agents",
+            "owner": "fincrime",
+            "cost-centre": "cc-4521",
+            "environment": "prod",
+            "data-class": "restricted",
+            "criticality": "critical",
+            "repo": "fincrime-aml-agents",
+            "commit": "0123456789abcdef0123456789abcdef01234567"
+          },
+          "tags_all": {
+            "app": "aml-agents",
+            "owner": "fincrime",
+            "cost-centre": "cc-4521",
+            "environment": "prod",
+            "data-class": "restricted",
+            "criticality": "critical",
+            "repo": "fincrime-aml-agents",
+            "commit": "0123456789abcdef0123456789abcdef01234567"
+          }
+        }
+      }
+    },
+    {
+      "address": "aws_s3_bucket_public_access_block.data",
+      "type": "aws_s3_bucket_public_access_block",
+      "name": "data",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "region": "ap-southeast-2",
+          "block_public_acls": true,
+          "block_public_policy": true,
+          "ignore_public_acls": true,
+          "restrict_public_buckets": true
+        }
+      }
+    },
+    {
+      "address": "aws_s3_bucket_server_side_encryption_configuration.data",
+      "type": "aws_s3_bucket_server_side_encryption_configuration",
+      "name": "data",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "region": "ap-southeast-2",
+          "rule": [
+            {
+              "apply_server_side_encryption_by_default": [
+                {
+                  "sse_algorithm": "aws:kms",
+                  "kms_master_key_id": "arn:aws:kms:ap-southeast-2:300000000001:key/x"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.3",
+  "resource_changes": [
+    {
+      "address": "aws_instance.web",
+      "type": "aws_instance",
+      "name": "web",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "region": "ap-southeast-2",
+          "associate_public_ip_address": true,
+          "tags": {
+            "app": "aml-agents",
+            "owner": "fincrime",
+            "cost-centre": "cc-4521",
+            "environment": "prod",
+            "data-class": "restricted",
+            "criticality": "critical",
+            "repo": "fincrime-aml-agents",
+            "commit": "0123456789abcdef0123456789abcdef01234567"
+          }
+        }
+      }
+    }
+  ]
+}
