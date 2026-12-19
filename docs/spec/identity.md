@@ -1,6 +1,5 @@
 # Identity spec
 
-
 Microsoft Entra ID is the bank’s single identity provider. The identity team owns the Entra tenant; the landing zone owns how Entra reaches each cloud, all as code.
 
 ## 1. Ownership

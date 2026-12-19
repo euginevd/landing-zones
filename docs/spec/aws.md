@@ -1,9 +1,8 @@
 # AWS spec
 
-
 Follows AWS’s multi-account guidance and the AWS Security Reference Architecture (SRA), as current in December 2026. Base: AWS Control Tower landing zone 4.0. Regions: ap-southeast-2 (Sydney, home region), ap-southeast-4 (Melbourne) and ap-southeast-1 (Singapore), all governed by Control Tower.
 
-*Diagram: AWS in the repo: shared inputs, platform layers, then tenants (AWS in the repo · shared inputs, platform layers, tenants)*
+![AWS platform layers 00 to 60 with their main services](../images/aws-layers.svg)
 
 ## 1. Bootstrap
 
@@ -19,10 +18,7 @@ Done when: terraform init works against remote state, and the pipeline can assum
 
 Layer 10.
 
-*Diagram: Team accounts land in Workloads, split into prod and non-prod (AWS org structure · root, 8 OUs, key accounts)*
-
-
-*Each platform account runs its services for the whole org. AML agents shown as an example tenant.*
+*Each platform account runs its services for the whole org.*
 
 | Account | Delegated admin for | Holds |
 | --- | --- | --- |
@@ -58,7 +54,7 @@ Layer 20.
 - IAM Identity Center replicated to Melbourne with its multi-Region support (generally available since 2026), using a multi-Region customer-managed KMS key, so people can still sign in if Sydney has an outage.
 - Sign-in sessions kept short, ignoring AWS’s new option of sign-ins lasting up to 90 days.
 
-*Diagram: People can look; only the pipeline can change things (Identity and access · people, pipeline, break-glass)*
+![AWS identity and deploy trust: people, pipeline and break-glass](../images/aws-identity.svg)
 
 Done when: each group signs in with exactly the access it should have, and no member account has a root password.
 
@@ -70,8 +66,6 @@ Layer 30, per region.
 - VPC flow logs and Route 53 DNS query logs sent to Log Archive.
 - Log buckets with S3 Object Lock and KMS encryption.
 - Amazon Security Lake in the Log Archive account, collecting logs and findings in the open OCSF format, so Sentinel and Wiz can read AWS alongside Azure and GCP.
-
-*Diagram: Logs land locked in one place; findings meet in another (Logging and security flow · accounts to SOC)*
 
 Done when: an action in any account shows up in Log Archive.
 
@@ -140,7 +134,7 @@ Layer 50, per region.
 
 Hub and spoke: infra-network is the hub for every route in, out and across. Team VPCs are spokes that attach to Cloud WAN.
 
-*Diagram: Every route in and out of AWS runs through infra-network (AWS network · hub, segments, on-prem, Azure and GCP)*
+![AWS network: hybrid links, hub with inspection, spokes, edge and address plan](../images/aws-network.svg)
 
 ### 6.1 Core
 
