@@ -1,0 +1,42 @@
+variable "team" {
+  description = "Team code, up to 8 characters."
+  type        = string
+  validation {
+    condition     = can(regex("^[a-z][a-z0-9]{1,7}$", var.team))
+    error_message = "team must be 2 to 8 lowercase letters or digits."
+  }
+}
+
+variable "app" {
+  description = "App code, up to 16 characters."
+  type        = string
+  validation {
+    condition     = can(regex("^[a-z][a-z0-9-]{1,15}$", var.app))
+    error_message = "app must be 2 to 16 lowercase letters, digits or dashes."
+  }
+}
+
+variable "environment" {
+  description = "Environment code: sbx, dev, test or prod."
+  type        = string
+  validation {
+    condition     = contains(["sbx", "dev", "test", "prod"], var.environment)
+    error_message = "environment must be sbx, dev, test or prod."
+  }
+}
+
+variable "region" {
+  description = "Region folder name: sydney, melbourne or singapore. Optional for account-level names."
+  type        = string
+  default     = null
+  validation {
+    condition     = var.region == null || contains(["sydney", "melbourne", "singapore"], var.region)
+    error_message = "region must be sydney, melbourne or singapore."
+  }
+}
+
+variable "max_length" {
+  description = "Cloud name length limit for the account or project name, for example 30 for GCP project IDs."
+  type        = number
+  default     = 64
+}
