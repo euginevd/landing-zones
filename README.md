@@ -10,7 +10,7 @@ A reference architecture for AWS, Azure and Google Cloud landing zones, written 
 [![AWS provider](https://img.shields.io/badge/aws-6.75.0-232F3E?logo=amazonwebservices&logoColor=white)](docs/compatibility.md)
 [![azurerm](https://img.shields.io/badge/azurerm-5.16.0-0078D4?logo=microsoftazure&logoColor=white)](docs/compatibility.md)
 [![google](https://img.shields.io/badge/google-8.12.0-4285F4?logo=googlecloud&logoColor=white)](docs/compatibility.md)
-[![Offline tests](https://img.shields.io/badge/offline%20tests-86%20folders%2C%20218%20runs-2EA44F)](#engineering-assurance)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-86%20folders%2C%20220%20runs-2EA44F)](#engineering-assurance)
 
 [Architecture](#architecture-overview) · [Vending](#workload-vending) · [Guardrails](#security-guardrails) · [AI workloads](#ai-and-agentic-workloads) · [Assurance](#engineering-assurance) · [Production guide](docs/guides/production.md)
 
@@ -23,9 +23,7 @@ A reference architecture for AWS, Azure and Google Cloud landing zones, written 
 
 I design cloud security and landing zones for enterprises. This is how I'd build them from scratch for a regulated Australian organisation, using each cloud's current services.
 
-A bank running in three clouds needs the same answers in each: where data may live, who can change what, how logs are kept, how traffic is inspected, how keys are held, and how a new team gets started without a ticket queue. This repo writes those answers down once, in [one intent](docs/intent.md), three cloud specs and 113 decision records, then implements them in each cloud's native controls.
-
-I keep it current. Providers, modules and actions are pinned to their latest releases, and the [changelog](CHANGELOG.md) records what changed and why.
+A bank running in three clouds needs the same answers in each: where data may live, who can change what, how logs are kept, how traffic is inspected, how keys are held, and how a new team gets started without a ticket queue. This repo writes those answers down once, in [one intent](docs/intent.md), three cloud specs and 113 decision records, then implements them in each cloud's native controls. Providers, modules and actions are pinned to their latest releases, and the [changelog](CHANGELOG.md) records each one.
 
 ## Architecture overview
 
@@ -33,7 +31,7 @@ I keep it current. Providers, modules and actions are pinned to their latest rel
   <img src="docs/images/architecture-overview.webp" alt="One security intent with three cloud-native implementations: platform layers 00 to 60, and AWS, Azure and Google Cloud columns for governance, network, workloads and AI, sharing Entra ID, Sentinel and on-premises connectivity" width="100%">
 </p>
 
-Each cloud gets its own native landing zone, not a lowest-common-denominator abstraction. What stays the same is the intent, the guardrails, the naming and tagging, and the way teams ask for a home. Seven more diagrams, from the enterprise view to brownfield migration, are in [docs/architecture.md](docs/architecture.md).
+Each cloud gets its own native landing zone, not a lowest-common-denominator abstraction. What stays the same is the intent, the guardrails, the naming and tagging, and the way teams ask for a home. Five more diagrams, from the enterprise view to brownfield migration, are in [docs/architecture.md](docs/architecture.md).
 
 ### Architecture principles
 
@@ -45,7 +43,7 @@ Each cloud gets its own native landing zone, not a lowest-common-denominator abs
 | Everything through a pull request | Platform, policy and team changes are reviewed in Git. The pipeline is the only writer to production (GR-05, with the gaps listed in the guardrail catalogue) |
 | Small blast radius | Every leaf folder is its own state. Tenants pin blueprints to a commit, so changes roll out team by team |
 | Brownfield is a first-class path | Existing estates land in a Transitional area in audit mode, and can't leave until they're clean |
-| Australian data stays in Australia | Sydney and Melbourne for customer data, with Singapore only for non-customer workloads (GR-01, GR-08) |
+| Australian data stays in Australia | Customer data stays in Sydney and Melbourne. Singapore holds no Australian customer data (GR-01, GR-08) |
 
 ### Platform layers
 
@@ -60,8 +58,6 @@ Each cloud has the same seven layers. They apply in number order, and each reads
 | `40-security` | Detection, keys and posture | GuardDuty, Security Hub, Inspector, Macie, KMS | Defender for Cloud, Key Vault and Managed HSM | Security Command Center, Cloud KMS, VPC Service Controls |
 | `50-network` | Hub, inspection and hybrid links | Cloud WAN, IPAM, Network Firewall | Virtual WAN, IPAM, Azure Firewall | Shared VPC, Cloud NGFW |
 | `60-transitional` | Landing area for existing estates | Transitional OU | Transitional management group | Transitional folder |
-
-Entra ID, shared by all three clouds, lives in [`platform/shared/entra`](platform/shared/entra).
 
 ## Workload vending
 
@@ -89,7 +85,7 @@ What a team gets from one request:
 
 ## Security guardrails
 
-Fourteen guardrails, `GR-01` to `GR-14`, are written once in [docs/standards/guardrails.md](docs/standards/guardrails.md) and enforced natively in each cloud. That file also lists where each one stops: what is native, what only the pipeline catches, and what is detective only.
+Fourteen guardrails, `GR-01` to `GR-14`, are written once in [docs/standards/guardrails.md](docs/standards/guardrails.md), which also shows where each one stops: what the cloud refuses, what only the pipeline catches, and what is detective only.
 
 | Domain | Day one | Phase two |
 | --- | --- | --- |
@@ -151,7 +147,7 @@ The bank's security and operations tools are not deployed by this repo. It build
 | [`tests/`](tests/) | Shared mocks and sample plans for the policy tests |
 | [`agents/`](agents/), [`AGENTS.md`](AGENTS.md) | Rules, skills and prompts for AI coding agents |
 
-Platform layers read earlier layers. Tenants call blueprints, blueprints call modules, and nothing calls a tenant.
+Tenants call blueprints, blueprints call modules, and nothing calls a tenant.
 
 ## Engineering assurance
 
@@ -178,14 +174,10 @@ The repo's own guardrails are built but switched off, so each can be turned on i
 | Document | What it covers |
 | --- | --- |
 | [Intent](docs/intent.md) | What's being built and why. Everything else follows it |
-| [Architecture diagrams](docs/architecture.md) | Enterprise view, layers, vending, network, identity and brownfield migration |
 | [Cloud specs](docs/spec/) | AWS, Azure and Google Cloud, plus identity, network and tooling |
+| [Standards](docs/standards/) | Naming, tagging, guardrails, control matrix, AI agents, resilience and more |
 | [Decision records](docs/decisions/index.md) | Why each choice was made, per cloud |
-| [Guardrail catalogue](docs/standards/guardrails.md) | GR-01 to GR-14, enforcement boundaries and lifecycle |
-| [Control matrix](docs/standards/control-matrix.md) | Guardrails mapped to frameworks, with evidence and limits |
 | [Trust boundaries](docs/standards/trust-boundaries.md) | Who and what can cross each boundary, and the tests that prove it |
-| [AI agent standard](docs/standards/ai-agents.md) | The platform and app owner contract for agent workloads |
-| [Production guide](docs/guides/production.md) | Forking it for a real organisation, and a staged rollout |
 | [Runbooks](docs/runbooks/README.md) | First deploy, DR tests, incident response, the AI kill switch and more |
 
 ## Licence
