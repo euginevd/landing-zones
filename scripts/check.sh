@@ -13,7 +13,8 @@ export CHECKPOINT_DISABLE=1 TF_IN_AUTOMATION=1
 export TF_PLUGIN_CACHE_DIR="${TF_PLUGIN_CACHE_DIR:-$HOME/.terraform.d/plugin-cache}"
 # Needed while lock files aren't committed: without it, init skips the cache for any provider with no lock entry.
 export TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE=true
-mkdir -p "$TF_PLUGIN_CACHE_DIR"
+mkdir -p "$TF_PLUGIN_CACHE_DIR" && [ -w "$TF_PLUGIN_CACHE_DIR" ] \
+  || { echo "ERROR provider cache $TF_PLUGIN_CACHE_DIR can't be created or written; set TF_PLUGIN_CACHE_DIR to a writable folder" >&2; exit 2; }
 
 roots=("$@"); [ ${#roots[@]} -eq 0 ] && roots=(modules blueprints platform tenants)
 list_dirs() {
