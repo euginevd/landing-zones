@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/euginevd/landing-zones/requests/schemas/request.v1.json",
   "title": "Cloud account request, v1",
-  "description": "The contract between the ServiceNow catalog item and the pipeline. Every file in requests/teams must pass it.",
+  "description": "The contract between the ServiceNow catalog item and the pipeline. Every file in requests/teams must pass it.. x-source on each field says who fills it: requester (on the form), cmdb (read-only from the app's CMDB record) or platform (set by ServiceNow or the platform team). See docs/guides/servicenow.md",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -20,7 +20,8 @@
         "Create",
         "Modify",
         "Decommission"
-      ]
+      ],
+      "x-source": "platform"
     },
     "metadata": {
       "type": "object",
@@ -34,15 +35,18 @@
         "ticket": {
           "type": "string",
           "pattern": "^RITM[0-9]{7}$",
-          "description": "ServiceNow requested item"
+          "description": "ServiceNow requested item",
+          "x-source": "platform"
         },
         "requestedBy": {
           "type": "string",
-          "description": "Product owner's role or ServiceNow user ID, never a personal email"
+          "description": "Product owner's role or ServiceNow user ID, never a personal email",
+          "x-source": "platform"
         },
         "approvedBy": {
           "type": "string",
-          "description": "Cost centre owner who approved"
+          "description": "App owner from the CMDB record, who approves the request",
+          "x-source": "cmdb"
         },
         "history": {
           "type": "array",
@@ -50,7 +54,8 @@
             "type": "string",
             "pattern": "^RITM[0-9]{7}$"
           },
-          "description": "Earlier tickets, for Modify requests"
+          "description": "Earlier tickets, for Modify requests",
+          "x-source": "platform"
         }
       }
     },
@@ -59,6 +64,8 @@
       "additionalProperties": false,
       "required": [
         "app",
+        "appName",
+        "owner",
         "costCentre",
         "workloadType",
         "dataClass",
@@ -72,12 +79,27 @@
       "properties": {
         "app": {
           "type": "string",
-          "pattern": "^[a-z][a-z0-9-]{1,15}$",
-          "description": "App code: names the account, subscription or project (app-env), the team repo and the owner tag"
+          "pattern": "^[a-z]{4}$",
+          "description": "App code from the CMDB: exactly four lowercase letters, unique and never reused. Picked on the form, not typed. Names the account, subscription or project (app-env), the team repo and the app-code tag",
+          "x-source": "requester"
+        },
+        "appName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "description": "Readable app name from the same CMDB record, for example AML agents. Goes in the team repo description",
+          "x-source": "cmdb"
+        },
+        "owner": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,29}[a-z0-9]$",
+          "description": "Owning team's group ID from the CMDB record, for example amla-owners. Becomes the owner tag. Never an email",
+          "x-source": "cmdb"
         },
         "costCentre": {
           "type": "string",
-          "pattern": "^cc-[0-9]{4}$"
+          "pattern": "^cc-[0-9]{4}$",
+          "x-source": "cmdb"
         },
         "workloadType": {
           "enum": [
@@ -85,7 +107,8 @@
             "data-platform",
             "web-app"
           ],
-          "description": "Picks the blueprint"
+          "description": "Picks the blueprint",
+          "x-source": "requester"
         },
         "dataClass": {
           "enum": [
@@ -93,18 +116,22 @@
             "internal",
             "confidential",
             "restricted"
-          ]
+          ],
+          "x-source": "cmdb",
+          "description": "Data classification from the CMDB record. Becomes the data-classification tag"
         },
         "customerData": {
           "type": "boolean",
-          "description": "Holds Australian customer data"
+          "description": "Holds Australian customer data",
+          "x-source": "cmdb"
         },
         "criticality": {
           "enum": [
             "critical",
             "important",
             "standard"
-          ]
+          ],
+          "x-source": "cmdb"
         },
         "regions": {
           "type": "object",
@@ -127,6 +154,10 @@
                 "singapore"
               ]
             }
+          },
+          "x-source": "requester",
+          "default": {
+            "primary": "sydney"
           }
         },
         "environments": {
@@ -140,7 +171,8 @@
               "test",
               "prod"
             ]
-          }
+          },
+          "x-source": "requester"
         },
         "budgetMonthlyAud": {
           "description": "Monthly budget per environment, in Australian dollars. AWS budgets are in US dollars, so vending converts at AUD_TO_USD in scripts/vend.py",
@@ -156,7 +188,8 @@
               "test",
               "prod"
             ]
-          }
+          },
+          "x-source": "requester"
         },
         "contacts": {
           "type": "object",
@@ -178,20 +211,23 @@
               },
               "minItems": 1
             }
-          }
+          },
+          "x-source": "cmdb"
         },
         "techStack": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "x-source": "requester"
         },
         "aiServices": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "AI services or models needed, for example bedrock-agentcore or claude"
+          "description": "AI services or models needed, for example bedrock-agentcore or claude",
+          "x-source": "requester"
         },
         "agents": {
           "type": "array",
@@ -200,7 +236,8 @@
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]{1,23}$"
           },
-          "description": "ai-agent workloads: each agent gets its own identity"
+          "description": "ai-agent workloads: each agent gets its own identity",
+          "x-source": "requester"
         },
         "dependsOn": {
           "type": "array",
@@ -231,15 +268,18 @@
                 ]
               }
             }
-          }
+          },
+          "x-source": "requester"
         },
         "materialProvider": {
           "type": "boolean",
-          "description": "Relies on a material service provider (APRA CPS 230)"
+          "description": "Relies on a material service provider (APRA CPS 230)",
+          "x-source": "cmdb"
         },
         "exitPlan": {
           "type": "string",
-          "description": "Where the tested exit plan lives; needed for critical workloads on a material provider"
+          "description": "Where the tested exit plan lives; needed for critical workloads on a material provider",
+          "x-source": "cmdb"
         },
         "network": {
           "type": "object",
@@ -283,7 +323,8 @@
             "required": [
               "vpc"
             ]
-          }
+          },
+          "x-source": "requester"
         }
       }
     },
@@ -312,7 +353,8 @@
             "null"
           ]
         }
-      }
+      },
+      "x-source": "platform"
     },
     "decommission": {
       "type": "object",
@@ -338,7 +380,8 @@
           "format": "date",
           "description": "When log retention has passed and the account can be closed"
         }
-      }
+      },
+      "x-source": "requester"
     }
   },
   "allOf": [

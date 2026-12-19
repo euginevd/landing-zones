@@ -15,12 +15,12 @@
           "bucket": "x",
           "region": "ap-southeast-2",
           "tags": {
-            "app": "aml-agents",
-            "owner": "aml-agents",
+            "app-code": "amla",
             "environment": "prod",
-            "data-class": "restricted",
-            "criticality": "critical",
-            "repo": "aml-agents"
+            "owner": "amla-owners",
+            "data-classification": "restricted",
+            "repo": "amla",
+            "commit": "0123456789abcdef0123456789abcdef01234567"
           }
         }
       }

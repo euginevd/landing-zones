@@ -25,8 +25,8 @@ override_data {
 }
 
 variables {
-  account_name  = "aml-agents-prod"
-  repo          = "aml-agents"
+  account_name  = "amla-prod"
+  repo          = "amla"
   github_owner  = "bank"
   environment   = "prod"
   region        = "sydney"
@@ -36,13 +36,13 @@ variables {
   environments  = ["dev", "prod"]
   backup_tier   = "tier-critical"
   agents        = ["triage", "smr-drafter"]
-  team_slug     = "aml-agents"
+  team_slug     = "amla"
   tags = {
-    app        = "aml-agents", owner = "aml-agents", cost-centre = "cc-4521", environment = "prod"
-    data-class = "restricted", criticality = "critical", repo = "aml-agents", commit = "abc123"
+    app-code            = "amla", environment = "prod", owner = "amla-owners", cost-centre = "cc-4521"
+    data-classification = "restricted", criticality = "critical", repo = "amla", commit = "abc123"
   }
   template_values = {
-    repo  = "aml-agents", app = "aml-agents", ticket = "RITM0012345"
+    repo  = "amla", app = "amla", ticket = "RITM0012345"
     cloud = "aws", environments = "dev, prod", cost_centre = "cc-4521", data_class = "restricted"
   }
 }
@@ -56,7 +56,7 @@ run "repo_team_can_deploy_from" {
     error_message = "The team repo must get the deploy workflow."
   }
   assert {
-    condition     = module.repo[0].repository == "aml-agents"
+    condition     = module.repo[0].repository == "amla"
     error_message = "Repo must be named after the app."
   }
   assert {
@@ -167,7 +167,7 @@ run "vpc_for_a_critical_prod_app" {
 run "vpc_for_a_nonprod_app" {
   command = apply
   variables {
-    account_name = "aml-agents-test"
+    account_name = "amla-test"
     environment  = "test"
     regions      = ["sydney"]
     backup_tier  = "tier-important"

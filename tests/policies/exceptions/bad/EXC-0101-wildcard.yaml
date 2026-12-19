@@ -2,7 +2,7 @@ id: EXC-0101
 control: GR-02
 scope: "*"
 reason: Wildcard scope, must be refused
-owner: aml-agents
+owner: amla
 approved_by: [platform, security]
 approved_on: 2026-12-01
 issue: 101

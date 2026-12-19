@@ -75,3 +75,18 @@ resource "google_org_policy_policy" "guardrail" {
 
   depends_on = [google_org_policy_custom_constraint.this]
 }
+
+# GR-07 app-code check, off until var.enforce_app_code_tag is switched on (decision 0060).
+resource "google_org_policy_policy" "app_code" {
+  count  = var.enforce_app_code_tag ? 1 : 0
+  name   = "${local.org}/policies/custom.lzBucketAppCodeLabel"
+  parent = local.org
+
+  spec {
+    rules {
+      enforce = "TRUE"
+    }
+  }
+
+  depends_on = [google_org_policy_custom_constraint.this]
+}

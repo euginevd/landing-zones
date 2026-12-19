@@ -1,9 +1,9 @@
 output "tags" {
-  description = "The required tags as a map, usable as AWS tags, Azure tags or GCP labels."
+  description = "The required tags plus repo and commit, usable as AWS tags, Azure tags or GCP labels."
   value       = local.tags
 }
 
 output "keys" {
-  description = "The eight required tag keys."
+  description = "The six required tag keys."
   value       = keys(local.required)
 }

@@ -9,7 +9,7 @@ ServiceNow is optional. Anyone can raise the same request by hand as a pull requ
 | Step | Who or what | Status |
 | --- | --- | --- |
 | 1. Form | ServiceNow catalog item | Not built. Build it from the schema (below) |
-| 2. Approval | Cost centre owner, in ServiceNow | Not built |
+| 2. Approval | App owner, in ServiceNow | Not built |
 | 3. Pull request | ServiceNow flow, through the GitHub spoke | Not built. Today: write the file and open the PR by hand |
 | 4. Checks | `vend.yml`: schema, placement recommendation, tenant folders | Built, switched off. By hand: `scripts/vend.py validate`, `place`, `generate` |
 | 5. Review and merge | Platform team | Works today (the main ruleset is on) |
@@ -20,32 +20,54 @@ The end-to-end flow and who does what is in [docs/spec/delivery.md](../spec/deli
 
 ## 1. The catalog item
 
-One catalog item per request type: "Request a cloud account" (Create), "Change a cloud account" (Modify) and "Close a cloud account" (Decommission). Build the form field for field from [requests/schemas/request.v1.json](../../requests/schemas/request.v1.json), which is the contract: the pipeline refuses any file that doesn't pass it.
+One catalog item per request type: "Request a cloud account" (Create), "Change a cloud account" (Modify) and "Close a cloud account" (Decommission). The form is short because the app's CMDB record already knows most of the answers ([decision 0060](../decisions/0060-appcode.md)). The contract is [requests/schemas/request.v1.json](../../requests/schemas/request.v1.json): `x-source` on each field says whether the requester, the CMDB or the platform fills it, and the pipeline refuses any file that doesn't pass it.
+
+### What the requester fills in
 
 | Form field | Request file | Type |
 | --- | --- | --- |
-| App code | `spec.app` | Text, lower case and hyphens; names the account (`app-env`), the team repo and the owner tag |
-| Cost centre | `spec.costCentre` | Reference to the cost centre table |
-| Workload type | `spec.workloadType` | Choice: ai-agent, data-platform, web-app. Picks the blueprint |
-| Data classification | `spec.dataClass` | Choice: public, internal, confidential, restricted |
-| Holds Australian customer data | `spec.customerData` | Yes or no |
-| Criticality | `spec.criticality` | Choice: critical, important, standard |
-| Primary region, recovery region | `spec.regions.primary`, `.recovery` | Choice: sydney, melbourne, singapore |
-| Environments | `spec.environments` | Multiple choice, for example dev, prod |
-| Monthly budget per environment (AUD) | `spec.budgetMonthlyAud` | One number per environment chosen. Azure and GCP budgets use it as is; AWS budgets are in USD, so vending converts at one fixed rate (`AUD_TO_USD` in `scripts/vend.py`) |
-| Team contact, budget contacts | `spec.contacts.team`, `.budget` | Team mailboxes, never a personal email |
-| Tech stack, AI services, agents | `spec.techStack`, `spec.aiServices`, `spec.agents` | Optional lists; agents only for ai-agent |
-| Depends on | `spec.dependsOn` | Optional rows: system, cloud, volume |
-| Material service provider, exit plan | `spec.materialProvider`, `spec.exitPlan` | Exit plan required for critical workloads on a material provider (CPS 230) |
-| Private network | `spec.network` | Optional: VPC, on-premises route. AWS only so far |
+| App code | `spec.app` | Pick from the CMDB, searchable by code or name: typing "aml" finds `amla`. Four lowercase letters, unique and never reused. It names the account (`amla-prod`), the team repo and the `app-code` tag |
+| Workload type | `spec.workloadType` | Drop-down: ai-agent, data-platform, web-app. Picks the blueprint |
+| Environments | `spec.environments` | Tick boxes: sbx, dev, test, prod |
+| Monthly budget (AUD) | `spec.budgetMonthlyAud` | One box per environment ticked. AWS budgets are in USD, so vending converts at one fixed rate (`AUD_TO_USD` in `scripts/vend.py`) |
 
-The flow fills in `apiVersion: v1`, `kind`, and `metadata`: `ticket` (the requested item number), `requestedBy` (the requester's role or ServiceNow user ID) and `approvedBy` (the approver). It never fills in `placement`; the platform team does that in review. [requests/teams/docs-agents.yaml](../../requests/teams/docs-agents.yaml) shows a finished file.
+### Shown only when relevant
+
+| Form field | Request file | Shows when |
+| --- | --- | --- |
+| Region | `spec.regions.primary` | Collapsed, defaults to sydney |
+| Recovery region | `spec.regions.recovery` | Criticality is critical or important |
+| Agents | `spec.agents` | Workload type is ai-agent |
+| AI services | `spec.aiServices` | Workload type is ai-agent |
+| Private network, on-premises route | `spec.network` | "Needs private connectivity" is ticked. AWS only so far |
+| Depends on | `spec.dependsOn` | "Talks to other systems" is ticked |
+| Tech stack | `spec.techStack` | Optional, under "More" |
+
+### Pulled from the CMDB record, read-only
+
+| Shown as | Request file |
+| --- | --- |
+| App name | `spec.appName` |
+| Cost centre | `spec.costCentre` |
+| Data classification | `spec.dataClass` |
+| Holds Australian customer data | `spec.customerData` |
+| Criticality | `spec.criticality` |
+| Team mailbox, budget alert contacts | `spec.contacts.team`, `.budget` (team mailboxes, never a personal email) |
+| Owning team (group ID, for example `amla-owners`) | `spec.owner`, the `owner` tag |
+| App owner, who approves | `metadata.approvedBy` |
+| Material service provider, exit plan | `spec.materialProvider`, `spec.exitPlan` (CPS 230: an exit plan is required for critical workloads on a material provider) |
+
+If the record is missing a value, the form shows that field as editable and flagged, the requester fills it in, and the flow raises a task for the app owner to fix the CMDB record. The approval step shows the flag, so nothing unchecked slips through.
+
+### Set by the platform, never on the form
+
+`apiVersion: v1`, `kind`, `metadata.ticket` (the requested item number), `metadata.requestedBy` (the requester's ServiceNow user ID) and `metadata.history`. The flow never fills in `placement`; the platform team does that in review. [requests/teams/doca.yaml](../../requests/teams/doca.yaml) shows a finished file.
 
 When the schema changes, bump `apiVersion` and update the form in the same release, so old requests stay valid.
 
 ## 2. Approval
 
-The request's flow asks the cost centre owner to approve before anything reaches GitHub. Add the bank's usual extra approvers by data class and criticality (for example security for restricted data, or the risk team for a critical workload on a material provider). A rejected request never becomes a pull request.
+The request's flow asks the app owner from the CMDB record to approve before anything reaches GitHub. Add the bank's usual extra approvers by data class and criticality (for example security for restricted data, or the risk team for a critical workload on a material provider). A rejected request never becomes a pull request.
 
 ## 3. ServiceNow to GitHub
 

@@ -11,7 +11,7 @@ mock_provider "msgraph" {
 override_resource {
   target = azapi_resource.agent_runtime
   values = {
-    id     = "/subscriptions/00000000-0000-0000-0000-000000000201/resourceGroups/rg-aml-agents-prod-deploy/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aml-agents-prod-agents"
+    id     = "/subscriptions/00000000-0000-0000-0000-000000000201/resourceGroups/rg-amla-prod-deploy/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-amla-prod-agents"
     output = { principal_id = "00000000-0000-0000-0000-0000000a6e11", client_id = "00000000-0000-0000-0000-0000000a6e01" }
   }
 }
@@ -40,7 +40,7 @@ override_data {
 }
 
 variables {
-  app            = "fraud-agents"
+  app            = "frda"
   environment    = "prod"
   region         = "sydney"
   cost_centre    = "cc-4610"
@@ -48,7 +48,7 @@ variables {
   criticality    = "critical"
   ticket         = "RITM0012345"
   monthly_budget = 8000
-  budget_emails  = ["fraud-agents@bank.example.com"]
+  budget_emails  = ["frda@bank.example.com"]
 }
 
 run "vend" {
@@ -58,11 +58,11 @@ run "vend" {
     error_message = "One request gives a Corp subscription connected to the hub."
   }
   assert {
-    condition     = one(output.deploy_identity.subjects) == "repo:bank/fraud-agents:environment:prod"
+    condition     = one(output.deploy_identity.subjects) == "repo:bank/frda:environment:prod"
     error_message = "The deploy identity trusts only the team's repo."
   }
   assert {
-    condition     = output.readonly_group.display_name == "cld-fraud-agents-prod-readonly"
+    condition     = output.readonly_group.display_name == "cld-frda-prod-readonly"
     error_message = "The team's read-only group follows the naming standard."
   }
 }
@@ -70,7 +70,7 @@ run "vend" {
 run "aml_agents" {
   command = apply
   variables {
-    app         = "aml-agents"
+    app         = "amla"
     cost_centre = "cc-4521"
     agents      = ["triage", "smr-drafter"]
   }

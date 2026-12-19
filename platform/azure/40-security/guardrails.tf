@@ -54,6 +54,7 @@ locals {
       title = "Required tags", scope = "root", modify = true
       policies = concat(
         [{ ref = "rg-tags", id = azurerm_policy_definition.custom["GR-07-require-tags"].id, parameters = {} }],
+        var.enforce_app_code_tag ? [{ ref = "app-code", id = azurerm_policy_definition.custom["GR-07-app-code"].id, parameters = {} }] : [],
         [for t in local.required_tags : { ref = "inherit-${t}", id = local.builtin.inherit_rg_tag, parameters = { tagName = { value = t } } }]
       )
     }

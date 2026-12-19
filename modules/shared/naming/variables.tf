@@ -9,11 +9,11 @@ variable "business_unit" {
 }
 
 variable "app" {
-  description = "App code, up to 16 characters."
+  description = "App code from the CMDB: exactly four lowercase letters, for example amla."
   type        = string
   validation {
-    condition     = can(regex("^[a-z][a-z0-9-]{1,15}$", var.app))
-    error_message = "app must be 2 to 16 lowercase letters, digits or dashes."
+    condition     = can(regex("^[a-z]{4}$", var.app))
+    error_message = "app must be exactly four lowercase letters."
   }
 }
 

@@ -8,7 +8,7 @@ A read-only plan role and a deploy role, trusted only by one GitHub repo through
 | Name | Description | Type | Default | Required |
 | --- | --- | --- | --- | --- |
 | `github_repository` | The only repo trusted, as owner/name. | `string` | n/a | yes |
-| `name_prefix` | Prefix for the role names, for example lz or aml-agents-prod. | `string` | n/a | yes |
+| `name_prefix` | Prefix for the role names, for example lz or amla-prod. | `string` | n/a | yes |
 | `create_oidc_provider` | Create the GitHub OIDC provider in this account. False if it already exists. | `bool` | `true` | no |
 | `deploy_policy_arns` | Managed policies attached to the deploy role. | `list(string)` | see `variables.tf` | no |
 | `deploy_subjects` | OIDC subjects allowed to assume the deploy role. Defaults to the main branch and the prod and dev environments. | `list(string)` | `null` | no |

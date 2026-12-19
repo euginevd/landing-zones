@@ -5,8 +5,8 @@ plan per cloud (which must pass clean). Run it after changing a sample; commit t
 import json, os, pathlib
 
 root = pathlib.Path(__file__).resolve().parent.parent / "tests" / "policies"
-TAGS = {"app": "aml-agents", "owner": "aml-agents", "cost-centre": "cc-4521", "environment": "prod",
-        "data-class": "restricted", "criticality": "critical", "repo": "aml-agents",
+TAGS = {"app-code": "amla", "environment": "prod", "owner": "amla-owners", "cost-centre": "cc-4521",
+        "data-classification": "restricted", "criticality": "critical", "repo": "amla",
         "commit": "0123456789abcdef0123456789abcdef01234567"}
 
 def rc(type_, name, after, actions=("create",)):
@@ -18,7 +18,7 @@ def plan(*changes):
 
 secure = {
   "aws": plan(
-    rc("aws_s3_bucket", "data", {"bucket": "aml-agents-prod-syd-bucket", "region": "ap-southeast-2", "tags": TAGS, "tags_all": TAGS}),
+    rc("aws_s3_bucket", "data", {"bucket": "amla-prod-syd-bucket", "region": "ap-southeast-2", "tags": TAGS, "tags_all": TAGS}),
     rc("aws_s3_bucket_public_access_block", "data", {"region": "ap-southeast-2", "block_public_acls": True, "block_public_policy": True, "ignore_public_acls": True, "restrict_public_buckets": True}),
     rc("aws_s3_bucket_server_side_encryption_configuration", "data", {"region": "ap-southeast-2", "rule": [{"apply_server_side_encryption_by_default": [{"sse_algorithm": "aws:kms", "kms_master_key_id": "arn:aws:kms:ap-southeast-2:300000000001:key/x"}]}]}),
   ),
@@ -26,13 +26,13 @@ secure = {
     rc("azurerm_storage_account", "data", {"name": "fincamlprodsyd", "location": "australiaeast", "allow_nested_items_to_be_public": False, "customer_managed_key": [{"key_vault_key_id": "x"}], "tags": TAGS}),
   ),
   "gcp": plan(
-    rc("google_storage_bucket", "data", {"name": "aml-agents-prod-syd-bucket", "location": "AUSTRALIA-SOUTHEAST1", "public_access_prevention": "enforced", "encryption": [{"default_kms_key_name": "x"}], "labels": TAGS}),
+    rc("google_storage_bucket", "data", {"name": "amla-prod-syd-bucket", "location": "AUSTRALIA-SOUTHEAST1", "public_access_prevention": "enforced", "encryption": [{"default_kms_key_name": "x"}], "labels": TAGS}),
   ),
 }
 # GCP locations are upper case in plans; the helper lower-cases them.
 secure["gcp"]["resource_changes"][0]["change"]["after"]["location"] = "australia-southeast1"
 
-untagged = {k: v for k, v in TAGS.items() if k not in ("cost-centre", "commit")}
+untagged = {k: v for k, v in TAGS.items() if k not in ("cost-centre", "criticality")}
 insecure = {
   "aws": {
     "GR-01": plan(rc("aws_s3_bucket", "us", {"bucket": "x", "region": "us-east-1", "tags": TAGS})),

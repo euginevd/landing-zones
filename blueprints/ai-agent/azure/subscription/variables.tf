@@ -72,3 +72,9 @@ variable "commit" {
   type        = string
   default     = "local"
 }
+
+variable "owner" {
+  description = "Owning team's group ID from the CMDB, for the owner tag. Null means <app>-owners."
+  type        = string
+  default     = null
+}

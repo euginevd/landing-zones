@@ -32,7 +32,7 @@ resource "azurerm_key_vault_managed_hardware_security_module" "restricted" {
     default_action = "Deny"
     bypass         = "AzureServices"
   }
-  tags = merge(module.tags.tags, { "data-class" = "restricted" })
+  tags = merge(module.tags.tags, { "data-classification" = "restricted" })
 }
 
 # Key exchange key for Thales BYOK. Created only after the security domain ceremony activates the HSM (runbook).
@@ -61,7 +61,7 @@ module "forensics_key" {
   location            = var.location
   tenant_id           = module.config.tenant_id
   setup_ips           = var.setup_ips
-  tags                = merge(module.tags.tags, { "data-class" = "restricted" })
+  tags                = merge(module.tags.tags, { "data-classification" = "restricted" })
 }
 
 resource "azurerm_storage_account" "forensics" {
@@ -98,7 +98,7 @@ resource "azurerm_storage_account" "forensics" {
     state                         = "Locked"
     period_since_creation_in_days = 2557
   }
-  tags = merge(module.tags.tags, { "data-class" = "restricted" })
+  tags = merge(module.tags.tags, { "data-classification" = "restricted" })
 }
 
 resource "azurerm_role_assignment" "forensics_soc" {

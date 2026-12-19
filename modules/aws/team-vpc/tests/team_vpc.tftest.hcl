@@ -3,7 +3,7 @@ mock_provider "aws" {
 }
 
 variables {
-  name                = "aml-agents-dev-syd-vpc"
+  name                = "amla-dev-syd-vpc"
   region              = "ap-southeast-2"
   segment             = "nonprod"
   ipam_pool_id        = "ipam-pool-0mocknonprod"
@@ -12,7 +12,7 @@ variables {
   route_cidrs         = ["10.64.0.0/11"]
   dns_profile_id      = "rp-mocksydney"
   flow_log_bucket_arn = "arn:aws:s3:::lz-log-archive-syd-200000000001"
-  tags                = { app = "aml-agents", environment = "dev" }
+  tags                = { app = "amla", environment = "dev" }
 }
 
 run "private_vpc" {

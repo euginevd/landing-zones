@@ -169,3 +169,15 @@ resource "aws_config_organization_conformance_pack" "apra_e8" {
   name          = "lz-apra-essential-eight"
   template_body = file("${local.guardrails}/conformance/apra-essential-eight.yaml")
 }
+
+# GR-07 app-code check, detective: tag policies can't match a pattern. Off until var.enforce_app_code_tag is on (decision 0060).
+resource "aws_config_organization_custom_policy_rule" "app_code" {
+  provider       = aws.security
+  for_each       = var.enforce_app_code_tag ? local.regions : toset([])
+  region         = each.value
+  name           = "lz-gr07-app-code"
+  description    = "GR-07 The app tag is a four-letter app code"
+  policy_runtime = "guard-2.x.x"
+  policy_text    = file("${local.guardrails}/app-code.guard")
+  trigger_types  = ["ConfigurationItemChangeNotification"]
+}

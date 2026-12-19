@@ -3,13 +3,13 @@ mock_provider "azuread" {
 }
 
 variables {
-  group_prefix = "cld-aml-agents-prod"
+  group_prefix = "cld-amla-prod"
 }
 
 run "creates_empty_readonly_group" {
   command = apply
   assert {
-    condition     = output.groups["readonly"].display_name == "cld-aml-agents-prod-readonly"
+    condition     = output.groups["readonly"].display_name == "cld-amla-prod-readonly"
     error_message = "Group name must follow cld-app-env-role."
   }
   assert {

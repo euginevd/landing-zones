@@ -16,8 +16,8 @@ variables {
     dns_name = "gcp.bank.internal."
   }
   approved_models = ["publishers/google/models/gemini-3.5-flash"]
-  teams           = { aml-agents = { models = ["publishers/google/models/gemini-3.5-flash"], tokens_per_minute = 200000 } }
-  labels          = { app = "landing-zone", owner = "platform" }
+  teams           = { amla = { models = ["publishers/google/models/gemini-3.5-flash"], tokens_per_minute = 200000 } }
+  labels          = { app = "plat", owner = "plat-owners" }
 }
 
 run "gateway" {
@@ -43,7 +43,7 @@ run "gateway" {
 run "unapproved_model_refused" {
   command = plan
   variables {
-    teams = { aml-agents = { models = ["publishers/anthropic/models/unlisted-model"], tokens_per_minute = 1000 } }
+    teams = { amla = { models = ["publishers/anthropic/models/unlisted-model"], tokens_per_minute = 1000 } }
   }
   expect_failures = [var.teams]
 }
@@ -60,12 +60,12 @@ run "suspended_team_is_cut_off" {
   command = plan
   variables {
     teams = {
-      aml-agents  = { models = ["publishers/google/models/gemini-3.5-flash"], tokens_per_minute = 200000, suspended = true }
-      docs-agents = { models = ["publishers/google/models/gemini-3.5-flash"], tokens_per_minute = 1000 }
+      amla = { models = ["publishers/google/models/gemini-3.5-flash"], tokens_per_minute = 200000, suspended = true }
+      doca = { models = ["publishers/google/models/gemini-3.5-flash"], tokens_per_minute = 1000 }
     }
   }
   assert {
-    condition     = keys(google_apigee_api_product.team) == ["docs-agents"] && join(",", output.suspended_teams) == "aml-agents"
+    condition     = keys(google_apigee_api_product.team) == ["doca"] && join(",", output.suspended_teams) == "amla"
     error_message = "A suspended team loses its API product, and is reported."
   }
 }

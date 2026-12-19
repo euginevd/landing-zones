@@ -76,3 +76,9 @@ variable "extra_apis" {
     error_message = "Only services on the GR-11 approved list can be enabled; ask for a risk assessment to add one."
   }
 }
+
+variable "owner" {
+  description = "Owning team's group ID from the CMDB, for the owner tag. Null means <app>-owners."
+  type        = string
+  default     = null
+}

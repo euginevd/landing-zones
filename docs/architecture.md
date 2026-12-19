@@ -52,7 +52,7 @@ sequenceDiagram
     Platform->>Repo: Keep or override the cloud, approve, merge
     Repo->>Vend: Generate tenants/app/cloud/env/region
     Vend->>Vend: Plan, approve in prod environment, apply saved plan
-    Vend-->>Team: Account, repo aml-agents, OIDC deploy role, read-only group
+    Vend-->>Team: Account, repo amla, OIDC deploy role, read-only group
     Vend-->>SN: Account ID and access group, ticket closed
 ```
 

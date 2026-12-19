@@ -1,5 +1,5 @@
 variable "blueprint_name" {
-  description = "Agent identity blueprint display name, one per team app, for example aml-agents-prod."
+  description = "Agent identity blueprint display name, one per team app, for example amla-prod."
   type        = string
 }
 

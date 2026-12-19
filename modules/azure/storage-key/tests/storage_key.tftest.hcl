@@ -7,7 +7,7 @@ variables {
   resource_group_name = "rg-lz-forensics-syd"
   location            = "australiaeast"
   tenant_id           = "00000000-0000-0000-0000-00000000a7e0"
-  tags                = { app = "landing-zone" }
+  tags                = { app = "plat" }
 }
 
 run "key" {

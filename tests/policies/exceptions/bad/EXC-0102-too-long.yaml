@@ -1,8 +1,8 @@
 id: EXC-0102
 control: GR-04
-scope: aml-agents-prod / legacy-bucket
+scope: amla-prod / legacy-bucket
 reason: Expiry more than 12 months after approval, must be refused
-owner: aml-agents
+owner: amla
 approved_by: [platform, security]
 approved_on: 2026-12-01
 issue: 102

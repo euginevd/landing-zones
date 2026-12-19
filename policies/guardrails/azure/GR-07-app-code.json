@@ -1,0 +1,58 @@
+{
+  "name": "app-code-tag",
+  "properties": {
+    "displayName": "GR-07 The app-code tag is a four-letter app code",
+    "description": "The app-code tag on every resource group is exactly four lowercase letters, the app code from the CMDB (decision 0060); resources inherit it.",
+    "policyType": "Custom",
+    "mode": "All",
+    "metadata": {
+      "category": "Guardrails",
+      "grId": "GR-07",
+      "version": "1.0.0",
+      "source": "https://github.com/euginevd/landing-zones"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect"
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Resources/subscriptions/resourceGroups"
+          },
+          {
+            "field": "tags['app-code']",
+            "exists": true
+          },
+          {
+            "anyOf": [
+              {
+                "field": "tags['app-code']",
+                "notMatch": "????"
+              },
+              {
+                "value": "[equals(field('tags[app-code]'), toLower(field('tags[app-code]')))]",
+                "equals": false
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

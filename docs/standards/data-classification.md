@@ -18,7 +18,7 @@ The class on each request drives:
 
 ## Enforcement
 
-the request schema, the placement policy, GR-08 in each cloud and the `data-class` tag.
+the request schema, the placement policy, GR-08 in each cloud and the `data-classification` tag.
 
 ## Exceptions
 

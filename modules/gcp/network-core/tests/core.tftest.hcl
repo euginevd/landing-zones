@@ -16,7 +16,7 @@ run "core" {
     regions        = { for r, v in run.config.regions : r => { location = v.location, ranges = run.config.networks[r] } }
     sandbox_folder = "folders/200000000006"
     dns_forwarders = { "corp.bank.example.com" = ["10.0.0.10"], "azure.bank.internal" = ["10.100.2.4", "10.108.2.4"] }
-    labels         = { app = "landing-zone" }
+    labels         = { app = "plat" }
   }
   assert {
     condition     = length(output.spokes) == 4 && google_network_connectivity_hub.this.preset_topology == "MESH"

@@ -15,10 +15,10 @@ variables {
     "text-embedding-3-large" = { model = "text-embedding-3-large", version = "1", capacity = 50 }
   }
   teams = {
-    "aml-agents" = { client_ids = ["00000000-0000-0000-0000-0000000a6e01"], deployments = ["gpt-5.6-sol"], tokens_per_minute = 20000 }
+    "amla" = { client_ids = ["00000000-0000-0000-0000-0000000a6e01"], deployments = ["gpt-5.6-sol"], tokens_per_minute = 20000 }
   }
   log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-management-syd/providers/Microsoft.OperationalInsights/workspaces/law-lz-ops-syd"
-  tags                       = { app = "landing-zone" }
+  tags                       = { app = "plat" }
 }
 
 run "gateway" {
@@ -40,7 +40,7 @@ run "gateway" {
     error_message = "Harm categories both ways, prompt shields and protected material are filtered."
   }
   assert {
-    condition     = strcontains(output.policy_xml, "llm-token-limit counter-key=\"aml-agents\" tokens-per-minute=\"20000\"") && strcontains(output.policy_xml, "<application-id>00000000-0000-0000-0000-0000000a6e01</application-id>")
+    condition     = strcontains(output.policy_xml, "llm-token-limit counter-key=\"amla\" tokens-per-minute=\"20000\"") && strcontains(output.policy_xml, "<application-id>00000000-0000-0000-0000-0000000a6e01</application-id>")
     error_message = "The gateway admits the team's agents by Entra ID and caps their tokens."
   }
   assert {
@@ -61,7 +61,7 @@ run "global_refused" {
 run "unapproved_model_for_team" {
   command = plan
   variables {
-    teams = { "aml-agents" = { client_ids = ["00000000-0000-0000-0000-0000000a6e01"], deployments = ["gpt-5"], tokens_per_minute = 20000 } }
+    teams = { "amla" = { client_ids = ["00000000-0000-0000-0000-0000000a6e01"], deployments = ["gpt-5"], tokens_per_minute = 20000 } }
   }
   expect_failures = [azurerm_api_management_api_policy.openai]
 }
@@ -78,8 +78,8 @@ run "suspended_team_is_cut_off" {
   command = plan
   variables {
     teams = {
-      "aml-agents"   = { client_ids = ["00000000-0000-0000-0000-0000000a6e01"], deployments = ["gpt-5.6-sol"], tokens_per_minute = 20000, suspended = true }
-      "fraud-agents" = { client_ids = ["00000000-0000-0000-0000-0000000f4a01"], deployments = ["gpt-5.6-sol"], tokens_per_minute = 20000 }
+      "amla" = { client_ids = ["00000000-0000-0000-0000-0000000a6e01"], deployments = ["gpt-5.6-sol"], tokens_per_minute = 20000, suspended = true }
+      "frda" = { client_ids = ["00000000-0000-0000-0000-0000000f4a01"], deployments = ["gpt-5.6-sol"], tokens_per_minute = 20000 }
     }
   }
   assert {
@@ -87,7 +87,7 @@ run "suspended_team_is_cut_off" {
     error_message = "A suspended team's agents must drop out of the gateway's token check."
   }
   assert {
-    condition     = join(",", output.suspended_teams) == "aml-agents"
+    condition     = join(",", output.suspended_teams) == "amla"
     error_message = "Suspended teams must be reported."
   }
 }

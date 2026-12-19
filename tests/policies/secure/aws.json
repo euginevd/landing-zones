@@ -12,26 +12,26 @@
         ],
         "before": null,
         "after": {
-          "bucket": "aml-agents-prod-syd-bucket",
+          "bucket": "amla-prod-syd-bucket",
           "region": "ap-southeast-2",
           "tags": {
-            "app": "aml-agents",
-            "owner": "aml-agents",
-            "cost-centre": "cc-4521",
+            "app-code": "amla",
             "environment": "prod",
-            "data-class": "restricted",
+            "owner": "amla-owners",
+            "cost-centre": "cc-4521",
+            "data-classification": "restricted",
             "criticality": "critical",
-            "repo": "aml-agents",
+            "repo": "amla",
             "commit": "0123456789abcdef0123456789abcdef01234567"
           },
           "tags_all": {
-            "app": "aml-agents",
-            "owner": "aml-agents",
-            "cost-centre": "cc-4521",
+            "app-code": "amla",
             "environment": "prod",
-            "data-class": "restricted",
+            "owner": "amla-owners",
+            "cost-centre": "cc-4521",
+            "data-classification": "restricted",
             "criticality": "critical",
-            "repo": "aml-agents",
+            "repo": "amla",
             "commit": "0123456789abcdef0123456789abcdef01234567"
           }
         }

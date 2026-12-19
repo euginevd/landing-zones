@@ -145,3 +145,9 @@ variable "ai_suspended_accounts" {
     error_message = "ai_suspended_accounts takes 12-digit account IDs."
   }
 }
+
+variable "enforce_app_code_tag" {
+  description = "GR-07 app-code check: the app tag must be a four-letter app code (decision 0060). Off until the platform owner switches it on."
+  type        = bool
+  default     = false
+}

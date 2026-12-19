@@ -139,3 +139,9 @@ variable "setup_ips" {
     error_message = "List single addresses, not ranges."
   }
 }
+
+variable "enforce_app_code_tag" {
+  description = "GR-07 app-code check: the app tag must be a four-letter app code (decision 0060). Off until the platform owner switches it on."
+  type        = bool
+  default     = false
+}

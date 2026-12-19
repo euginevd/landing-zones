@@ -7,18 +7,18 @@ mock_provider "azapi" {
 }
 
 variables {
-  app              = "fraud-agents"
+  app              = "frda"
   environment      = "prod"
   region           = "sydney"
   subscription_id  = "00000000-0000-0000-0000-000000000201"
   deploy_client_id = "00000000-0000-0000-0000-0000000002c1"
-  tags             = { app = "fraud-agents", owner = "fraud-agents", "backup-tier" = "tier-critical" }
+  tags             = { app = "frda", owner = "frda", "backup-tier" = "tier-critical" }
   owns_repo        = true
-  team_slug        = "fraud-agents"
+  team_slug        = "frda"
   environments     = ["dev", "prod"]
   regions          = ["sydney", "melbourne"]
   template_values = {
-    repo  = "fraud-agents", app = "fraud-agents", ticket = "RITM0012345"
+    repo  = "frda", app = "frda", ticket = "RITM0012345"
     cloud = "azure", environments = "dev, prod", cost_centre = "cc-4610", data_class = "restricted"
   }
 }
@@ -47,12 +47,12 @@ run "workload" {
 run "aml_agents" {
   command = apply
   variables {
-    app    = "aml-agents"
-    agents = { runtime_identity_id = "/subscriptions/00000000-0000-0000-0000-000000000201/resourceGroups/rg-aml-agents-prod-deploy/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aml-agents-prod-agents", gateway_client_id = "00000000-0000-0000-0000-0000000a6e01" }
+    app    = "amla"
+    agents = { runtime_identity_id = "/subscriptions/00000000-0000-0000-0000-000000000201/resourceGroups/rg-amla-prod-deploy/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-amla-prod-agents", gateway_client_id = "00000000-0000-0000-0000-0000000a6e01" }
   }
   override_data {
     target = data.azurerm_virtual_network.team[0]
-    values = { name = "vnet-aml-agents-prod", address_space = ["10.96.4.0/22"] }
+    values = { name = "vnet-amla-prod", address_space = ["10.96.4.0/22"] }
   }
   override_data {
     target = data.terraform_remote_state.network[0]

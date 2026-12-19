@@ -5,9 +5,9 @@ One YAML file per exception, named `EXC-nnnn-short-name.yaml`, raised from the E
 ```yaml
 id: EXC-0001
 control: GR-02            # guardrail or network pattern
-scope: aml-agents-prod / subnet-ingress
+scope: amla-prod / subnet-ingress
 reason: Direct ingress for a partner API; WAF still forced on by Firewall Manager
-owner: aml-agents
+owner: amla
 approved_by: [platform, security]
 approved_on: 2026-12-19
 issue: 123

@@ -13,7 +13,7 @@ module "naming" {
 module "tags" {
   source      = "../../../../modules/shared/tags"
   app         = var.app
-  owner       = var.app
+  owner       = coalesce(var.owner, "${var.app}-owners")
   cost_centre = var.cost_centre
   environment = var.environment
   data_class  = var.data_class

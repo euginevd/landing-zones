@@ -33,7 +33,7 @@ variable "ai_teams" {
     suspended         = optional(bool, false)
   }))
   default = {
-    "aml-agents" = {
+    "amla" = {
       client_ids        = ["00000000-0000-0000-0000-0000000a6e01", "00000000-0000-0000-0000-0000000a6e02"]
       deployments       = ["gpt-5.6-sol", "text-embedding-3-large"]
       tokens_per_minute = 50000
@@ -55,7 +55,7 @@ module "ai_gateway" {
   models                     = var.ai_models
   teams                      = var.ai_teams
   log_analytics_workspace_id = data.terraform_remote_state.logging.outputs.ops_workspace_id
-  tags                       = merge(module.tags.tags, { "data-class" = "restricted" })
+  tags                       = merge(module.tags.tags, { "data-classification" = "restricted" })
 }
 
 output "ai_gateway" {

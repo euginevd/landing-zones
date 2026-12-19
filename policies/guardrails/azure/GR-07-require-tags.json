@@ -2,7 +2,7 @@
   "name": "require-tags",
   "properties": {
     "displayName": "GR-07 Required tags on resource groups",
-    "description": "Every resource group carries the eight required tags (docs/standards/tagging.md); resources inherit them.",
+    "description": "Every resource group carries the six required tags (docs/standards/tagging.md); resources inherit them.",
     "policyType": "Custom",
     "mode": "All",
     "metadata": {
@@ -27,14 +27,12 @@
       "tagNames": {
         "type": "Array",
         "defaultValue": [
-          "app",
+          "app-code",
+          "environment",
           "owner",
           "cost-centre",
-          "environment",
-          "data-class",
-          "criticality",
-          "repo",
-          "commit"
+          "data-classification",
+          "criticality"
         ],
         "metadata": {
           "displayName": "Required tag names"
