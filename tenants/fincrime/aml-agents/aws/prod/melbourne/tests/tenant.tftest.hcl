@@ -23,6 +23,13 @@ override_data {
 }
 
 override_data {
+  target = module.workload.data.terraform_remote_state.bootstrap
+  values = {
+    outputs = { core_account_ids = { "sec-log-archive" = "200000000001" } }
+  }
+}
+
+override_data {
   target = data.terraform_remote_state.primary
   values = {
     outputs = {

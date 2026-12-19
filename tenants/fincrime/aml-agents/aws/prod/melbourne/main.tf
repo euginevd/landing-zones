@@ -20,7 +20,7 @@ data "terraform_remote_state" "primary" {
 }
 
 module "workload" {
-  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/workload?ref=95486e1f2f42ba5079ab9e104e5a409717fd70bf"
+  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/workload?ref=bcf1a63168b1c73b9f529fa811cc66bf358b9571"
   providers = {
     aws = aws.account
   }
@@ -37,6 +37,7 @@ module "workload" {
   tags              = data.terraform_remote_state.primary.outputs.tags
   backup_tier       = "tier-critical"
   team_slug         = "fincrime-aml-agents"
+  agents            = ["triage", "smr-drafter"]
   template_values = {
     repo         = "fincrime-aml-agents"
     app          = "aml-agents"

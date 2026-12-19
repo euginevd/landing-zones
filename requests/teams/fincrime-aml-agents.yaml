@@ -25,6 +25,7 @@ spec:
     budget: [fincrime-aml-agents@arcvault.com.au, cc-4521-owner@arcvault.com.au]
   techStack: [python, containers]
   aiServices: [bedrock-agentcore, claude]
+  agents: [triage, smr-drafter]
   dependsOn:
     - { system: transaction-monitoring, cloud: onprem, volume: high }
   materialProvider: true

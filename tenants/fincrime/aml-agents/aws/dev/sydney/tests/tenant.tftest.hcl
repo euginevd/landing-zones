@@ -23,6 +23,13 @@ override_data {
 }
 
 override_data {
+  target = module.workload.data.terraform_remote_state.bootstrap
+  values = {
+    outputs = { core_account_ids = { "sec-log-archive" = "200000000001" } }
+  }
+}
+
+override_data {
   target = module.account.data.terraform_remote_state.platform["10-org"]
   values = {
     outputs = {
@@ -67,5 +74,19 @@ run "vends_dev_sydney" {
   assert {
     condition     = module.workload.repo.environment == "dev" && contains(module.workload.repo.variables, "AWS_DEPLOY_ROLE_ARN")
     error_message = "The team repo must get a dev environment with its deploy role."
+  }
+}
+
+# Done when (step 11): the account calls an approved model privately; a blocked model is refused by lz-scp-ai (40-security test).
+run "ai_dev_sydney" {
+  command = apply
+
+  assert {
+    condition     = module.workload.inference_profile_arn != null
+    error_message = "The account must have its own profile on an approved model."
+  }
+  assert {
+    condition     = length(module.workload.agent_role_arns) == 2
+    error_message = "Each agent gets its own identity."
   }
 }
