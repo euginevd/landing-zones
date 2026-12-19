@@ -7,3 +7,13 @@
 | `policy-test.sh` | OPA tests and Checkov against sample plans |
 | `hooks/` | Scripts the git hooks call |
 | `github/` | Repo settings, ruleset and labels as scripts (not applied) |
+
+`github/` scripts, run by hand with an admin token:
+
+| Script | Applied during the bootstrap build? |
+| --- | --- |
+| `configure-repo.sh` (description, website, topics, visibility, features) | Owner runs it; this sandbox can't change repo settings |
+| `labels.sh` | Yes |
+| `apply-ruleset.sh` + `ruleset-main.json` + `required-checks.json` | No, switched on later |
+| `apply-security-settings.sh` + `allowed-actions.json` | No, switched on later |
+| `apply-environments.sh` | No, switched on later |
