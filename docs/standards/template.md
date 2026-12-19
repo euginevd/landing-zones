@@ -1,13 +1,3 @@
----
-type: standard
-owner: Cloud Centre of Excellence
-status: draft
-last-reviewed: YYYY-MM-DD
-next-review: YYYY-MM-DD
-policy: Information Security Policy v3.2
-phase: day one
----
-
 # Title standard
 
 What it covers and who it applies to, in a line or two.

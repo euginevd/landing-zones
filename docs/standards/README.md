@@ -1,13 +1,6 @@
----
-type: index
-owner: Cloud Centre of Excellence
-status: current
-last-reviewed: 2026-12-19
----
-
 # Standards
 
-The rules every cloud build must meet. Each standard traces to the [Information Security Policy](../policies/information-security-policy.md), names an owner and a review date, says how it's enforced, and points to the [exceptions register](../../policies/exceptions/README.md) for anything that can't comply. Enforcement in code lives in `policies/`; the [control matrix](control-matrix.md) maps each guardrail to frameworks and evidence.
+The rules every cloud build must meet. Each standard traces to the [Information Security Policy](../policies/information-security-policy.md), has an owner (in the table below), says how it's enforced, and points to the [exceptions register](../../policies/exceptions/README.md) for anything that can't comply. Enforcement in code lives in `policies/`; the [control matrix](control-matrix.md) maps each guardrail to frameworks and evidence.
 
 The bank’s cloud standards live in the repo as markdown in docs/standards/, with the enforced version of each in policies/. AGENTS.md tells every agent to read them before changing anything, so anyone who clones the repo and starts an agent gets the enterprise rules with it.
 
@@ -17,7 +10,7 @@ Documents follow the usual policy, standard, procedure split:
 - Standards that put a policy into practice in the cloud, such as naming, tagging and backup, live in docs/standards/: versioned, changed by reviewed pull request and read by agents.
 - Procedures live in docs/runbooks/.
 
-Policies change through the year, not just at annual review. Each standard records the policy version it follows and a review date. When GRC updates a policy, an issue is raised in the repo (automatically from ServiceNow GRC, or by hand), and one pull request updates the policy copy, the standard and the guardrail code together. New rules go out in audit mode first, then switch to deny.
+Policies change through the year, not just at annual review. All standards follow Information Security Policy v3.2 and are next reviewed by 19 December 2027; a standard that differs says so under its title. When GRC updates a policy, an issue is raised in the repo (automatically from ServiceNow GRC, or by hand), and one pull request updates the policy copy, the standard and the guardrail code together. New rules go out in audit mode first, then switch to deny.
 
 *Diagram: A policy change flows down to code in one pull request (Policy to code · three tiers and their owners)*
 

@@ -1,10 +1,3 @@
----
-type: index
-owner: platform team
-status: current
-last-reviewed: 2026-12-19
----
-
 # Runbooks
 
 Step-by-step procedures for SRE, CloudOps and security. Each one opens with when to use it and who runs it, then Prerequisites, Steps, Verify and Rollback where they apply.

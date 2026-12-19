@@ -1,13 +1,3 @@
----
-type: standard
-owner: Cloud Platform
-status: current
-last-reviewed: 2026-12-19
-next-review: 2027-12-19
-policy: Information Security Policy v3.2
-phase: day one
----
-
 # GitHub standard
 
 ## This repo

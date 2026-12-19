@@ -1,10 +1,3 @@
----
-type: reference
-owner: platform team
-status: current
-last-reviewed: 2026-12-19
----
-
 # Delivery spec
 
 How a request becomes a vended account, how changes reach the repo, and the guardrails along the way. The why is in [intent.md](../intent.md); the decisions behind it are 0017 to 0026 in the [decision records](../decisions/README.md).

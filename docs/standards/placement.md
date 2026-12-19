@@ -1,13 +1,3 @@
----
-type: standard
-owner: Cloud Centre of Excellence
-status: current
-last-reviewed: 2026-12-19
-next-review: 2027-12-19
-policy: Information Security Policy v3.2
-phase: day one
----
-
 # Placement standard
 
 The cloud workload placement standard reads a request, recommends a cloud and region, and explains why. The platform team approves or overrides it, and an override reason is recorded on the pull request. The rules are code in `requests/placement/` and change by pull request.

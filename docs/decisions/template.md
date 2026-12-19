@@ -1,11 +1,3 @@
----
-status: proposed   # proposed, accepted, superseded or deprecated
-date: YYYY-MM-DD
-owner: platform team
-clouds: aws, azure, gcp
-supersedes:        # e.g. aws/0002, or leave out
----
-
 # NNNN. Title in a word or two
 
 ## Context

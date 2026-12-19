@@ -1,10 +1,3 @@
----
-status: accepted
-date: 2026-12-19
-owner: finops
-clouds: aws, azure, gcp
----
-
 # 0054. Cost
 
 ## Context

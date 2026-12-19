@@ -1,13 +1,3 @@
----
-type: standard
-owner: Identity team and Cloud Platform
-status: current
-last-reviewed: 2026-12-19
-next-review: 2027-12-19
-policy: Information Security Policy v3.2
-phase: day one
----
-
 # Identity standard
 
 Microsoft Entra ID is the single identity provider. The full design is in docs/spec/identity.md; this standard sets the rules.

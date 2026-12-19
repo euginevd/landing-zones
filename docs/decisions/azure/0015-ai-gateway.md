@@ -1,11 +1,3 @@
----
-status: accepted
-date: 2026-12-19
-owner: platform team
-clouds: azure
-superseded-by: azure/0018 (model list and regions)
----
-
 # 0015. AI gateway
 
 > Partly superseded by [azure/0018](../azure/0018-models.md) (model list and regions).

@@ -1,10 +1,3 @@
----
-status: accepted
-date: 2026-12-19
-owner: finops
-clouds: aws
----
-
 # 0019. Cost exports
 
 ## Context

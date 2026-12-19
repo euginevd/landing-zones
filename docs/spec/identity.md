@@ -1,10 +1,3 @@
----
-type: reference
-owner: identity team
-status: current
-last-reviewed: 2026-12-19
----
-
 # Identity spec
 
 

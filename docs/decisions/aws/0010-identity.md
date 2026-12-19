@@ -1,10 +1,3 @@
----
-status: accepted
-date: 2026-12-19
-owner: identity team
-clouds: aws
----
-
 # 0010. Identity
 
 ## Context

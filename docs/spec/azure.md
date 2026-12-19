@@ -1,10 +1,3 @@
----
-type: reference
-owner: platform team
-status: current
-last-reviewed: 2026-12-19
----
-
 # Azure spec
 
 

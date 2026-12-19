@@ -1,10 +1,3 @@
----
-status: accepted
-date: 2026-12-19
-owner: cloud centre of excellence
-clouds: aws, azure, gcp
----
-
 # 0011. Portability
 
 ## Context

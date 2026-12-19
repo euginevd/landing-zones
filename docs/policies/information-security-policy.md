@@ -1,12 +1,3 @@
----
-title: Information Security Policy
-version: 3.2
-owner: Chief Information Security Officer
-approved-by: Executive Risk Committee
-approved: 2026-07-01
-source: GRC system (this is a read-only copy)
----
-
 # Information Security Policy (read-only copy)
 
 *Fictional policy for a fictional bank. The master copy lives in the GRC system; this copy is here so engineers and agents read the same rules. Don't edit it here: GRC raises an issue when it changes, and one pull request updates this copy, the standards and the guardrail code together.*

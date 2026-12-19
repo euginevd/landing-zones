@@ -1,10 +1,3 @@
----
-type: runbook
-owner: security operations
-status: current
-last-reviewed: 2026-12-19
----
-
 # Log delivery health
 
 | | |

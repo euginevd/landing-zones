@@ -1,12 +1,3 @@
----
-type: explanation
-owner: platform architecture
-status: current
-last-reviewed: 2026-12-19
-next-review: 2027-12-19
-review-cycle: yearly, or when a cloud, region or regulation changes
----
-
 # Landing zones: architecture vision
 
 *Typically a private repo; shown here as public for sharing purposes, with fictional names, policies and data.*

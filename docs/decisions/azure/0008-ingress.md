@@ -1,10 +1,3 @@
----
-status: accepted
-date: 2026-12-19
-owner: network team
-clouds: azure
----
-
 # 0008. Ingress
 
 ## Context

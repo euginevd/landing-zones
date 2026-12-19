@@ -1,11 +1,3 @@
----
-status: superseded
-date: 2026-12-19
-owner: platform team
-clouds: aws
-superseded-by: aws/0015
----
-
 # 0002. Vending (first version)
 
 > Superseded by [aws/0015](../aws/0015-vending.md).

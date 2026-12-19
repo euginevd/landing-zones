@@ -1,10 +1,3 @@
----
-type: runbook
-owner: security operations, with the platform team
-status: current
-last-reviewed: 2026-12-19
----
-
 # AI kill switch
 
 | | |

@@ -1,10 +1,3 @@
----
-type: runbook
-owner: platform team
-status: draft
-last-reviewed: YYYY-MM-DD
----
-
 # Title
 
 | | |

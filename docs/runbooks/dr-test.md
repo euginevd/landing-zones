@@ -1,10 +1,3 @@
----
-type: runbook
-owner: app teams, with SRE
-status: current
-last-reviewed: 2026-12-19
----
-
 # DR test
 
 | | |

@@ -1,10 +1,3 @@
----
-type: reference
-owner: security engineering
-status: current
-last-reviewed: 2026-12-19
----
-
 # Tooling spec
 
 

@@ -1,10 +1,3 @@
----
-type: runbook
-owner: platform team
-status: current
-last-reviewed: 2026-12-19
----
-
 # AWS first deploy
 
 | | |

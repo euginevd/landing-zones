@@ -1,13 +1,3 @@
----
-type: standard
-owner: Governance, Risk and Compliance
-status: current
-last-reviewed: 2026-12-19
-next-review: 2027-12-19
-policy: Information Security Policy v3.2
-phase: phase two
----
-
 # Compliance standard
 
 The control mapping lives in `policies/controls/mapping.yaml` as code, keyed by guardrail ID, with where each control is built, how it's enforced, its tests, its limits and its owner. [control-matrix.md](control-matrix.md) is rendered from it, and the policy tests fail if a mapped path disappears. This standard says which frameworks apply and how evidence is collected.

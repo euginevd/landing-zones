@@ -1,10 +1,3 @@
----
-type: how-to
-owner: platform team
-status: current
-last-reviewed: 2026-12-19
----
-
 # Taking it to production
 
 This repo is a reference design for a fictional bank, so every ID, domain, range and vendor principal is a placeholder. Prove it in a sandbox organisation first (sections 6 and 7), because quotas, permissions and existing policies differ in every organisation. This guide is the path from a fork to a landing zone you'd run for real. Plan for weeks, not days: most of the time goes on decisions and sign-offs, not Terraform.

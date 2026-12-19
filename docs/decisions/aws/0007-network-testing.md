@@ -1,10 +1,3 @@
----
-status: accepted
-date: 2026-12-19
-owner: network team
-clouds: aws
----
-
 # 0007. Network testing
 
 ## Context

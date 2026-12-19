@@ -1,10 +1,3 @@
----
-type: explanation
-owner: platform team
-status: current
-last-reviewed: 2026-12-19
----
-
 # Lessons learned
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first.

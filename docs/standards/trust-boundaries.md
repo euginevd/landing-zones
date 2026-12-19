@@ -1,13 +1,3 @@
----
-type: standard
-owner: Security engineering
-status: current
-last-reviewed: 2026-12-19
-next-review: 2027-12-19
-policy: Information Security Policy v3.2
-phase: day one
----
-
 # Trust boundaries
 
 Where one identity, repo or pipeline stage could reach further than it should, and what holds the line. Each row names the control and the test that proves it with mocked providers. Mocked tests prove the configuration says the right thing; they can't prove a cloud honours it, so each boundary is tested again in the sandbox organisation (production guide, staged rollout).
