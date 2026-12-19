@@ -8,7 +8,7 @@ The operating manual for the platform SRE team and the AI coding agents that wor
 
 1. This repo owns the bank's landing zones in AWS, Azure and Google Cloud: the platform layers, the modules and blueprints, the tenant folders vending generates, and the policies that check them. It does not own the workloads teams build inside their accounts, subscriptions or projects.
 2. The platform SRE team owns the repo. Code owners per path are in [.github/CODEOWNERS](.github/CODEOWNERS).
-3. Read before you start: [docs/intent.md](docs/intent.md), the spec for the cloud you're touching in [docs/spec/](docs/spec/), the [standards](docs/standards/), any [decision record](docs/decisions/index.md) on the area, and its section of [docs/lessons.md](docs/lessons.md).
+3. Read before you start: [docs/intent.md](docs/intent.md), the spec for the cloud you're touching in [docs/spec/](docs/spec/), the [standards](docs/standards/), any [decision record](docs/decisions/README.md) on the area, and its section of [docs/lessons.md](docs/lessons.md).
 
 ## 2. Change classes
 
@@ -30,7 +30,7 @@ The operating manual for the platform SRE team and the AI coding agents that wor
    | Stage | What happens | Done when | Gate |
    | --- | --- | --- | --- |
    | Issue | Every change starts from a GitHub issue with its class | The issue says what and why | **Stop**: triaged by the team |
-   | Plan | Sensitive and Intent work gets a short plan in the issue; a design change gets a new [decision record](docs/decisions/index.md) | The plan names folders, risks and rollback | **Stop** for Sensitive and Intent |
+   | Plan | Sensitive and Intent work gets a short plan in the issue; a design change gets a new [decision record](docs/decisions/README.md) | The plan names folders, risks and rollback | **Stop** for Sensitive and Intent |
    | Build | A short-lived branch, one slice: one module, layer or tenant | Code, tests and docs change together | None |
    | Test | The checks in section 4, for what changed | All pass, output pasted in the PR | None |
    | Review | A pull request that says `Closes #n`, reviewed per rule 4 | Approvals and green required checks | **Stop**: never the author or its agent |

@@ -49,7 +49,7 @@ landing-zones/
 │   │   ├── aws/
 │   │   ├── azure/
 │   │   ├── gcp/
-│   │   └── index.md
+│   │   └── README.md
 │   ├── intent.md
 │   └── spec/
 │       ├── aws.md

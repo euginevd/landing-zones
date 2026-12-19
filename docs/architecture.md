@@ -124,4 +124,4 @@ flowchart LR
     M --> V["Managed like any vended workload"]
 ```
 
-Specs: the 60-transitional layer in each cloud and [decision records](decisions/index.md).
+Specs: the 60-transitional layer in each cloud and [decision records](decisions/README.md).

@@ -11,7 +11,7 @@ review-cycle: yearly, or when a cloud, region or regulation changes
 
 *Typically a private repo; shown here as public for sharing purposes, with fictional names, policies and data.*
 
-This is the short, stable statement of what the landing zones are for and the rules they must keep. It says what and why. How is in the [specs](spec/), [standards](standards/README.md), [decision records](decisions/index.md) and [runbooks](runbooks/README.md), which all trace back to it.
+This is the short, stable statement of what the landing zones are for and the rules they must keep. It says what and why. How is in the [specs](spec/), [standards](standards/README.md), [decision records](decisions/README.md) and [runbooks](runbooks/README.md), which all trace back to it.
 
 ## Purpose
 

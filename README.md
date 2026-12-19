@@ -23,13 +23,13 @@ A reference architecture for AWS, Azure and Google Cloud landing zones, written 
 
 I design cloud security and landing zones for enterprises. This is how I'd build them from scratch for a regulated Australian organisation, using each cloud's current services.
 
-A bank in three clouds needs the same answers in each: where data may live, who can change what, how logs are kept, how traffic is inspected, how keys are held, and how a new team gets started without a ticket queue. This repo writes those answers down once, in [one intent](docs/intent.md), three cloud specs and a set of [decision records](docs/decisions/index.md), then implements them with each cloud's native controls. Every provider, module and action is pinned, and the [changelog](CHANGELOG.md) records each update.
+A bank in three clouds needs the same answers in each: where data may live, who can change what, how logs are kept, how traffic is inspected, how keys are held, and how a new team gets started without a ticket queue. This repo writes those answers down once, in [one intent](docs/intent.md), three cloud specs and a set of [decision records](docs/decisions/README.md), then implements them with each cloud's native controls. Every provider, module and action is pinned, and the [changelog](CHANGELOG.md) records each update.
 
 ## Start here
 
 | You are | Read first |
 | --- | --- |
-| An architect | The [architecture vision](docs/intent.md), then the [decision records](docs/decisions/index.md) |
+| An architect | The [architecture vision](docs/intent.md), then the [decision records](docs/decisions/README.md) |
 | An SRE or platform engineer | [AGENTS.md](AGENTS.md), the [runbooks](docs/runbooks/README.md) and the [delivery spec](docs/spec/delivery.md) |
 | In security, risk or audit | The [guardrails](docs/standards/guardrails.md), the [control matrix](docs/standards/control-matrix.md) and the [trust boundaries](docs/standards/trust-boundaries.md) |
 | Adopting it for your own organisation | The [production guide](docs/guides/production.md) and the [compatibility matrix](docs/compatibility.md) |
@@ -198,7 +198,7 @@ The repo's own guardrails are built but switched off, so each can be turned on i
 | [Docs map](docs/README.md) | Every page, by type |
 | [Cloud specs](docs/spec/) | AWS, Azure and Google Cloud, plus identity, network, tooling and delivery |
 | [Standards](docs/standards/README.md) | Naming, tagging, guardrails, control matrix, AI agents, resilience and more |
-| [Decision records](docs/decisions/index.md) | Why each choice was made, per cloud |
+| [Decision records](docs/decisions/README.md) | Why each choice was made, per cloud |
 | [Runbooks](docs/runbooks/README.md) | First deploy, DR tests, incident response, the AI kill switch and more |
 | [Roadmap](docs/roadmap.md) | Build order, day one and phase two |
 | [Production guide](docs/guides/production.md) | Taking it from a fork to a landing zone you'd run |

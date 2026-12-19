@@ -13,7 +13,7 @@ The docs follow [Diátaxis](https://diataxis.fr/): each page is one type, so you
 | --- | --- | --- |
 | How-to | Getting a job done | [Taking it to production](guides/production.md), [runbooks](runbooks/README.md) |
 | Reference | Looking something up | [Specs](spec/), [roadmap](roadmap.md), [standards](standards/README.md), [compatibility](compatibility.md), [information security policy](policies/information-security-policy.md) |
-| Explanation | Understanding why | [Intent](intent.md), [architecture](architecture.md), [decision records](decisions/index.md), [lessons](lessons.md) |
+| Explanation | Understanding why | [Intent](intent.md), [architecture](architecture.md), [decision records](decisions/README.md), [lessons](lessons.md) |
 
 ## Conventions
 
