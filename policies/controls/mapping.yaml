@@ -1,0 +1,72 @@
+# Control mapping: each guardrail mapped once to APRA, the Essential Eight, CIS and the ISM.
+# Framework references are indicative for this fictional bank; GRC owns the authoritative mapping.
+apiVersion: v1
+controls:
+  GR-01:
+    name: Allowed regions only
+    apra: [CPS 234 para 21, CPS 230 para 34]
+    essential_eight: []
+    cis: [AWS 1.20, Azure 2.1, GCP 1.x org policy]
+    ism: [ISM-1452]
+    privacy_act: [APP 8]
+  GR-02:
+    name: No direct internet
+    apra: [CPS 234 para 21]
+    essential_eight: []
+    cis: [AWS 5.x, Azure 6.x, GCP 3.x]
+    ism: [ISM-0520, ISM-1416]
+  GR-03:
+    name: No public storage
+    apra: [CPS 234 para 21]
+    cis: [AWS 2.1.4, Azure 3.7, GCP 5.1]
+    ism: [ISM-1537]
+  GR-04:
+    name: Encryption with bank-owned keys
+    apra: [CPS 234 para 21, CPG 234 cryptography]
+    cis: [AWS 2.2.1, Azure 3.12, GCP 1.9]
+    ism: [ISM-0459, ISM-1080]
+  GR-05:
+    name: Only the pipeline writes
+    apra: [CPS 234 para 21, CPS 230 change management]
+    essential_eight: [Restrict administrative privileges]
+    ism: [ISM-1175, ISM-1507]
+  GR-06:
+    name: Logs can't be turned off
+    apra: [CPS 234 para 27]
+    essential_eight: []
+    cis: [AWS 3.x, Azure 5.x, GCP 2.x]
+    ism: [ISM-0580, ISM-1405]
+  GR-07:
+    name: Required tags
+    apra: [CPS 230 para 37 asset register]
+    ism: [ISM-0336]
+  GR-08:
+    name: Customer data stays in Australia
+    apra: [CPS 231, CPS 234 para 21]
+    privacy_act: [APP 8, APP 11]
+    ism: [ISM-1452]
+  GR-09:
+    name: No long-lived keys
+    apra: [CPS 234 para 21]
+    essential_eight: [Multi-factor authentication]
+    cis: [AWS 1.12, GCP 1.4]
+    ism: [ISM-1590, ISM-1795]
+  GR-10:
+    name: Encryption in transit
+    cis: [AWS 2.1.1, Azure 3.1]
+    ism: [ISM-1139, ISM-1369]
+  GR-11:
+    name: Approved services only
+    apra: [CPS 230 para 47 material service providers]
+  GR-12:
+    name: Trusted identities and networks only
+    apra: [CPS 234 para 21]
+    ism: [ISM-1528]
+  GR-13:
+    name: Approved AI models only
+    apra: [CPS 230 para 47, CPS 234 para 21]
+  GR-14:
+    name: Backups on by tier
+    apra: [CPS 230 para 34]
+    essential_eight: [Regular backups]
+    ism: [ISM-1511, ISM-1515]

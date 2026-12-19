@@ -1,0 +1,28 @@
+metadata:
+  id: "CKV_LZ_3"
+  name: "GR-03: storage blocks public access"
+  category: "GENERAL_SECURITY"
+  guideline: "docs/standards/guardrails.md"
+definition:
+  or:
+    - and:
+        - cond_type: attribute
+          resource_types: ["aws_s3_bucket_public_access_block"]
+          attribute: block_public_acls
+          operator: equals
+          value: true
+        - cond_type: attribute
+          resource_types: ["aws_s3_bucket_public_access_block"]
+          attribute: restrict_public_buckets
+          operator: equals
+          value: true
+    - cond_type: attribute
+      resource_types: ["azurerm_storage_account"]
+      attribute: allow_nested_items_to_be_public
+      operator: equals
+      value: false
+    - cond_type: attribute
+      resource_types: ["google_storage_bucket"]
+      attribute: public_access_prevention
+      operator: equals
+      value: "enforced"

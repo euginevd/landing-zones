@@ -1,0 +1,12 @@
+{
+  "bedrock": {
+    "guardrail_inference": {
+      "${region}": {
+        "config_1": {
+          "identifier": { "@@assign": "${guardrail_arn}:${guardrail_version}" },
+          "input_tags": { "@@assign": "honor" }
+        }
+      }
+    }
+  }
+}

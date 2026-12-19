@@ -1,0 +1,9 @@
+metadata:
+  id: "CKV_LZ_9"
+  name: "GR-09: no long-lived keys (IAM access keys, client secrets, service account keys)"
+  category: "IAM"
+  guideline: "docs/standards/guardrails.md"
+definition:
+  cond_type: resource_type
+  resource_types: ["aws_iam_access_key", "azuread_application_password", "google_service_account_key"]
+  operator: not_exists

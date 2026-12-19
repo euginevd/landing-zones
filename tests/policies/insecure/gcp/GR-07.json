@@ -1,0 +1,32 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.3",
+  "resource_changes": [
+    {
+      "address": "google_storage_bucket.unlabelled",
+      "type": "google_storage_bucket",
+      "name": "unlabelled",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "location": "australia-southeast1",
+          "public_access_prevention": "enforced",
+          "encryption": [
+            {}
+          ],
+          "labels": {
+            "app": "aml-agents",
+            "owner": "fincrime",
+            "environment": "prod",
+            "data-class": "restricted",
+            "criticality": "critical",
+            "repo": "fincrime-aml-agents"
+          }
+        }
+      }
+    }
+  ]
+}

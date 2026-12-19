@@ -1,0 +1,10 @@
+{
+  "inspector": {
+    "enablement": {
+      "ec2_scanning": { "enable_in_regions": { "@@assign": ${jsonencode(regions)} } },
+      "ecr_scanning": { "enable_in_regions": { "@@assign": ${jsonencode(regions)} } },
+      "lambda_standard_scanning": { "enable_in_regions": { "@@assign": ${jsonencode(regions)} } },
+      "lambda_code_scanning": { "enable_in_regions": { "@@assign": ${jsonencode(regions)} } }
+    }
+  }
+}

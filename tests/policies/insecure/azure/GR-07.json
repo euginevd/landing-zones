@@ -1,0 +1,32 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.3",
+  "resource_changes": [
+    {
+      "address": "azurerm_storage_account.untagged",
+      "type": "azurerm_storage_account",
+      "name": "untagged",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "location": "australiaeast",
+          "allow_nested_items_to_be_public": false,
+          "customer_managed_key": [
+            {}
+          ],
+          "tags": {
+            "app": "aml-agents",
+            "owner": "fincrime",
+            "environment": "prod",
+            "data-class": "restricted",
+            "criticality": "critical",
+            "repo": "fincrime-aml-agents"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "tags": {
+%{ for i, t in tags ~}
+    "${t.key}": {
+      "tag_key": { "@@assign": "${t.key}" },
+%{ if length(t.values) > 0 ~}
+      "tag_value": { "@@assign": ${jsonencode(t.values)} },
+%{ endif ~}
+      "enforced_for": { "@@assign": ${jsonencode(enforced_for)} },
+      "report_required_tag_for": { "@@assign": ${jsonencode(enforced_for)} }
+    }${i < length(tags) - 1 ? "," : ""}
+%{ endfor ~}
+  }
+}

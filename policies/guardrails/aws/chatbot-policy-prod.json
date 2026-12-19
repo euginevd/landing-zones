@@ -1,0 +1,7 @@
+{
+  "chatbot": {
+    "default": {
+      "client": { "@@assign": "disabled" }
+    }
+  }
+}

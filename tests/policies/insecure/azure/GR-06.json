@@ -1,0 +1,20 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.3",
+  "resource_changes": [
+    {
+      "address": "azurerm_monitor_diagnostic_setting.diag",
+      "type": "azurerm_monitor_diagnostic_setting",
+      "name": "diag",
+      "change": {
+        "actions": [
+          "delete"
+        ],
+        "before": {},
+        "after": {
+          "name": "x"
+        }
+      }
+    }
+  ]
+}

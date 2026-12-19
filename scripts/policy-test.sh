@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Policy tests (docs/intent.md 4.1):
+#  1. OPA unit tests in policies/opa.
+#  2. Every deliberately insecure sample plan in tests/policies/insecure/<cloud>/GR-xx.json must
+#     be denied (or, for detective controls, flagged) with its own GR ID.
+#  3. Every secure sample in tests/policies/secure/ must pass clean.
+#  4. OPA request and placement policies against the request files.
+#  5. Checkov, with the custom checks in policies/checkov, must fail the insecure Terraform in
+#     tests/policies/insecure/terraform and pass the secure Terraform.
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)"
+fail=0
+pass() { printf 'ok    %s\n' "$1"; }
+bad() { printf 'FAIL  %s\n' "$1"; fail=1; }
+
+opa test policies/opa requests/placement -v >/tmp/opa-test.log 2>&1 && pass "opa unit tests ($(grep -c '^data\.' /tmp/opa-test.log || true) tests)" || { bad "opa unit tests"; cat /tmp/opa-test.log; }
+
+for f in tests/policies/insecure/*/GR-*.json; do
+  gr=$(basename "$f" .json)
+  out=$(opa eval -f raw -d policies/opa -i "$f" 'count([m | m := data.guardrails.deny[_]; startswith(m, "'"$gr"'")])' 2>&1)
+  wout=$(opa eval -f raw -d policies/opa -i "$f" 'count([m | m := data.guardrails.warn[_]; startswith(m, "'"$gr"'")])' 2>&1)
+  if [ "${out:-0}" -gt 0 ] 2>/dev/null || [ "${wout:-0}" -gt 0 ] 2>/dev/null; then pass "$f blocked or flagged"; else bad "$f not caught by $gr ($out/$wout)"; fi
+done
+
+for f in tests/policies/secure/*.json; do
+  out=$(opa eval -f raw -d policies/opa -i "$f" 'count(data.guardrails.deny) + count(data.guardrails.warn)')
+  [ "$out" = "0" ] && pass "$f clean" || { bad "$f flagged"; opa eval -f pretty -d policies/opa -i "$f" 'data.guardrails'; }
+done
+
+if [ -d tests/policies/insecure/terraform ] && command -v checkov >/dev/null; then
+  if checkov -d tests/policies/insecure/terraform --external-checks-dir policies/checkov --framework terraform --check CKV_LZ_1,CKV_LZ_3,CKV_LZ_7,CKV_LZ_9 --compact --quiet --skip-download >/tmp/checkov-insecure.log 2>&1; then
+    bad "checkov passed the insecure Terraform"; cat /tmp/checkov-insecure.log
+  else
+    pass "checkov fails the insecure Terraform ($(grep -c 'FAILED for resource' /tmp/checkov-insecure.log) findings)"
+  fi
+  checkov -d tests/policies/secure/terraform --external-checks-dir policies/checkov --framework terraform --check CKV_LZ_1,CKV_LZ_3,CKV_LZ_7,CKV_LZ_9 --compact --quiet --skip-download >/tmp/checkov-secure.log 2>&1 \
+    && pass "checkov passes the secure Terraform" || { bad "checkov failed the secure Terraform"; cat /tmp/checkov-secure.log; }
+fi
+
+[ $fail -eq 0 ] && echo "All policy tests passed" || { echo "Policy tests failed"; exit 1; }

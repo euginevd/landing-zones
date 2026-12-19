@@ -1,0 +1,7 @@
+# Backup tiers (docs/standards/backup.md), shared by the three clouds' backup code.
+apiVersion: v1
+tiers:
+  tier-critical:  { frequency: hourly, local_retention_days: 35, central_copy: daily,  central_retention_days: 2557 }
+  tier-important: { frequency: daily,  local_retention_days: 35, central_copy: daily,  central_retention_days: 365 }
+  tier-standard:  { frequency: daily,  local_retention_days: 14, central_copy: weekly, central_retention_days: 90 }
+copy_region: melbourne

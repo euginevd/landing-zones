@@ -1,0 +1,12 @@
+{
+  "chatbot": {
+    "platforms": {
+      "slack": { "client": { "@@assign": "disabled" } },
+      "microsoft_teams": { "client": { "@@assign": "enabled" } },
+      "chime": { "client": { "@@assign": "disabled" } }
+    },
+    "default": {
+      "client": { "@@assign": "disabled" }
+    }
+  }
+}

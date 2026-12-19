@@ -1,0 +1,163 @@
+locals {
+  tag_keys = [
+    { key = "app", values = [] },
+    { key = "owner", values = [] },
+    { key = "cost-centre", values = [] },
+    { key = "environment", values = ["sbx", "dev", "test", "prod"] },
+    { key = "data-class", values = ["public", "internal", "confidential", "restricted"] },
+    { key = "criticality", values = ["critical", "important", "standard"] },
+    { key = "repo", values = [] },
+    { key = "commit", values = [] },
+  ]
+  tag_enforced_for = [
+    "ec2:instance", "ec2:volume", "ec2:vpc", "ec2:subnet", "ec2:security-group", "s3:bucket", "rds:db",
+    "lambda:function", "dynamodb:table", "kms:key", "ecs:cluster", "eks:cluster", "elasticloadbalancing:loadbalancer",
+    "secretsmanager:secret", "sns:topic", "sqs:queue", "bedrock-agentcore:runtime",
+  ]
+  non_sandbox_ous = { for k, v in local.ou_ids : k => v if k != "sandbox" && k != "workloads" }
+
+  policies = {
+    # --- Day one ---
+    "lz-scp-baseline" = {
+      type        = "SERVICE_CONTROL_POLICY"
+      description = "GR-01 allowed regions, GR-06 logs can't be turned off, GR-09 no long-lived keys, no leaving the org"
+      content = templatefile("${local.guardrails}/scp-baseline.json.tftpl", {
+        allowed_regions = var.regions
+        exempt_roles    = ["arn:aws:iam::*:role/AWSControlTowerExecution", "arn:aws:iam::*:role/lz-break-glass", "arn:aws:iam::*:role/aws-service-role/*"]
+      })
+      targets = { root = local.root_id }
+    }
+    "lz-scp-network" = {
+      type        = "SERVICE_CONTROL_POLICY"
+      description = "GR-02 no direct internet: internet gateways and public IPs only in infra-network"
+      content = templatefile("${local.guardrails}/scp-network.json.tftpl", {
+        network_accounts = [local.account_ids["infra-network"]]
+        exempt_roles     = ["arn:aws:iam::*:role/AWSControlTowerExecution", "arn:aws:iam::*:role/lz-break-glass"]
+      })
+      targets = { root = local.root_id }
+    }
+    "lz-scp-pipeline-only" = {
+      type        = "SERVICE_CONTROL_POLICY"
+      description = "GR-05 only the pipeline writes, outside Sandbox"
+      content     = templatefile("${local.guardrails}/scp-pipeline-only.json.tftpl", { writer_roles = var.deploy_role_patterns })
+      targets     = local.non_sandbox_ous
+    }
+    "lz-scp-data-residency" = {
+      type        = "SERVICE_CONTROL_POLICY"
+      description = "GR-08 customer data stays in Australia; attached to restricted-class accounts at vending"
+      content = templatefile("${local.guardrails}/scp-data-residency.json.tftpl", {
+        australian_regions = var.australian_regions
+        exempt_roles       = ["arn:aws:iam::*:role/AWSControlTowerExecution", "arn:aws:iam::*:role/lz-break-glass"]
+      })
+      targets = {}
+    }
+    "lz-declarative-ec2" = {
+      type        = "DECLARATIVE_POLICY_EC2"
+      description = "GR-02 VPC Block Public Access bidirectional, IMDSv2, serial console off, image and snapshot sharing blocked, allowed images"
+      content     = templatefile("${local.guardrails}/declarative-ec2.json.tftpl", { image_providers = concat(var.image_providers, [local.account_ids["infra-shared-services"]]) })
+      targets     = { root = local.root_id }
+    }
+    "lz-tag-policy" = {
+      type        = "TAG_POLICY"
+      description = "GR-07 the eight required tags, with allowed values"
+      content     = templatefile("${local.guardrails}/tag-policy.json.tftpl", { tags = local.tag_keys, enforced_for = local.tag_enforced_for })
+      targets     = { root = local.root_id }
+    }
+    "lz-s3-policy" = {
+      type        = "S3_POLICY"
+      description = "GR-03 S3 Block Public Access on every account"
+      content     = file("${local.guardrails}/s3-policy.json")
+      targets     = { root = local.root_id }
+    }
+    "lz-ai-opt-out" = {
+      type        = "AISERVICES_OPT_OUT_POLICY"
+      description = "AWS may not use the bank's data to improve its AI services"
+      content     = file("${local.guardrails}/ai-opt-out.json")
+      targets     = { root = local.root_id }
+    }
+    "lz-securityhub-policy" = {
+      type        = "SECURITYHUB_POLICY"
+      description = "Security Hub on in every account and allowed region"
+      content     = templatefile("${local.guardrails}/securityhub-policy.json.tftpl", { regions = var.regions })
+      targets     = { root = local.root_id }
+    }
+    "lz-inspector-policy" = {
+      type        = "INSPECTOR_POLICY"
+      description = "Inspector scanning on in every account and allowed region"
+      content     = templatefile("${local.guardrails}/inspector-policy.json.tftpl", { regions = var.regions })
+      targets     = { root = local.root_id }
+    }
+    "lz-upgrade-rollout" = {
+      type        = "UPGRADE_ROLLOUT_POLICY"
+      description = "Automatic upgrades land in non-prod before prod"
+      content     = file("${local.guardrails}/upgrade-rollout-policy.json")
+      targets     = { root = local.root_id }
+    }
+    "lz-chatbot" = {
+      type        = "CHATBOT_POLICY"
+      description = "Chat applications: Microsoft Teams only"
+      content     = file("${local.guardrails}/chatbot-policy.json")
+      targets     = { root = local.root_id }
+    }
+    "lz-chatbot-prod" = {
+      type        = "CHATBOT_POLICY"
+      description = "No chat application access to prod"
+      content     = file("${local.guardrails}/chatbot-policy-prod.json")
+      targets     = { prod = local.ou_ids["workloads_prod"] }
+    }
+    # --- Phase two: Policy Staging first, in audit, then promoted ---
+    "lz-scp-approved-services" = {
+      type        = "SERVICE_CONTROL_POLICY"
+      description = "GR-10 TLS on load balancers, GR-11 approved services only, GR-13 approved AI models only"
+      content = templatefile("${local.guardrails}/scp-approved-services.json.tftpl", {
+        approved_services   = distinct(var.approved_services)
+        approved_model_arns = var.approved_model_arns
+        exempt_roles        = ["arn:aws:iam::*:role/AWSControlTowerExecution", "arn:aws:iam::*:role/lz-break-glass"]
+      })
+      targets = { policy_staging = local.ou_ids["policy_staging"] }
+    }
+    "lz-rcp-data-perimeter" = {
+      type        = "RESOURCE_CONTROL_POLICY"
+      description = "GR-10 TLS 1.2+ and GR-12 data perimeter: only our identities reach our resources"
+      content     = templatefile("${local.guardrails}/rcp-data-perimeter.json.tftpl", { org_id = local.org_id })
+      targets     = { policy_staging = local.ou_ids["policy_staging"] }
+    }
+    "lz-bedrock-policy" = {
+      type        = "BEDROCK_POLICY"
+      description = "GR-13 org-wide Bedrock guardrail on every inference"
+      content = templatefile("${local.guardrails}/bedrock-policy.json.tftpl", {
+        region            = var.home_region
+        guardrail_arn     = var.bedrock_guardrail.arn
+        guardrail_version = var.bedrock_guardrail.version
+      })
+      targets = { policy_staging = local.ou_ids["policy_staging"] }
+    }
+  }
+
+  attachments = merge([
+    for name, p in local.policies : { for t, id in p.targets : "${name}|${t}" => { policy = name, target = id } }
+  ]...)
+}
+
+resource "aws_organizations_policy" "this" {
+  for_each    = local.policies
+  name        = each.key
+  description = each.value.description
+  type        = each.value.type
+  content     = each.value.content
+}
+
+resource "aws_organizations_policy_attachment" "this" {
+  for_each  = local.attachments
+  policy_id = aws_organizations_policy.this[each.value.policy].id
+  target_id = each.value.target
+}
+
+# Control Tower's managed controls first, on Workloads, before the custom guardrails above.
+data "aws_partition" "current" {}
+
+resource "aws_controltower_control" "workloads" {
+  for_each           = toset(var.control_tower_controls)
+  control_identifier = "arn:${data.aws_partition.current.partition}:controltower:${var.home_region}::control/${each.value}"
+  target_identifier  = data.terraform_remote_state.org.outputs.ou_arns["workloads"]
+}

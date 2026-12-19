@@ -1,0 +1,9 @@
+# Example entry, never matched by any resource. Kept so the register's schema is tested.
+id: EXC-0000
+control: VPC peering
+scope: example-only
+reason: Example of the register format
+owner: platform
+approved_by: [platform, security]
+issue: 0
+expires: 2099-12-31

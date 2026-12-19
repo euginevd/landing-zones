@@ -206,3 +206,28 @@ mock_data "aws_identitystore_group" {
     display_name = "cld-mock"
   }
 }
+
+mock_resource "aws_securityhub_configuration_policy" {
+  defaults = {
+    id  = "00000000-0000-0000-0000-00000000c0f1"
+    arn = "arn:aws:securityhub:ap-southeast-2:111111111111:configuration-policy/00000000-0000-0000-0000-00000000c0f1"
+  }
+}
+
+mock_resource "aws_detective_graph" {
+  defaults = {
+    graph_arn = "arn:aws:detective:ap-southeast-2:111111111111:graph:0000000000000000"
+  }
+}
+
+mock_resource "aws_guardduty_detector" {
+  defaults = {
+    id = "00000000000000000000000000000001"
+  }
+}
+
+mock_resource "aws_kms_replica_key" {
+  defaults = {
+    arn = "arn:aws:kms:ap-southeast-4:111111111111:key/mrk-00000000000000000000000000000001"
+  }
+}

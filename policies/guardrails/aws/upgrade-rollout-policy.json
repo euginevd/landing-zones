@@ -1,0 +1,17 @@
+{
+  "upgrade_rollout": {
+    "default": {
+      "patch_order": { "@@assign": "last" }
+    },
+    "tags": {
+      "environment": {
+        "tag_values": {
+          "sbx": { "patch_order": { "@@assign": "first" } },
+          "dev": { "patch_order": { "@@assign": "first" } },
+          "test": { "patch_order": { "@@assign": "second" } },
+          "prod": { "patch_order": { "@@assign": "last" } }
+        }
+      }
+    }
+  }
+}

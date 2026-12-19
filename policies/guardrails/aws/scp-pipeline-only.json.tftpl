@@ -1,0 +1,22 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "GR05OnlyThePipelineWrites",
+      "Effect": "Deny",
+      "NotAction": [
+        "*:Get*", "*:List*", "*:Describe*", "*:BatchGet*", "*:Search*", "*:Lookup*", "*:Select*", "*:Query*",
+        "*:Scan", "*:View*", "*:Preview*", "*:Validate*", "*:Simulate*", "*:Estimate*", "*:Test*",
+        "sts:*", "sso:*", "sso-directory:*", "identitystore:Describe*", "signin:*", "iam:ChangePassword",
+        "ssm:StartSession", "ssm:TerminateSession", "ssm:ResumeSession", "support:*", "health:*",
+        "athena:StartQueryExecution", "athena:StopQueryExecution", "logs:StartQuery", "logs:StopQuery",
+        "cloudshell:*", "kms:Decrypt", "securityhub:BatchUpdateFindings"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ArnNotLike": { "aws:PrincipalARN": ${jsonencode(writer_roles)} },
+        "BoolIfExists": { "aws:ViaAWSService": "false" }
+      }
+    }
+  ]
+}

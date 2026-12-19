@@ -1,0 +1,43 @@
+# Management account: organisation policies.
+provider "aws" {
+  region = var.home_region
+  default_tags {
+    tags = module.tags.tags
+  }
+}
+
+# sec-security-tooling: delegated admin for every security service.
+provider "aws" {
+  alias  = "security"
+  region = var.home_region
+  assume_role {
+    role_arn = "arn:aws:iam::${local.account_ids["sec-security-tooling"]}:role/AWSControlTowerExecution"
+  }
+  default_tags {
+    tags = module.tags.tags
+  }
+}
+
+# sec-backup-vault: central vaults.
+provider "aws" {
+  alias  = "backup_vault"
+  region = var.home_region
+  assume_role {
+    role_arn = "arn:aws:iam::${local.account_ids["sec-backup-vault"]}:role/AWSControlTowerExecution"
+  }
+  default_tags {
+    tags = module.tags.tags
+  }
+}
+
+# sec-backup-admin: AWS Backup delegated admin.
+provider "aws" {
+  alias  = "backup_admin"
+  region = var.home_region
+  assume_role {
+    role_arn = "arn:aws:iam::${local.account_ids["sec-backup-admin"]}:role/AWSControlTowerExecution"
+  }
+  default_tags {
+    tags = module.tags.tags
+  }
+}

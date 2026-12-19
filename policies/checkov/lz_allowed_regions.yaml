@@ -1,0 +1,17 @@
+metadata:
+  id: "CKV_LZ_1"
+  name: "GR-01: Azure and GCP resources sit in Sydney, Melbourne or Singapore"
+  category: "GENERAL_SECURITY"
+  guideline: "docs/standards/guardrails.md"
+definition:
+  or:
+    - cond_type: attribute
+      resource_types: ["azurerm_storage_account", "azurerm_resource_group", "azurerm_key_vault"]
+      attribute: location
+      operator: within
+      value: ["australiaeast", "australiasoutheast", "southeastasia"]
+    - cond_type: attribute
+      resource_types: ["google_storage_bucket"]
+      attribute: location
+      operator: within
+      value: ["AUSTRALIA-SOUTHEAST1", "AUSTRALIA-SOUTHEAST2", "ASIA-SOUTHEAST1", "australia-southeast1", "australia-southeast2", "asia-southeast1"]

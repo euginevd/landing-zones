@@ -1,0 +1,25 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "GR11ApprovedServicesOnly",
+      "Effect": "Deny",
+      "NotAction": ${jsonencode([for s in approved_services : "${s}:*"])},
+      "Resource": "*",
+      "Condition": { "ArnNotLike": { "aws:PrincipalARN": ${jsonencode(exempt_roles)} } }
+    },
+    {
+      "Sid": "GR13ApprovedModelsOnly",
+      "Effect": "Deny",
+      "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream", "bedrock:Converse", "bedrock:ConverseStream", "bedrock:CreateModelInvocationJob"],
+      "NotResource": ${jsonencode(approved_model_arns)}
+    },
+    {
+      "Sid": "GR10TlsOnlyOnCreate",
+      "Effect": "Deny",
+      "Action": ["elasticloadbalancing:CreateListener", "elasticloadbalancing:ModifyListener"],
+      "Resource": "*",
+      "Condition": { "StringNotLike": { "elasticloadbalancing:SecurityPolicy": ["ELBSecurityPolicy-TLS13-1-2-*", "ELBSecurityPolicy-TLS13-1-3-*"] } }
+    }
+  ]
+}
