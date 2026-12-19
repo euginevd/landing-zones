@@ -122,6 +122,6 @@ This file changes rarely. Detail that changes more often lives elsewhere:
 | [Delivery spec](spec/delivery.md) | Requests, request types, the vending workflow, issues, the AI SDLC guardrail chain, brownfield intake, testing |
 | [Roadmap](roadmap.md) | Build order, day one and phase two, status |
 | [Repo layout standard](standards/repo-layout.md) | Folders and layout rules |
-| [Naming](standards/naming.md) and [tagging](standards/tagging.md) standards | Names, codes and the eight tags |
+| [Naming](standards/naming.md) and [tagging](standards/tagging.md) standards | Names, four-letter app codes and the six mandatory tags |
 | [GitHub standard](standards/github.md) and `scripts/github/` | Who can do what in the repo, description, topics and settings |
 | [Standards index](standards/README.md) | The policy, standard and procedure split, and the list of standards |
