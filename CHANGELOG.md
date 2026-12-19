@@ -24,6 +24,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - The AWS region guardrail allows the global RAM calls the Cloud WAN share needs.
 - AppConfig is an approved AWS service, matching its endpoint.
 - Team VPC sizes are validated (/18 to /26).
+- Prod environments allow deploys from `main` by name, so the limit works with a ruleset.
 
 ## 1.3.0, 19 December 2026
 
