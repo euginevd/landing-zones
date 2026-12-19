@@ -5,5 +5,6 @@ scope: example-only
 reason: Example of the register format
 owner: platform
 approved_by: [platform, security]
+approved_on: 2026-12-19
 issue: 0
 expires: 2099-12-31

@@ -48,6 +48,9 @@ for c in aws azure gcp; do scripts/pipeline/plan-policy.sh "tests/policies/insec
 [ $gate_ok -eq 1 ] && pass "plan gate blocks insecure plans and passes secure ones"
 
 python3 scripts/check-exceptions.py >/tmp/exceptions.log 2>&1 && pass "$(cat /tmp/exceptions.log)" || { bad "exceptions register"; cat /tmp/exceptions.log; }
+bad_exc=$(ls tests/policies/exceptions/bad/EXC-*.yaml | wc -l)
+refused=$(python3 scripts/check-exceptions.py --dir tests/policies/exceptions/bad 2>&1 | grep -c '^EXC-')
+[ "$refused" -eq "$bad_exc" ] && pass "exceptions check refuses all $bad_exc bad samples" || bad "exceptions check refused $refused of $bad_exc bad samples"
 
 python3 scripts/check-capabilities.py >/tmp/caps.log 2>&1 && pass "$(cat /tmp/caps.log)" || { bad "tooling capabilities"; cat /tmp/caps.log; }
 python3 scripts/check-controls.py >/tmp/controls.log 2>&1 && pass "$(cat /tmp/controls.log)" || { bad "control matrix"; cat /tmp/controls.log; }

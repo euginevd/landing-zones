@@ -16,26 +16,27 @@ Enforcement is per cloud: **Native** means the cloud refuses the call, **Pipelin
 | essential_eight | ASD Essential Eight |
 | asd_ai | ASD Careful adoption of agentic AI services (2026) and Deploying AI systems securely (2024) |
 | cis | CIS Foundations Benchmarks for AWS, Azure and GCP |
+| cpg235 | APRA CPG 235 Managing Data Risk (guidance, not a standard) |
 | privacy | Privacy Act 1988, Australian Privacy Principles |
 
 ## Mapping
 
-| ID | Control | cps234 | cps230 | ism | essential_eight | asd_ai | cis | privacy |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| GR-01 | Allowed regions only | para 21 | para 34 | ISM-1452 |  |  | AWS 1.20; Azure 2.1; GCP org policy | APP 8 |
-| GR-02 | No direct internet | para 21 |  | ISM-0520; ISM-1416 |  |  | AWS 5.x; Azure 6.x; GCP 3.x |  |
-| GR-03 | No public storage | para 21 |  | ISM-1537 |  |  | AWS 2.1.4; Azure 3.7; GCP 5.1 |  |
-| GR-04 | Encryption with bank-owned keys | para 21; CPG 234 cryptography |  | ISM-0459; ISM-1080 |  |  | AWS 2.2.1; Azure 3.12; GCP 1.9 |  |
-| GR-05 | Only the pipeline writes | para 21 | change management | ISM-1175; ISM-1507 | Restrict administrative privileges |  |  |  |
-| GR-06 | Logs can't be turned off | para 27 |  | ISM-0580; ISM-1405 |  |  | AWS 3.x; Azure 5.x; GCP 2.x |  |
-| GR-07 | Required tags |  | para 37 asset register | ISM-0336 |  |  |  |  |
-| GR-08 | Customer data stays in Australia | para 21 | para 34 | ISM-1452 |  |  |  | APP 8; APP 11 |
-| GR-09 | No long-lived keys | para 21 |  | ISM-1590; ISM-1795 | Multi-factor authentication |  | AWS 1.12; GCP 1.4 |  |
-| GR-10 | Encryption in transit | para 21 |  | ISM-1139; ISM-1369 |  |  | AWS 2.1.1; Azure 3.1 |  |
-| GR-11 | Approved services only |  | para 47 material service providers | ISM-1452 |  |  |  |  |
-| GR-12 | Trusted identities and networks only | para 21 |  | ISM-1528 |  |  |  |  |
-| GR-13 | Approved AI models only | para 21 | para 47 |  |  | approved models and tools; controlled access paths |  |  |
-| GR-14 | Backups on by tier |  | para 34 | ISM-1511; ISM-1515 | Regular backups |  |  |  |
+| ID | Control | cps234 | cps230 | ism | essential_eight | asd_ai | cis | cpg235 | privacy |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GR-01 | Allowed regions only | para 21 | para 59 offshoring notice | ISM-1638 |  |  | AWS 1.20; Azure 2.1; GCP org policy |  | APP 8 |
+| GR-02 | No direct internet | para 21 |  | ISM-1528; ISM-1182 |  |  | AWS 5.x; Azure 6.x; GCP 3.x |  |  |
+| GR-03 | No public storage | para 21 |  | ISM-1182 |  |  | AWS 2.1.4; Azure 3.7; GCP 5.1 | data security |  |
+| GR-04 | Encryption with bank-owned keys | para 21; CPG 234 cryptography |  | ISM-1080; ISM-0507 |  |  | AWS 2.2.1; Azure 3.12; GCP 1.9 | data security |  |
+| GR-05 | Only the pipeline writes | para 21 | para 34 change management | ISM-1507; ISM-1508; ISM-1649 | Restrict administrative privileges |  |  |  |  |
+| GR-06 | Logs can't be turned off | para 23; para 24 |  | ISM-1405; ISM-1815; ISM-1985 |  |  | AWS 3.x; Azure 5.x; GCP 2.x |  |  |
+| GR-07 | Required tags | para 20 |  | ISM-1637 |  |  |  | data classification |  |
+| GR-08 | Customer data stays in Australia | para 21 | para 59 offshoring notice | ISM-1638 |  |  |  | data location and offshoring | APP 8; APP 11 |
+| GR-09 | No long-lived keys | para 21 |  | ISM-2142; ISM-1590 |  |  | AWS 1.12; GCP 1.4 |  |  |
+| GR-10 | Encryption in transit | para 21 |  | ISM-1139; ISM-1369 |  |  | AWS 2.1.1; Azure 3.1 |  |  |
+| GR-11 | Approved services only |  | para 47; para 49 | ISM-1452; ISM-1637 |  |  |  |  |  |
+| GR-12 | Trusted identities and networks only | para 21 |  | ISM-1181; ISM-1182; ISM-1577 |  |  |  | data security |  |
+| GR-13 | Approved AI models only | para 21 | para 47; para 49 |  |  | approved models and tools; controlled access paths |  |  |  |
+| GR-14 | Backups on by tier |  | para 38 tolerance levels; para 43 testing | ISM-1511; ISM-1515; ISM-2151 | Regular backups |  |  | data backup |  |
 
 ## Enforcement and evidence
 
@@ -46,7 +47,7 @@ Enforcement is per cloud: **Native** means the cloud refuses the call, **Pipelin
 | GR-03 | Native<br>`platform/aws/40-security/org_policies.tf` | Native<br>`platform/azure/40-security/guardrails.tf` | Native<br>`policies/guardrails/gcp/org-policies.yaml` | Yes | `policies/opa/guardrails/guardrails_test.rego`<br>`tests/policies/insecure/gcp/GR-03.json` | Pre-signed URLs and SAS tokens can still share objects; they are short-lived and logged. | Security engineering |
 | GR-04 | Detective<br>`platform/aws/40-security/security_services.tf`<br>`policies/guardrails/aws/conformance/apra-essential-eight.yaml` | Native<br>`platform/azure/40-security/guardrails.tf`<br>`modules/azure/storage-key/main.tf` | Native<br>`policies/guardrails/gcp/org-policies.yaml` | Yes | `policies/opa/guardrails/guardrails_test.rego`<br>`tests/policies/insecure/aws/GR-04.json` | Services without customer-managed key support use provider keys, recorded as exceptions. | Security engineering |
 | GR-05 | Native<br>`platform/aws/40-security/org_policies.tf`<br>`modules/aws/github-oidc-roles/main.tf` | Detective<br>`platform/azure/20-identity/main.tf`<br>`modules/azure/subscription-vending/main.tf` | Native<br>`platform/gcp/40-security/deny.tf`<br>`policies/guardrails/gcp/deny-pipeline-only.yaml` | Yes | `policies/opa/guardrails/guardrails_test.rego`<br>`tests/policies/insecure/aws/GR-05.json`<br>`platform/gcp/40-security/tests/security.tftest.hcl` | Break-glass and deploy identities write by design. Azure has no deny for inherited or Entra privileged roles; PIM and access reviews cover them. | Identity engineering |
-| GR-06 | Native<br>`platform/aws/40-security/org_policies.tf`<br>`modules/aws/log-archive-region/main.tf` | Native<br>`policies/guardrails/azure/GR-06-deny-diag-delete.json`<br>`platform/azure/30-logging/archive.tf` | Native<br>`platform/gcp/30-logging/main.tf` | Yes | `policies/opa/guardrails/guardrails_test.rego`<br>`tests/policies/insecure/azure/GR-06.json`<br>`platform/gcp/30-logging/tests/logging.tftest.hcl` | Protects configuration, not delivery. Delivery health, coverage and integrity checks run in the SIEM. | Security operations |
+| GR-06 | Native<br>`platform/aws/40-security/org_policies.tf`<br>`modules/aws/log-archive-region/main.tf` | Native<br>`policies/guardrails/azure/GR-06-deny-diag-delete.json`<br>`platform/azure/30-logging/archive.tf` | Native<br>`platform/gcp/30-logging/main.tf` | Yes | `policies/opa/guardrails/guardrails_test.rego`<br>`tests/policies/insecure/azure/GR-06.json`<br>`platform/gcp/30-logging/tests/logging.tftest.hcl` | Protects configuration, not delivery. Delivery health, coverage and integrity checks are in docs/runbooks/log-delivery-health.md. | Security operations |
 | GR-07 | Detective<br>`platform/aws/40-security/org_policies.tf` | Native<br>`policies/guardrails/azure/GR-07-require-tags.json` | Pipeline<br>`policies/guardrails/gcp/custom-constraints.yaml` | Yes | `policies/opa/guardrails/guardrails_test.rego`<br>`tests/policies/insecure/gcp/GR-07.json` | Resources created by services on a team's behalf may arrive untagged; asset inventory reports catch them. | Cloud operations |
 | GR-08 | Native<br>`platform/aws/40-security/org_policies.tf` | Native<br>`policies/guardrails/azure/GR-08-data-residency.json` | Native<br>`policies/guardrails/gcp/org-policies.yaml` | Yes | `policies/opa/guardrails/guardrails_test.rego`<br>`tests/policies/insecure/aws/GR-08.json` | Location rules don't cover replication, global services, cross-region inference, provider telemetry or data copied out by apps. | Data governance |
 | GR-09 | Native<br>`platform/aws/40-security/org_policies.tf`<br>`platform/aws/60-transitional/main.tf` | Native<br>`platform/azure/40-security/entra.tf`<br>`platform/azure/60-transitional/main.tf` | Native<br>`policies/guardrails/gcp/org-policies.yaml`<br>`platform/gcp/60-transitional/main.tf` | Yes | `policies/opa/guardrails/guardrails_test.rego`<br>`tests/policies/insecure/gcp/GR-09.json`<br>`policies/checkov/lz_no_long_lived_keys.yaml` | Prevents new keys only. Existing keys are blocked at brownfield intake and need continuous detection and revocation. | Identity engineering |

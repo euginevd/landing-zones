@@ -3,6 +3,7 @@
 # aws: role in every account (StackSet), trusting the vendor's principal with an external ID.
 # azure: the vendor's multi-tenant app, consented once, given roles at the tenant root management group.
 # gcp: the vendor's service account, given roles at the organisation.
+# Offboarding: delete the tool's entry; the next apply removes its roles everywhere. Then confirm its Azure enterprise application is gone and rotate any external ID.
 apiVersion: v1
 connectors:
   wiz:
