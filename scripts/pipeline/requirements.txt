@@ -1,0 +1,4 @@
+# Python tools the pipeline installs, pinned. Dependabot keeps them current once switched on.
+checkov==3.4.15
+jsonschema==4.26.0
+pyyaml==6.0.5

@@ -7,11 +7,24 @@ Everything below is built but switched off, so the first build isn't slowed down
 | 1 | Git hooks | `lefthook install` on each engineer's laptop (and in agent sandboxes) |
 | 2 | Agent hooks | Merge the `hooks` block from `.claude/settings.hooks.disabled.json` into `.claude/settings.json` |
 | 3 | Repo security settings | Run `scripts/github/apply-security-settings.sh` (secret scanning, push protection, Dependabot alerts, private vulnerability reporting, read-only Actions token) |
-| 4 | Workflows | Rename `.github/workflows/*.yml.disabled` to `.yml`, one workflow per pull request |
+| 4 | Workflows | Rename `.github/workflows/*.yml.disabled` to `.yml`, one workflow per pull request, checks first (`terraform`, `policy`, `security`, `codeql`, `workflows`), then `vend`, `infracost`, `sbom`, and `plan` and `apply` last once the repository variables below are set |
 | 5 | Dependabot | Rename `.github/dependabot.yml.disabled` to `dependabot.yml` |
 | 6 | Ruleset on main | Run `scripts/github/apply-ruleset.sh`, then add each workflow's job as a required check |
-| 7 | Environments | Run `scripts/github/apply-environments.sh` (`prod` with a required reviewer) |
+| 7 | Environments | Run `scripts/github/apply-environments.sh` (`prod`, `azure-prod` and `gcp-prod` with a required reviewer; the cloud identities trust these names) |
 
 From step 6 on, a person approves every merge.
 
 Pipeline done when: a deliberately insecure change gets blocked on its pull request. `tests/policies/insecure/` holds the sample change to try.
+
+## Repository variables and secrets for plan and apply
+
+All cloud access is OIDC; the only stored secrets are the vending GitHub App key and the Infracost API key.
+
+| Name | Kind | Value from |
+| --- | --- | --- |
+| `AWS_PLAN_ROLE_ARN`, `AWS_DEPLOY_ROLE_ARN` | variable | `platform/aws/00-bootstrap` outputs |
+| `AZURE_TENANT_ID`, `AZURE_PLAN_CLIENT_ID`, `AZURE_DEPLOY_CLIENT_ID` | variable | `platform/azure/00-bootstrap` outputs |
+| `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_PLAN_SERVICE_ACCOUNT`, `GCP_DEPLOY_SERVICE_ACCOUNT` | variable | `platform/gcp/00-bootstrap` outputs |
+| `LZ_VENDING_APP_ID` / `LZ_VENDING_APP_KEY` | variable / environment secret | The vending GitHub App installed on the bank's organisation |
+| `INFRACOST_API_KEY` | secret | Infracost |
+| `GITLEAKS_LICENSE` | secret | Only once the repo is owned by an organisation |

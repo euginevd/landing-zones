@@ -10,7 +10,8 @@
       { "context": "security / trivy" },
       { "context": "security / gitleaks" },
       { "context": "security / semgrep" },
-      { "context": "codeql / analyze" },
+      { "context": "codeql / analyze (actions)" },
+      { "context": "codeql / analyze (python)" },
       { "context": "workflows / actionlint-and-zizmor" }
     ]
   }
