@@ -7,6 +7,7 @@ Versions follow semantic versioning for the repo as a whole. Tenants pin bluepri
 - Teams can ask for a private network on the request form. On AWS, vending builds a VPC from the IP plan, attaches it to Cloud WAN and gives the team repo its IDs (#105, decision aws/0020).
 - Team accounts can now attach to the core network, and draw ranges from the right IPAM pool in dev and test (#105).
 - The shared ECR endpoints resolve under the names AWS clients use, and the hub shares endpoints for Step Functions, EventBridge, AppConfig, Bedrock Agents and AgentCore Gateway (#105).
+- aml-agents moves to the important tier, gains a test account, six agents and a private VPC in each account, and drops its Melbourne folder, which only critical apps get (#105).
 
 ## 1.3.0, 19 December 2026
 

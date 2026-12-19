@@ -9,7 +9,7 @@ How I'd build them for a bank going into 2027. Teams ask with one request file, 
 [![AWS provider](https://img.shields.io/badge/aws-6.75.0-232F3E?logo=amazonwebservices&logoColor=white)](platform/aws)
 [![azurerm](https://img.shields.io/badge/azurerm-5.16.0-0078D4?logo=microsoftazure&logoColor=white)](platform/azure)
 [![google](https://img.shields.io/badge/google-8.12.0-4285F4?logo=googlecloud&logoColor=white)](platform/gcp)
-[![Tests](https://img.shields.io/badge/terraform%20test-86%20folders%2C%20213%20runs-2EA44F)](#test-it-without-a-cloud)
+[![Tests](https://img.shields.io/badge/terraform%20test-86%20folders%2C%20218%20runs-2EA44F)](#test-it-without-a-cloud)
 [![Guardrails](https://img.shields.io/badge/guardrails-14%20across%203%20clouds-2EA44F)](#guardrails)
 [![Licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 

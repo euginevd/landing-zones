@@ -30,6 +30,34 @@ override_data {
 }
 
 override_data {
+  target = module.workload.data.terraform_remote_state.network[0]
+  values = {
+    outputs = {
+      core = {
+        env_pool_ids     = { "sydney-nonprod" = "ipam-pool-0mocknonprod" }
+        core_network_id  = "core-network-0mock0000000000001"
+        core_network_arn = "arn:aws:networkmanager::200000000011:core-network/core-network-0mock0000000000001"
+      }
+      hub = { dns_profile_id = "rp-mocksydney" }
+    }
+  }
+}
+
+# The request asks for a private VPC, so the team gets one with a subnet per zone.
+run "network_dev_sydney" {
+  command = apply
+
+  assert {
+    condition     = module.workload.vpc_id != null && length(module.workload.subnet_ids) == 2
+    error_message = "The account must get its VPC, with two private subnets."
+  }
+  assert {
+    condition     = contains(module.workload.repo.variables, "VPC_ID") && contains(module.workload.repo.variables, "SUBNET_IDS_JSON")
+    error_message = "The team repo's dev environment must get the network IDs."
+  }
+}
+
+override_data {
   target = module.account.data.terraform_remote_state.platform["10-org"]
   values = {
     outputs = {
@@ -82,7 +110,7 @@ run "dr_dev_sydney" {
   command = plan
 
   assert {
-    condition     = "dev" != "prod" || "critical" != "critical" || (module.workload.dr.pattern == "active-active" && length(module.workload.dr.regions) == 2)
+    condition     = "dev" != "prod" || "important" != "critical" || (module.workload.dr.pattern == "active-active" && length(module.workload.dr.regions) == 2)
     error_message = "A critical prod workload must run active-active in Sydney and Melbourne."
   }
 }
@@ -96,7 +124,7 @@ run "ai_dev_sydney" {
     error_message = "The account must have its own profile on an approved model."
   }
   assert {
-    condition     = length(module.workload.agent_role_arns) == 2
+    condition     = length(module.workload.agent_role_arns) == 6
     error_message = "Each agent gets its own identity."
   }
 }

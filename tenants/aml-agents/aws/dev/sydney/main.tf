@@ -10,12 +10,12 @@ data "terraform_remote_state" "org" {
 }
 
 module "account" {
-  source             = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/account?ref=91aeba2076253a3fee2facdb7ce789cabf405442"
+  source             = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/account?ref=b263d6799baf0d528e0497e8a96e018611f91f34"
   app                = "aml-agents"
   environment        = "dev"
   cost_centre        = "cc-4521"
   data_class         = "restricted"
-  criticality        = "critical"
+  criticality        = "important"
   customer_data      = true
   ticket             = "RITM0012345"
   monthly_budget_usd = 2000
@@ -25,7 +25,7 @@ module "account" {
 }
 
 module "access" {
-  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/access?ref=91aeba2076253a3fee2facdb7ce789cabf405442"
+  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/access?ref=b263d6799baf0d528e0497e8a96e018611f91f34"
   providers = {
     aws = aws.identity
   }
@@ -34,7 +34,7 @@ module "access" {
 }
 
 module "workload" {
-  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/workload?ref=91aeba2076253a3fee2facdb7ce789cabf405442"
+  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/workload?ref=b263d6799baf0d528e0497e8a96e018611f91f34"
   providers = {
     aws = aws.account
   }
@@ -47,17 +47,22 @@ module "workload" {
   account_level     = true
   owns_repo         = true
   first_environment = "dev"
-  environments      = ["dev", "prod"]
+  environments      = ["dev", "test", "prod"]
   tags              = module.account.tags
-  backup_tier       = "tier-critical"
+  backup_tier       = "tier-important"
   team_slug         = "aml-agents"
-  agents            = ["triage", "smr-drafter"]
+  agents            = ["triage", "diligence", "transactions", "screening", "drafter", "checker"]
+  network = {
+    vpc      = true
+    internet = "none"
+    on_prem  = true
+  }
   template_values = {
     repo         = "aml-agents"
     app          = "aml-agents"
     ticket       = "RITM0012345"
     cloud        = "aws"
-    environments = "dev, prod"
+    environments = "dev, test, prod"
     cost_centre  = "cc-4521"
     data_class   = "restricted"
   }
