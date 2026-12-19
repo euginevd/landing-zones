@@ -236,3 +236,25 @@ run "tool_connectors" {
     error_message = "Every tool in the catalogue has a vendor-trusted role in every account, and every server gets the EDR agent."
   }
 }
+
+# Use of the break-glass role in any account reaches the security team, in every region.
+run "break_glass_alarms" {
+  command = apply
+
+  assert {
+    condition     = toset(keys(aws_cloudwatch_event_bus.break_glass)) == toset(var.regions) && alltrue([for b in aws_cloudwatch_event_bus.break_glass : b.name == "break-glass"])
+    error_message = "Every region needs the bus that modules/aws/break-glass forwards to."
+  }
+  assert {
+    condition     = alltrue([for p in aws_cloudwatch_event_bus_policy.break_glass : jsondecode(p.policy).Statement[0].Condition.StringEquals["aws:PrincipalOrgID"] == "o-bank000001"])
+    error_message = "Only the bank's organisation can send events to the bus."
+  }
+  assert {
+    condition     = alltrue([for k in aws_kms_key.break_glass : jsondecode(k.policy).Statement[1].Principal.Service == "events.amazonaws.com"]) && length(aws_sns_topic_subscription.break_glass) == length(var.regions)
+    error_message = "EventBridge must be able to publish each alarm, and each topic must reach the security team."
+  }
+  assert {
+    condition     = one(aws_s3_bucket_server_side_encryption_configuration.forensics.rule).apply_server_side_encryption_by_default[0].sse_algorithm == "aws:kms"
+    error_message = "Incident evidence is encrypted with the bank's key (GR-04)."
+  }
+}

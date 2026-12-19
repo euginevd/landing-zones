@@ -21,7 +21,8 @@ jobs:
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: config
-          skip-dirs: "**/.terraform"
+          skip-dirs: "**/.terraform,tests/policies" # the insecure samples are meant to fail
+          trivyignores: .trivyignore.yaml
           severity: HIGH,CRITICAL
           exit-code: "1"
           format: sarif

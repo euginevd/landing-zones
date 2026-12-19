@@ -107,6 +107,14 @@ resource "aws_s3_bucket" "evidence" {
   object_lock_enabled = true
 }
 
+resource "aws_s3_bucket_versioning" "evidence" {
+  provider = aws.security
+  bucket   = aws_s3_bucket.evidence.bucket
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
 resource "aws_s3_bucket_public_access_block" "evidence" {
   provider                = aws.security
   bucket                  = aws_s3_bucket.evidence.bucket
@@ -244,6 +252,25 @@ resource "aws_s3_bucket" "forensics" {
   object_lock_enabled = true
 }
 
+resource "aws_kms_key" "forensics" {
+  provider                = aws.forensics
+  description             = "Incident evidence"
+  enable_key_rotation     = true
+  deletion_window_in_days = 30
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "forensics" {
+  provider = aws.forensics
+  bucket   = aws_s3_bucket.forensics.bucket
+  rule {
+    bucket_key_enabled = true
+    apply_server_side_encryption_by_default {
+      sse_algorithm     = "aws:kms"
+      kms_master_key_id = aws_kms_key.forensics.arn
+    }
+  }
+}
+
 resource "aws_s3_bucket_object_lock_configuration" "forensics" {
   provider = aws.forensics
   bucket   = aws_s3_bucket.forensics.bucket
@@ -252,6 +279,14 @@ resource "aws_s3_bucket_object_lock_configuration" "forensics" {
       mode  = "COMPLIANCE"
       years = 7
     }
+  }
+}
+
+resource "aws_s3_bucket_versioning" "forensics" {
+  provider = aws.forensics
+  bucket   = aws_s3_bucket.forensics.bucket
+  versioning_configuration {
+    status = "Enabled"
   }
 }
 

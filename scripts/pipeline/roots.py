@@ -2,7 +2,11 @@
 """Terraform root folders a change touches, in apply order, as a GitHub Actions matrix.
 
   roots.py --base origin/main     # roots changed since base (a changed module or blueprint touches every root using it)
+  roots.py --base origin/main --pull-request   # only what can be planned before the merge
   roots.py --all                  # every root
+
+A new AWS or Azure tenant gets two entries: one with `target` set, which creates its account or subscription, then the
+whole folder, because the workload provider signs in to an account that has to exist first.
 """
 import argparse
 import json
@@ -57,18 +61,45 @@ def uses(root, changed):
     return False
 
 
+def account_module(root):
+    """The module that creates the tenant's account or subscription, if this root has one that its providers depend on."""
+    if root.parts[0] != "tenants":
+        return None
+    text = (ROOT / root / "main.tf").read_text(encoding="utf-8")
+    return next((f"module.{m}" for m in ("account", "subscription") if f'module "{m}"' in text), None)
+
+
+def entries(selected, new, pull_request):
+    out = []
+    for r in sorted(selected, key=order):
+        entry = {"root": r.as_posix(), "cloud": cloud(r), "target": ""}
+        target = account_module(r) if r in new else None
+        if target:
+            out.append({**entry, "target": target})
+        if pull_request and r in new and r.parts[0] == "tenants":
+            # Until the merge there's no account to plan the rest against, nor for a second region to read.
+            sibling_new = any(n.parent == r.parent and account_module(n) for n in new)
+            if target or sibling_new:
+                continue
+        out.append(entry)
+    return out
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--base")
     g.add_argument("--all", action="store_true")
+    p.add_argument("--pull-request", action="store_true", help="leave out what can't be planned until the merge")
     a = p.parse_args()
-    selected = roots()
+    selected, new = roots(), set()
     if a.base:
         out = subprocess.run(["git", "diff", "--name-only", f"{a.base}...HEAD"], capture_output=True, text=True, check=True, cwd=ROOT)
         changed = [pathlib.Path(l) for l in out.stdout.split()]
         selected = {r for r in selected if uses(r, changed)}
-    print(json.dumps({"include": [{"root": r.as_posix(), "cloud": cloud(r)} for r in sorted(selected, key=order)]}))
+        added = subprocess.run(["git", "diff", "--name-only", "--no-renames", "--diff-filter=A", f"{a.base}...HEAD", "--", "*/versions.tf"], capture_output=True, text=True, check=True, cwd=ROOT)
+        new = {pathlib.Path(l).parent for l in added.stdout.split()} & selected
+    print(json.dumps({"include": entries(selected, new, a.pull_request)}))
 
 
 if __name__ == "__main__":

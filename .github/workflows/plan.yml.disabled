@@ -22,7 +22,7 @@ jobs:
       - id: roots
         env:
           BASE: origin/${{ github.base_ref }}
-        run: echo "matrix=$(python3 scripts/pipeline/roots.py --base "$BASE")" >> "$GITHUB_OUTPUT"
+        run: echo "matrix=$(python3 scripts/pipeline/roots.py --base "$BASE" --pull-request)" >> "$GITHUB_OUTPUT"
 
   plan:
     needs: roots
@@ -40,6 +40,7 @@ jobs:
       matrix: ${{ fromJSON(needs.roots.outputs.matrix) }}
     env:
       ROOT: ${{ matrix.root }}
+      TARGET: ${{ matrix.target }} # set only to create a new tenant's account before the rest
       TF_IN_AUTOMATION: "1"
       TF_INPUT: "0"
       TF_VAR_commit: ${{ github.sha }}
@@ -103,14 +104,14 @@ jobs:
         run: terraform -chdir="$ROOT" init $(scripts/pipeline/backend.sh "$ROOT")
       - name: plan
         run: |
-          terraform -chdir="$ROOT" plan -lock-timeout=10m -out=tfplan
+          terraform -chdir="$ROOT" plan -lock-timeout=10m ${TARGET:+-target="$TARGET"} -out=tfplan
           terraform -chdir="$ROOT" show -no-color tfplan > "$RUNNER_TEMP/plan.txt"
           terraform -chdir="$ROOT" show -json tfplan > "$RUNNER_TEMP/plan.json"
       - name: Policy check on the plan
         run: |
           pip install -q -r scripts/pipeline/requirements.txt
           scripts/pipeline/plan-policy.sh "$RUNNER_TEMP/plan.json"
-          checkov -f "$RUNNER_TEMP/plan.json" --framework terraform_plan --external-checks-dir policies/checkov --compact --quiet
+          checkov -f "$RUNNER_TEMP/plan.json" --config-file policies/checkov-plan.yaml
       - name: Provenance for the plan
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:

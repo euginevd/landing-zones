@@ -107,3 +107,9 @@ variable "quota_template" {
     { service_code = "lambda", quota_code = "L-B99A9384", region = "ap-southeast-2", value = 3000 },
   ]
 }
+
+variable "break_glass_alert_email" {
+  description = "Security team mailbox that break-glass alarms go to. Fictional."
+  type        = string
+  default     = "security-alerts@bank.example.com"
+}

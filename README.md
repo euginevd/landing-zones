@@ -12,7 +12,7 @@ Built for a fictional Australian bank in Sydney, Melbourne and Singapore. Teams 
 [![AWS provider](https://img.shields.io/badge/aws-6.75.0-232F3E?logo=amazonwebservices&logoColor=white)](platform/aws)
 [![azurerm](https://img.shields.io/badge/azurerm-5.16.0-0078D4?logo=microsoftazure&logoColor=white)](platform/azure)
 [![google](https://img.shields.io/badge/google-8.12.0-4285F4?logo=googlecloud&logoColor=white)](platform/gcp)
-[![Tests](https://img.shields.io/badge/terraform%20test-83%20folders%2C%20179%20runs-2EA44F)](#test-it-without-a-cloud)
+[![Tests](https://img.shields.io/badge/terraform%20test-84%20folders%2C%20182%20runs-2EA44F)](#test-it-without-a-cloud)
 [![Guardrails](https://img.shields.io/badge/guardrails-built%2C%20switched%20off-E3B341)](docs/runbooks/switch-on-guardrails.md)
 [![Licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
@@ -75,7 +75,7 @@ Fourteen guardrails, `GR-01` to `GR-14`, each written once in [docs/standards/gu
 | Visibility | GR-06 logs can't be turned off, GR-07 required tags | GR-13 approved AI models only |
 | Network | GR-02 no direct internet | |
 
-The repo's own guardrails are built and switched off on purpose, so the first build wasn't slowed down: Git and agent hooks, ten workflows (checks, OPA and Checkov, Trivy, Gitleaks, Semgrep, CodeQL, actionlint and zizmor, Infracost, SBOM, plan and apply), the main ruleset and repo security settings. [docs/runbooks/switch-on-guardrails.md](docs/runbooks/switch-on-guardrails.md) switches them on, one at a time.
+The repo's own guardrails are built and switched off on purpose, so the first build wasn't slowed down: Git and agent hooks, eleven workflows (checks, OPA and Checkov, Trivy, Gitleaks, Semgrep, CodeQL, actionlint and zizmor, Infracost, SBOM, plan and apply), the main ruleset and repo security settings. [docs/runbooks/switch-on-guardrails.md](docs/runbooks/switch-on-guardrails.md) switches them on, one at a time.
 
 ## Layout
 

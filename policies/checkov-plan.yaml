@@ -1,0 +1,36 @@
+# Checkov on real Terraform plans (the plan and apply workflows). Built-in checks plus the CKV_LZ ones here.
+# A check is skipped only when another control covers it or it contradicts a decision; the reason sits next to it.
+framework: [terraform_plan]
+external-checks-dir: [policies/checkov]
+compact: true
+quiet: true
+skip-check:
+  # Covered by something stronger
+  - CKV_LZ_7         # AWS tags come from default_tags, which this check can't see; OPA GR-07 reads tags_all on the same plan
+  - CKV2_AWS_11      # Security Lake collects VPC flow logs from every account (30-logging)
+  - CKV_AZURE_216    # Threat intelligence is set to Deny on the firewall policy, not the firewall
+  - CKV_AZURE_40     # Keys rotate by rotation policy, which sets the expiry
+  - CKV_TF_1         # Registry modules are pinned to an exact version; Git ones to a commit
+  - CKV_GCP_125      # Subjects are exact matches, set per service account in github-wif
+  - CKV_AZURE_59     # Looks for an older argument; OPA GR-03 checks public access on the same plan
+  - CKV_GCP_73       # The cve-canary rule set covers Log4j
+  # Deliberate designs
+  - CKV2_AWS_64      # Keys without a policy use the AWS default: the account's own IAM decides
+  - CKV2_AWS_61      # Evidence is kept by Object Lock; cost exports overwrite themselves
+  - CKV_AWS_40       # Break-glass users carry one inline policy: assume the role, with MFA
+  - CKV_AWS_273      # Two break-glass IAM users exist so access survives an Entra outage (identity spec, section 5)
+  - CKV_AWS_274      # The deploy role is the only writer (GR-05); SCPs bound it
+  - CKV_GCP_45       # Same for the GCP deploy service account
+  - CKV_GCP_115      # Same
+  - CKV2_AWS_5       # Firewall Manager reference groups are never attached
+  - CKV_AWS_338      # CloudWatch keeps 90 days; the archive keeps seven years
+  - CKV_AWS_144      # Replication follows the resilience tier (docs/standards/resilience.md)
+  - CKV_AZURE_206    # ZRS where the tier doesn't need a second region
+  - CKV_AZURE_174    # API Management runs inside the VNet (Internal)
+  - CKV_AZURE_183    # The domain controllers are the DNS servers here
+  # Not useful for these stores
+  - CKV_AWS_18       # S3 access is logged by CloudTrail data events
+  - CKV2_AWS_62      # Nothing consumes bucket events
+  - CKV_AZURE_33     # No queues in these accounts
+  - CKV_GCP_62       # Cloud Audit Logs data access covers it
+  - CKV_AWS_23       # Rule descriptions: the resource name and comment carry the reason

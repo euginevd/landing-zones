@@ -11,8 +11,8 @@ All built and switched off (`.disabled`) until the owner says so; see [docs/runb
 | `workflows` | pull request | actionlint and zizmor on the workflows |
 | `vend` | request pull request | Schema check, placement comment, tenant folders match the request |
 | `infracost` | pull request | Cost difference as a comment |
-| `plan` | pull request | Plans every root the change touches in layer order (`scripts/pipeline/roots.py`), Checkov on the plan, provenance attested |
-| `apply` | merge to main | Same roots one at a time, behind each cloud's prod environment, from an attested plan |
+| `plan` | pull request | Plans every root the change touches in layer order (`scripts/pipeline/roots.py`), OPA guardrails and Checkov on the plan, provenance attested |
+| `apply`, `apply-root` | merge to main | Same roots one at a time: plan, wait for approval in the cloud's prod environment, then apply that exact plan. New AWS and Azure tenants get their account first |
 | `sbom` | merge to main | SPDX SBOM of the repo, attested |
 
 Required checks are listed in `scripts/github/required-checks.json`.

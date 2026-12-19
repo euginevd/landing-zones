@@ -31,6 +31,10 @@ run "break_glass" {
     condition     = aws_sns_topic_subscription.alarm.endpoint == "security-alerts@bank.example.com"
     error_message = "Alarm goes to the security team."
   }
+  assert {
+    condition     = jsondecode(aws_sns_topic_policy.alarm.policy).Statement[0].Principal.Service == "events.amazonaws.com" && jsondecode(aws_kms_key.alarm.policy).Statement[1].Principal.Service == "events.amazonaws.com"
+    error_message = "EventBridge must be able to publish to the encrypted alarm topic."
+  }
 }
 
 run "exactly_two_users" {

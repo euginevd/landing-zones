@@ -4,6 +4,8 @@ metadata:
   category: "IAM"
   guideline: "docs/standards/guardrails.md"
 definition:
-  cond_type: resource_type
+  # These resources may not exist at all: the attribute is never set, so any of them fails.
+  cond_type: attribute
   resource_types: ["aws_iam_access_key", "azuread_application_password", "google_service_account_key"]
-  operator: not_exists
+  attribute: gr09_never_allowed
+  operator: exists

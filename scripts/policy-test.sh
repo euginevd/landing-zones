@@ -34,6 +34,8 @@ if [ -d tests/policies/insecure/terraform ] && command -v checkov >/dev/null; th
     bad "checkov passed the insecure Terraform"; cat /tmp/checkov-insecure.log
   else
     pass "checkov fails the insecure Terraform ($(grep -c 'FAILED for resource' /tmp/checkov-insecure.log) findings)"
+    # Checkov skips a check it can't parse, so prove each one fired.
+    for c in CKV_LZ_1 CKV_LZ_3 CKV_LZ_7 CKV_LZ_9; do grep -q "Check: $c:" /tmp/checkov-insecure.log || bad "$c did not catch the insecure Terraform"; done
   fi
   checkov -d tests/policies/secure/terraform --external-checks-dir policies/checkov --framework terraform --check CKV_LZ_1,CKV_LZ_3,CKV_LZ_7,CKV_LZ_9 --compact --quiet --skip-download >/tmp/checkov-secure.log 2>&1 \
     && pass "checkov passes the secure Terraform" || { bad "checkov failed the secure Terraform"; cat /tmp/checkov-secure.log; }

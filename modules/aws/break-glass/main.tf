@@ -140,9 +140,38 @@ resource "aws_cloudwatch_event_rule" "login" {
   event_pattern = jsonencode(local.login_pattern)
 }
 
+# EventBridge can't publish to a topic on the AWS-managed key, so the topic uses a key that lets it in.
+resource "aws_kms_key" "alarm" {
+  description             = "Break-glass alarm topic"
+  enable_key_rotation     = true
+  deletion_window_in_days = 30
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      { Sid = "Root", Effect = "Allow", Principal = { AWS = "arn:${data.aws_partition.current.partition}:iam::${local.mgmt_account}:root" }, Action = "kms:*", Resource = "*" },
+      { Sid = "EventBridge", Effect = "Allow", Principal = { Service = "events.amazonaws.com" }, Action = ["kms:Decrypt", "kms:GenerateDataKey*"], Resource = "*", Condition = { StringEquals = { "aws:SourceAccount" = local.mgmt_account } } },
+    ]
+  })
+}
+
 resource "aws_sns_topic" "alarm" {
   name              = "lz-break-glass-alarm"
-  kms_master_key_id = "alias/aws/sns"
+  kms_master_key_id = aws_kms_key.alarm.arn
+}
+
+resource "aws_sns_topic_policy" "alarm" {
+  arn = aws_sns_topic.alarm.arn
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "EventBridgePublishes"
+      Effect    = "Allow"
+      Principal = { Service = "events.amazonaws.com" }
+      Action    = "sns:Publish"
+      Resource  = aws_sns_topic.alarm.arn
+      Condition = { ArnEquals = { "aws:SourceArn" = aws_cloudwatch_event_rule.login.arn } }
+    }]
+  })
 }
 
 resource "aws_sns_topic_subscription" "alarm" {

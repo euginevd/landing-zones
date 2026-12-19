@@ -1,6 +1,6 @@
 # Checkov custom checks
 
-Custom checks for landing-zone guardrails, run with the built-in Checkov checks:
+Custom checks for landing-zone guardrails, run with the built-in Checkov checks. [`checkov-plan.yaml`](../checkov-plan.yaml) is what the pipeline runs on real plans, with a reason for every check it skips.
 
 ```sh
 checkov -d <folder> --external-checks-dir policies/checkov

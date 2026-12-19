@@ -19,7 +19,7 @@
 
 | Script | Applied during the bootstrap build? |
 | --- | --- |
-| `configure-repo.sh` (description, website, topics, visibility, features) | Owner runs it; this sandbox can't change repo settings |
+| `configure-repo.sh` (description, topics, visibility, features) | Owner runs it; this sandbox can't change repo settings |
 | `labels.sh` | Yes |
 | `apply-ruleset.sh` + `ruleset-main.json` + `required-checks.json` | No, switched on later |
 | `apply-security-settings.sh` + `allowed-actions.json` | No, switched on later |

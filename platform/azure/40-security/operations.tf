@@ -211,6 +211,15 @@ resource "azurerm_role_assignment" "arc_onboarding" {
 }
 
 # Cost: daily FOCUS-style exports for the whole enrolment, and a budget per cost centre on the cost-centre tag.
+module "cost_key" {
+  source              = "../../../modules/azure/storage-key"
+  name                = "cost"
+  resource_group_name = azurerm_resource_group.operations.name
+  location            = var.location
+  tenant_id           = module.config.tenant_id
+  tags                = module.tags.tags
+}
+
 resource "azurerm_storage_account" "cost" {
   name                            = "banklzcostsyd"
   resource_group_name             = azurerm_resource_group.operations.name
@@ -221,7 +230,24 @@ resource "azurerm_storage_account" "cost" {
   shared_access_key_enabled       = false
   allow_nested_items_to_be_public = false
   public_network_access           = "Disabled"
-  tags                            = module.tags.tags
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [module.cost_key.identity_id]
+  }
+  customer_managed_key {
+    key_vault_key_id          = module.cost_key.key_id
+    user_assigned_identity_id = module.cost_key.identity_id
+  }
+  network_rules {
+    default_action = "Deny"
+    bypass         = ["AzureServices"]
+  }
+  blob_properties {
+    delete_retention_policy {
+      days = 30
+    }
+  }
+  tags = module.tags.tags
 }
 
 resource "azurerm_storage_container" "cost" {

@@ -31,7 +31,7 @@ pre-push:
     gitleaks:
       run: gitleaks git --redact --no-banner --log-opts="origin/main..HEAD"
     trivy-config:
-      run: trivy config --exit-code 1 --severity HIGH,CRITICAL --skip-dirs '**/.terraform' .
+      run: trivy config --exit-code 1 --severity HIGH,CRITICAL --skip-dirs '**/.terraform' --skip-dirs tests/policies --ignorefile .trivyignore.yaml .
     trivy-vuln:
       run: trivy fs --scanners vuln --exit-code 1 --severity HIGH,CRITICAL .
     terraform-checks:

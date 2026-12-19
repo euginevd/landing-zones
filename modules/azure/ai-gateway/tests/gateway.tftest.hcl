@@ -11,11 +11,11 @@ variables {
   private_dns_zone_ids = { for z in ["privatelink.vaultcore.azure.net", "privatelink.cognitiveservices.azure.com", "privatelink.openai.azure.com", "privatelink.services.ai.azure.com"] :
   z => "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-dns-syd/providers/Microsoft.Network/privateDnsZones/${z}" }
   models = {
-    "gpt-4.1"                = { model = "gpt-4.1", version = "2025-04-14", capacity = 100 }
+    "gpt-5.6-sol"            = { model = "gpt-5.6-sol", version = "2026-07-09", capacity = 100 }
     "text-embedding-3-large" = { model = "text-embedding-3-large", version = "1", capacity = 50 }
   }
   teams = {
-    "aml-agents" = { client_ids = ["00000000-0000-0000-0000-0000000a6e01"], deployments = ["gpt-4.1"], tokens_per_minute = 20000 }
+    "aml-agents" = { client_ids = ["00000000-0000-0000-0000-0000000a6e01"], deployments = ["gpt-5.6-sol"], tokens_per_minute = 20000 }
   }
   log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-management-syd/providers/Microsoft.OperationalInsights/workspaces/law-lz-ops-syd"
   tags                       = { app = "landing-zone" }

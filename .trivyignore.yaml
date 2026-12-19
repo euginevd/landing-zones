@@ -1,0 +1,13 @@
+# Trivy findings accepted for now, each tied to a path and a reason. Expired entries fail the scan again.
+misconfigurations:
+  - id: AWS-0107
+    paths: ["modules/aws/edge-region/security_groups.tf"]
+    statement: Firewall Manager audit group. It lists what no security group may allow and is never attached.
+  - id: AWS-0132
+    paths: ["platform/aws/10-org/cost.tf", "platform/aws/40-security/operations.tf"]
+    statement: Cost export and Audit Manager report buckets. Moving them to a bank key needs a live test that both services can still write.
+    expired_at: 2027-03-31
+  - id: AZU-0012
+    paths: ["blueprints/ai-agent/azure/workload/ai.tf", "**/blueprints/ai-agent/azure/workload/ai.tf"]
+    statement: Public network access is off, so no network rule can let anything in. Fixed in the blueprint; tenants pick it up at the next pin.
+    expired_at: 2027-03-31

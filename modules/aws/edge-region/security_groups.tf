@@ -6,6 +6,11 @@ resource "aws_vpc" "reference" {
   tags       = { Name = "lz-${var.region_code}-fms-reference" }
 }
 
+resource "aws_default_security_group" "reference" {
+  region = var.region
+  vpc_id = aws_vpc.reference.id
+}
+
 # Any in-scope rule that falls inside this group's rules is flagged.
 resource "aws_security_group" "audit_open" {
   region      = var.region

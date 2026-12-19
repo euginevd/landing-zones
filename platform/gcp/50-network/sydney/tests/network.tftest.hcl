@@ -40,7 +40,7 @@ run "ai_gateway" {
     error_message = "The gateway is private and Model Armor screens every call."
   }
   assert {
-    condition     = contains(output.ai_gateway.teams["aml-agents"].models, "publishers/google/models/gemini-2.5-pro")
+    condition     = contains(output.ai_gateway.teams["aml-agents"].models, "publishers/google/models/gemini-3.5-flash")
     error_message = "The AML agents are given an approved model."
   }
 }
