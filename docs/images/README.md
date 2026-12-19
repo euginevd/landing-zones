@@ -7,7 +7,7 @@ The README diagrams are draw.io files. Open the `.drawio` file in [draw.io](http
 | End-to-end architecture | [architecture.drawio](architecture.drawio) | [architecture.svg](architecture.svg) |
 | Workload vending | [vending.drawio](vending.drawio) | [vending.svg](vending.svg) |
 
-The diagrams follow one design system: an off-white paper background (#F6F7F5), white cards with a light rule (#DDE3E0), ink text (#111716), a teal accent (#0B6B74) used sparingly, Newsreader for headings, Geist for text and Geist Mono for labels. The exported SVGs embed those fonts (both SIL Open Font Licence), so they render the same on GitHub.
+The diagrams follow one design system: an off-white paper background (#F6F7F5), white cards with a light rule (#DDE3E0), ink text (#111716), a teal accent (#0B6B74) used sparingly, Geist for all text and Geist Mono for small labels, and no background pattern. Keep text short and at 13px or more. The exported SVGs embed those fonts (SIL Open Font Licence), and fall back to system sans fonts where GitHub blocks them.
 
 The social preview is in [`../assets/`](../assets/) and is uploaded by hand under Settings, Social preview. Keep its content inside GitHub's 80px safe border.
 
