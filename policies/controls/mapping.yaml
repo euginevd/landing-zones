@@ -1,72 +1,198 @@
-# Control mapping: each guardrail mapped once to APRA, the Essential Eight, CIS and the ISM.
+# Control matrix: each guardrail mapped once to the frameworks, with where it's built, how it's enforced,
+# the tests that prove it, its limits and who owns it. scripts/check-controls.py checks every path exists
+# and renders docs/standards/control-matrix.md from this file.
 # Framework references are indicative for this fictional bank; GRC owns the authoritative mapping.
-apiVersion: v1
+apiVersion: v2
+frameworks:
+  cps234: APRA CPS 234 Information Security
+  cps230: APRA CPS 230 Operational Risk Management
+  ism: ASD Information Security Manual
+  essential_eight: ASD Essential Eight
+  asd_ai: ASD Careful adoption of agentic AI services (2026) and Deploying AI systems securely (2024)
+  cis: CIS Foundations Benchmarks for AWS, Azure and GCP
+  privacy: Privacy Act 1988, Australian Privacy Principles
 controls:
   GR-01:
     name: Allowed regions only
-    apra: [CPS 234 para 21, CPS 230 para 34]
-    essential_eight: []
-    cis: [AWS 1.20, Azure 2.1, GCP 1.x org policy]
+    cps234: [para 21]
+    cps230: [para 34]
     ism: [ISM-1452]
-    privacy_act: [APP 8]
+    privacy: [APP 8]
+    cis: [AWS 1.20, Azure 2.1, GCP org policy]
+    enforcement: { aws: native, azure: native, gcp: native, pipeline: true }
+    implementation:
+      aws: [platform/aws/40-security/org_policies.tf]
+      azure: [platform/azure/40-security/guardrails.tf]
+      gcp: [policies/guardrails/gcp/org-policies.yaml]
+    tests: [policies/opa/guardrails/guardrails_test.rego, tests/policies/insecure/aws/GR-01.json, platform/aws/40-security/tests/security.tftest.hcl]
+    limits: Global services (IAM, DNS, CDN) sit outside region rules.
+    owner: Security engineering
   GR-02:
     name: No direct internet
-    apra: [CPS 234 para 21]
-    essential_eight: []
-    cis: [AWS 5.x, Azure 6.x, GCP 3.x]
+    cps234: [para 21]
     ism: [ISM-0520, ISM-1416]
+    cis: [AWS 5.x, Azure 6.x, GCP 3.x]
+    enforcement: { aws: native, azure: native, gcp: native, pipeline: true }
+    implementation:
+      aws: [platform/aws/40-security/org_policies.tf, policies/guardrails/aws/declarative-ec2.json.tftpl]
+      azure: [policies/guardrails/azure/GR-02-deny-public-ip.json]
+      gcp: [policies/guardrails/gcp/org-policies.yaml]
+    tests: [policies/opa/guardrails/guardrails_test.rego, tests/policies/insecure/azure/GR-02.json]
+    limits: Managed services with their own public endpoints are covered by GR-12, not GR-02.
+    owner: Network engineering
   GR-03:
     name: No public storage
-    apra: [CPS 234 para 21]
-    cis: [AWS 2.1.4, Azure 3.7, GCP 5.1]
+    cps234: [para 21]
     ism: [ISM-1537]
+    cis: [AWS 2.1.4, Azure 3.7, GCP 5.1]
+    enforcement: { aws: native, azure: native, gcp: native, pipeline: true }
+    implementation:
+      aws: [platform/aws/40-security/org_policies.tf]
+      azure: [platform/azure/40-security/guardrails.tf]
+      gcp: [policies/guardrails/gcp/org-policies.yaml]
+    tests: [policies/opa/guardrails/guardrails_test.rego, tests/policies/insecure/gcp/GR-03.json]
+    limits: Pre-signed URLs and SAS tokens can still share objects; they are short-lived and logged.
+    owner: Security engineering
   GR-04:
     name: Encryption with bank-owned keys
-    apra: [CPS 234 para 21, CPG 234 cryptography]
-    cis: [AWS 2.2.1, Azure 3.12, GCP 1.9]
+    cps234: [para 21, CPG 234 cryptography]
     ism: [ISM-0459, ISM-1080]
+    cis: [AWS 2.2.1, Azure 3.12, GCP 1.9]
+    enforcement: { aws: detective, azure: native, gcp: native, pipeline: true }
+    implementation:
+      aws: [platform/aws/40-security/security_services.tf, policies/guardrails/aws/conformance/apra-essential-eight.yaml]
+      azure: [platform/azure/40-security/guardrails.tf, modules/azure/storage-key/main.tf]
+      gcp: [policies/guardrails/gcp/org-policies.yaml]
+    tests: [policies/opa/guardrails/guardrails_test.rego, tests/policies/insecure/aws/GR-04.json]
+    limits: Services without customer-managed key support use provider keys, recorded as exceptions.
+    owner: Security engineering
   GR-05:
     name: Only the pipeline writes
-    apra: [CPS 234 para 21, CPS 230 change management]
+    cps234: [para 21]
+    cps230: [change management]
     essential_eight: [Restrict administrative privileges]
     ism: [ISM-1175, ISM-1507]
+    enforcement: { aws: native, azure: detective, gcp: native, pipeline: true }
+    implementation:
+      aws: [platform/aws/40-security/org_policies.tf, modules/aws/github-oidc-roles/main.tf]
+      azure: [platform/azure/20-identity/main.tf, modules/azure/subscription-vending/main.tf]
+      gcp: [platform/gcp/40-security/deny.tf, policies/guardrails/gcp/deny-pipeline-only.yaml]
+    tests: [policies/opa/guardrails/guardrails_test.rego, tests/policies/insecure/aws/GR-05.json, platform/gcp/40-security/tests/security.tftest.hcl]
+    limits: Break-glass and deploy identities write by design. Azure has no deny for inherited or Entra privileged roles; PIM and access reviews cover them.
+    owner: Identity engineering
   GR-06:
     name: Logs can't be turned off
-    apra: [CPS 234 para 27]
-    essential_eight: []
-    cis: [AWS 3.x, Azure 5.x, GCP 2.x]
+    cps234: [para 27]
     ism: [ISM-0580, ISM-1405]
+    cis: [AWS 3.x, Azure 5.x, GCP 2.x]
+    enforcement: { aws: native, azure: native, gcp: native, pipeline: true }
+    implementation:
+      aws: [platform/aws/40-security/org_policies.tf, modules/aws/log-archive-region/main.tf]
+      azure: [policies/guardrails/azure/GR-06-deny-diag-delete.json, platform/azure/30-logging/archive.tf]
+      gcp: [platform/gcp/30-logging/main.tf]
+    tests: [policies/opa/guardrails/guardrails_test.rego, tests/policies/insecure/azure/GR-06.json, platform/gcp/30-logging/tests/logging.tftest.hcl]
+    limits: Protects configuration, not delivery. Delivery health, coverage and integrity checks run in the SIEM.
+    owner: Security operations
   GR-07:
     name: Required tags
-    apra: [CPS 230 para 37 asset register]
+    cps230: [para 37 asset register]
     ism: [ISM-0336]
+    enforcement: { aws: detective, azure: native, gcp: pipeline, pipeline: true }
+    implementation:
+      aws: [platform/aws/40-security/org_policies.tf]
+      azure: [policies/guardrails/azure/GR-07-require-tags.json]
+      gcp: [policies/guardrails/gcp/custom-constraints.yaml]
+    tests: [policies/opa/guardrails/guardrails_test.rego, tests/policies/insecure/gcp/GR-07.json]
+    limits: Resources created by services on a team's behalf may arrive untagged; asset inventory reports catch them.
+    owner: Cloud operations
   GR-08:
     name: Customer data stays in Australia
-    apra: [CPS 231, CPS 234 para 21]
-    privacy_act: [APP 8, APP 11]
+    cps234: [para 21]
+    cps230: [para 34]
     ism: [ISM-1452]
+    privacy: [APP 8, APP 11]
+    enforcement: { aws: native, azure: native, gcp: native, pipeline: true }
+    implementation:
+      aws: [platform/aws/40-security/org_policies.tf]
+      azure: [policies/guardrails/azure/GR-08-data-residency.json]
+      gcp: [policies/guardrails/gcp/org-policies.yaml]
+    tests: [policies/opa/guardrails/guardrails_test.rego, tests/policies/insecure/aws/GR-08.json]
+    limits: Location rules don't cover replication, global services, cross-region inference, provider telemetry or data copied out by apps.
+    owner: Data governance
   GR-09:
     name: No long-lived keys
-    apra: [CPS 234 para 21]
+    cps234: [para 21]
     essential_eight: [Multi-factor authentication]
-    cis: [AWS 1.12, GCP 1.4]
     ism: [ISM-1590, ISM-1795]
+    cis: [AWS 1.12, GCP 1.4]
+    enforcement: { aws: native, azure: native, gcp: native, pipeline: true }
+    implementation:
+      aws: [platform/aws/40-security/org_policies.tf, platform/aws/60-transitional/main.tf]
+      azure: [platform/azure/40-security/entra.tf, platform/azure/60-transitional/main.tf]
+      gcp: [policies/guardrails/gcp/org-policies.yaml, platform/gcp/60-transitional/main.tf]
+    tests: [policies/opa/guardrails/guardrails_test.rego, tests/policies/insecure/gcp/GR-09.json, policies/checkov/lz_no_long_lived_keys.yaml]
+    limits: Prevents new keys only. Existing keys are blocked at brownfield intake and need continuous detection and revocation.
+    owner: Identity engineering
   GR-10:
     name: Encryption in transit
-    cis: [AWS 2.1.1, Azure 3.1]
+    cps234: [para 21]
     ism: [ISM-1139, ISM-1369]
+    cis: [AWS 2.1.1, Azure 3.1]
+    enforcement: { aws: native, azure: native, gcp: native, pipeline: false }
+    implementation:
+      aws: [platform/aws/40-security/org_policies.tf, policies/guardrails/aws/rcp-data-perimeter.json.tftpl]
+      azure: [platform/azure/40-security/guardrails.tf]
+      gcp: [policies/guardrails/gcp/custom-constraints.yaml]
+    tests: [platform/aws/40-security/tests/security.tftest.hcl, platform/azure/40-security/tests/security.tftest.hcl, platform/gcp/40-security/tests/security.tftest.hcl]
+    limits: Per service only. Traffic between a team's own components and database client connections are the app's job.
+    owner: Network engineering
   GR-11:
     name: Approved services only
-    apra: [CPS 230 para 47 material service providers]
+    cps230: [para 47 material service providers]
+    ism: [ISM-1452]
+    enforcement: { aws: native, azure: native, gcp: native, pipeline: false }
+    implementation:
+      aws: [platform/aws/40-security/org_policies.tf]
+      azure: [policies/guardrails/azure/approved-services.yaml]
+      gcp: [policies/guardrails/gcp/org-policies.yaml]
+    tests: [platform/aws/40-security/tests/security.tftest.hcl, platform/azure/40-security/tests/security.tftest.hcl, platform/gcp/40-security/tests/security.tftest.hcl]
+    limits: Per service, not per feature.
+    owner: Cloud Centre of Excellence
   GR-12:
     name: Trusted identities and networks only
-    apra: [CPS 234 para 21]
+    cps234: [para 21]
     ism: [ISM-1528]
+    enforcement: { aws: native, azure: native, gcp: native, pipeline: false }
+    implementation:
+      aws: [platform/aws/40-security/org_policies.tf, policies/guardrails/aws/rcp-data-perimeter.json.tftpl]
+      azure: [platform/azure/40-security/bank_controls.tf, modules/azure/ai-gateway/main.tf]
+      gcp: [platform/gcp/40-security/perimeter.tf]
+    tests: [platform/aws/40-security/tests/security.tftest.hcl, platform/gcp/40-security/tests/security.tftest.hcl]
+    limits: Three different boundaries. Azure has no tenant-wide data perimeter; VPC Service Controls covers supported Google APIs only.
+    owner: Security engineering
   GR-13:
     name: Approved AI models only
-    apra: [CPS 230 para 47, CPS 234 para 21]
+    cps234: [para 21]
+    cps230: [para 47]
+    asd_ai: [approved models and tools, controlled access paths]
+    enforcement: { aws: native, azure: native, gcp: native, pipeline: true }
+    implementation:
+      aws: [platform/aws/40-security/org_policies.tf]
+      azure: [policies/guardrails/azure/GR-13-approved-ai-models.json, platform/azure/50-network/sydney/ai.tf]
+      gcp: [policies/guardrails/gcp/org-policies.yaml, platform/gcp/50-network/sydney/ai.tf]
+    tests: [platform/azure/50-network/sydney/tests/network.tftest.hcl, platform/gcp/50-network/sydney/tests/network.tftest.hcl]
+    limits: Governs which models are reachable, not what agents do with them; see docs/standards/ai-agents.md.
+    owner: AI platform
   GR-14:
     name: Backups on by tier
-    apra: [CPS 230 para 34]
+    cps230: [para 34]
     essential_eight: [Regular backups]
     ism: [ISM-1511, ISM-1515]
+    enforcement: { aws: native, azure: native, gcp: detective, pipeline: false }
+    implementation:
+      aws: [platform/aws/40-security/backup.tf]
+      azure: [modules/azure/backup-vault/policy.tf]
+      gcp: [platform/gcp/40-security/backup.tf, modules/gcp/backup/main.tf]
+    tests: [modules/azure/backup-vault/tests/backup.tftest.hcl, modules/gcp/backup/tests/backup.tftest.hcl]
+    limits: Proves backups are configured, not that restores work; restores are tested in the DR runbooks.
+    owner: Site reliability engineering

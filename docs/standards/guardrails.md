@@ -54,6 +54,6 @@ Where a control below relies on the pipeline or detection, it doesn't stop a cha
 - New controls run in audit mode first, in the Policy Staging area, then switch to deny.
 - Exceptions are recorded in policies/exceptions/ with an owner and an expiry date.
 - Each control has policy tests, including a deliberately insecure sample that must fail.
-- The control mapping to APRA, the Essential Eight, CIS and the ISM lives alongside, in policies/controls/.
+- The control mapping to APRA, the ISM, the Essential Eight, ASD's AI guidance and CIS, with each control's location, enforcement, tests, limits and owner, lives in policies/controls/mapping.yaml and is rendered as [control-matrix.md](control-matrix.md).
 
 Done when: every day-one control has code in each cloud, passes its tests, and blocks or flags its insecure sample.
