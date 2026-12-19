@@ -10,7 +10,7 @@ data "terraform_remote_state" "org" {
 }
 
 module "account" {
-  source             = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/account?ref=b263d6799baf0d528e0497e8a96e018611f91f34"
+  source             = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/account?ref=a03a8a76efbe55e7f3502304488dd669d2966367"
   app                = "aml-agents"
   environment        = "prod"
   cost_centre        = "cc-4521"
@@ -25,7 +25,7 @@ module "account" {
 }
 
 module "access" {
-  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/access?ref=b263d6799baf0d528e0497e8a96e018611f91f34"
+  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/access?ref=a03a8a76efbe55e7f3502304488dd669d2966367"
   providers = {
     aws = aws.identity
   }
@@ -34,7 +34,7 @@ module "access" {
 }
 
 module "workload" {
-  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/workload?ref=b263d6799baf0d528e0497e8a96e018611f91f34"
+  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/workload?ref=a03a8a76efbe55e7f3502304488dd669d2966367"
   providers = {
     aws = aws.account
   }
