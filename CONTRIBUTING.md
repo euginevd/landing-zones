@@ -1,24 +1,24 @@
 # Contributing
 
-Every change starts from an issue, except small fixes such as a typo. See [docs/intent.md](docs/intent.md) section 1.11.
+The rules for people and AI coding agents are the same, and they're in [AGENTS.md](AGENTS.md). This is the short version.
 
-1. Pick or raise an issue. Build steps, changes, bugs and exceptions each have a template.
-2. Branch from `main`, keep the branch short-lived, and keep the change to one slice of the repo where you can.
-3. Run the checks before you push:
+1. Every change starts from an issue, except a typo. Use the issue templates, and say which change class it is (AGENTS.md section 2).
+2. Branch from `main`, keep the branch short-lived, and keep the change to one slice: one module, layer or tenant.
+3. Run the checks for what you changed:
    ```sh
-   scripts/check.sh <folder>   # fmt, validate, test
-   scripts/policy-test.sh      # OPA and Checkov
+   scripts/check.sh --changed   # fmt, validate and test the folders you touched and their callers
+   scripts/policy-test.sh       # OPA, Checkov, schemas, vending and control mapping
    ```
-4. Open a pull request that says `Closes #n` for each issue it finishes, and fill in the template.
-5. CODEOWNERS decides who reviews. Security engineering approves anything under `policies/`.
+   Docs-only changes need no Terraform runs.
+4. Open a pull request that says `Closes #n`, fill in the template, and paste the check output.
+5. [CODEOWNERS](.github/CODEOWNERS) decides who reviews. Sensitive changes (identity, network, keys, logging, guardrails, prod tenants, exceptions) need two reviewers, one from security.
 
 ## Rules worth knowing
 
-- Never edit `docs/intent.md` without an issue and the owner's approval.
+- Never edit `docs/intent.md` without its own issue and the owner's approval.
 - Tenant folders are generated from request files. Change the request, not the tenant.
-- Pin provider versions exactly. Tenants pin blueprint versions by tag.
-- No secrets, state, `.tfvars` or real account IDs in the repo.
-- Every resource carries the eight required tags (docs/standards/tagging.md).
-- A new guardrail gets its ID in docs/standards/guardrails.md before any cloud code.
-
-AI coding agents follow [AGENTS.md](AGENTS.md).
+- Pin versions exactly. Tenants pin blueprints by commit SHA in `scripts/vend.py`.
+- No secrets, state, `.tfvars`, real IDs or personal data. The repo is public.
+- Every resource carries the eight required tags ([tagging.md](docs/standards/tagging.md)).
+- A new guardrail gets its ID in [guardrails.md](docs/standards/guardrails.md) before any cloud code.
+- User-facing changes get one line in [CHANGELOG.md](CHANGELOG.md).

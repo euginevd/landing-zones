@@ -1,8 +1,9 @@
-# Trivy findings accepted for now, each tied to a path and a reason. Expired entries fail the scan again.
+# Trivy findings accepted for now, each tied to a path, a reason and an expiry. Expired entries fail the scan again.
 misconfigurations:
   - id: AWS-0107
     paths: ["modules/aws/edge-region/security_groups.tf"]
-    statement: Firewall Manager audit group. It lists what no security group may allow and is never attached.
+    statement: Firewall Manager audit group. It lists what no security group may allow and is never attached. Review yearly.
+    expired_at: 2027-12-31
   - id: AWS-0132
     paths: ["platform/aws/10-org/cost.tf"]
     statement: Cost exports stay on S3-managed keys, because AWS writes them that way (decision aws/0019). Review yearly.
