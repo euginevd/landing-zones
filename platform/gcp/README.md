@@ -20,6 +20,18 @@ The Google Cloud landing zone, built on Google's enterprise foundations blueprin
 
 Each layer reads the ones below it from remote state and never writes to them ([decision 0007](../../docs/decisions/0007-layers.md)). Every layer README has the same sections: what it builds, state and regions, steps done by hand, and when it's done.
 
+## Low-level design
+
+<p align="center">
+  <img src="../../docs/images/gcp-network.svg" alt="Google Cloud network: on-premises, hybrid links, the regional hub with its inspection point, team spokes, the public edge and the address plan" width="100%">
+</p>
+
+<p align="center">
+  <img src="../../docs/images/gcp-identity.svg" alt="Google Cloud identity and deploy trust: people through Entra ID and PIM, the pipeline through GitHub OIDC, and break-glass with its alert" width="100%">
+</p>
+
+Sources: [gcp-network.drawio](../../docs/images/gcp-network.drawio), [gcp-identity.drawio](../../docs/images/gcp-identity.drawio).
+
 ## Regions
 
 Sydney (australia-southeast1), Melbourne (australia-southeast2) and Singapore (asia-southeast1). Sydney applies first in the per-region layers and creates the global pieces; the other two read them from Sydney's state.

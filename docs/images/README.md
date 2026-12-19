@@ -9,6 +9,12 @@ The README diagrams are draw.io files. Open the `.drawio` file in [draw.io](http
 | AWS platform layers | [aws-layers.drawio](aws-layers.drawio) | [aws-layers.svg](aws-layers.svg) |
 | Azure platform layers | [azure-layers.drawio](azure-layers.drawio) | [azure-layers.svg](azure-layers.svg) |
 | Google Cloud platform layers | [gcp-layers.drawio](gcp-layers.drawio) | [gcp-layers.svg](gcp-layers.svg) |
+| AWS network | [aws-network.drawio](aws-network.drawio) | [aws-network.svg](aws-network.svg) |
+| AWS identity and deploy trust | [aws-identity.drawio](aws-identity.drawio) | [aws-identity.svg](aws-identity.svg) |
+| Azure network | [azure-network.drawio](azure-network.drawio) | [azure-network.svg](azure-network.svg) |
+| Azure identity and deploy trust | [azure-identity.drawio](azure-identity.drawio) | [azure-identity.svg](azure-identity.svg) |
+| Google Cloud network | [gcp-network.drawio](gcp-network.drawio) | [gcp-network.svg](gcp-network.svg) |
+| Google Cloud identity and deploy trust | [gcp-identity.drawio](gcp-identity.drawio) | [gcp-identity.svg](gcp-identity.svg) |
 
 The diagrams follow one design system: an off-white paper background (#F6F7F5), white cards with a light rule (#DDE3E0), ink text (#111716), a teal accent (#0B6B74) used sparingly, Geist for all text and Geist Mono for small labels, and no background pattern. Keep text short and at 13px or more. The exported SVGs embed those fonts (SIL Open Font Licence), and fall back to system sans fonts where GitHub blocks them.
 
