@@ -7,7 +7,7 @@
 #   scripts/check.sh platform/aws      # one tree
 #   scripts/check.sh --changed         # folders changed since origin/main
 set -uo pipefail
-cd "$(git rev-parse --show-toplevel)"
+cd "$(git rev-parse --show-toplevel)" || exit 1
 export CHECKPOINT_DISABLE=1 TF_IN_AUTOMATION=1
 export TF_PLUGIN_CACHE_DIR="${TF_PLUGIN_CACHE_DIR:-$HOME/.terraform.d/plugin-cache}"
 export TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE=true
@@ -15,8 +15,8 @@ mkdir -p "$TF_PLUGIN_CACHE_DIR"
 
 roots=("$@"); [ ${#roots[@]} -eq 0 ] && roots=(modules blueprints platform tenants)
 list_dirs() {
-  find "$@" -type f -name '*.tf' -not -path '*/.terraform/*' -not -path '*/tests/*' -not -path '*/examples/*' 2>/dev/null \
-    | xargs -r -n1 dirname | sort -u
+  find "$@" -type f -name '*.tf' -not -path '*/.terraform/*' -not -path '*/tests/*' -not -path '*/examples/*' -print0 2>/dev/null \
+    | xargs -0 -r -n1 dirname | sort -u
 }
 if [ "${roots[0]}" = "--changed" ]; then
   base=$(git merge-base HEAD origin/main 2>/dev/null || echo HEAD~1)

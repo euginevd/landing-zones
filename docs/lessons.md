@@ -2,6 +2,11 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first.
 
+## 2026-12-19: network vending
+
+- A shared resource is only useful once its consumers can reach it. The hub had IPAM pools, a core network and endpoints, but the pools' tag rule refused dev and test VPCs and the core network wasn't shared with any team account. Build the first consumer alongside the hub.
+- An interface endpoint's private DNS name isn't always its service name. ECR answers on `api.ecr.<region>` and `<account>.dkr.ecr.<region>`, not `ecr.api` and `ecr.dkr`. Check the service's endpoint page before making the private zone.
+
 ## 2026-12-19: pipeline audit
 
 - A check that passes on sample plans proves nothing about real ones unless the workflow runs it. The OPA guardrails were tested but never called on a plan; `scripts/pipeline/plan-policy.sh` now runs in both places.

@@ -83,7 +83,7 @@ No click ops, meaning no changes made by hand in the cloud console. Everything a
 
 Sandbox accounts are the one place people can click freely.
 
-Network comes later: the request form will ask whether the team needs a VPC or VNet, internet access or on-premises connectivity, and vending will add the matching pattern.
+Network is picked on the request form: whether the team needs a VPC, and whether it connects to on-premises. Vending builds it private, from the IP plan, and attaches it to the hub. It’s off unless asked for, it starts with AWS, and internet access isn’t offered yet.
 
 ### 1.5 Regions
 

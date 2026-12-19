@@ -242,17 +242,46 @@
         },
         "network": {
           "type": "object",
-          "description": "Reserved: network patterns come later",
+          "description": "Private network to vend with the account. Leave it out for none. Built for AWS so far",
+          "additionalProperties": false,
           "properties": {
             "vpc": {
-              "type": "boolean"
+              "type": "boolean",
+              "default": false,
+              "description": "Build a private VPC from the IP plan, attached to the network hub"
             },
             "internet": {
-              "type": "boolean"
+              "enum": [
+                "none"
+              ],
+              "default": "none",
+              "description": "Internet access from the VPC. Only none for now"
             },
-            "onPremises": {
-              "type": "boolean"
+            "onPrem": {
+              "type": "boolean",
+              "default": false,
+              "description": "Route to the on-premises ranges through the hub"
             }
+          },
+          "if": {
+            "properties": {
+              "onPrem": {
+                "const": true
+              }
+            },
+            "required": [
+              "onPrem"
+            ]
+          },
+          "then": {
+            "properties": {
+              "vpc": {
+                "const": true
+              }
+            },
+            "required": [
+              "vpc"
+            ]
           }
         }
       }

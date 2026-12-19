@@ -19,7 +19,7 @@
 
 | Script | Applied during the bootstrap build? |
 | --- | --- |
-| `configure-repo.sh` (description, topics, visibility, features) | Owner runs it; this sandbox can't change repo settings |
+| `configure-repo.sh` (description, topics, visibility, features) | No; the owner runs it |
 | `labels.sh` | Yes |
 | `apply-ruleset.sh` + `ruleset-main.json` + `required-checks.json` | No; on since 19 December 2026 with `SOLO=1` |
 | `apply-security-settings.sh` + `allowed-actions.json` | No; on since 19 December 2026 with `DEPENDABOT=0` |

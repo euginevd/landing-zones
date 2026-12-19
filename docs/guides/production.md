@@ -73,7 +73,7 @@ To learn the design before committing to it, start much smaller than the staged 
 4. **Vend one sandbox tenant.** A request with `environments: [sbx]` and no AI services gets an account, subscription or project in the Sandbox area, a repo and OIDC roles. Check its plan doesn't reach for the hub network you left out.
 5. **Set a budget alert first,** at a figure you'd be happy to lose, and destroy everything when you're done. Sandbox is the one place destroy is expected.
 
-None of this has been deployed from this repo, so expect to fix the odd thing; record it in `docs/lessons.md`.
+Expect to fix the odd thing on a first apply, and record it in `docs/lessons.md`.
 
 ## 7. Staged rollout
 

@@ -10,6 +10,20 @@ override_data {
   }
 }
 
+override_data {
+  target = data.terraform_remote_state.network[0]
+  values = {
+    outputs = {
+      core = {
+        env_pool_ids     = { "sydney-prod" = "ipam-pool-0mockprod", "sydney-nonprod" = "ipam-pool-0mocknonprod" }
+        core_network_id  = "core-network-0mock0000000000001"
+        core_network_arn = "arn:aws:networkmanager::200000000011:core-network/core-network-0mock0000000000001"
+      }
+      hub = { dns_profile_id = "rp-mocksydney" }
+    }
+  }
+}
+
 variables {
   account_name  = "aml-agents-prod"
   repo          = "aml-agents"
@@ -114,4 +128,82 @@ run "critical_prod_in_one_region_fails" {
     regions = ["sydney"]
   }
   expect_failures = [aws_resiliencehub_resiliency_policy.this]
+}
+
+# No network block, no network: existing requests don't change.
+run "no_vpc_by_default" {
+  command = plan
+
+  assert {
+    condition     = length(module.vpc) == 0 && output.vpc_id == null && length(output.subnet_ids) == 0
+    error_message = "A VPC is only built when the request asks for one."
+  }
+  assert {
+    condition     = !contains(module.repo[0].variables, "VPC_ID")
+    error_message = "Without a VPC the repo gets no network variables."
+  }
+}
+
+# The VPC itself is tested in modules/aws/team-vpc; these check what the blueprint passes it and hands on.
+run "vpc_for_a_critical_prod_app" {
+  command = apply
+  variables {
+    network = { vpc = true, on_prem = true }
+  }
+  assert {
+    condition     = local.segment == "prod" && length(output.subnet_ids) == 3
+    error_message = "Critical workloads get three availability zones, and prod joins the prod segment."
+  }
+  assert {
+    condition     = contains(module.repo[0].variables, "VPC_ID") && contains(module.repo[0].variables, "SUBNET_IDS_JSON")
+    error_message = "The team repo gets the VPC and subnet IDs."
+  }
+  assert {
+    condition     = join(",", local.network_routes) == "10.64.0.0/11,10.0.0.0/12,10.16.0.0/12,172.16.0.0/12"
+    error_message = "onPrem adds the on-premises ranges."
+  }
+}
+
+run "vpc_for_a_nonprod_app" {
+  command = apply
+  variables {
+    account_name = "aml-agents-test"
+    environment  = "test"
+    regions      = ["sydney"]
+    backup_tier  = "tier-important"
+    network      = { vpc = true }
+  }
+  assert {
+    condition     = local.segment == "nonprod" && length(output.subnet_ids) == 2
+    error_message = "Test shares the nonprod segment, and non-critical workloads get two availability zones."
+  }
+  assert {
+    condition     = join(",", local.network_routes) == "10.64.0.0/11"
+    error_message = "Without onPrem the VPC only reaches the AWS block."
+  }
+}
+
+run "no_vpc_in_sandbox" {
+  command = plan
+  variables {
+    environment = "sbx"
+    network     = { vpc = true }
+  }
+  expect_failures = [var.network]
+}
+
+run "on_prem_needs_a_vpc" {
+  command = plan
+  variables {
+    network = { on_prem = true }
+  }
+  expect_failures = [var.network]
+}
+
+run "no_internet_option" {
+  command = plan
+  variables {
+    network = { vpc = true, internet = "egress" }
+  }
+  expect_failures = [var.network]
 }

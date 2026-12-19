@@ -36,3 +36,13 @@ output "dr" {
   description = "DR pattern and targets for this workload's tier."
   value       = merge(local.dr, { regions = var.regions })
 }
+
+output "vpc_id" {
+  description = "The team's private VPC in this region, or null if the request didn't ask for one."
+  value       = one(module.vpc[*].vpc_id)
+}
+
+output "subnet_ids" {
+  description = "Private subnet IDs, one per availability zone."
+  value       = flatten(module.vpc[*].subnet_ids)
+}

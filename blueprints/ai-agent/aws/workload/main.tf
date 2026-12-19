@@ -54,7 +54,7 @@ module "repo" {
   environment            = var.environment
   prod_reviewer_team_ids = var.prod_reviewer_team_ids
   template_values        = var.template_values
-  variables = {
+  variables = merge({
     AWS_DEPLOY_ROLE_ARN = module.baseline[0].deploy_role_arn
     AWS_PLAN_ROLE_ARN   = module.baseline[0].plan_role_arn
     AWS_REGION          = local.aws_region
@@ -62,5 +62,8 @@ module "repo" {
     FIRST_ENVIRONMENT   = var.first_environment
     ENVIRONMENTS_JSON   = jsonencode(var.environments)
     TAGS_JSON           = jsonencode(merge(var.tags, { backup = var.backup_tier, repo = var.repo }))
-  }
+    }, var.network.vpc ? {
+    VPC_ID          = module.vpc[0].vpc_id
+    SUBNET_IDS_JSON = jsonencode(module.vpc[0].subnet_ids)
+  } : {})
 }

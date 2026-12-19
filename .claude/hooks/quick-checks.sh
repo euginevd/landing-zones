@@ -2,7 +2,7 @@
 # Stop hook: runs the quick checks on folders changed in the working tree.
 # Exit code 2 sends the failure back to the agent so it fixes it before finishing.
 set -uo pipefail
-cd "${CLAUDE_PROJECT_DIR:-.}"
+cd "${CLAUDE_PROJECT_DIR:-.}" || exit 1
 dirs=$(git diff --name-only HEAD -- '*.tf' '*.tftest.hcl' 2>/dev/null | xargs -r -n1 dirname | sed 's#/tests$##' | sort -u)
 [ -z "$dirs" ] && exit 0
 fail=0

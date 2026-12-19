@@ -10,7 +10,7 @@
 #  6. The plan gate (scripts/pipeline/plan-policy.sh), and no expired exceptions.
 #  7. The Azure ALZ library: archetypes exist and the canary hierarchy mirrors the live one.
 set -uo pipefail
-cd "$(git rev-parse --show-toplevel)"
+cd "$(git rev-parse --show-toplevel)" || exit 1
 fail=0
 pass() { printf 'ok    %s\n' "$1"; }
 bad() { printf 'FAIL  %s\n' "$1"; fail=1; }
@@ -77,7 +77,12 @@ if [ ${#reqs[@]} -gt 0 ]; then
     python3 scripts/vend.py validate $vb/name/*.yaml >/dev/null 2>&1 && { v_ok=0; bad "vending accepted a request not named after its app"; }
     python3 scripts/vend.py validate requests/teams/fraud-agents.yaml $vb/override/fraud-agents.yaml >/dev/null 2>&1 && { v_ok=0; bad "vending accepted two requests for one app"; }
     for f in $vb/override/*.yaml $vb/ruled-out/*.yaml; do python3 scripts/vend.py generate --check "$f" >/dev/null 2>&1 && { v_ok=0; bad "vending generated $f"; }; done
-    [ $v_ok -eq 1 ] && pass "vending refuses misnamed, duplicate, unexplained and ruled-out placements"
+    for f in $vb/network/net-{egress,onprem}.yaml; do python3 scripts/vend.py validate "$f" >/dev/null 2>&1 && { v_ok=0; bad "the request schema accepted $f"; }; done
+    for f in $vb/network/net-{azure,sandbox}.yaml; do
+      python3 scripts/vend.py validate "$f" >/dev/null 2>&1 || { v_ok=0; bad "$f should pass the schema and fail placement"; }
+      python3 scripts/vend.py place "$f" >/dev/null 2>&1 && { v_ok=0; bad "placement accepted $f"; }
+    done
+    [ $v_ok -eq 1 ] && pass "vending refuses misnamed, duplicate, unexplained and ruled-out placements, and networks it can't build"
   fi
 fi
 

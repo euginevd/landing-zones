@@ -129,7 +129,8 @@ mock_resource "aws_cloudwatch_log_group" {
 
 mock_resource "aws_vpc" {
   defaults = {
-    arn = "arn:aws:ec2:ap-southeast-2:111111111111:vpc/vpc-0mock"
+    arn        = "arn:aws:ec2:ap-southeast-2:111111111111:vpc/vpc-0mock"
+    cidr_block = "10.66.0.0/22"
   }
 }
 

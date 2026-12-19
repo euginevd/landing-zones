@@ -82,3 +82,21 @@ run "pools_shared_to_matching_ou" {
     error_message = "Direct Connect must land in the hybrid segment."
   }
 }
+
+# Team accounts in the workload OUs can take a range and attach a VPC; Sandbox and everyone else can't attach.
+run "team_accounts_can_attach" {
+  command = plan
+
+  assert {
+    condition     = join(",", sort(keys(aws_ram_principal_association.core_network))) == "nonprod,prod"
+    error_message = "The core network is shared only with the workload OUs."
+  }
+  assert {
+    condition     = aws_ram_resource_share.core_network.region == "us-east-1" && !aws_ram_resource_share.core_network.allow_external_principals
+    error_message = "AWS only shares a core network from us-east-1, and it must stay inside the organisation."
+  }
+  assert {
+    condition     = aws_vpc_ipam_pool.env["sydney-nonprod"].allocation_resource_tags.segment == "nonprod"
+    error_message = "Pools match on the segment tag, because dev and test share the nonprod pool."
+  }
+}

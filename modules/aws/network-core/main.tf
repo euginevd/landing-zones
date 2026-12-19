@@ -120,7 +120,7 @@ resource "aws_vpc_ipam_pool" "env" {
   allocation_default_netmask_length = 22
   allocation_min_netmask_length     = 18
   allocation_max_netmask_length     = 26
-  allocation_resource_tags          = { environment = each.value.env }
+  allocation_resource_tags          = { segment = each.value.env } # team VPCs tag environment as dev, test or prod
   tags                              = { environment = each.value.env, region = each.value.region }
 }
 
@@ -166,6 +166,27 @@ resource "aws_networkmanager_core_network" "this" {
 resource "aws_networkmanager_core_network_policy_attachment" "this" {
   core_network_id = aws_networkmanager_core_network.this.id
   policy_document = jsonencode(local.policy)
+}
+
+# Team accounts attach their own VPCs, so the core network is shared with the workload OUs. AWS only
+# allows that share from us-east-1. Sharing lets them ask; prod attachments still need acceptance.
+resource "aws_ram_resource_share" "core_network" {
+  region                    = "us-east-1"
+  name                      = "lz-core-network"
+  allow_external_principals = false
+}
+
+resource "aws_ram_resource_association" "core_network" {
+  region             = "us-east-1"
+  resource_share_arn = aws_ram_resource_share.core_network.arn
+  resource_arn       = aws_networkmanager_core_network.this.arn
+}
+
+resource "aws_ram_principal_association" "core_network" {
+  for_each           = { for env, arn in var.environment_ou_arns : env => arn if contains(["prod", "nonprod"], env) }
+  region             = "us-east-1"
+  resource_share_arn = aws_ram_resource_share.core_network.arn
+  principal          = each.value
 }
 
 # ---- Hybrid --------------------------------------------------------------------------------

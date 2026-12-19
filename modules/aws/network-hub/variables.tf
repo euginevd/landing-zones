@@ -67,7 +67,11 @@ variable "egress_allowed_domains" {
 variable "interface_endpoints" {
   description = "Interface endpoints shared from this region's endpoints VPC."
   type        = list(string)
-  default     = ["sts", "kms", "logs", "monitoring", "ssm", "ssmmessages", "ec2messages", "secretsmanager", "ecr.api", "ecr.dkr", "bedrock-runtime", "bedrock-agentcore"]
+  default = [
+    "sts", "kms", "logs", "monitoring", "ssm", "ssmmessages", "ec2messages", "secretsmanager", "ecr.api", "ecr.dkr",
+    "bedrock-runtime", "bedrock-agent", "bedrock-agent-runtime", "bedrock-agentcore", "bedrock-agentcore.gateway",
+    "states", "events", "appconfigdata",
+  ]
 }
 
 variable "internal_cidrs" {

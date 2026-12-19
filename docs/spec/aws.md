@@ -184,9 +184,20 @@ Never allowed: peering prod with non-prod, peering across trust zones, or skippi
 
 - On-premises: AWS Direct Connect from two locations, Sydney and Melbourne, encrypted with MACsec, into the Direct Connect gateway and the hybrid segment, with Site-to-Site VPN as backup.
 - Azure and GCP: AWS Interconnect – multicloud, a managed private link between clouds, generally available with Google Cloud since April 2026 and Azure since November 2026. It attaches to the Direct Connect gateway; IPsec VPN covers any region pair it doesn’t offer yet.
-- Tenant network patterns come later, picked on the request form.
 
-Done when: the core network spans all three regions, segments stay isolated, and no ranges overlap.
+### 6.6 Team VPCs
+
+A team that needs a network asks for it in the request's `network` block ([decision aws/0020](../decisions/aws/0020-team-vpc.md)). Without one, the account has no VPC.
+
+- `vpc: true` builds a VPC in each of the team's accounts, with a /22 from the IPAM pool for its region and segment: prod accounts join the prod segment, dev and test join nonprod.
+- Private subnets across three availability zones for critical workloads and two for the rest, with gateway endpoints for S3 and DynamoDB, and flow logs to Log Archive.
+- No internet gateway, NAT or default route. `internet: none` is the only choice for now.
+- Routes go to the AWS block of the IP plan, and to the on-premises ranges as well when `onPrem: true`.
+- The shared Route 53 Profile is associated with the VPC, so the interface endpoints in infra-network and on-premises names resolve.
+- The network team accepts each prod attachment. Nonprod ones join straight away.
+- The team repo's GitHub environment gets `VPC_ID` and `SUBNET_IDS_JSON`.
+
+Done when: the core network spans all three regions, segments stay isolated, no ranges overlap, and a request with `vpc: true` gets a private VPC its team can deploy into.
 
 ## 7. Edge
 
