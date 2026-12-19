@@ -69,6 +69,21 @@ override_data {
   }
 }
 
+run "global_shares_and_shared_endpoints_allowed" {
+  command = apply
+
+  # Cloud WAN core networks can only be shared from us-east-1, so GR-01 must let RAM shares through.
+  assert {
+    condition     = contains(jsondecode(aws_organizations_policy.this["lz-scp-baseline"].content).Statement[0].NotAction, "ram:CreateResourceShare")
+    error_message = "GR-01 must allow the core network's RAM share from us-east-1."
+  }
+  # Every interface endpoint the hubs share is for an approved service (GR-11).
+  assert {
+    condition     = strcontains(aws_organizations_policy.this["lz-scp-approved-services"].content, "\"appconfig:*\"")
+    error_message = "AppConfig has a shared endpoint, so it must be an approved service."
+  }
+}
+
 run "deploy_roles_cannot_change_their_own_trust" {
   command = apply
 

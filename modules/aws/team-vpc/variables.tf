@@ -26,6 +26,10 @@ variable "netmask_length" {
   description = "VPC size. The pools allow /18 to /26."
   type        = number
   default     = 22
+  validation {
+    condition     = var.netmask_length >= 18 && var.netmask_length <= 26
+    error_message = "The IPAM pools allocate /18 to /26."
+  }
 }
 
 variable "az_count" {
