@@ -96,7 +96,7 @@ locals {
   account_ids = merge(local.core_accounts, { for k, a in aws_organizations_account.platform : k => a.id })
 
   # Delegated administrators, as in the account table in docs/spec/aws.md section 2.
-  # Security services all go to sec-security-tooling (AWS SRA).
+  # Security services go to sec-security-tooling (AWS SRA); FMS and IPAM are delegated in 50-network.
   delegated_admins = {
     "securityhub.amazonaws.com"                  = "sec-security-tooling"
     "guardduty.amazonaws.com"                    = "sec-security-tooling"
@@ -108,13 +108,11 @@ locals {
     "config.amazonaws.com"                       = "sec-security-tooling"
     "config-multiaccountsetup.amazonaws.com"     = "sec-security-tooling"
     "cloudtrail.amazonaws.com"                   = "sec-security-tooling"
-    "fms.amazonaws.com"                          = "sec-security-tooling"
     "auditmanager.amazonaws.com"                 = "sec-security-tooling"
     "iam.amazonaws.com"                          = "sec-security-tooling"
     "securitylake.amazonaws.com"                 = "sec-log-archive"
     "backup.amazonaws.com"                       = "sec-backup-admin"
     "sso.amazonaws.com"                          = "infra-identity"
-    "ipam.amazonaws.com"                         = "infra-network"
     "networkmanager.amazonaws.com"               = "infra-network"
     "ssm.amazonaws.com"                          = "infra-shared-services"
   }
