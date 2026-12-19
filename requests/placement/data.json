@@ -1,0 +1,29 @@
+{
+  "placement_config": {
+    "note": "Illustrative figures for the fictional bank. Service availability must be checked against each provider's region tables before use.",
+    "clouds": ["aws", "azure", "gcp"],
+    "australian_regions": ["sydney", "melbourne"],
+    "services": {
+      "aws": {
+        "sydney": ["claude", "bedrock-agentcore", "eks", "postgres", "kafka", "spark"],
+        "melbourne": ["claude", "eks", "postgres", "kafka"],
+        "singapore": ["claude", "bedrock-agentcore", "eks", "postgres", "kafka", "spark"]
+      },
+      "azure": {
+        "sydney": ["azure-openai", "claude", "aks", "postgres", "kafka", "spark", "dotnet"],
+        "melbourne": ["aks", "postgres", "dotnet"],
+        "singapore": ["azure-openai", "aks", "postgres", "kafka", "spark", "dotnet"]
+      },
+      "gcp": {
+        "sydney": ["claude", "gemini", "gke", "postgres", "kafka", "spark", "bigquery"],
+        "melbourne": ["gke", "postgres", "bigquery"],
+        "singapore": ["claude", "gemini", "gke", "postgres", "kafka", "spark", "bigquery"]
+      }
+    },
+    "critical_workloads": { "aws": 4, "azure": 2, "gcp": 1 },
+    "critical_limit": 10,
+    "unused_commitment_usd": { "aws": 250000, "azure": 400000, "gcp": 100000 },
+    "microsoft_stack": ["dotnet", "sql-server", "power-platform", "azure-openai"],
+    "data_stack": ["bigquery", "spark", "analytics", "dataflow"]
+  }
+}

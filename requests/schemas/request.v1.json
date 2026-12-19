@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/euginevd/landing-zones/requests/schemas/request.v1.json",
+  "title": "Cloud account request, v1",
+  "description": "The contract between the ServiceNow catalog item and the pipeline. Every file in requests/teams must pass it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "properties": {
+    "apiVersion": { "const": "v1" },
+    "kind": { "enum": ["Create", "Modify", "Decommission"] },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ticket", "requestedBy", "approvedBy"],
+      "properties": {
+        "ticket": { "type": "string", "pattern": "^RITM[0-9]{7}$", "description": "ServiceNow requested item" },
+        "requestedBy": { "type": "string", "description": "Product owner's role or ServiceNow user ID, never a personal email" },
+        "approvedBy": { "type": "string", "description": "Cost centre owner who approved" },
+        "history": { "type": "array", "items": { "type": "string", "pattern": "^RITM[0-9]{7}$" }, "description": "Earlier tickets, for Modify requests" }
+      }
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["team", "app", "costCentre", "workloadType", "dataClass", "customerData", "criticality", "regions", "environments", "budgetMonthlyUsd", "contacts"],
+      "properties": {
+        "team": { "type": "string", "pattern": "^[a-z][a-z0-9]{1,7}$" },
+        "app": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,15}$" },
+        "costCentre": { "type": "string", "pattern": "^cc-[0-9]{4}$" },
+        "workloadType": { "enum": ["ai-agent", "data-platform", "web-app"], "description": "Picks the blueprint" },
+        "dataClass": { "enum": ["public", "internal", "confidential", "restricted"] },
+        "customerData": { "type": "boolean", "description": "Holds Australian customer data" },
+        "criticality": { "enum": ["critical", "important", "standard"] },
+        "regions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["primary"],
+          "properties": {
+            "primary": { "enum": ["sydney", "melbourne", "singapore"] },
+            "recovery": { "enum": ["sydney", "melbourne", "singapore"] }
+          }
+        },
+        "environments": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["sbx", "dev", "test", "prod"] } },
+        "budgetMonthlyUsd": {
+          "type": "object",
+          "additionalProperties": { "type": "number", "minimum": 0 },
+          "propertyNames": { "enum": ["sbx", "dev", "test", "prod"] }
+        },
+        "contacts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["team", "budget"],
+          "properties": {
+            "team": { "type": "string", "format": "email" },
+            "budget": { "type": "array", "items": { "type": "string", "format": "email" }, "minItems": 1 }
+          }
+        },
+        "techStack": { "type": "array", "items": { "type": "string" } },
+        "aiServices": { "type": "array", "items": { "type": "string" }, "description": "AI services or models needed, for example bedrock-agentcore or claude" },
+        "dependsOn": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["system", "cloud", "volume"],
+            "properties": {
+              "system": { "type": "string" },
+              "cloud": { "enum": ["aws", "azure", "gcp", "onprem"] },
+              "volume": { "enum": ["low", "high"] }
+            }
+          }
+        },
+        "materialProvider": { "type": "boolean", "description": "Relies on a material service provider (APRA CPS 230)" },
+        "exitPlan": { "type": "string", "description": "Where the tested exit plan lives; needed for critical workloads on a material provider" },
+        "network": {
+          "type": "object",
+          "description": "Reserved: network patterns come later",
+          "properties": { "vpc": { "type": "boolean" }, "internet": { "type": "boolean" }, "onPremises": { "type": "boolean" } }
+        }
+      }
+    },
+    "placement": {
+      "type": "object",
+      "description": "Filled in by the platform team when the pull request is approved",
+      "additionalProperties": false,
+      "required": ["cloud", "decidedBy"],
+      "properties": {
+        "cloud": { "enum": ["aws", "azure", "gcp"] },
+        "decidedBy": { "type": "string" },
+        "overrideReason": { "type": ["string", "null"] }
+      }
+    },
+    "decommission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["environments", "closeAfter"],
+      "properties": {
+        "environments": { "type": "array", "items": { "enum": ["sbx", "dev", "test", "prod"] } },
+        "closeAfter": { "type": "string", "format": "date", "description": "When log retention has passed and the account can be closed" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "spec": { "properties": { "criticality": { "const": "critical" } } } } },
+      "then": { "properties": { "spec": { "properties": { "regions": { "required": ["primary", "recovery"] } } } } }
+    },
+    {
+      "if": { "properties": { "spec": { "properties": { "criticality": { "const": "critical" }, "materialProvider": { "const": true } }, "required": ["materialProvider"] } } },
+      "then": { "properties": { "spec": { "required": ["exitPlan"] } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "Decommission" } } },
+      "then": { "required": ["decommission"] }
+    }
+  ]
+}

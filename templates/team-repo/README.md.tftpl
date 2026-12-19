@@ -1,0 +1,18 @@
+# ${repo}
+
+Workload repo for **${app}** (${team}), vended by landing-zones from request `${ticket}`.
+
+| | |
+| --- | --- |
+| Cloud | ${cloud} |
+| Environments | ${environments} |
+| Cost centre | ${cost_centre} |
+| Data class | ${data_class} |
+
+## How changes reach the cloud
+
+1. Open a pull request. The `plan` job assumes the read-only plan role and posts the plan.
+2. Merge to main. The `deploy` job runs in each GitHub environment in turn; prod waits for a reviewer.
+3. Nobody deploys from a laptop. The deploy role trusts only this repo and its environments.
+
+Console access is read-only, through single sign-on. Change the account itself (budget, access, new environment) with a Modify request, not here.
