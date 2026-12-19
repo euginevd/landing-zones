@@ -71,3 +71,13 @@ variable "commit" {
   type        = string
   default     = "local"
 }
+
+variable "extra_apis" {
+  description = "Further APIs the team asked for; each must be on the GR-11 approved list."
+  type        = list(string)
+  default     = []
+  validation {
+    condition     = alltrue([for a in var.extra_apis : contains(local.approved_services, a)])
+    error_message = "Only services on the GR-11 approved list can be enabled; ask for a risk assessment to add one."
+  }
+}

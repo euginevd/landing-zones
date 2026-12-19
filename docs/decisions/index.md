@@ -125,3 +125,4 @@ One record per decision, cross-cloud first, then one folder per cloud. Records c
 | 0011 | [AI](gcp/0011-ai.md) | GCP | Agent Runtime with Agent Identity, Model Armor, an Apigee AI gateway, and regional endpoints only |
 | 0012 | [Native resources for platform layers](gcp/0012-native-resources.md) | GCP | Native google resources for layers 00 to 60, Google's project factory for vending |
 | 0013 | [AI gateway placement](gcp/0013-ai-gateway-placement.md) | GCP | Apigee gateway, Model Armor and Agent Gateway from the Sydney network layer; SCC AI protection by hand |
+| 0014 | [Bank controls done by hand](gcp/0014-manual-bank-controls.md) | GCP | Agreement and CUDs, billing export switch, CA and Thales ceremonies, DR test runs |

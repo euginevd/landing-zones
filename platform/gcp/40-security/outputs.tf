@@ -17,3 +17,23 @@ output "perimeter" {
   description = "Customer data perimeter name and restricted services."
   value       = { name = google_access_context_manager_service_perimeter.customer_data.name, services = local.perimeter_services }
 }
+
+output "operations" {
+  description = "Ops Agent scope, alerts, budgets and certificate pool."
+  value = {
+    ops_agent_folders = local.agent_folders
+    alerts            = { for k, a in google_monitoring_alert_policy.platform : k => length(a.notification_channels) }
+    budgets           = keys(google_billing_budget.cost_centre)
+    ca_pool           = google_privateca_ca_pool.internal.id
+  }
+}
+
+output "bank_controls" {
+  description = "Key custody and evidence settings the tests check."
+  value = {
+    autokey_folders = keys(google_kms_autokey_config.teams)
+    restricted_key  = one(google_kms_crypto_key.restricted.version_template).protection_level
+    evidence_locked = one(google_storage_bucket.forensics.retention_policy).is_locked
+    evidence_days   = one(google_storage_bucket.forensics.retention_policy).retention_period / 86400
+  }
+}

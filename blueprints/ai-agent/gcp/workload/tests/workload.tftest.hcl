@@ -15,6 +15,7 @@ variables {
   owns_repo                  = true
   team_slug                  = "fincrime"
   environments               = ["dev", "prod"]
+  regions                    = ["sydney", "melbourne"]
   backup_protected           = { agent-host = { instance = "projects/arcv-fincrime-aml-agents-prod/zones/australia-southeast1-a/instances/agent-host", tier = "tier-critical" } }
   template_values = {
     repo  = "fincrime-aml-agents", app = "aml-agents", team = "fincrime", ticket = "RITM0012346"
@@ -40,6 +41,36 @@ run "workload" {
     condition     = length(output.backup.plans) == 3 && length(output.backup.protected) == 1
     error_message = "Labelled resources are enrolled in backup by tier."
   }
+}
+
+# Step 12 done when (part): every server is patched by ring and reports its state.
+run "patching" {
+  command = plan
+  assert {
+    condition     = output.patching.day == "SUNDAY" && output.patching.rollout == "ZONE_BY_ZONE"
+    error_message = "Prod patches last, zone by zone."
+  }
+}
+
+# Step 13 done when (part): a DR test for one critical workload passes.
+run "critical_workload_dr" {
+  command = plan
+  assert {
+    condition     = output.dr.pattern == "active-active" && one(output.dr.recovery_locations) == "australia-southeast2" && output.dr.rpo == "5m"
+    error_message = "A critical prod workload runs active-active across Sydney and Melbourne."
+  }
+  assert {
+    condition     = output.backup.vault.location == "australia-southeast2"
+    error_message = "Backups are held in Melbourne, so they survive the loss of Sydney."
+  }
+}
+
+run "critical_single_region_refused" {
+  command = plan
+  variables {
+    regions = ["sydney"]
+  }
+  expect_failures = [terraform_data.dr_guard]
 }
 
 # Step 11 done when: the AML agents call an approved model privately in Australia, and a model outside the list is refused.

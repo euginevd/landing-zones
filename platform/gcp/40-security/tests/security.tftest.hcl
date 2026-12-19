@@ -19,7 +19,11 @@ override_data {
     nonproduction  = "folders/200000000004", development = "folders/200000000005", sandbox = "folders/200000000006",
     policy_staging = "folders/200000000007", transitional = "folders/200000000008", decommissioned = "folders/200000000009"
     }
-    projects = { ai_platform = { id = "arcv-infra-ai-platform", number = "300000000006", folder = "common" } }
+    projects = {
+      ai_platform     = { id = "arcv-infra-ai-platform", number = "300000000006", folder = "common" }
+      shared_services = { id = "arcv-infra-shared-services", number = "300000000007", folder = "common" }
+      network         = { id = "arcv-infra-network", number = "300000000008", folder = "network" }
+    }
   } }
 }
 
@@ -72,5 +76,47 @@ run "dry_run_first" {
   assert {
     condition     = output.org_policies["policy_staging/gcp.restrictTLSVersion"].dry_run && length(google_org_policy_policy.guardrail["policy_staging/gcp.restrictTLSVersion"].spec) == 0
     error_message = "A new guardrail starts in dry-run on Policy Staging."
+  }
+}
+
+# Step 12 done when: patch status shows for every server, and a platform fault raises an alert.
+run "operations" {
+  command = apply
+  assert {
+    condition     = length(output.operations.ops_agent_folders) == 7 && contains(output.operations.ops_agent_folders, "folders/200000000006")
+    error_message = "The Ops Agent and OS inventory reach every folder with servers, Sandbox included."
+  }
+  assert {
+    condition     = alltrue([for k, n in output.operations.alerts : n == 2]) && contains(keys(output.operations.alerts), "interconnect-down")
+    error_message = "Each platform fault alerts the platform team and Datadog."
+  }
+  assert {
+    condition     = contains(output.operations.budgets, "cc-1000")
+    error_message = "Every cost centre has a budget."
+  }
+}
+
+# Step 13 done when (part): key custody and evidence.
+run "bank_controls" {
+  command = apply
+  assert {
+    condition     = output.bank_controls.restricted_key == "EXTERNAL_VPC" && contains(output.bank_controls.autokey_folders, "production")
+    error_message = "Restricted data uses Thales-held keys; everything else gets CMEK by Autokey."
+  }
+  assert {
+    condition     = output.bank_controls.evidence_locked && output.bank_controls.evidence_days == 2557
+    error_message = "Forensic evidence is locked for seven years."
+  }
+}
+
+# Step 13 done when (part): an unapproved service is refused.
+run "unapproved_service_refused" {
+  command = plan
+  variables {
+    guardrail_stages = { "GR-11" = "live" }
+  }
+  assert {
+    condition     = output.org_policies["org/gcp.restrictServiceUsage"].stage == "live" && !contains(local.policies["org/gcp.restrictServiceUsage"].allow, "notebooks.googleapis.com")
+    error_message = "Once live, GR-11 allows only risk-assessed services across the organisation."
   }
 }

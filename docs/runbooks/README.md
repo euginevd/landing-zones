@@ -12,3 +12,5 @@ Procedures for SREs, CloudOps and security. Each runbook says when to use it, wh
 | [incident-response-azure.md](incident-response-azure.md) | A high or critical Defender or Sentinel incident on Azure |
 | [azure-managed-hsm.md](azure-managed-hsm.md) | Activating the Managed HSM and importing Thales keys |
 | [rogue-accounts.md](rogue-accounts.md) | An AWS account turns up outside the organisation |
+| [dr-test-gcp.md](dr-test-gcp.md) | Yearly DR test for each GCP workload, by tier |
+| [incident-response-gcp.md](incident-response-gcp.md) | A high or critical SCC or Sentinel finding on GCP |
