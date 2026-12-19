@@ -28,7 +28,7 @@ A bank running in three clouds needs the same answers in each: where data may li
 ## Architecture overview
 
 <p align="center">
-  <img src="docs/images/architecture-overview.webp" alt="One security intent with three cloud-native implementations: platform layers 00 to 60, and AWS, Azure and Google Cloud columns for governance, network, workloads and AI, sharing Entra ID, Sentinel and on-premises connectivity" width="100%">
+  <img src="docs/images/architecture.svg" alt="End-to-end architecture: a team request and policy check, the control plane with vending, blueprints and the keyless pipeline, AWS, Azure and Google Cloud landing zones with their governance, identity, network, security, workload and AI services, and the shared on-premises, identity, security operations and enterprise tools underneath" width="100%">
 </p>
 
 Each cloud gets its own native landing zone, not a lowest-common-denominator abstraction. What stays the same is the intent, the guardrails, the naming and tagging, and the way teams ask for a home. Five more diagrams, from the enterprise view to brownfield migration, are in [docs/architecture.md](docs/architecture.md).
@@ -62,7 +62,7 @@ Each cloud has the same seven layers. They apply in number order, and each reads
 ## Workload vending
 
 <p align="center">
-  <img src="docs/images/workload-vending.webp" alt="Workload vending in five steps: request, policy, approval, generate, provision, ending in an account, subscription or project that is ready to build" width="100%">
+  <img src="docs/images/vending.svg" alt="Workload vending in five steps, request, policy, approval, generate and provision, and what the team gets in AWS, Azure or Google Cloud" width="100%">
 </p>
 
 1. **Request.** A team adds one YAML file under [`requests/teams/`](requests/teams/), or raises the same request in ServiceNow.
