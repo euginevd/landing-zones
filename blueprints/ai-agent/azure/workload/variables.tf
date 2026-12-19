@@ -53,3 +53,9 @@ variable "template_values" {
   type        = map(string)
   default     = {}
 }
+
+variable "log_analytics_workspace_id" {
+  description = "Platform operations workspace, for agent and model logs."
+  type        = string
+  default     = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-management-syd/providers/Microsoft.OperationalInsights/workspaces/law-lz-ops-syd"
+}

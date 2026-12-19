@@ -1,4 +1,4 @@
-# The only file that differs between region folders.
+# Differs between region folders, along with ai.tf (Sydney only).
 locals {
   region        = "sydney"
   create_global = true # Virtual WAN, DDoS plan, Private Link zones, AVNM and Front Door, created once from Sydney.

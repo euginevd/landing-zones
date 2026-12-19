@@ -27,7 +27,10 @@ variable "guardrail_stages" {
     "GR-06" = "live"
     "GR-07" = "live"
     "GR-08" = "live"
+    "GR-09" = "live"
     "GR-10" = "canary"
+    "GR-11" = "canary"
+    "GR-13" = "live"
     "GR-14" = "canary"
   }
   validation {
@@ -46,4 +49,83 @@ variable "commit" {
   description = "Git commit SHA, stamped by the pipeline."
   type        = string
   default     = "local"
+}
+
+variable "platform_ops_email" {
+  description = "Platform operations mailbox for alerts. Fictional."
+  type        = string
+  default     = "platform-ops@arcvault.com.au"
+}
+
+variable "datadog_principal_id" {
+  description = "Object ID of the identity Datadog's Azure integration uses to read Event Hubs. Fictional."
+  type        = string
+  default     = "00000000-0000-0000-0000-0000000dd001"
+}
+
+variable "datadog_tables" {
+  description = "Operations workspace tables streamed to Datadog."
+  type        = list(string)
+  default     = ["AzureActivity", "AzureMetrics", "Heartbeat", "Perf", "Event", "Syslog", "AppTraces", "AppRequests", "ApiManagementGatewayLogs", "ApiManagementGatewayLlmLog", "Update", "UpdateSummary"]
+}
+
+variable "patch_rings" {
+  description = "Update Manager rings: nonprod first, prod a week later, in Sydney time."
+  type = map(object({
+    start = string
+    recur = string
+  }))
+  default = {
+    ring0 = { start = "2027-01-12 22:00", recur = "Month Second Tuesday" }
+    ring1 = { start = "2027-01-19 22:00", recur = "Month Third Tuesday" }
+    ring2 = { start = "2027-01-23 22:00", recur = "Month Fourth Saturday" }
+  }
+}
+
+variable "arc_onboarding_group_id" {
+  description = "Entra group allowed to onboard on-premises servers to Arc. Fictional."
+  type        = string
+  default     = "00000000-0000-0000-0000-0000000a2c01"
+}
+
+variable "cost_centre_budgets" {
+  description = "Monthly budget in USD per cost centre, on the cost-centre tag across the bank."
+  type = map(object({
+    monthly  = number
+    contacts = list(string)
+  }))
+  default = {
+    "cc-1000" = { monthly = 60000, contacts = ["platform-finops@arcvault.com.au"] }
+    "cc-4521" = { monthly = 15000, contacts = ["cc-4521-owner@arcvault.com.au"] }
+  }
+}
+
+variable "venafi_principal_id" {
+  description = "Object ID of Venafi's discovery identity. Fictional."
+  type        = string
+  default     = "00000000-0000-0000-0000-0000000e0001"
+}
+
+variable "hsm_admin_object_ids" {
+  description = "Entra groups that administer the Managed HSM (key custodians). Fictional."
+  type        = list(string)
+  default     = ["00000000-0000-0000-0000-0000000c5d01"]
+}
+
+variable "hsm_activated" {
+  description = "Set true once the security domain ceremony has activated the Managed HSM."
+  type        = bool
+  default     = false
+}
+
+variable "soc_group_id" {
+  description = "SOC group that copies evidence to sec-forensics. Fictional."
+  type        = string
+  default     = "00000000-0000-0000-0000-0000000c5c01"
+}
+
+variable "subscription_policy_exempt_ids" {
+  description = "Object IDs allowed to move subscriptions across the tenant boundary: the vending deploy identity. Fictional."
+  type        = list(string)
+  default     = ["00000000-0000-0000-0000-0000000a0d01"]
 }

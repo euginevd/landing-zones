@@ -42,7 +42,7 @@ locals {
 module "groups" {
   source       = "../../../../modules/shared/entra-groups"
   group_prefix = module.naming.group_prefix
-  roles        = ["readonly"]
+  roles        = length(var.agents) > 0 ? ["readonly", "operator"] : ["readonly"]
   description  = "Vended from ${var.ticket}"
 }
 

@@ -137,8 +137,8 @@ module "hub" {
   vpn_sites                       = { for k, v in local.vpn_sites : k => merge(v, { psk_secret_id = data.azurerm_key_vault_secret.psk[k].id }) }
   vpn_psks                        = { for k, s in data.azurerm_key_vault_secret.psk : k => s.value }
   dns_forwarders                  = var.dns_forwarders
-  private_dns_zone_ids            = local.core.private_dns_zone_ids
-  extra_vnet_ids                  = local.identity_vnet
+  private_dns_zone_ids            = merge(local.core.private_dns_zone_ids, local.ai_links.zones)
+  extra_vnet_ids                  = merge(local.identity_vnet, local.ai_links.vnets)
   network_manager_id              = local.core.network_manager_id
   security_admin_configuration_id = local.core.security_admin_configuration_id
   log_analytics_workspace_id      = data.terraform_remote_state.logging.outputs.ops_workspace_id

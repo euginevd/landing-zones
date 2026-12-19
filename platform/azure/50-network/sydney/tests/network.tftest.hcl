@@ -1,6 +1,10 @@
 mock_provider "azurerm" {
   source = "../../../../tests/modules/mocks/azurerm"
 }
+mock_provider "azurerm" {
+  alias  = "ai_platform"
+  source = "../../../../tests/modules/mocks/azurerm"
+}
 
 override_data {
   target = data.terraform_remote_state.logging
@@ -46,4 +50,30 @@ run "palo_alto" {
     condition     = module.hub.firewall.type == "paloalto"
     error_message = "Either firewall can run in the hub."
   }
+}
+
+# Step 11 done when (part): agents reach an approved model privately in Australia, through the gateway.
+run "ai_gateway" {
+  command = apply
+  assert {
+    condition     = alltrue([for a in values(output.ai_gateway.accounts) : !a.public_access && !a.local_auth])
+    error_message = "Model accounts are private and keyless."
+  }
+  assert {
+    condition     = contains(output.ai_gateway.teams, "fincrime-aml-agents") && alltrue([for d in values(output.ai_gateway.deployments) : d.sku == "Standard"])
+    error_message = "The AML agents get regional deployments only."
+  }
+  assert {
+    condition     = contains(keys(module.hub.connections), "ai_platform")
+    error_message = "The AI platform VNet is connected to the Sydney hub."
+  }
+}
+
+run "model_not_on_gr13" {
+  command = plan
+  variables {
+    ai_models = { "o3" = { model = "o3", version = "2025-04-16", capacity = 10 } }
+    ai_teams  = { "fincrime-aml-agents" = { client_ids = ["00000000-0000-0000-0000-0000000a6e01"], deployments = ["o3"], tokens_per_minute = 1000 } }
+  }
+  expect_failures = [terraform_data.ai_models_guard]
 }

@@ -12,9 +12,10 @@ Custom Azure Policy definitions for the bank's guardrails (docs/standards/guardr
 | GR-06 | `GR-06-deny-diag-delete` | |
 | GR-07 | `GR-07-require-tags` | Inherit a tag from the resource group |
 | GR-08 | `GR-08-data-residency` | |
-| GR-09 | | Tenant app management policy: no client secrets (`40-security/entra.tf`) |
+| GR-09 | | Tenant app management policy: no client secrets (`40-security/entra.tf`); Azure AI Services key access disabled |
 | GR-10 | | Secure transfer, minimum TLS 1.2 |
-| GR-11, GR-13 | Steps 13 and 11 | |
+| GR-11 | `approved-services.yaml` (the list) | Allowed resource types, on Landing Zones |
+| GR-13 | `GR-13-approved-ai-models` (regional SKUs and approved models) | |
 | GR-14 | Tag-based backup per subscription (`modules/azure/backup-vault`) | Azure Backup should be enabled for VMs (audit) |
 
 New or changed guardrails run on the `bank-canary` hierarchy first, in DoNotEnforce, then enforced on the canary, then live (decision azure/0004). The stage of each GR is the `guardrail_stages` variable in `40-security`.

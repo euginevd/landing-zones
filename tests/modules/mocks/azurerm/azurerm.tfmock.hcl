@@ -104,7 +104,7 @@ mock_resource "azurerm_management_group_policy_definition" {
 
 mock_resource "azurerm_management_group_policy_assignment" {
   defaults = {
-    id       = "/providers/Microsoft.Management/managementGroups/bank/providers/Microsoft.Authorization/policyAssignments/mock"
+    id = "/providers/Microsoft.Management/managementGroups/bank/providers/Microsoft.Authorization/policyAssignments/mock"
   }
 }
 
@@ -323,5 +323,105 @@ mock_data "azurerm_user_assigned_identity" {
     id           = "/subscriptions/00000000-0000-0000-0000-000000000201/resourceGroups/rg-mock/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-mock"
     principal_id = "00000000-0000-0000-0000-0000000002e1"
     client_id    = "00000000-0000-0000-0000-0000000002c1"
+  }
+}
+
+mock_resource "azurerm_cognitive_account" {
+  defaults = {
+    id       = "/subscriptions/00000000-0000-0000-0000-000000000106/resourceGroups/rg-mock/providers/Microsoft.CognitiveServices/accounts/ais-mock"
+    endpoint = "https://ais-mock.cognitiveservices.azure.com/"
+  }
+}
+
+mock_resource "azurerm_cognitive_account_rai_policy" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000106/resourceGroups/rg-mock/providers/Microsoft.CognitiveServices/accounts/ais-mock/raiPolicies/lz-default"
+  }
+}
+
+mock_resource "azurerm_cognitive_deployment" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000106/resourceGroups/rg-mock/providers/Microsoft.CognitiveServices/accounts/ais-mock/deployments/dep-mock"
+  }
+}
+
+mock_resource "azurerm_cognitive_account_project" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000201/resourceGroups/rg-mock/providers/Microsoft.CognitiveServices/accounts/ais-mock/projects/proj-mock"
+  }
+}
+
+mock_resource "azurerm_api_management" {
+  defaults = {
+    id                   = "/subscriptions/00000000-0000-0000-0000-000000000106/resourceGroups/rg-mock/providers/Microsoft.ApiManagement/service/apim-mock"
+    gateway_url          = "https://apim-mock.azure-api.net"
+    private_ip_addresses = ["10.100.128.4"]
+  }
+}
+
+mock_resource "azurerm_api_management_api" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000106/resourceGroups/rg-mock/providers/Microsoft.ApiManagement/service/apim-mock/apis/api-mock"
+  }
+}
+
+mock_resource "azurerm_api_management_backend" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000106/resourceGroups/rg-mock/providers/Microsoft.ApiManagement/service/apim-mock/backends/be-mock"
+  }
+}
+
+mock_resource "azurerm_private_endpoint" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000106/resourceGroups/rg-mock/providers/Microsoft.Network/privateEndpoints/pe-mock"
+  }
+}
+
+mock_resource "azurerm_search_service" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000201/resourceGroups/rg-mock/providers/Microsoft.Search/searchServices/srch-mock"
+  }
+}
+
+mock_resource "azurerm_cosmosdb_account" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000201/resourceGroups/rg-mock/providers/Microsoft.DocumentDB/databaseAccounts/cosmos-mock"
+  }
+}
+
+mock_resource "azurerm_eventhub_namespace" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.EventHub/namespaces/evhns-mock"
+  }
+}
+
+mock_resource "azurerm_eventhub" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.EventHub/namespaces/evhns-mock/eventhubs/evh-mock"
+  }
+}
+
+mock_resource "azurerm_maintenance_configuration" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.Maintenance/maintenanceConfigurations/mc-mock"
+  }
+}
+
+mock_resource "azurerm_arc_private_link_scope" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.HybridCompute/privateLinkScopes/pls-mock"
+  }
+}
+
+mock_resource "azurerm_monitor_activity_log_alert" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.Insights/activityLogAlerts/alert-mock"
+  }
+}
+
+mock_resource "azurerm_key_vault_managed_hardware_security_module" {
+  defaults = {
+    id      = "/subscriptions/00000000-0000-0000-0000-000000000104/resourceGroups/rg-mock/providers/Microsoft.KeyVault/managedHSMs/hsm-mock"
+    hsm_uri = "https://hsm-mock.managedhsm.azure.net/"
   }
 }

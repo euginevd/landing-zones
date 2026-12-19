@@ -4,6 +4,17 @@ mock_provider "azapi" {
 mock_provider "azuread" {
   source = "../../../../tests/modules/mocks/azuread"
 }
+mock_provider "msgraph" {
+  source = "../../../../tests/modules/mocks/msgraph"
+}
+
+override_resource {
+  target = azapi_resource.agent_runtime
+  values = {
+    id     = "/subscriptions/00000000-0000-0000-0000-000000000201/resourceGroups/rg-fincrime-aml-agents-prod-deploy/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-fincrime-aml-agents-prod-agents"
+    output = { principal_id = "00000000-0000-0000-0000-0000000a6e11", client_id = "00000000-0000-0000-0000-0000000a6e01" }
+  }
+}
 
 override_module {
   target = module.subscription.module.sub
@@ -54,5 +65,23 @@ run "vend" {
   assert {
     condition     = output.readonly_group.display_name == "cld-payments-fraud-agents-prod-readonly"
     error_message = "The team's read-only group follows the naming standard."
+  }
+}
+
+run "aml_agents" {
+  command = apply
+  variables {
+    team        = "fincrime"
+    app         = "aml-agents"
+    cost_centre = "cc-4521"
+    agents      = ["triage", "smr-drafter"]
+  }
+  assert {
+    condition     = toset(keys(output.agents.agent_ids)) == toset(["triage", "smr-drafter"])
+    error_message = "Each AML agent gets its own Entra Agent ID."
+  }
+  assert {
+    condition     = output.agents.gateway_client_id == "00000000-0000-0000-0000-0000000a6e01"
+    error_message = "The agents call the AI gateway as their runtime identity, which the platform admits."
   }
 }
