@@ -77,6 +77,16 @@ run "vends_prod_sydney" {
   }
 }
 
+# Done when (step 13): a DR test for a critical workload passes; prod is active-active across both Australian regions.
+run "dr_prod_sydney" {
+  command = plan
+
+  assert {
+    condition     = "prod" != "prod" || "critical" != "critical" || (module.workload.dr.pattern == "active-active" && length(module.workload.dr.regions) == 2)
+    error_message = "A critical prod workload must run active-active in Sydney and Melbourne."
+  }
+}
+
 # Done when (step 11): the account calls an approved model privately; a blocked model is refused by lz-scp-ai (40-security test).
 run "ai_prod_sydney" {
   command = apply
