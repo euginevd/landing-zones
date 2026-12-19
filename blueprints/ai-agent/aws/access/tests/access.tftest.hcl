@@ -15,13 +15,13 @@ override_data {
 
 variables {
   account_id     = "300000000001"
-  readonly_group = "cld-fincrime-aml-agents-prod-readonly"
+  readonly_group = "cld-aml-agents-prod-readonly"
 }
 
 run "readonly" {
   command = plan
   assert {
-    condition     = contains(output.groups, "cld-fincrime-aml-agents-prod-readonly") && length(output.groups) == 1
+    condition     = contains(output.groups, "cld-aml-agents-prod-readonly") && length(output.groups) == 1
     error_message = "The team's group gets read-only."
   }
 }

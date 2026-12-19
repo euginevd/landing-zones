@@ -3,8 +3,8 @@ mock_provider "aws" {
 }
 
 variables {
-  name              = "fincrime-aml-agents-prod"
-  github_repository = "bank/fincrime-aml-agents"
+  name              = "aml-agents-prod"
+  github_repository = "bank/aml-agents"
   environment       = "prod"
   regions           = ["ap-southeast-2", "ap-southeast-4"]
 }

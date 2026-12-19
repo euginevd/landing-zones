@@ -3,16 +3,16 @@ mock_provider "aws" {
 }
 
 variables {
-  name                     = "fincrime-aml-agents-prod"
+  name                     = "aml-agents-prod"
   ou_id                    = "ou-abcd-prod0001"
   suspended_ou_id          = "ou-abcd-susp0001"
   backup_tier              = "tier-critical"
   monthly_budget_usd       = 15000
-  budget_emails            = ["fincrime-aml-agents@bank.example.com"]
+  budget_emails            = ["aml-agents@bank.example.com"]
   data_residency_policy_id = "p-gr08mock"
   tags = {
-    app        = "aml-agents", owner = "fincrime", cost-centre = "cc-4521", environment = "prod"
-    data-class = "restricted", criticality = "critical", repo = "fincrime-aml-agents", commit = "abc123"
+    app        = "aml-agents", owner = "aml-agents", cost-centre = "cc-4521", environment = "prod"
+    data-class = "restricted", criticality = "critical", repo = "aml-agents", commit = "abc123"
   }
 }
 

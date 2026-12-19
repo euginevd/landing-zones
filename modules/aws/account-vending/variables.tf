@@ -1,5 +1,5 @@
 variable "name" {
-  description = "Account name, team-app-env (from shared/naming)."
+  description = "Account name, app-env (from shared/naming)."
   type        = string
 }
 

@@ -8,7 +8,7 @@ mock_provider "azuread" {
 
 override_module {
   target  = module.project.module.project
-  outputs = { project_id = "bank-fincrime-aml-agents-prod", project_number = "300000000001" }
+  outputs = { project_id = "bank-aml-agents-prod", project_number = "300000000001" }
 }
 
 override_data {
@@ -35,7 +35,6 @@ override_data {
 }
 
 variables {
-  team           = "fincrime"
   app            = "aml-agents"
   environment    = "prod"
   region         = "sydney"
@@ -44,14 +43,14 @@ variables {
   criticality    = "critical"
   ticket         = "RITM0012345"
   monthly_budget = 10000
-  budget_emails  = ["fincrime-aml-agents@bank.example.com"]
+  budget_emails  = ["aml-agents@bank.example.com"]
 }
 
 # Step 9 done when (part): one request file produces a project the team can deploy to.
 run "vend" {
   command = apply
   assert {
-    condition     = output.project_id == "bank-fincrime-aml-agents-prod" && output.folder == "folders/200000000003" && output.subnet.attached
+    condition     = output.project_id == "bank-aml-agents-prod" && output.folder == "folders/200000000003" && output.subnet.attached
     error_message = "One request gives a project in Production on the prod Shared VPC."
   }
   assert {
@@ -59,11 +58,11 @@ run "vend" {
     error_message = "Restricted data puts the project inside the customer data perimeter."
   }
   assert {
-    condition     = one(output.deploy_identity.subjects) == "repo:bank/fincrime-aml-agents:environment:prod"
+    condition     = one(output.deploy_identity.subjects) == "repo:bank/aml-agents:environment:prod"
     error_message = "The deploy SA trusts only the team's repo."
   }
   assert {
-    condition     = output.readonly_group.display_name == "cld-fincrime-aml-agents-prod-readonly"
+    condition     = output.readonly_group.display_name == "cld-aml-agents-prod-readonly"
     error_message = "The team's read-only group follows the naming standard."
   }
 }

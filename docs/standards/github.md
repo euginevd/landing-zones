@@ -19,7 +19,7 @@ phase: day one
 
 ## Team repos
 
-Created at vending from `templates/team-repo/`, named `team-app`, with the team's group given write access and the same ruleset, security settings and Actions defaults.
+Created at vending from `templates/team-repo/`, named after the app, with the team's group given write access and the same ruleset, security settings and Actions defaults.
 
 ## Agent identities
 

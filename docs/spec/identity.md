@@ -15,7 +15,7 @@ Microsoft Entra ID is the bank’s single identity provider. The identity team o
 
 ## 2. Groups
 
-- Every team gets its Entra groups at vending, named cld-team-app-env-role, for example cld-fincrime-aml-agents-prod-readonly.
+- Every team gets its Entra groups at vending, named cld-app-env-role, for example cld-aml-agents-prod-readonly.
 - Platform groups are fixed: cld-platform-admin, cld-sre, cld-cloudops, cld-security and cld-auditors.
 - The pipeline signs in to Entra with an app that can only create and manage groups, nothing else.
 - Membership is granted through SailPoint with manager approval and quarterly reviews, never by the platform team.

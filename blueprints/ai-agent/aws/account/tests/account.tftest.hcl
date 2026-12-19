@@ -24,7 +24,6 @@ override_data {
 }
 
 variables {
-  team               = "fincrime"
   app                = "aml-agents"
   environment        = "prod"
   cost_centre        = "cc-4521"
@@ -33,18 +32,18 @@ variables {
   customer_data      = true
   ticket             = "RITM0012345"
   monthly_budget_usd = 10000
-  budget_emails      = ["fincrime-aml-agents@bank.example.com"]
+  budget_emails      = ["aml-agents@bank.example.com"]
 }
 
 run "prod_account" {
   command = plan
 
   assert {
-    condition     = output.account_name == "fincrime-aml-agents-prod"
-    error_message = "Account name must follow team-app-env."
+    condition     = output.account_name == "aml-agents-prod"
+    error_message = "Account name must follow app-env."
   }
   assert {
-    condition     = module.account.account_name == "fincrime-aml-agents-prod" && output.readonly_group == "cld-fincrime-aml-agents-prod-readonly"
+    condition     = module.account.account_name == "aml-agents-prod" && output.readonly_group == "cld-aml-agents-prod-readonly"
     error_message = "Group must follow the naming standard."
   }
 }
@@ -57,7 +56,7 @@ run "dev_goes_to_nonprod" {
     data_class    = "confidential"
   }
   assert {
-    condition     = output.account_name == "fincrime-aml-agents-dev"
+    condition     = output.account_name == "aml-agents-dev"
     error_message = "Dev account name."
   }
 }

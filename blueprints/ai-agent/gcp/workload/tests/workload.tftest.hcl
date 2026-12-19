@@ -4,21 +4,20 @@ mock_provider "google" {
 mock_provider "github" {}
 
 variables {
-  team                       = "fincrime"
   app                        = "aml-agents"
   environment                = "prod"
   region                     = "sydney"
-  project_id                 = "bank-fincrime-aml-agents-prod"
-  deploy_service_account     = "sa-deploy@bank-fincrime-aml-agents-prod.iam.gserviceaccount.com"
+  project_id                 = "bank-aml-agents-prod"
+  deploy_service_account     = "sa-deploy@bank-aml-agents-prod.iam.gserviceaccount.com"
   workload_identity_provider = "projects/100000000101/locations/global/workloadIdentityPools/github/providers/github"
-  labels                     = { app = "aml-agents", owner = "fincrime", "backup-tier" = "tier-critical" }
+  labels                     = { app = "aml-agents", owner = "aml-agents", "backup-tier" = "tier-critical" }
   owns_repo                  = true
-  team_slug                  = "fincrime"
+  team_slug                  = "aml-agents"
   environments               = ["dev", "prod"]
   regions                    = ["sydney", "melbourne"]
-  backup_protected           = { agent-host = { instance = "projects/bank-fincrime-aml-agents-prod/zones/australia-southeast1-a/instances/agent-host", tier = "tier-critical" } }
+  backup_protected           = { agent-host = { instance = "projects/bank-aml-agents-prod/zones/australia-southeast1-a/instances/agent-host", tier = "tier-critical" } }
   template_values = {
-    repo  = "fincrime-aml-agents", app = "aml-agents", team = "fincrime", ticket = "RITM0012346"
+    repo  = "aml-agents", app = "aml-agents", ticket = "RITM0012346"
     cloud = "gcp", environments = "dev, prod", cost_centre = "cc-4620", data_class = "restricted"
   }
 }
@@ -26,7 +25,7 @@ variables {
 run "workload" {
   command = apply
   assert {
-    condition     = output.repo.variables.GCP_SERVICE_ACCOUNT == var.deploy_service_account && output.repo.variables.STATE_BUCKET == "bank-fincrime-aml-agents-prod-tfstate"
+    condition     = output.repo.variables.GCP_SERVICE_ACCOUNT == var.deploy_service_account && output.repo.variables.STATE_BUCKET == "bank-aml-agents-prod-tfstate"
     error_message = "The team repo gets what it needs to deploy with workload identity federation, and no key."
   }
   assert {
@@ -77,7 +76,7 @@ run "critical_single_region_refused" {
 run "aml_agents" {
   command = apply
   variables {
-    agents = { image = "australia-southeast1-docker.pkg.dev/bank-fincrime-aml-agents-prod/agents/aml:1.0.0", models = ["publishers/google/models/gemini-2.5-pro"] }
+    agents = { image = "australia-southeast1-docker.pkg.dev/bank-aml-agents-prod/agents/aml:1.0.0", models = ["publishers/google/models/gemini-2.5-pro"] }
   }
   override_data {
     target = data.terraform_remote_state.network[0]
@@ -102,7 +101,7 @@ run "aml_agents" {
 run "unapproved_model_refused" {
   command = plan
   variables {
-    agents = { image = "australia-southeast1-docker.pkg.dev/bank-fincrime-aml-agents-prod/agents/aml:1.0.0", models = ["publishers/openai/models/unlisted"] }
+    agents = { image = "australia-southeast1-docker.pkg.dev/bank-aml-agents-prod/agents/aml:1.0.0", models = ["publishers/openai/models/unlisted"] }
   }
   override_data {
     target = data.terraform_remote_state.network[0]

@@ -2,7 +2,6 @@
 
 module "naming" {
   source      = "../../../../modules/shared/naming"
-  team        = var.team
   app         = var.app
   environment = var.environment
 }
@@ -10,7 +9,7 @@ module "naming" {
 module "tags" {
   source      = "../../../../modules/shared/tags"
   app         = var.app
-  owner       = var.team
+  owner       = var.app
   cost_centre = var.cost_centre
   environment = var.environment
   data_class  = var.data_class

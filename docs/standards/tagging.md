@@ -13,12 +13,12 @@ Eight tags are mandatory on every resource. Six come from the request, and two a
 | Tag | Set by | Allowed values | Example |
 | --- | --- | --- | --- |
 | `app` | Request, the ServiceNow application ID | 2 to 16 lowercase characters and dashes | `aml-agents` |
-| `owner` | Request | team code, up to 8 characters | `fincrime` |
+| `owner` | Request | app code, up to 16 characters | `aml-agents` |
 | `cost-centre` | Request | `cc-` and 4 digits | `cc-4521` |
 | `environment` | Vending | `sbx`, `dev`, `test`, `prod` | `prod` |
 | `data-class` | Request | `public`, `internal`, `confidential`, `restricted` | `restricted` |
 | `criticality` | Request | `critical`, `important`, `standard` | `critical` |
-| `repo` | Pipeline, automatic | the repo name | `fincrime-aml-agents` |
+| `repo` | Pipeline, automatic | the repo name | `aml-agents` |
 | `commit` | Pipeline, automatic | a 40-character Git SHA | |
 
 Phase two adds `expiry` (a date, `YYYY-MM-DD`) for temporary resources.

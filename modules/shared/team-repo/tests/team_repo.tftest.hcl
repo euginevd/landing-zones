@@ -1,16 +1,16 @@
 mock_provider "github" {}
 
 variables {
-  name        = "fincrime-aml-agents"
+  name        = "aml-agents"
   create      = true
-  team_slug   = "fincrime-aml-agents"
+  team_slug   = "aml-agents"
   environment = "prod"
   template_values = {
-    repo  = "fincrime-aml-agents", app = "aml-agents", team = "fincrime", ticket = "RITM0012345"
+    repo  = "aml-agents", app = "aml-agents", ticket = "RITM0012345"
     cloud = "aws", environments = "dev, prod", cost_centre = "cc-4521", data_class = "restricted"
   }
   variables = {
-    AWS_DEPLOY_ROLE_ARN = "arn:aws:iam::300000000001:role/fincrime-aml-agents-prod-deploy"
+    AWS_DEPLOY_ROLE_ARN = "arn:aws:iam::300000000001:role/aml-agents-prod-deploy"
     AWS_REGION          = "ap-southeast-2"
   }
   prod_reviewer_team_ids = [101]

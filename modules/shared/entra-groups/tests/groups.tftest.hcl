@@ -3,14 +3,14 @@ mock_provider "azuread" {
 }
 
 variables {
-  group_prefix = "cld-fincrime-aml-agents-prod"
+  group_prefix = "cld-aml-agents-prod"
 }
 
 run "creates_empty_readonly_group" {
   command = apply
   assert {
-    condition     = output.groups["readonly"].display_name == "cld-fincrime-aml-agents-prod-readonly"
-    error_message = "Group name must follow cld-team-app-env-role."
+    condition     = output.groups["readonly"].display_name == "cld-aml-agents-prod-readonly"
+    error_message = "Group name must follow cld-app-env-role."
   }
   assert {
     condition     = length(azuread_group.this["readonly"].members) == 0

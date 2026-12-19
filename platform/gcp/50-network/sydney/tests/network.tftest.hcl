@@ -40,7 +40,7 @@ run "ai_gateway" {
     error_message = "The gateway is private and Model Armor screens every call."
   }
   assert {
-    condition     = contains(output.ai_gateway.teams["fincrime-aml-agents"].models, "publishers/google/models/gemini-2.5-pro")
+    condition     = contains(output.ai_gateway.teams["aml-agents"].models, "publishers/google/models/gemini-2.5-pro")
     error_message = "The AML agents are given an approved model."
   }
 }
@@ -48,7 +48,7 @@ run "ai_gateway" {
 run "ai_unapproved_model_refused" {
   command = plan
   variables {
-    ai_teams = { fincrime-aml-agents = { models = ["publishers/meta/models/llama-unlisted"], tokens_per_minute = 1000 } }
+    ai_teams = { aml-agents = { models = ["publishers/meta/models/llama-unlisted"], tokens_per_minute = 1000 } }
   }
   expect_failures = [var.ai_teams]
 }

@@ -11,3 +11,4 @@ Things that went wrong or surprised us, so the next person or agent doesn't repe
 - Mocked values are random strings, so IAM member validation fails on a mocked `member` attribute. Build members from `email` (`"serviceAccount:${...email}"`) instead.
 - List and tuple values don't compare equal in assertions. Compare with `one()`, an index or `join()`.
 - Several provider schemas are strict even under mocks (azapi bodies especially). Check the schema of each new resource before writing it.
+- Tenants call blueprints pinned to a commit, so a change to blueprints and tenants takes two pull requests: merge the blueprints, then re-pin `BLUEPRINT_VERSIONS` to that merge and regenerate the tenants.

@@ -1,10 +1,10 @@
 variable "account_name" {
-  description = "Account name, team-app-env."
+  description = "Account name, app-env."
   type        = string
 }
 
 variable "repo" {
-  description = "Team repo name, team-app."
+  description = "Team repo name: the app code."
   type        = string
 }
 

@@ -6,10 +6,10 @@ mock_provider "google" {
 run "backup" {
   command = apply
   variables {
-    project_id = "bank-fincrime-aml-agents-prod"
-    name       = "fincrime-aml-agents-prod"
+    project_id = "bank-aml-agents-prod"
+    name       = "aml-agents-prod"
     tiers      = yamldecode(file("../../../policies/backup/tiers.yaml")).tiers
-    protected  = { "triage-vm" = { instance = "projects/bank-fincrime-aml-agents-prod/zones/australia-southeast1-a/instances/triage", tier = "tier-critical" } }
+    protected  = { "triage-vm" = { instance = "projects/bank-aml-agents-prod/zones/australia-southeast1-a/instances/triage", tier = "tier-critical" } }
     labels     = { app = "aml-agents" }
   }
   assert {

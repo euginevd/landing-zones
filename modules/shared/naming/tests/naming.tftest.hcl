@@ -1,5 +1,4 @@
 variables {
-  team        = "fincrime"
   app         = "aml-agents"
   environment = "prod"
   region      = "sydney"
@@ -8,20 +7,31 @@ variables {
 run "names_follow_standard" {
   command = plan
   assert {
-    condition     = output.account == "fincrime-aml-agents-prod"
-    error_message = "Account name must be team-app-env."
+    condition     = output.account == "aml-agents-prod"
+    error_message = "Account name must be app-env."
   }
   assert {
-    condition     = output.prefix == "fincrime-aml-agents-prod-syd"
-    error_message = "Resource prefix must be team-app-env-region."
+    condition     = output.prefix == "aml-agents-prod-syd"
+    error_message = "Resource prefix must be app-env-region."
   }
   assert {
-    condition     = output.repo == "fincrime-aml-agents" && output.group_prefix == "cld-fincrime-aml-agents-prod"
+    condition     = output.repo == "aml-agents" && output.group_prefix == "cld-aml-agents-prod"
     error_message = "Repo and group names are wrong."
   }
   assert {
     condition     = output.cloud_regions.aws.melbourne == "ap-southeast-4" && output.cloud_regions.gcp.singapore == "asia-southeast1"
     error_message = "Region map is wrong."
+  }
+}
+
+run "business_unit_prefix_is_optional" {
+  command = plan
+  variables {
+    business_unit = "fincrime"
+  }
+  assert {
+    condition     = output.account == "fincrime-aml-agents-prod" && output.repo == "fincrime-aml-agents"
+    error_message = "A business unit code must prefix every name."
   }
 }
 

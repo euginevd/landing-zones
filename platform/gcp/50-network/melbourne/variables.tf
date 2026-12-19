@@ -44,7 +44,7 @@ variable "ai_teams" {
     error_message = "Teams can only be given models on the GR-13 approved list."
   }
   default = {
-    fincrime-aml-agents = { models = ["publishers/google/models/gemini-2.5-pro", "publishers/google/models/text-embedding-005"], tokens_per_minute = 400000 }
+    aml-agents = { models = ["publishers/google/models/gemini-2.5-pro", "publishers/google/models/text-embedding-005"], tokens_per_minute = 400000 }
   }
 }
 

@@ -153,7 +153,7 @@ resource "azurerm_cognitive_account" "foundry" {
 resource "azurerm_cognitive_account_project" "agents" {
   count                = local.ai ? 1 : 0
   name                 = module.naming.prefix
-  display_name         = "${var.team} ${var.app} ${var.environment}"
+  display_name         = "${var.app} ${var.environment}"
   cognitive_account_id = azurerm_cognitive_account.foundry[0].id
   location             = local.location
   identity {

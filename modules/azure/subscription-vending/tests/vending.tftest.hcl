@@ -8,12 +8,12 @@ override_module {
     subscription_id              = "00000000-0000-0000-0000-000000000201"
     umi_client_ids               = { deploy = "00000000-0000-0000-0000-0000000002c1" }
     umi_principal_ids            = { deploy = "00000000-0000-0000-0000-0000000002p1" }
-    virtual_network_resource_ids = { main = "/subscriptions/00000000-0000-0000-0000-000000000201/resourceGroups/rg-payments-fraud-prod-network/providers/Microsoft.Network/virtualNetworks/vnet-payments-fraud-prod" }
+    virtual_network_resource_ids = { main = "/subscriptions/00000000-0000-0000-0000-000000000201/resourceGroups/rg-fraud-agents-prod-network/providers/Microsoft.Network/virtualNetworks/vnet-fraud-agents-prod" }
   }
 }
 
 variables {
-  name              = "payments-fraud-prod"
+  name              = "fraud-agents-prod"
   billing_scope     = "/providers/Microsoft.Billing/billingAccounts/0000000/enrollmentAccounts/000000"
   workload          = "Production"
   management_groups = { corp = "bank-corp", online = "bank-online", decommissioned = "bank-decommissioned" }
@@ -25,9 +25,9 @@ variables {
     dns_servers   = ["10.100.2.4"]
   }
   team_group_object_id = "00000000-0000-0000-0000-000000000031"
-  github               = { owner = "bank", repository = "payments-fraud", environments = ["prod"] }
-  budget               = { amount = 5000, contacts = ["payments-fraud@bank.example.com"] }
-  tags                 = { app = "fraud", owner = "payments", "backup-tier" = "tier-critical" }
+  github               = { owner = "bank", repository = "fraud-agents", environments = ["prod"] }
+  budget               = { amount = 5000, contacts = ["fraud-agents@bank.example.com"] }
+  tags                 = { app = "fraud-agents", owner = "fraud-agents", "backup-tier" = "tier-critical" }
 }
 
 run "active" {
@@ -37,7 +37,7 @@ run "active" {
     error_message = "A new private app lands in Corp, connected to the hub."
   }
   assert {
-    condition     = one(output.deploy_identity.subjects) == "repo:bank/payments-fraud:environment:prod"
+    condition     = one(output.deploy_identity.subjects) == "repo:bank/fraud-agents:environment:prod"
     error_message = "The deploy identity trusts only the team repo's environment."
   }
   assert {

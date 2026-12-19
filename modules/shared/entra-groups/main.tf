@@ -1,4 +1,4 @@
-# Team access groups in Entra, named cld-team-app-env-role (docs/spec/identity.md 2).
+# Team access groups in Entra, named cld-app-env-role (docs/spec/identity.md 2).
 # The pipeline creates them empty; membership comes from SailPoint with manager approval.
 resource "azuread_group" "this" {
   for_each                = toset(var.roles)

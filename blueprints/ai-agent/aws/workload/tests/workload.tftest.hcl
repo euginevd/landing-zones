@@ -11,8 +11,8 @@ override_data {
 }
 
 variables {
-  account_name  = "fincrime-aml-agents-prod"
-  repo          = "fincrime-aml-agents"
+  account_name  = "aml-agents-prod"
+  repo          = "aml-agents"
   github_owner  = "bank"
   environment   = "prod"
   region        = "sydney"
@@ -22,13 +22,13 @@ variables {
   environments  = ["dev", "prod"]
   backup_tier   = "tier-critical"
   agents        = ["triage", "smr-drafter"]
-  team_slug     = "fincrime-aml-agents"
+  team_slug     = "aml-agents"
   tags = {
-    app        = "aml-agents", owner = "fincrime", cost-centre = "cc-4521", environment = "prod"
-    data-class = "restricted", criticality = "critical", repo = "fincrime-aml-agents", commit = "abc123"
+    app        = "aml-agents", owner = "aml-agents", cost-centre = "cc-4521", environment = "prod"
+    data-class = "restricted", criticality = "critical", repo = "aml-agents", commit = "abc123"
   }
   template_values = {
-    repo  = "fincrime-aml-agents", app = "aml-agents", team = "fincrime", ticket = "RITM0012345"
+    repo  = "aml-agents", app = "aml-agents", ticket = "RITM0012345"
     cloud = "aws", environments = "dev, prod", cost_centre = "cc-4521", data_class = "restricted"
   }
 }
@@ -42,8 +42,8 @@ run "repo_team_can_deploy_from" {
     error_message = "The team repo must get the deploy workflow."
   }
   assert {
-    condition     = module.repo[0].repository == "fincrime-aml-agents"
-    error_message = "Repo must be named team-app."
+    condition     = module.repo[0].repository == "aml-agents"
+    error_message = "Repo must be named after the app."
   }
   assert {
     condition     = output.deploy_role_arn != null

@@ -1,5 +1,5 @@
 variable "name" {
-  description = "Subscription name from modules/shared/naming: team-app-env."
+  description = "Subscription name from modules/shared/naming: app-env."
   type        = string
 }
 

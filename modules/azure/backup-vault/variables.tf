@@ -1,5 +1,5 @@
 variable "name" {
-  description = "Name stem, for example lz-central-syd or fincrime-aml-agents-prod-syd."
+  description = "Name stem, for example lz-central-syd or aml-agents-prod-syd."
   type        = string
 }
 

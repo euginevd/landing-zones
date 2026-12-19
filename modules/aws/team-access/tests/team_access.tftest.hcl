@@ -7,7 +7,7 @@ variables {
   instance_arn      = "arn:aws:sso:::instance/ssoins-mock000000000001"
   identity_store_id = "d-mock000001"
   assignments = {
-    "cld-fincrime-aml-agents-prod-readonly" = "arn:aws:sso:::permissionSet/ssoins-mock000000000001/ps-readonly0000001"
+    "cld-aml-agents-prod-readonly" = "arn:aws:sso:::permissionSet/ssoins-mock000000000001/ps-readonly0000001"
   }
 }
 

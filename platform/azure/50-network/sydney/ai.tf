@@ -33,7 +33,7 @@ variable "ai_teams" {
     tokens_per_minute = number
   }))
   default = {
-    "fincrime-aml-agents" = {
+    "aml-agents" = {
       client_ids        = ["00000000-0000-0000-0000-0000000a6e01", "00000000-0000-0000-0000-0000000a6e02"]
       deployments       = ["gpt-4.1", "text-embedding-3-large"]
       tokens_per_minute = 50000

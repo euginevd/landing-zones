@@ -6,7 +6,6 @@ module "config" {
 
 module "naming" {
   source      = "../../../../modules/shared/naming"
-  team        = var.team
   app         = var.app
   environment = var.environment
 }
