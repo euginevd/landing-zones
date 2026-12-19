@@ -1,0 +1,18 @@
+# Workflows
+
+All built and switched off (`.disabled`) until the owner says so; see [docs/runbooks/switch-on-guardrails.md](../../docs/runbooks/switch-on-guardrails.md). Every action is pinned to a commit SHA, every job starts with a read-only token, and cloud access is OIDC only.
+
+| Workflow | Runs on | Does |
+| --- | --- | --- |
+| `terraform` | pull request | fmt, init, validate and `terraform test` with mocked providers in each changed folder; tflint |
+| `policy` | pull request | OPA tests (guardrails, placement) and Checkov against sample plans; `tests/policies/insecure/` must fail |
+| `security` | pull request, weekly | Trivy config scan (SARIF to code scanning), Gitleaks, Semgrep |
+| `codeql` | pull request, weekly | CodeQL for the workflows and Python scripts |
+| `workflows` | pull request | actionlint and zizmor on the workflows |
+| `vend` | request pull request | Schema check, placement comment, tenant folders match the request |
+| `infracost` | pull request | Cost difference as a comment |
+| `plan` | pull request | Plans every root the change touches in layer order (`scripts/pipeline/roots.py`), Checkov on the plan, provenance attested |
+| `apply` | merge to main | Same roots one at a time, behind each cloud's prod environment, from an attested plan |
+| `sbom` | merge to main | SPDX SBOM of the repo, attested |
+
+Required checks are listed in `scripts/github/required-checks.json`.

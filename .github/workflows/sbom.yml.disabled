@@ -1,0 +1,29 @@
+# SBOM for the repo (providers, modules, Python tools) on every merge, attested so a release can be traced. Rename to sbom.yml to switch on.
+name: sbom
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  sbom:
+    name: sbom
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: .
+          format: spdx-json
+          output-file: sbom.spdx.json
+          upload-artifact: true
+      - uses: actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e # v4.1.0
+        with:
+          subject-path: sbom.spdx.json
+          sbom-path: sbom.spdx.json

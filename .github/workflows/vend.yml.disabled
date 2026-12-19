@@ -1,0 +1,46 @@
+# Request pull requests: schema check, placement recommendation as a comment, and tenant folders generated in the same PR.
+# Built but switched off: rename to vend.yml.
+name: vend
+on:
+  pull_request:
+    paths: ["requests/**"]
+permissions:
+  contents: read
+jobs:
+  request:
+    name: request
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - uses: open-policy-agent/setup-opa@b2b258e089860efaadaaf71bf6e3aecb4a3eeff1 # v2.4.0
+        with:
+          version: 1.23.3
+      - run: pip install -q -r scripts/pipeline/requirements.txt
+      - name: Validate, place and check tenant folders
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          mapfile -t files < <(git diff --name-only --diff-filter=AM "$BASE"...HEAD -- 'requests/teams/*.yaml' 'requests/migrations/*.yaml')
+          [ ${#files[@]} -eq 0 ] && exit 0
+          python3 scripts/vend.py validate "${files[@]}"
+          for f in "${files[@]}"; do
+            case "$f" in requests/teams/*) python3 scripts/vend.py place "$f" >> "$RUNNER_TEMP/placement.md"; echo >> "$RUNNER_TEMP/placement.md";; esac
+          done
+          mapfile -t teams < <(printf '%s\n' "${files[@]}" | grep '^requests/teams/' || true)
+          for f in "${teams[@]}"; do grep -q '^placement:' "$f" && python3 scripts/vend.py generate --check "$f"; done
+      - name: Comment the placement
+        if: hashFiles(format('{0}/placement.md', runner.temp)) != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PR" --body-file "$RUNNER_TEMP/placement.md" --edit-last --create-if-none

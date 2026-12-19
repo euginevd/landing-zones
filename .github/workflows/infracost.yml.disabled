@@ -1,0 +1,35 @@
+# Cost of each pull request's change, posted as a comment. Rename to infracost.yml to switch on.
+name: infracost
+on:
+  pull_request:
+    paths: ["platform/**", "tenants/**", "modules/**", "blueprints/**"]
+permissions:
+  contents: read
+jobs:
+  cost:
+    name: cost
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: head
+          persist-credentials: false
+      - uses: infracost/actions/setup@57439dfedd082925ec2ea437469312b772518f17 # v5.0.2
+        with:
+          api-key: ${{ secrets.INFRACOST_API_KEY }}
+          version: v0.10.54
+      - run: |
+          infracost breakdown --path base --format json --out-file "$RUNNER_TEMP/base.json"
+          infracost diff --path head --compare-to "$RUNNER_TEMP/base.json" --format json --out-file "$RUNNER_TEMP/diff.json"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: infracost comment github --path "$RUNNER_TEMP/diff.json" --repo "$GITHUB_REPOSITORY" --pull-request "$PR" --github-token "$GH_TOKEN" --behavior update
