@@ -3,6 +3,7 @@
 | Script | Does |
 | --- | --- |
 | `check.sh` | terraform fmt, validate and test in every folder |
+| `affected.py` | The Terraform folders a change affects, for `check.sh --changed`: changed folders, their callers, and folders that read changed policies, templates or mocks |
 | `tflint.sh` | tflint in every folder |
 | `policy-test.sh` | OPA tests (guardrails and placement) and Checkov against sample plans |
 | `vend.py` | Validate a request, recommend a cloud, generate its tenant folders for AWS, Azure or GCP (`--check` for drift) |
