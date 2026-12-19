@@ -61,6 +61,13 @@ locals {
     transitional   = "${local.root}-transitional"
   }
 
+  # Names shared by the network layer and the ALZ policy defaults that point at it.
+  connectivity = {
+    resource_group = "rg-lz-connectivity-syd"
+    dns_rg         = "rg-lz-dns-syd"
+    ddos_plan_id   = "/subscriptions/${local.subscriptions.connectivity}/resourceGroups/rg-lz-connectivity-syd/providers/Microsoft.Network/ddosProtectionPlans/ddos-lz-syd"
+  }
+
   state = {
     resource_group_name  = "rg-lz-tfstate-syd"
     storage_account_name = "arcvaultlztfstatesyd"

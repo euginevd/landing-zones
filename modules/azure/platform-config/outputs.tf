@@ -47,3 +47,8 @@ output "onprem_ranges" {
   description = "On-premises ranges, for routes and firewall rules."
   value       = module.ip_plan.onprem_ranges
 }
+
+output "connectivity" {
+  description = "Connectivity resource group, DNS zone resource group and DDoS plan ID."
+  value       = local.connectivity
+}

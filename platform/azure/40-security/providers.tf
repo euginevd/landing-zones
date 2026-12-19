@@ -1,0 +1,26 @@
+provider "alz" {
+  tenant_id = module.config.tenant_id
+  use_oidc  = true
+  library_references = [{
+    custom_url = "${path.root}/../lib"
+  }]
+}
+
+provider "azapi" {
+  subscription_id = module.config.subscriptions.management
+  tenant_id       = module.config.tenant_id
+  use_oidc        = true
+}
+
+provider "azurerm" {
+  subscription_id                 = module.config.subscriptions.management
+  tenant_id                       = module.config.tenant_id
+  use_oidc                        = true
+  resource_provider_registrations = "none"
+  features {}
+}
+
+provider "msgraph" {
+  tenant_id = module.config.tenant_id
+  use_oidc  = true
+}

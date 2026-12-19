@@ -103,6 +103,7 @@ One record per decision, cross-cloud first, then one folder per cloud. Records c
 | 0011 | [AI](azure/0011-ai.md) | Azure | Microsoft Foundry in team subscriptions, a shared AI gateway on API Management, regional model deployments… |
 | 0012 | [Hierarchy first, ALZ policy later](azure/0012-hierarchy-then-policy.md) | Azure | Management groups in 10-org, ALZ archetypes in 40-security, strays land in Decommissioned |
 | 0013 | [Entra Agent ID through msgraph](azure/0013-agent-id-via-graph.md) | Azure | One blueprint per app and one Agent ID per agent, trusting only the runtime managed identity |
+| 0014 | [Native resources where AVM needs azurerm 4.x](azure/0014-native-over-avm-on-azurerm4.md) | Azure | Logging and Virtual WAN built natively on azurerm 5.x until the AVM patterns catch up |
 
 ## GCP
 

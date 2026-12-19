@@ -1,0 +1,33 @@
+output "guardrail_assignments" {
+  description = "Guardrail assignments: key is hierarchy/GR, with scope and enforcement."
+  value       = { for k, a in azurerm_management_group_policy_assignment.guardrail : k => { scope = a.management_group_id, enforce = a.enforce } }
+}
+
+output "guardrail_sets" {
+  description = "Policy references in each GR's set."
+  value       = { for k, s in azurerm_management_group_policy_set_definition.guardrail : k => [for r in s.policy_definition_reference : r.reference_id] }
+}
+
+output "custom_definitions" {
+  description = "Custom policy definitions and their GR IDs."
+  value       = { for k, d in azurerm_policy_definition.custom : k => jsondecode(d.metadata).grId }
+}
+
+output "alz_policy_assignments" {
+  description = "ALZ default policy assignment IDs."
+  value       = module.alz.policy_assignment_resource_ids
+}
+
+output "alz_settings" {
+  description = "Defaults and modifications passed to ALZ, for the tests."
+  value = {
+    defaults  = keys(local.policy_default_values)
+    modify    = local.assignments_to_modify
+    workspace = jsondecode(local.policy_default_values.log_analytics_workspace_id).value
+  }
+}
+
+output "app_secrets_banned" {
+  description = "Credential types refused on new app registrations (GR-09)."
+  value       = [for r in local.credential_bans : r.restrictionType]
+}

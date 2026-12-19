@@ -1,0 +1,42 @@
+output "ops_workspace_id" {
+  description = "Operations Log Analytics workspace ID, the ALZ default for logging policies."
+  value       = azurerm_log_analytics_workspace.ops.id
+}
+
+output "sentinel_workspace_id" {
+  description = "Sentinel workspace ID."
+  value       = azurerm_log_analytics_workspace.sentinel.id
+}
+
+output "archive_storage_id" {
+  description = "Immutable log archive storage account ID."
+  value       = azurerm_storage_account.archive.id
+}
+
+output "ama_identity_id" {
+  description = "User-assigned identity for the Azure Monitor Agent."
+  value       = azurerm_user_assigned_identity.ama.id
+}
+
+output "data_collection_rule_ids" {
+  description = "DCR IDs for the ALZ AMA policies."
+  value = {
+    vm_insights     = azurerm_monitor_data_collection_rule.vm_insights.id
+    change_tracking = azurerm_monitor_data_collection_rule.change_tracking.id
+    defender_sql    = azurerm_monitor_data_collection_rule.defender_sql.id
+  }
+}
+
+output "protection" {
+  description = "Settings the tests check."
+  value = {
+    ops_local_auth      = azurerm_log_analytics_workspace.ops.local_authentication_enabled
+    sentinel_local_auth = azurerm_log_analytics_workspace.sentinel.local_authentication_enabled
+    archive_immutable   = azurerm_storage_account.archive.immutability_policy[0].state
+    archive_days        = azurerm_storage_account.archive.immutability_policy[0].period_since_creation_in_days
+    locks               = [azurerm_management_lock.ops.lock_level, azurerm_management_lock.sentinel.lock_level, azurerm_management_lock.archive.lock_level]
+    entra_categories    = [for l in azurerm_monitor_aad_diagnostic_setting.entra.enabled_log : l.category]
+    activity_targets    = keys(azurerm_monitor_diagnostic_setting.activity)
+    break_glass_query   = azurerm_sentinel_alert_rule_scheduled.break_glass.query
+  }
+}
