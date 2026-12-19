@@ -36,7 +36,12 @@ output "content_filters" {
 
 output "team_access" {
   description = "Per-team approved deployments and token limits enforced by the gateway."
-  value       = var.teams
+  value       = local.active_teams
+}
+
+output "suspended_teams" {
+  description = "Teams stopped by the kill switch."
+  value       = sort([for k, t in var.teams : k if t.suspended])
 }
 
 output "policy_xml" {

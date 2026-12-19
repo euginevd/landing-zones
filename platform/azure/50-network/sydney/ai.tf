@@ -25,11 +25,12 @@ variable "ai_models" {
 }
 
 variable "ai_teams" {
-  description = "Teams with gateway access: their agents' Entra client IDs (fictional), approved deployments and token limit."
+  description = "Teams with gateway access: their agents' Entra client IDs (fictional), approved deployments, token limit, and suspended for the kill switch."
   type = map(object({
     client_ids        = list(string)
     deployments       = list(string)
     tokens_per_minute = number
+    suspended         = optional(bool, false)
   }))
   default = {
     "aml-agents" = {

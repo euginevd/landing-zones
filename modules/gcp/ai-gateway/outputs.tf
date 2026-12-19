@@ -32,3 +32,8 @@ output "protection" {
     targets     = [for t in google_apigee_target_server.vertex : t.host]
   }
 }
+
+output "suspended_teams" {
+  description = "Teams stopped by the kill switch."
+  value       = sort([for k, t in var.teams : k if t.suspended])
+}

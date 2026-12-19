@@ -24,7 +24,7 @@ run "owner_creates_repo" {
     error_message = "Team repos are private."
   }
   assert {
-    condition     = contains(output.files, ".github/workflows/deploy.yml") && contains(output.files, "README.md") && !contains(output.files, "TEMPLATE.md")
+    condition     = contains(output.files, ".github/workflows/deploy.yml") && contains(output.files, "README.md") && contains(output.files, "evals/README.md") && !contains(output.files, "TEMPLATE.md")
     error_message = "The repo must get the starter files, with templates rendered."
   }
   assert {

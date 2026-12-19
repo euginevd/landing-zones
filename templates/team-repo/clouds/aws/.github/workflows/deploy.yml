@@ -33,8 +33,28 @@ jobs:
       - run: terraform -chdir=infra init -backend-config="bucket=${{ vars.STATE_BUCKET }}" -backend-config="key=${{ github.repository }}/${{ vars.FIRST_ENVIRONMENT }}.tfstate" -backend-config="region=${{ vars.AWS_REGION }}" -backend-config="use_lockfile=true"
       - run: terraform -chdir=infra plan -input=false -var="tags=${{ vars.TAGS_JSON }}"
 
+  evals:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Eval gate (landing-zones docs/standards/ai-agents.md): the team's security and behaviour evals pass before any deploy.
+      - name: Evals
+        run: |
+          if [ -x evals/run.sh ]; then
+            evals/run.sh
+          elif [ -n "$(ls -A app 2>/dev/null)" ]; then
+            echo "::error::app/ has code but evals/run.sh is missing; agents need passing evals before deploy"
+            exit 1
+          else
+            echo "::notice::No app code yet, so no evals to run"
+          fi
+
   deploy:
     if: github.event_name == 'push'
+    needs: evals
     runs-on: ubuntu-latest
     strategy:
       max-parallel: 1

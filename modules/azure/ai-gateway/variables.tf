@@ -54,11 +54,12 @@ variable "models" {
 }
 
 variable "teams" {
-  description = "Teams allowed through the gateway: Entra client IDs of their agents, approved deployments and token limit a minute."
+  description = "Teams allowed through the gateway: Entra client IDs of their agents, approved deployments, token limit a minute, and suspended to stop them (kill switch)."
   type = map(object({
     client_ids        = list(string)
     deployments       = list(string)
     tokens_per_minute = number
+    suspended         = optional(bool, false)
   }))
   default = {}
 }

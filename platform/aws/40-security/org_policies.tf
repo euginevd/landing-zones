@@ -115,6 +115,12 @@ locals {
       })
       targets = { root = local.root_id }
     }
+    "lz-scp-ai-kill-switch" = {
+      type        = "SERVICE_CONTROL_POLICY"
+      description = "GR-13 AI kill switch: stops model, agent and tool calls in suspended accounts"
+      content     = templatefile("${local.guardrails}/scp-ai-kill-switch.json.tftpl", { exempt_roles = ["arn:aws:iam::*:role/lz-break-glass"] })
+      targets     = { for id in var.ai_suspended_accounts : "account-${id}" => id }
+    }
     "lz-scp-approved-services" = {
       type        = "SERVICE_CONTROL_POLICY"
       description = "GR-10 TLS on load balancers, GR-11 approved services only"

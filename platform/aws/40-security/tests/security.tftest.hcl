@@ -188,6 +188,29 @@ run "approved_models_only" {
   }
 }
 
+run "ai_kill_switch" {
+  command = plan
+  variables {
+    ai_suspended_accounts = ["300000000001"]
+  }
+  assert {
+    condition     = [for k, a in local.attachments : a.target if startswith(k, "lz-scp-ai-kill-switch|")] == ["300000000001"]
+    error_message = "The kill switch attaches only to suspended accounts."
+  }
+  assert {
+    condition     = contains(jsondecode(aws_organizations_policy.this["lz-scp-ai-kill-switch"].content).Statement[0].Action, "bedrock-agentcore:InvokeAgentRuntime")
+    error_message = "The kill switch must stop agent runtimes as well as model calls."
+  }
+}
+
+run "ai_kill_switch_takes_account_ids_only" {
+  command = plan
+  variables {
+    ai_suspended_accounts = ["aml-agents-prod"]
+  }
+  expect_failures = [var.ai_suspended_accounts]
+}
+
 # Step 12 done when: an instance can be reached without SSH, and an audit evidence report runs.
 run "operations" {
   command = plan

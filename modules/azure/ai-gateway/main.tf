@@ -382,6 +382,11 @@ resource "azurerm_api_management_api_operation" "deployments" {
   }
 }
 
+# Suspended teams drop out of the token check, so their agents get 401 (GR-13 kill switch).
+locals {
+  active_teams = { for k, t in var.teams : k => t if !t.suspended }
+}
+
 resource "azurerm_api_management_api_policy" "openai" {
   api_name            = azurerm_api_management_api.openai.name
   api_management_name = azurerm_api_management.this.name
@@ -389,8 +394,8 @@ resource "azurerm_api_management_api_policy" "openai" {
   xml_content = templatefile("${path.module}/policies/api.xml.tftpl", {
     tenant_id  = var.tenant_id
     client_id  = azurerm_user_assigned_identity.this.client_id
-    client_ids = distinct(flatten([for t in values(var.teams) : t.client_ids]))
-    teams      = var.teams
+    client_ids = distinct(flatten([for t in values(local.active_teams) : t.client_ids]))
+    teams      = local.active_teams
     primary    = azurerm_api_management_backend.model[local.primary].name
     secondary  = azurerm_api_management_backend.model[local.secondary].name
   })
