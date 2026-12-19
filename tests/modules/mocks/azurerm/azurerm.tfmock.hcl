@@ -134,7 +134,7 @@ mock_resource "azurerm_recovery_services_vault" {
 
 mock_data "azurerm_key_vault_secret" {
   defaults = {
-    value = "mock-not-a-secret"
+    value = "bW9jay1ub3QtYS1zZWNyZXQ="
   }
 }
 
@@ -153,5 +153,167 @@ mock_resource "azurerm_active_directory_domain_service" {
 mock_resource "azurerm_role_assignment" {
   defaults = {
     id = "/providers/Microsoft.Management/managementGroups/bank/providers/Microsoft.Authorization/roleAssignments/00000000-0000-0000-0000-0000000000f1"
+  }
+}
+
+mock_resource "azurerm_virtual_wan" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/virtualWans/vwan-mock"
+  }
+}
+
+mock_resource "azurerm_virtual_hub" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/virtualHubs/vhub-mock"
+  }
+}
+
+mock_resource "azurerm_network_ddos_protection_plan" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/ddosProtectionPlans/ddos-mock"
+  }
+}
+
+mock_resource "azurerm_private_dns_zone" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/privateDnsZones/mock.internal"
+  }
+}
+
+mock_resource "azurerm_network_manager" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/networkManagers/avnm-mock"
+  }
+}
+
+mock_resource "azurerm_network_manager_network_group" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/networkManagers/avnm-mock/networkGroups/ng-mock"
+  }
+}
+
+mock_resource "azurerm_network_manager_security_admin_configuration" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/networkManagers/avnm-mock/securityAdminConfigurations/sac-mock"
+  }
+}
+
+mock_resource "azurerm_network_manager_admin_rule_collection" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/networkManagers/avnm-mock/securityAdminConfigurations/sac-mock/ruleCollections/arc-mock"
+  }
+}
+
+mock_resource "azurerm_network_manager_ipam_pool" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/networkManagers/avnm-mock/ipamPools/pool-mock"
+  }
+}
+
+mock_resource "azurerm_firewall_policy" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/firewallPolicies/afwp-mock"
+  }
+}
+
+mock_resource "azurerm_firewall" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/azureFirewalls/afw-mock"
+  }
+}
+
+mock_resource "azurerm_express_route_port" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/expressRoutePorts/erport-mock"
+  }
+}
+
+mock_resource "azurerm_express_route_circuit" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/expressRouteCircuits/erc-mock"
+  }
+}
+
+mock_resource "azurerm_express_route_circuit_peering" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/expressRouteCircuits/erc-mock/peerings/AzurePrivatePeering"
+  }
+}
+
+mock_resource "azurerm_express_route_gateway" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/expressRouteGateways/ergw-mock"
+  }
+}
+
+mock_resource "azurerm_vpn_gateway" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/vpnGateways/vpngw-mock"
+  }
+}
+
+mock_resource "azurerm_vpn_site" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/vpnSites/vst-mock"
+  }
+}
+
+mock_resource "azurerm_private_dns_resolver" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/dnsResolvers/dnspr-mock"
+  }
+}
+
+mock_resource "azurerm_private_dns_resolver_outbound_endpoint" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/dnsResolvers/dnspr-mock/outboundEndpoints/out-mock"
+  }
+}
+
+mock_resource "azurerm_private_dns_resolver_dns_forwarding_ruleset" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/dnsForwardingRulesets/rs-mock"
+  }
+}
+
+mock_resource "azurerm_palo_alto_virtual_network_appliance" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/networkVirtualAppliances/nva-mock"
+  }
+}
+
+mock_resource "azurerm_palo_alto_next_generation_firewall_virtual_hub_panorama" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/PaloAltoNetworks.Cloudngfw/firewalls/ngfw-mock"
+  }
+}
+
+mock_resource "azurerm_cdn_frontdoor_profile" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Cdn/profiles/afd-mock"
+  }
+}
+
+mock_resource "azurerm_cdn_frontdoor_firewall_policy" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Network/frontDoorWebApplicationFirewallPolicies/wafmock"
+  }
+}
+
+mock_resource "azurerm_cdn_frontdoor_endpoint" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-mock/providers/Microsoft.Cdn/profiles/afd-mock/afdEndpoints/ep-mock"
+  }
+}
+
+mock_resource "azurerm_backup_policy_vm" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.RecoveryServices/vaults/rsv-mock/backupPolicies/mock"
+  }
+}
+
+mock_resource "azurerm_subscription_policy_assignment" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000201/providers/Microsoft.Authorization/policyAssignments/mock"
   }
 }

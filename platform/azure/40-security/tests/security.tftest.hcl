@@ -83,6 +83,12 @@ run "guardrails" {
     error_message = "Defender plans must be switched on by policy."
   }
 
+  # GR-14: the central vault is locked and keeps critical backups seven years.
+  assert {
+    condition     = output.central_backup.rsv_immutability == "Locked" && output.central_backup.retention_days["tier-critical"] == 2557
+    error_message = "Central backup vault must be locked with seven-year critical retention."
+  }
+
   # GR-09: no new client secrets.
   assert {
     condition     = contains(output.app_secrets_banned, "passwordAddition")
@@ -92,7 +98,7 @@ run "guardrails" {
 
 run "audit_first" {
   command = plan
-  variables { guardrail_stages = { "GR-01" = "live", "GR-02" = "live", "GR-03" = "live", "GR-04" = "live", "GR-06" = "live", "GR-07" = "live", "GR-08" = "canary-audit", "GR-10" = "canary" } }
+  variables { guardrail_stages = { "GR-01" = "live", "GR-02" = "live", "GR-03" = "live", "GR-04" = "live", "GR-06" = "live", "GR-07" = "live", "GR-08" = "canary-audit", "GR-10" = "canary", "GR-14" = "canary" } }
   assert {
     condition     = !azurerm_management_group_policy_assignment.guardrail["canary/GR-08"].enforce && !contains(keys(azurerm_management_group_policy_assignment.guardrail), "live/GR-08")
     error_message = "A new guardrail starts in DoNotEnforce on the canary only."

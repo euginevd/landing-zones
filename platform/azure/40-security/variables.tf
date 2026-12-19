@@ -28,6 +28,7 @@ variable "guardrail_stages" {
     "GR-07" = "live"
     "GR-08" = "live"
     "GR-10" = "canary"
+    "GR-14" = "canary"
   }
   validation {
     condition     = alltrue([for s in values(var.guardrail_stages) : contains(["canary-audit", "canary", "live"], s)])

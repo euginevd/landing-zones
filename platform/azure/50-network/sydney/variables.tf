@@ -1,0 +1,25 @@
+variable "firewall" {
+  description = "Hub firewall: azure (default) or paloalto with the Key Vault secret ID of the Panorama registration string."
+  type = object({
+    type                      = string
+    panorama_config_secret_id = optional(string)
+    allowed_fqdns             = optional(list(string), [])
+  })
+  default = { type = "azure" }
+}
+
+variable "dns_forwarders" {
+  description = "Domain => DNS servers: on-premises, and the AWS and GCP inbound resolvers."
+  type        = map(list(string))
+  default = {
+    "corp.arcvault.com.au" = ["10.0.0.10", "10.16.0.10"]
+    "aws.bank.internal"    = ["10.68.0.10", "10.76.0.10"]
+    "gcp.bank.internal"    = ["10.132.0.2", "10.140.0.2"]
+  }
+}
+
+variable "commit" {
+  description = "Git commit SHA, stamped by the pipeline."
+  type        = string
+  default     = "local"
+}
