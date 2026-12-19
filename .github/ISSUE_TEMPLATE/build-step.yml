@@ -1,0 +1,25 @@
+name: Build step
+description: One build step for one cloud (docs/intent.md section 4).
+title: "[cloud] Step n: name"
+labels: ["type: build"]
+body:
+  - type: dropdown
+    id: cloud
+    attributes:
+      label: Cloud
+      options: [aws, azure, gcp, cross-cloud]
+    validations: { required: true }
+  - type: input
+    id: spec
+    attributes:
+      label: Spec section
+      description: Link to the section in docs/spec/ this step builds.
+    validations: { required: true }
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+      description: The "done when" from the spec, as a checklist.
+      value: |
+        - [ ]
+    validations: { required: true }

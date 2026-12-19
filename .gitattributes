@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.tf linguist-language=HCL
+*.tftest.hcl linguist-language=HCL
+*.rego linguist-language=Open-Policy-Agent
+*.png binary
+*.jpg binary

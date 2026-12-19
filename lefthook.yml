@@ -1,0 +1,42 @@
+# Git hooks for this repo, run by lefthook (https://lefthook.dev).
+# Built but not active: nothing runs until someone runs `lefthook install`
+# (see docs/runbooks/switch-on-guardrails.md).
+# The same scans run again in the workflows on purpose: a hook can be skipped, a required check can't.
+
+min_version: 2.0.0
+output:
+  - summary
+  - failure
+
+commit-msg:
+  commands:
+    no-ai-attribution:
+      run: scripts/hooks/no-ai-attribution.sh {1}
+
+pre-commit:
+  parallel: true
+  commands:
+    terraform-fmt:
+      glob: "*.{tf,tftest.hcl}"
+      run: terraform fmt -check {staged_files}
+    gitleaks:
+      run: gitleaks git --staged --redact --no-banner
+    protect-intent:
+      glob: "docs/intent.md"
+      run: echo "docs/intent.md changes need an issue and the owner's approval" && exit 1
+
+pre-push:
+  parallel: false
+  commands:
+    gitleaks:
+      run: gitleaks git --redact --no-banner --log-opts="origin/main..HEAD"
+    trivy-config:
+      run: trivy config --exit-code 1 --severity HIGH,CRITICAL --skip-dirs '**/.terraform' .
+    trivy-vuln:
+      run: trivy fs --scanners vuln --exit-code 1 --severity HIGH,CRITICAL .
+    terraform-checks:
+      run: scripts/check.sh --changed
+    tflint:
+      run: scripts/tflint.sh --changed
+    policy-tests:
+      run: scripts/policy-test.sh

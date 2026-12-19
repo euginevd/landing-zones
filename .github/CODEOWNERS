@@ -1,0 +1,28 @@
+# Who approves what (docs/intent.md 1.7 and 3.2).
+# In the bank these map to GitHub teams: @bank/platform, @bank/security-engineering, @bank/sre.
+# In this public reference they all point to the repo owner.
+
+*                       @euginevd
+
+# Intent: owner only
+/docs/intent.md         @euginevd
+
+# Platform team: shared layers, modules, blueprints
+/platform/              @euginevd
+/modules/               @euginevd
+/blueprints/            @euginevd
+/templates/             @euginevd
+
+# Security engineering: policies and guardrails
+/policies/              @euginevd
+/docs/standards/guardrails.md @euginevd
+/.github/workflows/     @euginevd
+/lefthook.yml           @euginevd
+/.claude/               @euginevd
+
+# SREs and CloudOps: runbooks and ops changes
+/docs/runbooks/         @euginevd
+
+# Tenants are generated from requests; platform team reviews
+/requests/              @euginevd
+/tenants/               @euginevd

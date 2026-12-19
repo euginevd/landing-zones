@@ -1,0 +1,24 @@
+name: Exception
+description: Ask for an exception to a guardrail or network pattern.
+labels: ["type: exception"]
+body:
+  - type: input
+    id: control
+    attributes: { label: Guardrail or pattern, description: "For example GR-02, or VPC peering." }
+    validations: { required: true }
+  - type: input
+    id: scope
+    attributes: { label: Scope, description: "Account, subscription or project, and the resource." }
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes: { label: Why it's needed, description: "Same trust zone? Heavy traffic? What's the alternative?" }
+    validations: { required: true }
+  - type: input
+    id: owner
+    attributes: { label: Owner }
+    validations: { required: true }
+  - type: input
+    id: expiry
+    attributes: { label: Expiry date, description: "YYYY-MM-DD. No exception is open-ended." }
+    validations: { required: true }

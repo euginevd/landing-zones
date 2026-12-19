@@ -1,0 +1,21 @@
+name: Change
+description: A change to platform/, modules/, policies/, a standard, or a workflow.
+labels: ["type: change"]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What should change, description: "And which folders it touches." }
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes: { label: Why, description: "The reason, policy version or finding behind it." }
+    validations: { required: true }
+  - type: checkboxes
+    id: impact
+    attributes:
+      label: Impact
+      options:
+        - label: Affects every team (platform/, modules/ or policies/)
+        - label: Changes a standard in docs/standards/
+        - label: Switches on a workflow, hook or ruleset
+        - label: Changes prod outside a vend request

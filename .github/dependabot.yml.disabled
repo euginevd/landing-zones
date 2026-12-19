@@ -1,0 +1,14 @@
+# Dependabot version updates, built but switched off.
+# Rename to dependabot.yml to switch on (docs/runbooks/switch-on-guardrails.md).
+version: 2
+updates:
+  - package-ecosystem: terraform
+    directories: ["/modules/**/*", "/platform/**/*", "/blueprints/**/*", "/tenants/**/*"]
+    schedule: { interval: weekly, day: monday, timezone: Australia/Sydney }
+    groups:
+      providers: { patterns: ["*"] }
+    labels: ["type: change", "dependencies"]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: { interval: weekly, day: monday, timezone: Australia/Sydney }
+    labels: ["type: change", "dependencies"]
