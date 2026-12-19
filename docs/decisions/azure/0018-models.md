@@ -1,11 +1,3 @@
----
-status: accepted
-date: 2026-12-19
-owner: security engineering
-clouds: azure
-supersedes: azure/0015 (model list and regions)
----
-
 # 0018. Approved models
 
 > Supersedes [azure/0015](../azure/0015-ai-gateway.md) (model list and regions).

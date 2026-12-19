@@ -1,10 +1,3 @@
----
-type: reference
-owner: platform team
-status: current
-last-reviewed: 2026-12-19
----
-
 # Roadmap
 
 The build steps, what is day one and what is phase two, and where things stand. Each step is a GitHub issue per cloud, grouped into milestones (Repo, AWS, Azure, GCP and Cross-cloud).

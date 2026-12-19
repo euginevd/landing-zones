@@ -1,11 +1,3 @@
----
-status: accepted
-date: 2026-12-19
-owner: platform team
-clouds: aws
-supersedes: aws/0002
----
-
 # 0015. Vending
 
 > Supersedes [aws/0002](../aws/0002-vending-aft.md).

@@ -1,13 +1,3 @@
----
-type: standard
-owner: Chief Data Office
-status: current
-last-reviewed: 2026-12-19
-next-review: 2027-12-19
-policy: Information Security Policy v3.2
-phase: day one
----
-
 # Data classification standard
 
 Four classes. Customer data is always `restricted`.

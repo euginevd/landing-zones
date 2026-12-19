@@ -1,13 +1,3 @@
----
-type: standard
-owner: Technology Risk
-status: current
-last-reviewed: 2026-12-19
-next-review: 2027-12-19
-policy: Information Security Policy v3.2
-phase: phase two
----
-
 # Resilience standard
 
 The RTO and RPO below are targets. A workload has demonstrated them only once its DR test has hit them, and the test record is the evidence, not this table.

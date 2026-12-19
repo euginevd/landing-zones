@@ -1,11 +1,3 @@
----
-status: accepted
-date: 2026-12-19
-owner: platform team
-clouds: aws, azure, gcp
-superseded-by: aws/0020 (tenant network patterns)
----
-
 # 0030. Parked
 
 > Partly superseded by [aws/0020](aws/0020-team-vpc.md) (tenant network patterns).

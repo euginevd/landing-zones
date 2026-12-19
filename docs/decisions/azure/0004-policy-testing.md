@@ -1,10 +1,3 @@
----
-status: accepted
-date: 2026-12-19
-owner: security engineering
-clouds: azure
----
-
 # 0004. Policy testing
 
 ## Context

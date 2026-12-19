@@ -1,11 +1,3 @@
----
-status: accepted
-date: 2026-12-19
-owner: platform team
-clouds: aws
-superseded-by: aws/0018 (Audit Manager fallback)
----
-
 # 0017. Manual controls
 
 > Partly superseded by [aws/0018](../aws/0018-audit-manager.md) (Audit Manager fallback).

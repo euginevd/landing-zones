@@ -1,13 +1,3 @@
----
-type: standard
-owner: platform team
-status: current
-last-reviewed: 2026-12-19
-next-review: 2027-12-19
-policy: Information Security Policy v3.2
-phase: day one
----
-
 # Repo layout standard
 
 Modules say what gets built, folders say where. The platform team owns the shared layers once per cloud, and every team gets its own folder generated from a request, so adding a team or project means adding a file, not writing code.

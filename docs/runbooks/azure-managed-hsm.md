@@ -1,10 +1,3 @@
----
-type: runbook
-owner: security engineering (key custodians)
-status: current
-last-reviewed: 2026-12-19
----
-
 # Azure Managed HSM and Thales BYOK
 
 | | |

@@ -1,13 +1,3 @@
----
-type: standard
-owner: AI platform
-status: current
-last-reviewed: 2026-12-19
-next-review: 2027-12-19
-policy: Information Security Policy v3.2
-phase: phase two
----
-
 # AI agent standard
 
 The landing zone gives AI agent workloads their foundations and hard boundaries. It isn't an AI application framework: what an agent does, which decisions it may take and when a person approves them belong to the app owner. This standard sets the line between the two, so nothing falls between them. It follows ASD's *Careful adoption of agentic AI services* (2026) and *Deploying AI systems securely* (2024).

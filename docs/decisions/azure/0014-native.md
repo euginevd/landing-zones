@@ -1,11 +1,3 @@
----
-status: accepted
-date: 2026-12-19
-owner: platform team
-clouds: azure
-supersedes: azure/0001 (logging and Virtual WAN)
----
-
 # 0014. Native resources
 
 > Supersedes [azure/0001](../azure/0001-base.md) (logging and Virtual WAN).

@@ -1,10 +1,3 @@
----
-type: runbook
-owner: CloudOps, with security engineering
-status: current
-last-reviewed: 2026-12-19
----
-
 # Rogue AWS accounts
 
 | | |

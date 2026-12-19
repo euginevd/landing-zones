@@ -1,13 +1,3 @@
----
-type: standard
-owner: Technology Risk
-status: current
-last-reviewed: 2026-12-19
-next-review: 2027-12-19
-policy: Information Security Policy v3.2
-phase: phase two
----
-
 # Backup standard
 
 | Tier (tag `backup`) | Frequency | Local retention | Central copy | Retention in central vault |

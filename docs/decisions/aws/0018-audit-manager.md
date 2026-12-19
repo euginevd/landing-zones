@@ -1,11 +1,3 @@
----
-status: accepted
-date: 2026-12-19
-owner: security engineering
-clouds: aws
-supersedes: aws/0017 (Audit Manager fallback)
----
-
 # 0018. Audit Manager
 
 > Supersedes [aws/0017](../aws/0017-manual.md) (Audit Manager fallback).

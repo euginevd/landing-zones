@@ -1,13 +1,3 @@
----
-type: standard
-owner: Cloud Centre of Excellence
-status: current
-last-reviewed: 2026-12-19
-next-review: 2027-12-19
-policy: Information Security Policy v3.2
-phase: day one
----
-
 # Tagging standard
 
 Eight tags are mandatory on every resource. Six come from the request, and two are stamped by the pipeline so every resource maps back to its code. Anything without them shows up as click ops.

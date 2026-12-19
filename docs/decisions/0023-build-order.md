@@ -1,10 +1,3 @@
----
-status: accepted
-date: 2026-12-19
-owner: platform team
-clouds: aws, azure, gcp
----
-
 # 0023. Build order
 
 ## Context

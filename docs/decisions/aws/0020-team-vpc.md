@@ -1,11 +1,3 @@
----
-status: accepted
-date: 2026-12-19
-owner: network team
-clouds: aws
-supersedes: 0030 (tenant network patterns)
----
-
 # 0020. Team VPCs
 
 > Supersedes [0030](../0030-parked.md) (tenant network patterns).

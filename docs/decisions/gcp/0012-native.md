@@ -1,11 +1,3 @@
----
-status: accepted
-date: 2026-12-19
-owner: platform team
-clouds: gcp
-supersedes: gcp/0001 (how layers are built)
----
-
 # 0012. Native resources
 
 > Supersedes [gcp/0001](../gcp/0001-base.md) (how layers are built).
