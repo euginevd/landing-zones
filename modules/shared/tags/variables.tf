@@ -8,11 +8,11 @@ variable "app" {
 }
 
 variable "owner" {
-  description = "Owning team code, up to 8 characters."
+  description = "Owning app code, up to 16 characters."
   type        = string
   validation {
-    condition     = can(regex("^[a-z][a-z0-9]{1,7}$", var.owner))
-    error_message = "owner must be a team code of 2 to 8 lowercase letters or digits."
+    condition     = can(regex("^[a-z][a-z0-9-]{1,15}$", var.owner))
+    error_message = "owner must be an app code of 2 to 16 lowercase letters, digits or dashes."
   }
 }
 

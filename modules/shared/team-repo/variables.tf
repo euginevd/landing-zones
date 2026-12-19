@@ -1,5 +1,5 @@
 variable "name" {
-  description = "Repo name, team-app."
+  description = "Repo name: the app code."
   type        = string
 }
 

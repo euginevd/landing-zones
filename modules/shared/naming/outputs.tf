@@ -1,15 +1,15 @@
 output "account" {
-  description = "Account, subscription or project name: team-app-env, cut to max_length."
+  description = "Account, subscription or project name: app-env, cut to max_length."
   value       = local.account
 }
 
 output "repo" {
-  description = "Team repo name: team-app."
-  value       = "${var.team}-${var.app}"
+  description = "Team repo name: the app code."
+  value       = local.base
 }
 
 output "prefix" {
-  description = "Resource name prefix: team-app-env-region. Append the resource type."
+  description = "Resource name prefix: app-env-region. Append the resource type."
   value       = local.prefix
 }
 
@@ -24,6 +24,6 @@ output "cloud_regions" {
 }
 
 output "group_prefix" {
-  description = "Entra group name prefix: cld-team-app-env. Append the role."
+  description = "Entra group name prefix: cld-app-env. Append the role."
   value       = "cld-${local.full_account}"
 }

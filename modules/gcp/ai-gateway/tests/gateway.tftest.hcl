@@ -16,7 +16,7 @@ variables {
     dns_name = "gcp.bank.internal."
   }
   approved_models = ["publishers/google/models/gemini-2.5-pro", "publishers/google/models/gemini-2.5-flash"]
-  teams           = { fincrime = { models = ["publishers/google/models/gemini-2.5-flash"], tokens_per_minute = 200000 } }
+  teams           = { aml-agents = { models = ["publishers/google/models/gemini-2.5-flash"], tokens_per_minute = 200000 } }
   labels          = { app = "landing-zone", owner = "platform" }
 }
 
@@ -43,7 +43,7 @@ run "gateway" {
 run "unapproved_model_refused" {
   command = plan
   variables {
-    teams = { fincrime = { models = ["publishers/anthropic/models/unlisted-model"], tokens_per_minute = 1000 } }
+    teams = { aml-agents = { models = ["publishers/anthropic/models/unlisted-model"], tokens_per_minute = 1000 } }
   }
   expect_failures = [var.teams]
 }

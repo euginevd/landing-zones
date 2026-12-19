@@ -1,5 +1,5 @@
 variable "group_prefix" {
-  description = "Group name prefix, cld-team-app-env (from shared/naming)."
+  description = "Group name prefix, cld-app-env (from shared/naming)."
   type        = string
   validation {
     condition     = can(regex("^cld-[a-z0-9-]+$", var.group_prefix))

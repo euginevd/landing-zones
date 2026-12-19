@@ -16,11 +16,11 @@
           "region": "ap-southeast-2",
           "tags": {
             "app": "aml-agents",
-            "owner": "fincrime",
+            "owner": "aml-agents",
             "environment": "prod",
             "data-class": "restricted",
             "criticality": "critical",
-            "repo": "fincrime-aml-agents"
+            "repo": "aml-agents"
           }
         }
       }

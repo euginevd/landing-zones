@@ -1,13 +1,13 @@
 # The secure counterpart to tests/policies/insecure/terraform. Never apply.
 locals {
   tags = {
-    app = "aml-agents", owner = "fincrime", "cost-centre" = "cc-4521", environment = "prod",
-    "data-class" = "restricted", criticality = "critical", repo = "fincrime-aml-agents", commit = "0123456789abcdef0123456789abcdef01234567"
+    app = "aml-agents", owner = "aml-agents", "cost-centre" = "cc-4521", environment = "prod",
+    "data-class" = "restricted", criticality = "critical", repo = "aml-agents", commit = "0123456789abcdef0123456789abcdef01234567"
   }
 }
 
 resource "aws_s3_bucket" "data" {
-  bucket = "fincrime-aml-agents-prod-syd-bucket"
+  bucket = "aml-agents-prod-syd-bucket"
   tags   = local.tags
 }
 
@@ -30,7 +30,7 @@ resource "azurerm_storage_account" "data" {
 }
 
 resource "google_storage_bucket" "data" {
-  name                     = "fincrime-aml-agents-prod-syd-bucket"
+  name                     = "aml-agents-prod-syd-bucket"
   location                 = "AUSTRALIA-SOUTHEAST1"
   public_access_prevention = "enforced"
   labels                   = local.tags

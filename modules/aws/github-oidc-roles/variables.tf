@@ -8,7 +8,7 @@ variable "github_repository" {
 }
 
 variable "name_prefix" {
-  description = "Prefix for the role names, for example lz or fincrime-aml-agents-prod."
+  description = "Prefix for the role names, for example lz or aml-agents-prod."
   type        = string
 }
 

@@ -12,7 +12,7 @@ Microsoft Entra ID is the single identity provider. The full design is in docs/s
 
 | Who | Gets | How |
 | --- | --- | --- |
-| Team members | Read-only in their own accounts | Entra group `cld-team-app-env-readonly`, mapped to a read-only permission set, Reader or Viewer |
+| Team members | Read-only in their own accounts | Entra group `cld-app-env-readonly`, mapped to a read-only permission set, Reader or Viewer |
 | Platform groups | Admin roles just in time | `cld-platform-admin`, `cld-sre`, `cld-cloudops`, `cld-security`, `cld-auditors` through Entra PIM for groups |
 | Pipelines | Write in one account | OIDC from one repo to one deploy role, managed identity or service account |
 | AI agents | Their own identity | IAM for agents, Entra Agent ID, Agent Identity |

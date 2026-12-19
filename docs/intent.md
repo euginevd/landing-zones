@@ -57,10 +57,10 @@ End to end for a Create request, from a product owner asking to a team building 
 | --- | --- | --- | --- |
 | 1 | Product owner | Opens the ServiceNow Service Portal, picks “Request a cloud account” and fills in team, project, cost centre, workload type, data sensitivity, region, environments and budget | Service request and requested item |
 | 2 | Cost centre owner | Approves the request in ServiceNow | Approval record |
-| 3 | ServiceNow flow | Writes the request as a file on a new branch and opens a pull request linked to the ticket | requests/teams/team-project.yaml and a pull request |
+| 3 | ServiceNow flow | Writes the request as a file on a new branch and opens a pull request linked to the ticket | requests/teams/app.yaml and a pull request |
 | 4 | Pipeline | Checks the file against the schema, runs the placement policy and comments the recommended cloud and the Terraform plan | Pull request comment |
 | 5 | Platform team | Reviews the recommendation, keeps or overrides the cloud, approves and merges | Merged request file |
-| 6 | Pipeline | Generates the tenant folder from the chosen blueprint and applies it | tenants/team/project/cloud/env/, the new account, subscription or GCP project, the team’s GitHub repo and roles (see 1.4) |
+| 6 | Pipeline | Generates the tenant folder from the chosen blueprint and applies it | tenants/app/cloud/env/, the new account, subscription or GCP project, the team’s GitHub repo and roles (see 1.4) |
 | 7 | Pipeline | Calls back to ServiceNow with the account ID and access group, and closes the ticket | Updated, closed ticket |
 | 8 | Product owner’s team | Gets read-only console access through single sign-on, and builds the workload through pull requests in its own vended repo | Workload code in the team’s repo |
 
@@ -240,27 +240,29 @@ The baseline that must be live in every cloud before the first account is vended
 
 ### 1.14 Naming and tags
 
-One convention for all three clouds: lowercase, words joined with dashes, team codes up to 8 characters and app codes up to 16. Environment codes are sbx, dev, test and prod; region codes are syd, mel and sgp.
+One convention for all three clouds: lowercase, words joined with dashes, app codes up to 16 characters. Environment codes are sbx, dev, test and prod; region codes are syd, mel and sgp.
 
 | Thing | Pattern | Example |
 | --- | --- | --- |
-| Team account, subscription or project | team-app-env | fincrime-aml-agents-prod |
+| Team account, subscription or project | app-env | aml-agents-prod |
 | Platform account | sec- or infra- plus its job | sec-log-archive |
-| Resource | team-app-env-region-type | fincrime-aml-agents-prod-syd-bucket |
-| Team repo | team-app | fincrime-aml-agents |
-| Tenant folder | tenants/team/app/cloud/env/region | tenants/fincrime/aml-agents/aws/prod/sydney |
+| Resource | app-env-region-type | aml-agents-prod-syd-bucket |
+| Team repo | app | aml-agents |
+| Tenant folder | tenants/app/cloud/env/region | tenants/aml-agents/aws/prod/sydney |
+
+A bank with many teams can add its business unit code as a prefix, e.g. fincrime-aml-agents-prod.
 
 Eight tags are mandatory on every resource. Six come from the request, and two are stamped by the pipeline so every resource maps back to its code; anything without them shows up as click ops.
 
 | Tag | Set by | Example |
 | --- | --- | --- |
 | app | Request, the ServiceNow application ID | aml-agents |
-| owner | Request | fincrime |
+| owner | Request, the app code | aml-agents |
 | cost-centre | Request | cc-4521 |
 | environment | Vending | prod |
 | data-class | Request | restricted |
 | criticality | Request: critical, important or standard | critical |
-| repo | Pipeline, automatic | fincrime-aml-agents |
+| repo | Pipeline, automatic | aml-agents |
 | commit | Pipeline, automatic | the Git commit SHA |
 
 Tag keys are lowercase with dashes in every cloud, so the same keys work as AWS tags, Azure tags and GCP labels. data-class takes one of public, internal, confidential or restricted.
@@ -393,19 +395,18 @@ landing-zones/
 │   ├── placement/
 │   ├── schemas/
 │   └── teams/
-│       └── fincrime-aml-agents.yaml
+│       └── aml-agents.yaml
 ├── scripts/
 ├── templates/
 │   └── team-repo/
 ├── tenants/
-│   └── fincrime/
-│       └── aml-agents/
-│           └── aws/
-│               ├── dev/
-│               │   └── sydney/
-│               └── prod/
-│                   ├── melbourne/
-│                   └── sydney/
+│   └── aml-agents/
+│       └── aws/
+│           ├── dev/
+│           │   └── sydney/
+│           └── prod/
+│               ├── melbourne/
+│               └── sydney/
 ├── tests/
 │   ├── modules/
 │   └── policies/

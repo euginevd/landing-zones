@@ -1,9 +1,10 @@
-variable "team" {
-  description = "Team code, up to 8 characters."
+variable "business_unit" {
+  description = "Optional business unit code, up to 8 characters, prefixed to every name. Null for app-env names."
   type        = string
+  default     = null
   validation {
-    condition     = can(regex("^[a-z][a-z0-9]{1,7}$", var.team))
-    error_message = "team must be 2 to 8 lowercase letters or digits."
+    condition     = var.business_unit == null || can(regex("^[a-z][a-z0-9]{1,7}$", var.business_unit))
+    error_message = "business_unit must be 2 to 8 lowercase letters or digits."
   }
 }
 

@@ -6,7 +6,6 @@ module "config" {
 
 module "naming" {
   source      = "../../../../modules/shared/naming"
-  team        = var.team
   app         = var.app
   environment = var.environment
   region      = var.region
@@ -26,7 +25,7 @@ locals {
   location = module.config.regions[var.region].location
   code     = module.config.regions[var.region].code
   # Storage account names: 24 lowercase letters or digits.
-  state_account = substr(replace("st${var.team}${var.app}${var.environment}${local.code}", "-", ""), 0, 24)
+  state_account = substr(replace("st${var.app}${var.environment}${local.code}", "-", ""), 0, 24)
 }
 
 resource "azurerm_resource_group" "platform" {

@@ -15,7 +15,7 @@ variables {
     "text-embedding-3-large" = { model = "text-embedding-3-large", version = "1", capacity = 50 }
   }
   teams = {
-    "fincrime-aml-agents" = { client_ids = ["00000000-0000-0000-0000-0000000a6e01"], deployments = ["gpt-4.1"], tokens_per_minute = 20000 }
+    "aml-agents" = { client_ids = ["00000000-0000-0000-0000-0000000a6e01"], deployments = ["gpt-4.1"], tokens_per_minute = 20000 }
   }
   log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-management-syd/providers/Microsoft.OperationalInsights/workspaces/law-lz-ops-syd"
   tags                       = { app = "landing-zone" }
@@ -40,7 +40,7 @@ run "gateway" {
     error_message = "Harm categories both ways, prompt shields and protected material are filtered."
   }
   assert {
-    condition     = strcontains(output.policy_xml, "llm-token-limit counter-key=\"fincrime-aml-agents\" tokens-per-minute=\"20000\"") && strcontains(output.policy_xml, "<application-id>00000000-0000-0000-0000-0000000a6e01</application-id>")
+    condition     = strcontains(output.policy_xml, "llm-token-limit counter-key=\"aml-agents\" tokens-per-minute=\"20000\"") && strcontains(output.policy_xml, "<application-id>00000000-0000-0000-0000-0000000a6e01</application-id>")
     error_message = "The gateway admits the team's agents by Entra ID and caps their tokens."
   }
   assert {
@@ -61,7 +61,7 @@ run "global_refused" {
 run "unapproved_model_for_team" {
   command = plan
   variables {
-    teams = { "fincrime-aml-agents" = { client_ids = ["00000000-0000-0000-0000-0000000a6e01"], deployments = ["gpt-5"], tokens_per_minute = 20000 } }
+    teams = { "aml-agents" = { client_ids = ["00000000-0000-0000-0000-0000000a6e01"], deployments = ["gpt-5"], tokens_per_minute = 20000 } }
   }
   expect_failures = [azurerm_api_management_api_policy.openai]
 }

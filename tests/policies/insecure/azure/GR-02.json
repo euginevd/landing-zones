@@ -15,12 +15,12 @@
           "location": "australiaeast",
           "tags": {
             "app": "aml-agents",
-            "owner": "fincrime",
+            "owner": "aml-agents",
             "cost-centre": "cc-4521",
             "environment": "prod",
             "data-class": "restricted",
             "criticality": "critical",
-            "repo": "fincrime-aml-agents",
+            "repo": "aml-agents",
             "commit": "0123456789abcdef0123456789abcdef01234567"
           }
         }

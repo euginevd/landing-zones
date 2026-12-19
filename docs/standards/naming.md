@@ -8,7 +8,7 @@ phase: day one
 
 # Naming standard
 
-One convention for all three clouds: lowercase, words joined with dashes. Team codes up to 8 characters, app codes up to 16.
+One convention for all three clouds: lowercase, words joined with dashes. App codes up to 16 characters.
 
 | Code | Values |
 | --- | --- |
@@ -17,12 +17,14 @@ One convention for all three clouds: lowercase, words joined with dashes. Team c
 
 | Thing | Pattern | Example |
 | --- | --- | --- |
-| Team account, subscription or project | `team-app-env` | `fincrime-aml-agents-prod` |
+| Team account, subscription or project | `app-env` | `aml-agents-prod` |
 | Platform account | `sec-` or `infra-` plus its job | `sec-log-archive` |
-| Resource | `team-app-env-region-type` | `fincrime-aml-agents-prod-syd-bucket` |
-| Team repo | `team-app` | `fincrime-aml-agents` |
-| Tenant folder | `tenants/team/app/cloud/env/region` | `tenants/fincrime/aml-agents/aws/prod/sydney` |
-| Entra group | `cld-team-app-env-role` | `cld-fincrime-aml-agents-prod-readonly` |
+| Resource | `app-env-region-type` | `aml-agents-prod-syd-bucket` |
+| Team repo | `app` | `aml-agents` |
+| Tenant folder | `tenants/app/cloud/env/region` | `tenants/aml-agents/aws/prod/sydney` |
+| Entra group | `cld-app-env-role` | `cld-aml-agents-prod-readonly` |
+
+A bank with many teams can add its business unit code as a prefix, e.g. `fincrime-aml-agents-prod`. `modules/shared/naming` takes it as the optional `business_unit` input.
 
 Region folder names are spelled out (`sydney`, `melbourne`, `singapore`); resource names use the three-letter code.
 

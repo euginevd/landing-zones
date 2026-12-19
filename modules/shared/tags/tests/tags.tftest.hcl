@@ -1,6 +1,6 @@
 variables {
   app         = "aml-agents"
-  owner       = "fincrime"
+  owner       = "aml-agents"
   cost_centre = "cc-4521"
   environment = "prod"
   data_class  = "restricted"

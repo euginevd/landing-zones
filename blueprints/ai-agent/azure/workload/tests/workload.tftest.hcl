@@ -7,19 +7,18 @@ mock_provider "azapi" {
 }
 
 variables {
-  team             = "payments"
   app              = "fraud-agents"
   environment      = "prod"
   region           = "sydney"
   subscription_id  = "00000000-0000-0000-0000-000000000201"
   deploy_client_id = "00000000-0000-0000-0000-0000000002c1"
-  tags             = { app = "fraud-agents", owner = "payments", "backup-tier" = "tier-critical" }
+  tags             = { app = "fraud-agents", owner = "fraud-agents", "backup-tier" = "tier-critical" }
   owns_repo        = true
-  team_slug        = "payments"
+  team_slug        = "fraud-agents"
   environments     = ["dev", "prod"]
   regions          = ["sydney", "melbourne"]
   template_values = {
-    repo  = "payments-fraud-agents", app = "fraud-agents", team = "payments", ticket = "RITM0012345"
+    repo  = "fraud-agents", app = "fraud-agents", ticket = "RITM0012345"
     cloud = "azure", environments = "dev, prod", cost_centre = "cc-4610", data_class = "restricted"
   }
 }
@@ -48,13 +47,12 @@ run "workload" {
 run "aml_agents" {
   command = apply
   variables {
-    team   = "fincrime"
     app    = "aml-agents"
-    agents = { runtime_identity_id = "/subscriptions/00000000-0000-0000-0000-000000000201/resourceGroups/rg-fincrime-aml-agents-prod-deploy/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-fincrime-aml-agents-prod-agents", gateway_client_id = "00000000-0000-0000-0000-0000000a6e01" }
+    agents = { runtime_identity_id = "/subscriptions/00000000-0000-0000-0000-000000000201/resourceGroups/rg-aml-agents-prod-deploy/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aml-agents-prod-agents", gateway_client_id = "00000000-0000-0000-0000-0000000a6e01" }
   }
   override_data {
     target = data.azurerm_virtual_network.team[0]
-    values = { name = "vnet-fincrime-aml-agents-prod", address_space = ["10.96.4.0/22"] }
+    values = { name = "vnet-aml-agents-prod", address_space = ["10.96.4.0/22"] }
   }
   override_data {
     target = data.terraform_remote_state.network[0]

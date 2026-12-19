@@ -3,7 +3,7 @@ mock_provider "aws" {
 }
 
 variables {
-  name    = "fincrime-aml-agents-prod-dns"
+  name    = "aml-agents-prod-dns"
   records = [{ zone_id = "Z0MOCK000000000000001", name = "aml.bank.example.com", type = "A" }]
 }
 

@@ -1,8 +1,3 @@
-variable "team" {
-  description = "Team code."
-  type        = string
-}
-
 variable "app" {
   description = "App code."
   type        = string

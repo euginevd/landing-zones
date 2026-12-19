@@ -1,5 +1,5 @@
 variable "name" {
-  description = "Key store and key name, team-app-env."
+  description = "Key store and key name, app-env."
   type        = string
 }
 
