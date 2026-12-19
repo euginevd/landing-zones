@@ -21,5 +21,5 @@ provider "azurerm" {
 }
 
 provider "github" {
-  owner = "arcvault"
+  owner = "bank"
 }

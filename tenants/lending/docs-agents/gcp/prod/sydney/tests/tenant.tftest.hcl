@@ -10,7 +10,7 @@ mock_provider "github" {}
 
 override_module {
   target  = module.project.module.project.module.project
-  outputs = { project_id = "arcv-lending-docs-agents-prod", project_number = "300000000101" }
+  outputs = { project_id = "bank-lending-docs-agents-prod", project_number = "300000000101" }
 }
 
 override_data {
@@ -26,8 +26,8 @@ override_data {
 override_data {
   target = module.project.data.terraform_remote_state.network[0]
   values = { outputs = { core = {
-    networks        = { prod = { id = "projects/arcv-infra-vpc-prod/global/networks/vpc-prod" } }
-    internal_ranges = { "sydney/prod" = { id = "projects/arcv-infra-vpc-prod/locations/global/internalRanges/ir-prod-sydney", cidr = "10.128.0.0/15" } }
+    networks        = { prod = { id = "projects/bank-infra-vpc-prod/global/networks/vpc-prod" } }
+    internal_ranges = { "sydney/prod" = { id = "projects/bank-infra-vpc-prod/locations/global/internalRanges/ir-prod-sydney", cidr = "10.128.0.0/15" } }
   } } }
 }
 
@@ -40,7 +40,7 @@ override_data {
   target = module.workload.data.terraform_remote_state.network[0]
   values = { outputs = { ai_gateway = {
     url            = "https://ai.gcp.bank.internal"
-    agent_gateways = { "sydney/CLIENT_TO_AGENT" = "projects/arcv-infra-ai-platform/locations/australia-southeast1/agentGateways/agw-client-to-agent-sydney", "sydney/AGENT_TO_ANYWHERE" = "projects/arcv-infra-ai-platform/locations/australia-southeast1/agentGateways/agw-agent-to-anywhere-sydney" }
+    agent_gateways = { "sydney/CLIENT_TO_AGENT" = "projects/bank-infra-ai-platform/locations/australia-southeast1/agentGateways/agw-client-to-agent-sydney", "sydney/AGENT_TO_ANYWHERE" = "projects/bank-infra-ai-platform/locations/australia-southeast1/agentGateways/agw-agent-to-anywhere-sydney" }
   } } }
 }
 
@@ -48,7 +48,7 @@ override_data {
 run "vends_prod_sydney" {
   command = plan
   assert {
-    condition     = module.project.folder == "folders/200000000003" && module.workload.repo.variables.GCP_PROJECT_ID == "arcv-lending-docs-agents-prod"
+    condition     = module.project.folder == "folders/200000000003" && module.workload.repo.variables.GCP_PROJECT_ID == "bank-lending-docs-agents-prod"
     error_message = "The project lands in its environment folder and the team repo gets its project."
   }
   assert {

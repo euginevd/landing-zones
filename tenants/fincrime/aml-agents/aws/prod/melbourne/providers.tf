@@ -17,5 +17,5 @@ provider "aws" {
 provider "azuread" {}
 
 provider "github" {
-  owner = "arcvault"
+  owner = "bank"
 }

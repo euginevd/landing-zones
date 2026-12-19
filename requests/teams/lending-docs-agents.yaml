@@ -20,8 +20,8 @@ spec:
     dev: 1000
     prod: 4000
   contacts:
-    team: lending-docs@arcvault.com.au
-    budget: [lending-docs@arcvault.com.au]
+    team: lending-docs@bank.example.com
+    budget: [lending-docs@bank.example.com]
   techStack: [python, containers]
   aiServices: [gemini]
   agents: [reader]

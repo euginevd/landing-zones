@@ -20,8 +20,8 @@ spec:
     dev: 1500
     prod: 8000
   contacts:
-    team: payments-fraud@arcvault.com.au
-    budget: [payments-fraud@arcvault.com.au]
+    team: payments-fraud@bank.example.com
+    budget: [payments-fraud@bank.example.com]
   techStack: [dotnet, containers]
   aiServices: [azure-openai]
   agents: [scorer]
