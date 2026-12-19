@@ -50,6 +50,8 @@ flowchart LR
 2. `scripts/vend.py` generates the tenant folders. Each one calls a blueprint pinned to a commit, so blueprint changes roll out team by team.
 3. The pipeline plans every folder a change touches, in layer order, and applies on merge through each cloud's OIDC identity. No stored cloud keys anywhere.
 
+Five more diagrams, from the enterprise view to brownfield migration, are in [docs/architecture.md](docs/architecture.md).
+
 ## What a team gets
 
 From one request file, in whichever cloud placement picks:
@@ -121,6 +123,7 @@ The bank's tools (Wiz, Sentinel, Cortex XDR, Qualys, Datadog, Vault, Artifactory
 2. [Switching on the guardrails](docs/runbooks/switch-on-guardrails.md): hooks, workflows, rulesets and settings, in order.
 3. [Runbooks](docs/runbooks/README.md): first deploy, DR tests, incident response, HSM activation and more.
 4. [Decision records](docs/decisions/index.md): why each choice was made, per cloud.
+5. [Architecture in five diagrams](docs/architecture.md), the [control matrix](docs/standards/control-matrix.md), [trust boundaries](docs/standards/trust-boundaries.md) and the [AI agent standard](docs/standards/ai-agents.md).
 
 ## Licence
 
