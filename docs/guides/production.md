@@ -1,6 +1,6 @@
 # Taking it to production
 
-This repo is a reference design for a fictional bank, so every ID, domain, range and vendor principal is a placeholder. Prove it in a sandbox organisation first (section 6), because quotas, permissions and existing policies differ in every organisation. This guide is the path from a fork to a landing zone you'd run for real. Plan for weeks, not days: most of the time goes on decisions and sign-offs, not Terraform.
+This repo is a reference design for a fictional bank, so every ID, domain, range and vendor principal is a placeholder. Prove it in a sandbox organisation first (sections 6 and 7), because quotas, permissions and existing policies differ in every organisation. This guide is the path from a fork to a landing zone you'd run for real. Plan for weeks, not days: most of the time goes on decisions and sign-offs, not Terraform.
 
 ## 1. Fork it and make it yours
 
@@ -63,7 +63,19 @@ Before anything touches production, take the design through your risk and compli
 
 Record the outcome as decision records and exceptions (`policies/exceptions/`), so the reasoning stays next to the code.
 
-## 6. Staged rollout
+## 6. A low-cost first deployment
+
+To learn the design before committing to it, start much smaller than the staged rollout below. Use a personal or training organisation, not the bank's.
+
+1. **One cloud, one region.** Pick the cloud your team knows best and Sydney only. Set `regions` to the one region where a layer takes a list.
+2. **Apply the cheap layers.** `00-bootstrap`, `10-org`, `20-identity`, `30-logging` (home region) and `40-security` give you the org structure, identity, logging and guardrails, and most of what's worth learning. Most of their cost is per-account security services (Security Hub, GuardDuty, Defender for Cloud, Security Command Center) and log storage.
+3. **Leave out the expensive pieces.** Don't apply `50-network` (firewalls, hubs and hybrid links bill by the hour) or `60-transitional`. In `40-security`, remove what needs dedicated hardware or premium tiers before you apply: external key stores and HSMs, Audit Manager, Macie and `bank_controls.tf` where there is one. Azure Managed HSM, Apigee, API Management Premium and dedicated interconnects each cost more in a day than the rest does in a month.
+4. **Vend one sandbox tenant.** A request with `environments: [sbx]` and no AI services gets an account, subscription or project in the Sandbox area, a repo and OIDC roles. Check its plan doesn't reach for the hub network you left out.
+5. **Set a budget alert first,** at a figure you'd be happy to lose, and destroy everything when you're done. Sandbox is the one place destroy is expected.
+
+None of this has been deployed from this repo, so expect to fix the odd thing; record it in `docs/lessons.md`.
+
+## 7. Staged rollout
 
 Never start with production. A sensible order:
 
@@ -75,6 +87,6 @@ Never start with production. A sensible order:
 
 Keep a person on every apply to production, and keep the first months of change small.
 
-## 7. Keep it current
+## 8. Keep it current
 
 Switch on Dependabot for providers, modules and actions, and re-check vendor module and ALZ library releases each quarter. Bump blueprint pins in `scripts/vend.py` deliberately, regenerate tenants, and roll changes out team by team. Lessons go in `docs/lessons.md` with the change that taught them.
