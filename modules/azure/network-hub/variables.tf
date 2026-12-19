@@ -1,8 +1,3 @@
-variable "region" {
-  description = "Region folder: sydney, melbourne or singapore."
-  type        = string
-}
-
 variable "code" {
   description = "Three-letter region code."
   type        = string
@@ -36,11 +31,6 @@ variable "region_block" {
 variable "environments" {
   description = "The region's environment ranges: env => cidr."
   type        = map(string)
-}
-
-variable "onprem_ranges" {
-  description = "On-premises ranges."
-  type        = list(string)
 }
 
 variable "firewall" {

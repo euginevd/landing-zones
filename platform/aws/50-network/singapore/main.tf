@@ -83,7 +83,6 @@ module "core" {
     aws = aws.network
   }
   network_account_id = local.network_account
-  home_region        = local.region
   aws_block          = module.ip_plan.cloud_blocks["aws"]
   ip_plan            = module.ip_plan.plan["aws"]
   environment_ou_arns = {

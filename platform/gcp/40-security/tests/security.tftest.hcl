@@ -120,3 +120,12 @@ run "unapproved_service_refused" {
     error_message = "Once live, GR-11 allows only risk-assessed services across the organisation."
   }
 }
+
+# Step 15 done when (part): every required capability is connected through an identity in this repo.
+run "tool_connectors" {
+  command = plan
+  assert {
+    condition     = length(output.tool_connectors.grants) == 9 && contains(output.tool_connectors.agents, "qualys-agent")
+    error_message = "Every tool connects at the organisation (Datadog and Venafi are in operations.tf), and every server gets the agents."
+  }
+}

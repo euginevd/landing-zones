@@ -6,6 +6,7 @@
 | `tflint.sh` | tflint in every folder |
 | `policy-test.sh` | OPA tests (guardrails and placement) and Checkov against sample plans |
 | `vend.py` | Validate a request, recommend a cloud, generate its tenant folders for AWS, Azure or GCP (`--check` for drift) |
+| `check-capabilities.py` | Every tooling capability is hooked in per cloud, and every evidence path exists (`policies/tooling/`) |
 | `pipeline/roots.py` | Terraform roots a change touches, in apply order, as a workflow matrix |
 | `pipeline/backend.sh` | Backend settings for a root: one state file per folder, named after its path |
 | `aws/delete-default-vpcs.sh` | Vending step: removes default VPCs from a new account |

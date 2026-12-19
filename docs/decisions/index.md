@@ -63,6 +63,7 @@ One record per decision, cross-cloud first, then one folder per cloud. Records c
 | 0055 | [Private access](0055-private-access.md) | Tooling | Palo Alto Prisma Access for staff access to private apps, app by app; no VPN |
 | 0056 | [AI agent inventory](0056-ai-agent-inventory.md) | Tooling | One inventory in ServiceNow, fed by each cloud’s agent registry, with Wiz finding unregistered agents |
 | 0057 | [Crypto readiness](0057-crypto-readiness.md) | Tooling | Crypto inventory, TLS 1.3 with hybrid post-quantum key exchange where supported, and a dated transition plan |
+| 0058 | [Tool hooks from one catalogue](0058-tool-hooks.md) | Tooling | Vendor connectors and server agents from policies/tooling, checked by scripts/check-capabilities.py |
 
 ## AWS
 

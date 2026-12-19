@@ -13,6 +13,10 @@ terraform {
       source  = "hashicorp/azurerm"
       version = "5.16.0"
     }
+    azuread = {
+      source  = "hashicorp/azuread"
+      version = "3.10.0"
+    }
     msgraph = {
       source  = "microsoft/msgraph"
       version = "0.6.0"

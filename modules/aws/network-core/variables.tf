@@ -13,12 +13,6 @@ variable "regions" {
   }
 }
 
-variable "home_region" {
-  description = "Home region, where IPAM and the global network are managed."
-  type        = string
-  default     = "ap-southeast-2"
-}
-
 variable "ip_plan" {
   description = "AWS part of the ip-plan module output: region => { block, environments = { env => cidr } }."
   type = map(object({

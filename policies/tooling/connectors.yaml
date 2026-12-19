@@ -1,0 +1,138 @@
+# Tool connectors (docs/spec/tooling.md): one read-only (or narrowly scoped) identity per tool per cloud, trusted only by that vendor.
+# Vendor principals, app IDs and external IDs are fictional placeholders: set them from each vendor's onboarding page.
+# aws: role in every account (StackSet), trusting the vendor's principal with an external ID.
+# azure: the vendor's multi-tenant app, consented once, given roles at the tenant root management group.
+# gcp: the vendor's service account, given roles at the organisation.
+apiVersion: v1
+connectors:
+  wiz:
+    capability: cnapp
+    aws:
+      principal: "arn:aws:iam::000000000101:role/wiz-access-connector"
+      external_id: "arcvault-wiz-0001"
+      managed_policies: [SecurityAudit, ViewOnlyAccess]
+    azure:
+      app_id: "00000000-0000-0000-0000-00000000f101"
+      roles: [Reader, "Key Vault Reader", "Storage Blob Data Reader"]
+    gcp:
+      member: "serviceAccount:wiz-connector@wiz-prod-0001.iam.gserviceaccount.com"
+      roles: [roles/viewer, roles/iam.securityReviewer, roles/cloudasset.viewer, roles/storage.objectViewer]
+  qualys:
+    capability: vulnerabilities
+    aws:
+      principal: "arn:aws:iam::000000000102:root"
+      external_id: "arcvault-qualys-0001"
+      managed_policies: [SecurityAudit]
+    azure:
+      app_id: "00000000-0000-0000-0000-00000000f102"
+      roles: [Reader]
+    gcp:
+      member: "serviceAccount:qualys-connector@qualys-prod-0001.iam.gserviceaccount.com"
+      roles: [roles/viewer]
+  illumio:
+    capability: segmentation
+    aws:
+      principal: "arn:aws:iam::000000000103:root"
+      external_id: "arcvault-illumio-0001"
+      managed_policies: [ReadOnlyAccess]
+    azure:
+      app_id: "00000000-0000-0000-0000-00000000f103"
+      roles: [Reader]
+    gcp:
+      member: "serviceAccount:illumio-cloudsecure@illumio-prod-0001.iam.gserviceaccount.com"
+      roles: [roles/viewer, roles/compute.networkViewer]
+  servicenow:
+    capability: ai-agent-inventory
+    aws:
+      principal: "arn:aws:iam::000000000104:root"
+      external_id: "arcvault-snow-0001"
+      managed_policies: [ReadOnlyAccess]
+    azure:
+      app_id: "00000000-0000-0000-0000-00000000f104"
+      roles: [Reader]
+    gcp:
+      member: "serviceAccount:servicenow-discovery@snow-prod-0001.iam.gserviceaccount.com"
+      roles: [roles/viewer, roles/cloudasset.viewer]
+  beyondtrust:
+    capability: pam
+    aws:
+      principal: "arn:aws:iam::000000000105:root"
+      external_id: "arcvault-bt-0001"
+      managed_policies: [AmazonEC2ReadOnlyAccess]
+    azure:
+      app_id: "00000000-0000-0000-0000-00000000f105"
+      roles: [Reader]
+    gcp:
+      member: "serviceAccount:beyondtrust-discovery@bt-prod-0001.iam.gserviceaccount.com"
+      roles: [roles/compute.viewer]
+  datadog:
+    capability: observability
+    aws:
+      principal: "arn:aws:iam::000000000106:root"
+      external_id: "arcvault-datadog-0001"
+      managed_policies: [ReadOnlyAccess]
+    azure:
+      app_id: "00000000-0000-0000-0000-00000000f106"
+      roles: ["Monitoring Reader"]
+    gcp: built # platform/gcp/40-security/operations.tf (sa-datadog)
+  cloudability:
+    capability: cost
+    aws:
+      principal: "arn:aws:iam::000000000107:root"
+      external_id: "arcvault-cldy-0001"
+      managed_policies: [AWSBillingReadOnlyAccess]
+    azure:
+      app_id: "00000000-0000-0000-0000-00000000f107"
+      roles: ["Cost Management Reader"]
+    gcp:
+      member: "serviceAccount:cloudability@cldy-prod-0001.iam.gserviceaccount.com"
+      roles: [roles/bigquery.dataViewer, roles/billing.viewer]
+  commvault:
+    capability: backup
+    aws:
+      principal: "arn:aws:iam::000000000108:root"
+      external_id: "arcvault-cv-0001"
+      managed_policies: [AWSBackupOperatorAccess]
+    azure:
+      app_id: "00000000-0000-0000-0000-00000000f108"
+      roles: ["Backup Operator", "Disk Snapshot Contributor"]
+    gcp:
+      member: "serviceAccount:commvault@cv-prod-0001.iam.gserviceaccount.com"
+      roles: [roles/compute.storageAdmin]
+  vault:
+    capability: secrets
+    aws:
+      principal: "arn:aws:iam::200000000031:role/vault-server"
+      external_id: "arcvault-vault-0001"
+      managed_policies: [IAMReadOnlyAccess]
+    azure:
+      app_id: "00000000-0000-0000-0000-00000000f109"
+      roles: [Reader]
+    gcp:
+      member: "serviceAccount:vault-server@arcv-infra-shared-services.iam.gserviceaccount.com"
+      roles: [roles/iam.serviceAccountViewer, roles/compute.viewer]
+  artifactory:
+    capability: registry
+    aws:
+      principal: "arn:aws:iam::200000000032:role/artifactory-replication"
+      external_id: "arcvault-jfrog-0001"
+      managed_policies: [AmazonEC2ContainerRegistryPowerUser]
+    azure:
+      app_id: "00000000-0000-0000-0000-00000000f110"
+      roles: [AcrPush]
+    gcp:
+      member: "serviceAccount:artifactory-replication@arcv-infra-shared-services.iam.gserviceaccount.com"
+      roles: [roles/artifactregistry.writer]
+  venafi:
+    capability: certificates
+    aws:
+      principal: "arn:aws:iam::000000000111:root"
+      external_id: "arcvault-venafi-0001"
+      managed_policies: [AWSCertificateManagerReadOnly]
+    azure: built # platform/azure/40-security/operations.tf (Venafi roles on the certificates vault)
+    gcp: built # platform/gcp/40-security/operations.tf (sa-venafi)
+
+# Agents installed on every server (EDR and vulnerability scanning), from packages mirrored in Artifactory.
+server_agents:
+  cortex-xdr: { capability: edr, aws_package: PaloAltoNetworks-CortexXDR, linux_package: cortex-agent, windows_package: cortex-xdr }
+  qualys-agent: { capability: vulnerabilities, aws_package: QualysCloudAgent, linux_package: qualys-cloud-agent, windows_package: QualysCloudAgent }

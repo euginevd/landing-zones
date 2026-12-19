@@ -63,7 +63,6 @@ module "core" {
 
 module "region" {
   source       = "../../../../modules/gcp/network-region"
-  region       = local.region
   location     = local.r.location
   code         = local.r.code
   org_id       = module.config.org_id
