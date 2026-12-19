@@ -317,3 +317,11 @@ mock_resource "azurerm_subscription_policy_assignment" {
     id = "/subscriptions/00000000-0000-0000-0000-000000000201/providers/Microsoft.Authorization/policyAssignments/mock"
   }
 }
+
+mock_data "azurerm_user_assigned_identity" {
+  defaults = {
+    id           = "/subscriptions/00000000-0000-0000-0000-000000000201/resourceGroups/rg-mock/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-mock"
+    principal_id = "00000000-0000-0000-0000-0000000002e1"
+    client_id    = "00000000-0000-0000-0000-0000000002c1"
+  }
+}

@@ -2,44 +2,186 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/euginevd/landing-zones/requests/schemas/migration.v1.json",
   "title": "Brownfield migration wave, v1",
-  "description": "One file per wave in requests/migrations. Readiness figures come from Wiz, Security Hub and the IaC adoption report.",
+  "description": "One file per wave in requests/migrations. Readiness figures come from Wiz, the cloud's security service and the IaC adoption report.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["apiVersion", "wave", "cloud", "accounts"],
+  "required": [
+    "apiVersion",
+    "wave",
+    "cloud",
+    "accounts"
+  ],
   "properties": {
-    "apiVersion": { "const": "v1" },
-    "wave": { "type": "string", "pattern": "^wave-[0-9]{2}$" },
-    "cloud": { "enum": ["aws", "azure", "gcp"] },
+    "apiVersion": {
+      "const": "v1"
+    },
+    "wave": {
+      "type": "string",
+      "pattern": "^wave-[0-9]{2}$"
+    },
+    "cloud": {
+      "enum": [
+        "aws",
+        "azure",
+        "gcp"
+      ]
+    },
     "accounts": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "name", "email", "owner", "status", "target", "readiness"],
+        "required": [
+          "id",
+          "name",
+          "owner",
+          "status",
+          "target",
+          "readiness"
+        ],
         "properties": {
-          "id": { "type": "string", "pattern": "^[0-9]{12}$" },
-          "name": { "type": "string" },
-          "email": { "type": "string", "format": "email" },
-          "owner": { "type": "string" },
-          "status": { "enum": ["invited", "remediating", "ready", "moved"], "description": "moved means it now sits in its target OU" },
-          "target": { "enum": ["workloads_prod", "workloads_nonprod"] },
-          "tenant": { "type": "string", "description": "Tenant folder its resources are imported into" },
-          "exceptions": { "type": "array", "items": { "type": "string", "pattern": "^EXC-[0-9]{4}$" } },
+          "id": {
+            "type": "string",
+            "description": "AWS account ID or Azure subscription ID"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "invited",
+              "remediating",
+              "ready",
+              "moved"
+            ],
+            "description": "moved means it now sits in its target OU or management group"
+          },
+          "target": {
+            "enum": [
+              "workloads_prod",
+              "workloads_nonprod",
+              "corp",
+              "online"
+            ]
+          },
+          "tenant": {
+            "type": "string",
+            "description": "Tenant folder its resources are imported into"
+          },
+          "exceptions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^EXC-[0-9]{4}$"
+            }
+          },
           "readiness": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["iacAdoptionPct", "longLivedKeys", "localUsers", "criticalFindings", "logsCentral"],
+            "required": [
+              "iacAdoptionPct",
+              "longLivedKeys",
+              "localUsers",
+              "criticalFindings",
+              "logsCentral"
+            ],
             "properties": {
-              "iacAdoptionPct": { "type": "number", "minimum": 0, "maximum": 100 },
-              "longLivedKeys": { "type": "integer", "minimum": 0 },
-              "localUsers": { "type": "integer", "minimum": 0 },
-              "criticalFindings": { "type": "integer", "minimum": 0 },
-              "logsCentral": { "type": "boolean" },
-              "checkedAt": { "type": "string", "format": "date" }
+              "iacAdoptionPct": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "longLivedKeys": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "localUsers": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "criticalFindings": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "logsCentral": {
+                "type": "boolean"
+              },
+              "checkedAt": {
+                "type": "string",
+                "format": "date"
+              }
             }
           }
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "cloud": {
+            "const": "aws"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "required": [
+                "email"
+              ],
+              "properties": {
+                "id": {
+                  "pattern": "^[0-9]{12}$"
+                },
+                "target": {
+                  "enum": [
+                    "workloads_prod",
+                    "workloads_nonprod"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "cloud": {
+            "const": "azure"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "properties": {
+                "id": {
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                },
+                "target": {
+                  "enum": [
+                    "corp",
+                    "online"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

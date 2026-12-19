@@ -2,10 +2,14 @@
 
 locals {
   template_dir = coalesce(var.template_dir, "${path.module}/../../../templates/team-repo")
+  # Shared files, plus the cloud's own infra and workflow from clouds/<cloud>/.
+  sources = merge(
+    { for f in fileset(local.template_dir, "**") : f => f if !startswith(f, "clouds/") && f != "TEMPLATE.md" && !strcontains(f, ".terraform") },
+    { for f in fileset("${local.template_dir}/clouds/${var.cloud}", "**") : f => "clouds/${var.cloud}/${f}" if !strcontains(f, ".terraform") }
+  )
   files = var.create ? {
-    for f in fileset(local.template_dir, "**") :
-    trimsuffix(f, ".tftpl") => endswith(f, ".tftpl") ? templatefile("${local.template_dir}/${f}", var.template_values) : file("${local.template_dir}/${f}")
-    if f != "TEMPLATE.md" && !strcontains(f, ".terraform")
+    for dest, src in local.sources :
+    trimsuffix(dest, ".tftpl") => endswith(src, ".tftpl") ? templatefile("${local.template_dir}/${src}", var.template_values) : file("${local.template_dir}/${src}")
   } : {}
   repo = var.create ? github_repository.this[0].name : var.name
 }

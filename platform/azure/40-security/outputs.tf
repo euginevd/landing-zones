@@ -36,3 +36,8 @@ output "central_backup" {
   description = "Central backup vault protections."
   value       = module.central_backup.protection
 }
+
+output "guardrail_set_ids" {
+  description = "Policy set ID per GR, and its live stage."
+  value       = { for k, s in azurerm_management_group_policy_set_definition.guardrail : k => { id = s.id, stage = var.guardrail_stages[k], scope = local.all_guardrails[k].scope } }
+}

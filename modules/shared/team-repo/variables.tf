@@ -40,3 +40,13 @@ variable "template_dir" {
   type        = string
   default     = null
 }
+
+variable "cloud" {
+  description = "Cloud whose infra starter and deploy workflow the repo gets: aws, azure or gcp."
+  type        = string
+  default     = "aws"
+  validation {
+    condition     = contains(["aws", "azure", "gcp"], var.cloud)
+    error_message = "cloud is aws, azure or gcp."
+  }
+}
