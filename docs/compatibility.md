@@ -72,4 +72,4 @@ Every action is pinned to a full commit SHA, and `scripts/check-trust-boundaries
 | `scripts/tflint.sh` | Static lint | clean |
 | Deploy to a real cloud | Runtime | Never run. Nothing here proves a cloud honours the configuration, that the layers apply in order, or that a DR tier is met. |
 
-Mocked tests prove the code says the right thing, not that it works. During development run `scripts/check.sh --changed` and `scripts/policy-test.sh`. The `--changed` run picks up changed Terraform files only, so after editing a policy template or YAML that a layer reads, check that layer by name. Run everything before a release.
+Mocked tests prove the code says the right thing, not that it works. During development run `scripts/check.sh --changed` and `scripts/policy-test.sh`. The `--changed` run (`scripts/affected.py`) checks changed folders, the folders that call them, and the folders that read a changed policy, template, migration or test mock, counting renamed and deleted files on both sides. Run everything before a release.

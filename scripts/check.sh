@@ -5,11 +5,13 @@
 #
 #   scripts/check.sh                   # everything
 #   scripts/check.sh platform/aws      # one tree
-#   scripts/check.sh --changed         # folders changed since origin/main
+#   scripts/check.sh --changed         # folders affected since main (scripts/affected.py)
+#   scripts/check.sh --changed <base>  # ... since another commit
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || exit 1
 export CHECKPOINT_DISABLE=1 TF_IN_AUTOMATION=1
 export TF_PLUGIN_CACHE_DIR="${TF_PLUGIN_CACHE_DIR:-$HOME/.terraform.d/plugin-cache}"
+# Needed while lock files aren't committed: without it, init skips the cache for any provider with no lock entry.
 export TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE=true
 mkdir -p "$TF_PLUGIN_CACHE_DIR"
 
@@ -19,8 +21,9 @@ list_dirs() {
     | xargs -0 -r -n1 dirname | sort -u
 }
 if [ "${roots[0]}" = "--changed" ]; then
-  base=$(git merge-base HEAD origin/main 2>/dev/null || echo HEAD~1)
-  mapfile -t dirs < <(git diff --name-only "$base" -- '*.tf' '*.tftest.hcl' '*.tfmock.hcl' | xargs -r -n1 dirname | sed -E 's#/tests(/.*)?$##' | sort -u | while read -r d; do [ -d "$d" ] && list_dirs "$d"; done | sort -u)
+  # Changed folders, the folders that call them, and the folders that read changed policies, templates or mocks.
+  mapfile -t dirs < <(python3 scripts/affected.py "${roots[@]:1}")
+  [ ${#dirs[@]} -eq 0 ] && echo "No Terraform folder affected."
 else
   mapfile -t dirs < <(list_dirs "${roots[@]}")
 fi
