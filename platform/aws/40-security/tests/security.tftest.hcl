@@ -118,10 +118,26 @@ run "team_roles_stay_inside_their_boundary" {
   }
   assert {
     condition = (
-      contains(jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[3].Action, "iam:DeleteRolePermissionsBoundary") &&
-      contains(jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[3].Resource, "arn:aws:iam::*:policy/*-boundary")
+      contains(jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[5].Action, "iam:DeleteRolePermissionsBoundary") &&
+      contains(jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[5].Resource, "arn:aws:iam::*:policy/*-boundary")
     )
     error_message = "Only the platform may take a boundary off a role or change a boundary policy."
+  }
+  assert {
+    condition = (
+      jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[3].Sid == "GR05AppRolesNamedForTheirApp" &&
+      jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[3].NotResource == "arn:aws:iam::*:role/$${aws:PrincipalTag/lz-role-prefix}-*" &&
+      contains(jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[3].Action, "iam:CreateRole")
+    )
+    error_message = "A team deploy role must only make roles named with its own lz-role-prefix, so it holds even if the deploy role's policy is wrong."
+  }
+  assert {
+    condition = (
+      jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[4].Sid == "GR05NoAdminPolicies" &&
+      contains(jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[4].Condition.ArnLike["iam:PolicyARN"], "arn:aws:iam::aws:policy/AdministratorAccess") &&
+      !contains(jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[4].Condition.ArnNotLike["aws:PrincipalARN"], "arn:aws:iam::*:role/*-deploy")
+    )
+    error_message = "No one but the platform's identity admins attaches AdministratorAccess or another admin policy."
   }
 }
 

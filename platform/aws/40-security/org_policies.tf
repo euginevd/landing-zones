@@ -38,11 +38,13 @@ locals {
     "lz-scp-pipeline-only" = {
       type        = "SERVICE_CONTROL_POLICY"
       description = "GR-05 only the pipeline writes, outside Sandbox; deploy identities can't change their own trust or permissions; team roles stay inside the vended boundary"
-      content = templatefile("${local.guardrails}/scp-pipeline-only.json.tftpl", {
+      # Minified: with the app-role statements, the pretty-printed policy passes the 5,120-character SCP limit.
+      content = jsonencode(jsondecode(templatefile("${local.guardrails}/scp-pipeline-only.json.tftpl", {
         writer_roles         = var.deploy_role_patterns
         identity_admins      = var.identity_admin_roles
+        admin_policies       = [for a in ["AdministratorAccess", "AdministratorAccess-*", "PowerUserAccess", "IAMFullAccess", "job-function/*"] : "arn:aws:iam::aws:policy/${a}"]
         protected_identities = ["arn:aws:iam::*:role/*-deploy", "arn:aws:iam::*:role/*-plan", "arn:aws:iam::*:role/lz-*", "arn:aws:iam::*:role/AWSControlTowerExecution", "arn:aws:iam::*:oidc-provider/*"]
-      })
+      })))
       targets = local.non_sandbox_ous
     }
     "lz-scp-data-residency" = {

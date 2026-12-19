@@ -58,6 +58,7 @@ resource "aws_iam_role" "deploy" {
   description          = "Deploy role for ${local.repo}: the only identity that writes (GR-05)"
   assume_role_policy   = jsonencode(local.deploy_trust)
   max_session_duration = var.max_session_duration
+  tags                 = var.deploy_role_tags
 }
 
 resource "aws_iam_role_policy_attachment" "plan" {

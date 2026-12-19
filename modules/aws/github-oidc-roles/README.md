@@ -15,6 +15,7 @@ A read-only plan role and a deploy role, trusted only by one GitHub repo through
 | `max_session_duration` | Maximum session length for both roles, in seconds. | `number` | `3600` | no |
 | `oidc_provider_arn` | Existing GitHub OIDC provider ARN, when create_oidc_provider is false. | `string` | `null` | no |
 | `plan_policy_arns` | Managed policies attached to the read-only plan role. | `list(string)` | see `variables.tf` | no |
+| `deploy_role_tags` | Tags on the deploy role. lz-role-prefix sets the only role names it may create (lz-scp-pipeline-only, GR-05). | `map(string)` | `{}` | no |
 | `state_bucket_arn` | State bucket the plan role may read and lock. Null to skip. | `string` | `null` | no |
 
 ## Outputs
