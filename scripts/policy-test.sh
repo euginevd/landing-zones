@@ -41,6 +41,8 @@ shopt -s nullglob
 reqs=(requests/teams/*.yaml)
 if [ ${#reqs[@]} -gt 0 ]; then
   python3 scripts/vend.py validate "${reqs[@]}" >/tmp/vend.log 2>&1 && pass "request files pass the v1 schema (${#reqs[@]})" || { bad "request schema"; cat /tmp/vend.log; }
+  waves=(requests/migrations/*.yaml)
+  [ ${#waves[@]} -gt 0 ] && { python3 scripts/vend.py validate "${waves[@]}" >/tmp/waves.log 2>&1 && pass "migration waves pass the v1 schema (${#waves[@]})" || { bad "migration schema"; cat /tmp/waves.log; }; }
   for r in "${reqs[@]}"; do
     python3 scripts/vend.py place "$r" >/tmp/place.log 2>&1 && pass "placement has no blocking rule: $r" || { bad "placement: $r"; cat /tmp/place.log; }
   done

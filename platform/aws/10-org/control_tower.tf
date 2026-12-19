@@ -1,6 +1,4 @@
-# Register every OU with Control Tower by enabling the AWSControlTowerBaseline on it, so the
-# OU and the accounts in it are governed and drift is reported. Security is registered by
-# the landing zone itself.
+# Registers every OU except Transitional with Control Tower; brownfield accounts enrol when they move out.
 data "aws_partition" "current" {}
 
 locals {
@@ -8,7 +6,7 @@ locals {
 }
 
 resource "aws_controltower_baseline" "ou" {
-  for_each            = local.ou_arns
+  for_each            = { for k, v in local.ou_arns : k => v if k != "transitional" }
   baseline_identifier = local.baseline_arn
   baseline_version    = var.control_tower_baseline_version
   target_identifier   = each.value

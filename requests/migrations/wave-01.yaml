@@ -1,0 +1,33 @@
+# First brownfield wave: two fictional legacy accounts. Readiness is refreshed by the adoption report.
+apiVersion: v1
+wave: wave-01
+cloud: aws
+accounts:
+  - id: "400000000001"
+    name: legacy-payments-prod
+    email: aws+legacy-payments-prod@arcvault.com.au
+    owner: payments
+    status: moved
+    target: workloads_prod
+    exceptions: []
+    readiness:
+      iacAdoptionPct: 97
+      longLivedKeys: 0
+      localUsers: 0
+      criticalFindings: 0
+      logsCentral: true
+      checkedAt: "2026-12-18"
+  - id: "400000000002"
+    name: legacy-cards-dev
+    email: aws+legacy-cards-dev@arcvault.com.au
+    owner: cards
+    status: remediating
+    target: workloads_nonprod
+    exceptions: []
+    readiness:
+      iacAdoptionPct: 62
+      longLivedKeys: 3
+      localUsers: 2
+      criticalFindings: 4
+      logsCentral: true
+      checkedAt: "2026-12-18"

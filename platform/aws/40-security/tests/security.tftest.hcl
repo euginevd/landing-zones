@@ -58,15 +58,15 @@ override_data {
 run "people_cannot_write_outside_sandbox" {
   command = apply
 
-  # GR-05 is attached to every OU except Sandbox (and Workloads is covered by its Prod and NonProd children).
+  # GR-05 is attached to every OU except Sandbox and Transitional (Workloads is covered by its children).
   assert {
-    condition     = !contains([for k, a in aws_organizations_policy_attachment.this : a.target_id if startswith(k, "lz-scp-pipeline-only|")], "ou-abcd-sandbox")
-    error_message = "GR-05 must not apply to Sandbox."
+    condition     = !contains([for k, a in aws_organizations_policy_attachment.this : a.target_id if startswith(k, "lz-scp-pipeline-only|")], "ou-abcd-sandbox") && !contains([for k, a in aws_organizations_policy_attachment.this : a.target_id if startswith(k, "lz-scp-pipeline-only|")], "ou-abcd-transitional")
+    error_message = "GR-05 must not apply to Sandbox or Transitional (detective only)."
   }
   assert {
-    condition = alltrue([for ou in ["ou-abcd-prod", "ou-abcd-nonprod", "ou-abcd-infra", "ou-abcd-security", "ou-abcd-transitional"] :
+    condition = alltrue([for ou in ["ou-abcd-prod", "ou-abcd-nonprod", "ou-abcd-infra", "ou-abcd-security"] :
     contains([for k, a in aws_organizations_policy_attachment.this : a.target_id if startswith(k, "lz-scp-pipeline-only|")], ou)])
-    error_message = "GR-05 must apply to every OU outside Sandbox."
+    error_message = "GR-05 must apply to every OU outside Sandbox and Transitional."
   }
   # The SCP denies every write unless the caller is a deploy or break-glass role. An SSO user's
   # role (AWSReservedSSO_lz-platform-admin_...) matches none of the writer patterns.

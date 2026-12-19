@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Vend from a request file: validate it, recommend a cloud, and generate its tenant folders.
 
-  vend.py validate requests/teams/*.yaml
+  vend.py validate requests/teams/*.yaml requests/migrations/*.yaml
   vend.py place    requests/teams/fincrime-aml-agents.yaml    # markdown for the PR comment
   vend.py generate requests/teams/fincrime-aml-agents.yaml    # writes tenants/<team>/<app>/<cloud>/<env>/<region>/
   vend.py generate --check requests/teams/*.yaml              # fails if tenant folders drift from their requests
@@ -19,6 +19,7 @@ import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCHEMA = ROOT / "requests/schemas/request.v1.json"
+MIGRATION_SCHEMA = ROOT / "requests/schemas/migration.v1.json"
 PLACEMENT = ROOT / "requests/placement"
 GITHUB_OWNER = "arcvault"
 SOURCE = "git::https://github.com/euginevd/landing-zones.git//blueprints"
@@ -36,9 +37,10 @@ def load(path):
 
 
 def validate(path):
-    schema = json.loads(SCHEMA.read_text())
+    doc = load(path)
+    schema = json.loads((MIGRATION_SCHEMA if "wave" in doc else SCHEMA).read_text())
     validator = jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker())
-    errors = sorted(validator.iter_errors(load(path)), key=lambda e: list(e.path))
+    errors = sorted(validator.iter_errors(doc), key=lambda e: list(e.path))
     for e in errors:
         print(f"{path}: {'/'.join(map(str, e.path)) or '(root)'}: {e.message}", file=sys.stderr)
     return not errors
