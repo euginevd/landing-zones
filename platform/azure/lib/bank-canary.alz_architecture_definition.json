@@ -1,0 +1,114 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Azure/Azure-Landing-Zones-Library/main/schemas/architecture_definition.json",
+  "name": "bank-canary",
+  "management_groups": [
+    {
+      "id": "bank-canary",
+      "display_name": "Bank canary",
+      "parent_id": null,
+      "exists": true,
+      "archetypes": [
+        "root"
+      ]
+    },
+    {
+      "id": "bank-canary-platform",
+      "display_name": "Platform",
+      "parent_id": "bank-canary",
+      "exists": true,
+      "archetypes": [
+        "platform"
+      ]
+    },
+    {
+      "id": "bank-canary-management",
+      "display_name": "Management",
+      "parent_id": "bank-canary-platform",
+      "exists": true,
+      "archetypes": [
+        "management"
+      ]
+    },
+    {
+      "id": "bank-canary-connectivity",
+      "display_name": "Connectivity",
+      "parent_id": "bank-canary-platform",
+      "exists": true,
+      "archetypes": [
+        "connectivity"
+      ]
+    },
+    {
+      "id": "bank-canary-identity",
+      "display_name": "Identity",
+      "parent_id": "bank-canary-platform",
+      "exists": true,
+      "archetypes": [
+        "identity"
+      ]
+    },
+    {
+      "id": "bank-canary-security",
+      "display_name": "Security",
+      "parent_id": "bank-canary-platform",
+      "exists": true,
+      "archetypes": [
+        "security"
+      ]
+    },
+    {
+      "id": "bank-canary-landingzones",
+      "display_name": "Landing zones",
+      "parent_id": "bank-canary",
+      "exists": true,
+      "archetypes": [
+        "landing_zones"
+      ]
+    },
+    {
+      "id": "bank-canary-corp",
+      "display_name": "Corp",
+      "parent_id": "bank-canary-landingzones",
+      "exists": true,
+      "archetypes": [
+        "corp"
+      ]
+    },
+    {
+      "id": "bank-canary-online",
+      "display_name": "Online",
+      "parent_id": "bank-canary-landingzones",
+      "exists": true,
+      "archetypes": [
+        "online"
+      ]
+    },
+    {
+      "id": "bank-canary-sandbox",
+      "display_name": "Sandbox",
+      "parent_id": "bank-canary",
+      "exists": true,
+      "archetypes": [
+        "sandbox"
+      ]
+    },
+    {
+      "id": "bank-canary-decommissioned",
+      "display_name": "Decommissioned",
+      "parent_id": "bank-canary",
+      "exists": true,
+      "archetypes": [
+        "decommissioned"
+      ]
+    },
+    {
+      "id": "bank-canary-transitional",
+      "display_name": "Transitional",
+      "parent_id": "bank-canary",
+      "exists": true,
+      "archetypes": [
+        "transitional"
+      ]
+    }
+  ]
+}

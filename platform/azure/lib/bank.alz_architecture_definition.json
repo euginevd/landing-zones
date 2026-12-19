@@ -1,0 +1,114 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Azure/Azure-Landing-Zones-Library/main/schemas/architecture_definition.json",
+  "name": "bank",
+  "management_groups": [
+    {
+      "id": "bank",
+      "display_name": "Bank",
+      "parent_id": null,
+      "exists": true,
+      "archetypes": [
+        "root"
+      ]
+    },
+    {
+      "id": "bank-platform",
+      "display_name": "Platform",
+      "parent_id": "bank",
+      "exists": true,
+      "archetypes": [
+        "platform"
+      ]
+    },
+    {
+      "id": "bank-management",
+      "display_name": "Management",
+      "parent_id": "bank-platform",
+      "exists": true,
+      "archetypes": [
+        "management"
+      ]
+    },
+    {
+      "id": "bank-connectivity",
+      "display_name": "Connectivity",
+      "parent_id": "bank-platform",
+      "exists": true,
+      "archetypes": [
+        "connectivity"
+      ]
+    },
+    {
+      "id": "bank-identity",
+      "display_name": "Identity",
+      "parent_id": "bank-platform",
+      "exists": true,
+      "archetypes": [
+        "identity"
+      ]
+    },
+    {
+      "id": "bank-security",
+      "display_name": "Security",
+      "parent_id": "bank-platform",
+      "exists": true,
+      "archetypes": [
+        "security"
+      ]
+    },
+    {
+      "id": "bank-landingzones",
+      "display_name": "Landing zones",
+      "parent_id": "bank",
+      "exists": true,
+      "archetypes": [
+        "landing_zones"
+      ]
+    },
+    {
+      "id": "bank-corp",
+      "display_name": "Corp",
+      "parent_id": "bank-landingzones",
+      "exists": true,
+      "archetypes": [
+        "corp"
+      ]
+    },
+    {
+      "id": "bank-online",
+      "display_name": "Online",
+      "parent_id": "bank-landingzones",
+      "exists": true,
+      "archetypes": [
+        "online"
+      ]
+    },
+    {
+      "id": "bank-sandbox",
+      "display_name": "Sandbox",
+      "parent_id": "bank",
+      "exists": true,
+      "archetypes": [
+        "sandbox"
+      ]
+    },
+    {
+      "id": "bank-decommissioned",
+      "display_name": "Decommissioned",
+      "parent_id": "bank",
+      "exists": true,
+      "archetypes": [
+        "decommissioned"
+      ]
+    },
+    {
+      "id": "bank-transitional",
+      "display_name": "Transitional",
+      "parent_id": "bank",
+      "exists": true,
+      "archetypes": [
+        "transitional"
+      ]
+    }
+  ]
+}

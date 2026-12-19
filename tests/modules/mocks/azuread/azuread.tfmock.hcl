@@ -42,3 +42,9 @@ mock_data "azuread_group" {
     id        = "/groups/00000000-0000-0000-0000-000000000006"
   }
 }
+
+mock_resource "azuread_user" {
+  defaults = {
+    object_id = "00000000-0000-0000-0000-000000000021"
+  }
+}
