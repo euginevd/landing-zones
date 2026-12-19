@@ -1,13 +1,22 @@
+---
+status: accepted
+date: 2026-12-19
+owner: security engineering
+clouds: gcp
+---
+
 # 0004. Policy testing
 
-- Status: accepted
-- Date: 2026-12-19
-- Area: GCP
+## Context
+
+Organisation policies need testing without blocking anything.
 
 ## Decision
 
-Organization policies in dry-run on the Policy Staging folder
+Organization policies in dry-run on the Policy Staging folder.
 
-## Why
+Google’s built-in way to test a policy without blocking anything.
 
-Google’s built-in way to test a policy without blocking anything
+## Consequences
+
+- A policy is seen in dry-run before it blocks anything.

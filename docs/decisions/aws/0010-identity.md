@@ -1,13 +1,23 @@
+---
+status: accepted
+date: 2026-12-19
+owner: identity team
+clouds: aws
+---
+
 # 0010. Identity
 
-- Status: accepted
-- Date: 2026-12-19
-- Area: AWS
+## Context
+
+AWS access needs a home outside the management account.
 
 ## Decision
 
-IAM Identity Center and Managed Microsoft AD in infra-identity
+IAM Identity Center and Managed Microsoft AD in infra-identity.
 
-## Why
+Keeps the management account clean, with all identity in one place.
 
-Keeps the management account clean, with all identity in one place
+## Consequences
+
+- The management account holds no identity resources.
+- Identity Center is replicated to Melbourne.
