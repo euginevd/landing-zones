@@ -14,6 +14,13 @@ skip-check:
   - CKV_GCP_125      # Subjects are exact matches, set per service account in github-wif
   - CKV_AZURE_59     # Looks for an older argument; OPA GR-03 checks public access on the same plan
   - CKV_GCP_73       # The cve-canary rule set covers Log4j
+  - CKV2_AZURE_32    # The endpoints are in 50-network, a separate plan this check can't see; OPA GR-03 refuses public access
+  - CKV2_AZURE_33    # Same
+  - CKV2_AZURE_31    # ALZ's Deny-Subnet-Without-Nsg covers landing zones; the DNS resolver subnets here aren't documented to take an NSG
+  - CKV2_AZURE_21    # Storage logs go to Log Analytics through ALZ's diagnostic setting policies
+  - CKV2_AZURE_22    # Looks for a separate resource; the account sets customer_managed_key itself
+  - CKV2_GCP_18      # Firewall policies, not per-network firewall rules, cover every network here
+  - CKV2_GCP_5       # Audit logs are set once for the whole organisation (30-logging)
   # Deliberate designs
   - CKV2_AWS_64      # Keys without a policy use the AWS default: the account's own IAM decides
   - CKV2_AWS_61      # Evidence is kept by Object Lock; cost exports overwrite themselves
@@ -28,6 +35,8 @@ skip-check:
   - CKV_AZURE_206    # ZRS where the tier doesn't need a second region
   - CKV_AZURE_174    # API Management runs inside the VNet (Internal)
   - CKV_AZURE_183    # The domain controllers are the DNS servers here
+  - CKV_GCP_80       # Flags a BigQuery view, which holds no data of its own; the dataset has the bank's key
+  - CKV_GCP_43       # External keys rotate in the bank's HSMs, so Cloud KMS takes no rotation period
   # Not useful for these stores
   - CKV_AWS_18       # S3 access is logged by CloudTrail data events
   - CKV2_AWS_62      # Nothing consumes bucket events

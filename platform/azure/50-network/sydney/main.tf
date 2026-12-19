@@ -70,7 +70,7 @@ module "core" {
   tags                    = module.tags.tags
 }
 
-# Key Vault for this region's link secrets, loaded by the network team before the first apply.
+# Key Vault for this region's link secrets, loaded by the network team during the first build (README).
 resource "azurerm_resource_group" "secrets" {
   name     = "rg-lz-netsecrets-${local.r.code}"
   location = local.r.location
@@ -86,9 +86,10 @@ resource "azurerm_key_vault" "links" {
   rbac_authorization_enabled    = true
   purge_protection_enabled      = true
   soft_delete_retention_days    = 90
-  public_network_access_enabled = false
+  public_network_access_enabled = length(var.setup_ips) > 0
   network_acls {
     bypass         = "AzureServices"
+    ip_rules       = var.setup_ips
     default_action = "Deny"
   }
   tags = module.tags.tags
@@ -136,7 +137,7 @@ module "hub" {
   vpn_psks                        = { for k, s in data.azurerm_key_vault_secret.psk : k => s.value }
   dns_forwarders                  = var.dns_forwarders
   private_dns_zone_ids            = merge(local.core.private_dns_zone_ids, local.ai_links.zones)
-  extra_vnet_ids                  = merge(local.identity_vnet, local.ai_links.vnets)
+  extra_vnet_ids                  = merge(local.identity_vnet, local.ai_links.vnets, { management = module.management.vnet_id })
   network_manager_id              = local.core.network_manager_id
   security_admin_configuration_id = local.core.security_admin_configuration_id
   log_analytics_workspace_id      = data.terraform_remote_state.logging.outputs.ops_workspace_id

@@ -28,3 +28,13 @@ variable "tags" {
   description = "Tags."
   type        = map(string)
 }
+
+variable "setup_ips" {
+  description = "Public IPv4 addresses allowed in for the first build only, before the private endpoints exist. Empty means private only."
+  type        = list(string)
+  default     = []
+  validation {
+    condition     = alltrue([for ip in var.setup_ips : can(regex("^[0-9]{1,3}(\\.[0-9]{1,3}){3}$", ip))])
+    error_message = "List single addresses, not ranges."
+  }
+}

@@ -35,10 +35,15 @@ scripts/check.sh && scripts/policy-test.sh && scripts/tflint.sh
 
 1. Run each cloud's `00-bootstrap` once by hand, from a locked-down admin workstation, with local state. It creates the state store (versioned, encrypted with your key, locked against deletion) and two pipeline identities: a read-only plan identity and a deploy identity, both trusted only by your repo through GitHub OIDC.
 2. Migrate the bootstrap state into the store it just created (`terraform init -migrate-state` with the settings from `scripts/pipeline/backend.sh`).
-3. Remove the admin credential you used. From here only the pipeline writes (GR-05), and break-glass is for emergencies.
-4. Set the repository variables listed in [the switch-on runbook](../runbooks/switch-on-guardrails.md#repository-variables-and-secrets-for-plan-and-apply). The only stored secrets are the vending GitHub App key and the Infracost key.
-5. Install the vending GitHub App on your organisation with only the permissions the `apply` workflow asks for.
-6. Run `terraform providers lock` for your platforms against the real registry, and decide whether to commit lock files (this repo doesn't, because its build sandbox couldn't reach the registry).
+3. Azure needs a first build by hand, because its state and key vaults are private and the network that reaches them doesn't exist yet. From the same workstation:
+   1. Set `setup_ips` to the workstation's public address from step 1 on, and apply `10-org` to `40-security` in order once the state is moved.
+   2. In `50-network/sydney`, apply the link secrets vault first (`-target=azurerm_key_vault.links`), have the network team load its secrets, then apply the rest. Repeat for Melbourne and Singapore.
+   3. Put your runners in the runner subnet, give them the outbound access they need through the hub firewall (GitHub, the Terraform registry, Microsoft Entra and Azure Resource Manager), and set `LZ_AZURE_RUNNER`.
+   4. Empty `setup_ips` and apply each layer again from a runner. Check that the workstation can no longer read state.
+4. Remove the admin credential you used. From here only the pipeline writes (GR-05), and break-glass is for emergencies.
+5. Set the repository variables listed in [the switch-on runbook](../runbooks/switch-on-guardrails.md#repository-variables-and-secrets-for-plan-and-apply). The only stored secrets are the vending GitHub App key and the Infracost key.
+6. Install the vending GitHub App on your organisation with only the permissions the `apply` workflow asks for.
+7. Run `terraform providers lock` for your platforms against the real registry, and decide whether to commit lock files (this repo doesn't, because its build sandbox couldn't reach the registry).
 
 ## 4. Switch on the guardrails
 

@@ -201,8 +201,8 @@ run "operations" {
     error_message = "Suspended accounts are left out of host management."
   }
   assert {
-    condition     = aws_auditmanager_assessment_report.monthly.name == "lz-evidence-report" && length(aws_auditmanager_control.this) == 6
-    error_message = "The evidence report must run against the CPS 234 and Essential Eight controls."
+    condition     = length(aws_auditmanager_assessment.bank) == 0 && length(aws_auditmanager_control.this) == 0
+    error_message = "Audit Manager is closed to new accounts, so it is off by default."
   }
   assert {
     condition     = aws_s3_bucket_object_lock_configuration.forensics.rule[0].default_retention[0].years == 7
@@ -211,6 +211,17 @@ run "operations" {
 }
 
 # Step 13 done when (part): an unapproved service is refused.
+run "existing_audit_manager" {
+  command = plan
+  variables {
+    audit_manager = true
+  }
+  assert {
+    condition     = aws_auditmanager_assessment_report.monthly[0].name == "lz-evidence-report" && length(aws_auditmanager_control.this) == 6
+    error_message = "The evidence report must run against the CPS 234 and Essential Eight controls."
+  }
+}
+
 run "unapproved_service_refused" {
   command = plan
 

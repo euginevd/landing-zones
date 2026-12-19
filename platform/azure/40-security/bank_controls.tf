@@ -60,6 +60,7 @@ module "forensics_key" {
   resource_group_name = azurerm_resource_group.forensics.name
   location            = var.location
   tenant_id           = module.config.tenant_id
+  setup_ips           = var.setup_ips
   tags                = merge(module.tags.tags, { "data-class" = "restricted" })
 }
 

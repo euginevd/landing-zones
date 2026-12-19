@@ -11,7 +11,8 @@ Creates, in infra-management:
 Both are user-assigned managed identities with federated credentials for GitHub OIDC. There are no client secrets.
 
 ```bash
-terraform init -backend=false && terraform apply           # first run, local state
+# First run, local state. setup_ips lets this workstation in until the private endpoints exist (docs/guides/production.md section 3).
+terraform init -backend=false && terraform apply -var 'setup_ips=["203.0.113.50"]'
 terraform init -backend-config=backend.hcl -migrate-state   # then move state in
 ```
 

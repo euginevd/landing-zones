@@ -26,6 +26,7 @@ module "state" {
   location             = local.location
   tenant_id            = module.config.tenant_id
   allowed_subnet_ids   = var.runner_subnet_ids
+  setup_ips            = var.setup_ips
   tags                 = module.tags.tags
 }
 

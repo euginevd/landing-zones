@@ -8,3 +8,8 @@ output "identity_id" {
   description = "Identity the storage account uses to reach the key."
   value       = azurerm_user_assigned_identity.this.id
 }
+
+output "key_vault_id" {
+  description = "Vault holding the key, for its private endpoint."
+  value       = azurerm_key_vault.this.id
+}

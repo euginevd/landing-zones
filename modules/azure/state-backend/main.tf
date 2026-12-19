@@ -20,9 +20,10 @@ resource "azurerm_key_vault" "this" {
   rbac_authorization_enabled    = true
   purge_protection_enabled      = true
   soft_delete_retention_days    = 90
-  public_network_access_enabled = false
+  public_network_access_enabled = length(var.setup_ips) > 0
   network_acls {
     bypass         = "AzureServices"
+    ip_rules       = var.setup_ips
     default_action = "Deny"
   }
   tags = var.tags
@@ -64,7 +65,7 @@ resource "azurerm_storage_account" "this" {
   allow_nested_items_to_be_public   = false
   cross_tenant_replication_enabled  = false
   infrastructure_encryption_enabled = true
-  public_network_access             = length(var.allowed_subnet_ids) > 0 ? "Enabled" : "Disabled"
+  public_network_access             = length(var.allowed_subnet_ids) + length(var.setup_ips) > 0 ? "Enabled" : "Disabled"
   identity {
     type         = "UserAssigned"
     identity_ids = [azurerm_user_assigned_identity.cmk.id]
@@ -87,6 +88,7 @@ resource "azurerm_storage_account" "this" {
     default_action             = "Deny"
     bypass                     = ["AzureServices"]
     virtual_network_subnet_ids = var.allowed_subnet_ids
+    ip_rules                   = var.setup_ips
   }
   tags       = var.tags
   depends_on = [azurerm_role_assignment.cmk]

@@ -57,3 +57,14 @@ output "operations" {
     amba_action_groups = jsondecode(local.amba_defaults.amba_alz_byo_action_group).value
   }
 }
+
+output "private_endpoint_targets" {
+  description = "Stores and vaults that 50-network gives a private endpoint: name => resource ID and subresource."
+  value = {
+    st-forensics = { id = azurerm_storage_account.forensics.id, subresource = "blob" }
+    kv-forensics = { id = module.forensics_key.key_vault_id, subresource = "vault" }
+    st-cost      = { id = azurerm_storage_account.cost.id, subresource = "blob" }
+    kv-cost      = { id = module.cost_key.key_vault_id, subresource = "vault" }
+    kv-certs     = { id = azurerm_key_vault.certs.id, subresource = "vault" }
+  }
+}

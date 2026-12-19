@@ -40,3 +40,11 @@ output "protection" {
     break_glass_query   = azurerm_sentinel_alert_rule_scheduled.break_glass.query
   }
 }
+
+output "private_endpoint_targets" {
+  description = "Stores and vaults that 50-network gives a private endpoint: name => resource ID and subresource."
+  value = {
+    st-logarch = { id = azurerm_storage_account.archive.id, subresource = "blob" }
+    kv-logarch = { id = module.archive_key.key_vault_id, subresource = "vault" }
+  }
+}

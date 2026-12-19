@@ -8,6 +8,8 @@ Things that went wrong or surprised us, so the next person or agent doesn't repe
 - Find the folders a module change touches by following module calls all the way down. Matching only the root's own text missed roots that use a module through another module.
 - In a workflow step, `test && command` as the last line fails the step when the test is false. Use `if`.
 - Check both ends of a cross-account path. Accounts forwarded break-glass use to an event bus nothing created, and the alarm topic used the AWS-managed SNS key, which EventBridge can't publish to. Both passed every test.
+- Turning off public access is half a control. Every private store also needs an endpoint, a runner that can reach it, and a way to do the first build.
+- A service agent that writes to an encrypted topic or bucket needs the key granted to it first. Mocked tests pass without the grant; a real apply fails.
 - Approved AI models expire. Check each vendor's retirement and data residency pages whenever the GR-13 lists are touched, and at least quarterly.
 
 ## 2026-12-19: bootstrap build

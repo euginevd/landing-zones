@@ -19,4 +19,4 @@ The control mapping lives in `policies/controls/` as code, one file per framewor
 | CIS Benchmarks | AWS, Azure and GCP foundations | Security Hub CSPM, Defender for Cloud, Security Command Center |
 | ISM | Australian Government ISM controls the bank adopts | ISM PROTECTED initiative in Azure, conformance packs in AWS |
 
-Evidence is collected continuously by AWS Assurance (Audit Manager as fallback), Defender for Cloud regulatory compliance and Security Command Center compliance.
+Evidence is collected continuously by AWS Assurance (Audit Manager only where the bank already uses it; until the provider supports Assurance, Config conformance packs and Security Hub), Defender for Cloud regulatory compliance and Security Command Center compliance.

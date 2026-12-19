@@ -61,6 +61,42 @@ resource "azurerm_subnet" "pe" {
   private_endpoint_network_policies = "Enabled"
 }
 
+# The model accounts and key vault take HTTPS from the bank's network only.
+resource "azurerm_network_security_group" "pe" {
+  name                = "nsg-${local.name}-pe"
+  resource_group_name = azurerm_resource_group.this.name
+  location            = var.location
+  tags                = var.tags
+
+  security_rule {
+    name                       = "allow-https-in"
+    priority                   = 100
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    source_address_prefix      = var.bank_range
+    destination_port_range     = "443"
+    destination_address_prefix = cidrsubnet(var.vnet_prefix, 3, 1)
+  }
+  security_rule {
+    name                       = "deny-in"
+    priority                   = 4096
+    direction                  = "Inbound"
+    access                     = "Deny"
+    protocol                   = "*"
+    source_port_range          = "*"
+    source_address_prefix      = "*"
+    destination_port_range     = "*"
+    destination_address_prefix = "*"
+  }
+}
+
+resource "azurerm_subnet_network_security_group_association" "pe" {
+  subnet_id                 = azurerm_subnet.pe.id
+  network_security_group_id = azurerm_network_security_group.pe.id
+}
+
 resource "azurerm_network_security_group" "apim" {
   name                = "nsg-${local.name}-apim"
   resource_group_name = azurerm_resource_group.this.name
@@ -121,10 +157,11 @@ resource "azurerm_key_vault" "this" {
   rbac_authorization_enabled    = true
   purge_protection_enabled      = true
   soft_delete_retention_days    = 90
-  public_network_access_enabled = false
+  public_network_access_enabled = length(var.setup_ips) > 0
   network_acls {
     default_action = "Deny"
     bypass         = "AzureServices"
+    ip_rules       = var.setup_ips
   }
   tags = var.tags
 }

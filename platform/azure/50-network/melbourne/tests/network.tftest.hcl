@@ -12,9 +12,12 @@ override_data {
   values = {
     outputs = {
       core = {
-        virtual_wan_id                  = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-connectivity-syd/providers/Microsoft.Network/virtualWans/vwan-lz"
-        ddos_plan_id                    = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-connectivity-syd/providers/Microsoft.Network/ddosProtectionPlans/ddos-lz-syd"
-        private_dns_zone_ids            = { "privatelink.blob.core.windows.net" = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-dns-syd/providers/Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net" }
+        virtual_wan_id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-connectivity-syd/providers/Microsoft.Network/virtualWans/vwan-lz"
+        ddos_plan_id   = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-connectivity-syd/providers/Microsoft.Network/ddosProtectionPlans/ddos-lz-syd"
+        private_dns_zone_ids = {
+          "privatelink.blob.core.windows.net" = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-dns-syd/providers/Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net"
+          "privatelink.vaultcore.azure.net"   = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-dns-syd/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net"
+        }
         network_manager_id              = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-connectivity-syd/providers/Microsoft.Network/networkManagers/avnm-lz"
         security_admin_configuration_id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-connectivity-syd/providers/Microsoft.Network/networkManagers/avnm-lz/securityAdminConfigurations/sac-lz-baseline"
         ipam_pools                      = {}
@@ -43,5 +46,9 @@ run "melbourne" {
   assert {
     condition     = output.hub.expressroute != null && contains(keys(output.hub.vpn_sites), "onprem")
     error_message = "Melbourne has ExpressRoute Direct with VPN backup."
+  }
+  assert {
+    condition     = join(",", output.management.endpoints) == "kv-links"
+    error_message = "This region's link secrets vault is reached over a private endpoint."
   }
 }

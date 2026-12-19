@@ -87,6 +87,7 @@ One record per decision, cross-cloud first, then one folder per cloud. Records c
 | 0015 | [Account vending without AFT](aws/0015-vending.md) | AWS | Accounts created in registered OUs and auto-enrolled; AFT 1.25.0 as reference only |
 | 0016 | [AI previews and their fallbacks](aws/0016-ai-preview-fallbacks.md) | AWS | Application inference profiles and per-agent roles until Bedrock Gateway and IAM for agents land in the provider |
 | 0017 | [Controls that live outside Terraform](aws/0017-commercial-and-manual-controls.md) | AWS | Support, Savings Plans, Security Incident Response and circuit orders set up by hand and recorded |
+| 0018 | [Audit Manager off by default](aws/0018-audit-manager-closed.md) | AWS | Closed to new accounts since 30 April 2026; on only where the bank already uses it |
 
 ## Azure
 
@@ -110,6 +111,7 @@ One record per decision, cross-cloud first, then one folder per cloud. Records c
 | 0016 | [AMBA from the library, Datadog through Event Hubs](azure/0016-operations-feed.md) | Azure | bank-amba architecture, one action group, no Datadog keys in Azure |
 | 0017 | [Bank controls done by hand](azure/0017-manual-bank-controls.md) | Azure | Agreement and reservations, HSM ceremony and Thales import, DR test runs |
 | 0018 | [Move to gpt-5.6-sol in Australia East](azure/0018-approved-models.md) | Azure | gpt-5.6-sol and text-embedding-3-large, regional, Sydney only |
+| 0019 | [Platform stores behind private endpoints](azure/0019-private-platform-stores.md) | Azure | A management network per region for endpoints and runners; named addresses for the first build only |
 
 ## GCP
 

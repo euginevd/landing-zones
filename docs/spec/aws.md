@@ -245,12 +245,12 @@ Done when: the AML agents’ account can call an approved model privately, and a
 ## 12. Operations
 
 - AWS Systems Manager: Session Manager instead of SSH or bastions, Patch Manager for the Essential Eight patching targets, and inventory. Qualys reports patch status across clouds.
-- AWS Assurance (generally available at re:Invent 2026) collecting evidence for APRA CPS 234 and the Essential Eight, with Audit Manager as the fallback.
+- AWS Assurance (generally available at re:Invent 2026) collecting evidence for APRA CPS 234 and the Essential Eight. Audit Manager only where the bank already uses it (decision aws/0018).
 - AWS Budgets, Cost Anomaly Detection and the cost and usage report, split by the cost centre tag.
 - AWS Private CA for internal certificates, and ACM’s org-wide view of AWS certificates, run from infra-shared-services; Venafi keeps the inventory across clouds.
 - CloudWatch cross-account observability into infra-observability, with shared dashboards and alarms for the SREs, fed on to Datadog.
 
-Done when: an instance can be reached without SSH, and an audit evidence report runs.
+Done when: an instance can be reached without SSH, and an audit evidence report runs where Audit Manager is in use.
 
 ## 13. Bank controls
 

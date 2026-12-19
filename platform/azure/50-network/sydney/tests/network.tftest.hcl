@@ -8,12 +8,25 @@ mock_provider "azurerm" {
 
 override_data {
   target = data.terraform_remote_state.logging
-  values = { outputs = { ops_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-management-syd/providers/Microsoft.OperationalInsights/workspaces/law-lz-ops-syd" } }
+  values = { outputs = {
+    ops_workspace_id         = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-management-syd/providers/Microsoft.OperationalInsights/workspaces/law-lz-ops-syd"
+    private_endpoint_targets = { st-logarch = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.Storage/storageAccounts/banklzlogarchsyd", subresource = "blob" }, kv-logarch = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.KeyVault/vaults/kv-lz-logarch-syd", subresource = "vault" } }
+  } }
 }
 
 override_data {
   target = data.terraform_remote_state.identity[0]
   values = { outputs = { domain_services = { vnet_id = "/subscriptions/00000000-0000-0000-0000-000000000103/resourceGroups/rg-lz-identity-syd/providers/Microsoft.Network/virtualNetworks/vnet-lz-identity-syd" } } }
+}
+
+override_data {
+  target = data.terraform_remote_state.bootstrap[0]
+  values = { outputs = { private_endpoint_targets = { st-state = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.Storage/storageAccounts/banklztfstatesyd", subresource = "blob" }, kv-state = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.KeyVault/vaults/kv-lz-tfstate-syd", subresource = "vault" } } } }
+}
+
+override_data {
+  target = data.terraform_remote_state.security[0]
+  values = { outputs = { private_endpoint_targets = { st-forensics = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.Storage/storageAccounts/banklzforensicssyd", subresource = "blob" }, kv-forensics = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.KeyVault/vaults/kv-lz-forensics-syd", subresource = "vault" }, st-cost = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.Storage/storageAccounts/banklzcostsyd", subresource = "blob" }, kv-cost = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.KeyVault/vaults/kv-lz-cost-syd", subresource = "vault" }, kv-certs = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.KeyVault/vaults/kv-lz-certs-syd", subresource = "vault" } } } }
 }
 
 run "sydney" {
@@ -38,6 +51,23 @@ run "sydney" {
   assert {
     condition     = output.edge.waf.mode == "Prevention"
     error_message = "Front Door with WAF is created from Sydney."
+  }
+}
+
+# State, logs, evidence, cost data and the vaults are reached over private endpoints, connected to the hub.
+run "platform_stores_are_private" {
+  command = plan
+  assert {
+    condition     = length(output.management.endpoints) == 10 && contains(output.management.endpoints, "st-state")
+    error_message = "Every platform store and vault needs a private endpoint."
+  }
+  assert {
+    condition     = contains(keys(module.hub.connections), "management")
+    error_message = "The management VNet is connected to the hub."
+  }
+  assert {
+    condition     = !azurerm_key_vault.links.public_network_access_enabled
+    error_message = "The link secrets vault is private once the first build is done."
   }
 }
 

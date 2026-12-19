@@ -46,6 +46,7 @@ module "ai_gateway" {
   code                       = local.r.code
   location                   = local.r.location
   tenant_id                  = module.config.tenant_id
+  setup_ips                  = var.setup_ips
   vnet_prefix                = local.nets.ai_platform
   dns_servers                = [cidrhost(cidrsubnet(local.nets.dns, 4, 0), 4)]
   private_dns_zone_ids       = local.core.private_dns_zone_ids

@@ -217,6 +217,7 @@ module "cost_key" {
   resource_group_name = azurerm_resource_group.operations.name
   location            = var.location
   tenant_id           = module.config.tenant_id
+  setup_ips           = var.setup_ips
   tags                = module.tags.tags
 }
 

@@ -5,6 +5,7 @@ module "archive_key" {
   resource_group_name = azurerm_resource_group.management.name
   location            = local.location
   tenant_id           = module.config.tenant_id
+  setup_ips           = var.setup_ips
   tags                = local.tags
 }
 

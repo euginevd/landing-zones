@@ -27,6 +27,21 @@ run "locked_down_state" {
   }
 }
 
+run "first_build" {
+  command = plan
+  variables { setup_ips = ["203.0.113.50"] }
+  assert {
+    condition     = output.protection.public_network == "Enabled" && one(azurerm_storage_account.this.network_rules).default_action == "Deny"
+    error_message = "The first build opens state to the listed address only."
+  }
+}
+
+run "no_ranges" {
+  command = plan
+  variables { setup_ips = ["0.0.0.0/0"] }
+  expect_failures = [var.setup_ips]
+}
+
 run "bad_name" {
   command = plan
   variables { storage_account_name = "Not_Valid" }
