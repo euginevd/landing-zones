@@ -86,3 +86,43 @@ run "size_within_the_pool" {
   }
   expect_failures = [var.netmask_length]
 }
+
+run "whole_netmask_only" {
+  command = plan
+  variables {
+    netmask_length = 22.5
+  }
+  expect_failures = [var.netmask_length]
+}
+
+run "no_default_route_in_another_form" {
+  command = plan
+  variables {
+    route_cidrs = ["10.64.0.0/11", "0.0.0.0/00"]
+  }
+  expect_failures = [var.route_cidrs]
+}
+
+run "no_ipv6_default_route" {
+  command = plan
+  variables {
+    route_cidrs = ["::/0"]
+  }
+  expect_failures = [var.route_cidrs]
+}
+
+run "only_private_ranges" {
+  command = plan
+  variables {
+    route_cidrs = ["8.8.8.0/24"]
+  }
+  expect_failures = [var.route_cidrs]
+}
+
+run "only_valid_cidrs" {
+  command = plan
+  variables {
+    route_cidrs = ["10.64.0.0/11", "10.64.0.0/33"]
+  }
+  expect_failures = [var.route_cidrs]
+}
