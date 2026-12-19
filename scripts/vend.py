@@ -41,21 +41,50 @@ def load(path):
         return yaml.safe_load(f)
 
 
+def load_request(path):
+    """The request as a mapping, or an error message: bad YAML, an empty file or a scalar never reach the generators."""
+    try:
+        doc = load(path)
+    except (OSError, yaml.YAMLError) as e:
+        return None, f"{path}: can't read it as YAML: {str(e).splitlines()[0]}"
+    if not isinstance(doc, dict):
+        return None, f"{path}: must be a YAML mapping, not {type(doc).__name__}"
+    return doc, None
+
+
+def hcl(value):
+    """A request value as an HCL literal. JSON escapes quotes, backslashes and newlines; ${ and %{ are escaped so they can't interpolate."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return json.dumps(value)
+    if isinstance(value, str):
+        return json.dumps(value).replace("${", "$${").replace("%{", "%%{")
+    if isinstance(value, (list, tuple)):
+        return "[" + ", ".join(hcl(v) for v in value) + "]"
+    raise TypeError(f"no HCL encoding for {type(value).__name__}")
+
+
 def validate(path):
-    doc = load(path)
+    doc, err = load_request(path)
+    if err:
+        print(err, file=sys.stderr)
+        return False
     schema = json.loads((MIGRATION_SCHEMA if "wave" in doc else SCHEMA).read_text())
     validator = jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker())
     errors = sorted(validator.iter_errors(doc), key=lambda e: list(e.path))
     for e in errors:
         print(f"{path}: {'/'.join(map(str, e.path)) or '(root)'}: {e.message}", file=sys.stderr)
-    if not errors and "wave" not in doc and pathlib.Path(path).stem != doc["spec"]["app"]:
+    if errors:
+        return False
+    if "wave" not in doc and pathlib.Path(path).stem != doc["spec"]["app"]:
         print(f"{path}: file must be named after spec/app ({doc['spec']['app']}.yaml), so one app has one request", file=sys.stderr)
         return False
     workload = doc.get("spec", {}).get("workloadType")
-    if not errors and workload and workload not in {w for w, _ in BLUEPRINT_VERSIONS}:
+    if workload and workload not in {w for w, _ in BLUEPRINT_VERSIONS}:
         print(f"{path}: spec/workloadType: no {workload} blueprint yet; only {', '.join(sorted({w for w, _ in BLUEPRINT_VERSIONS}))} can be vended", file=sys.stderr)
         return False
-    return not errors
+    return True
 
 
 def place(path):
@@ -107,7 +136,7 @@ def aws_files(req, request_path, env, region, primary, env_regions):
         "repo": repo, "app": app, "ticket": req["metadata"]["ticket"], "cloud": "aws",
         "environments": ", ".join(envs), "cost_centre": spec["costCentre"], "data_class": spec["dataClass"],
     }
-    tv = "\n".join(f'    {k:<12} = "{v}"' for k, v in template_values.items())
+    tv = "\n".join(f'    {k:<12} = {hcl(v)}' for k, v in template_values.items())
     net = spec.get("network", {})
     vpc = net.get("vpc", False)  # off by default: without it the tenant doesn't mention the network at all
 
@@ -166,13 +195,13 @@ module "account" {{
   source             = "{src}/account?ref={ref}"
   app                = "{app}"
   environment        = "{env}"
-  cost_centre        = "{spec['costCentre']}"
-  data_class         = "{spec['dataClass']}"
-  criticality        = "{spec['criticality']}"
-  customer_data      = {str(spec['customerData']).lower()}
-  ticket             = "{req['metadata']['ticket']}"
-  monthly_budget_usd = {spec['budgetMonthlyUsd'].get(env, 0)}
-  budget_emails      = {json.dumps(spec['contacts']['budget'])}
+  cost_centre        = {hcl(spec['costCentre'])}
+  data_class         = {hcl(spec['dataClass'])}
+  criticality        = {hcl(spec['criticality'])}
+  customer_data      = {hcl(spec['customerData'])}
+  ticket             = {hcl(req['metadata']['ticket'])}
+  monthly_budget_usd = {hcl(spec['budgetMonthlyUsd'].get(env, 0))}
+  budget_emails      = {hcl(spec['contacts']['budget'])}
   decommission       = {str(env in req.get('decommission', {}).get('environments', [])).lower()}
   commit             = var.commit
 }}
@@ -202,8 +231,8 @@ module "access" {{
         tags = "data.terraform_remote_state.primary.outputs.tags"
     network = f"""  network = {{
     vpc      = true
-    internet = "{net.get('internet', 'none')}"
-    on_prem  = {str(net.get('onPrem', False)).lower()}
+    internet = {hcl(net.get('internet', 'none'))}
+    on_prem  = {hcl(net.get('onPrem', False))}
   }}
 """ if vpc else ""
     main += f"""
@@ -217,15 +246,15 @@ module "workload" {{
   github_owner      = "{GITHUB_OWNER}"
   environment       = "{env}"
   region            = "{region}"
-  regions           = {json.dumps(env_regions)}
+  regions           = {hcl(env_regions)}
   account_level     = {str(primary).lower()}
   owns_repo         = {str(owns_repo).lower()}
   first_environment = "{envs[0]}"
-  environments      = {json.dumps(envs)}
+  environments      = {hcl(envs)}
   tags              = {tags}
   backup_tier       = "tier-{spec['criticality']}"
   team_slug         = "{repo}"
-  agents            = {json.dumps(spec.get('agents', ['agent']))}
+  agents            = {hcl(spec.get('agents', ['agent']))}
 {network}  template_values = {{
 {tv}
   }}
@@ -415,7 +444,7 @@ run "dr_{env}_{region}" {{
   command = plan
 
   assert {{
-    condition     = "{env}" != "prod" || "{spec['criticality']}" != "critical" || (module.workload.dr.pattern == "active-active" && length(module.workload.dr.regions) == 2)
+    condition     = "{env}" != "prod" || {hcl(spec['criticality'])} != "critical" || (module.workload.dr.pattern == "active-active" && length(module.workload.dr.regions) == 2)
     error_message = "A critical prod workload must run active-active in Sydney and Melbourne."
   }}
 }}
@@ -442,8 +471,8 @@ override_data {{
     outputs = {{
       execution_role_arn = "arn:aws:iam::300000000001:role/AWSControlTowerExecution"
       tags = {{
-        app = "{app}", owner = "{app}", cost-centre = "{spec['costCentre']}", environment = "{env}"
-        data-class = "{spec['dataClass']}", criticality = "{spec['criticality']}", repo = "{repo}", commit = "local"
+        app = "{app}", owner = "{app}", cost-centre = {hcl(spec['costCentre'])}, environment = "{env}"
+        data-class = {hcl(spec['dataClass'])}, criticality = {hcl(spec['criticality'])}, repo = "{repo}", commit = "local"
       }}
     }}
   }}
@@ -480,8 +509,8 @@ def common(req, request_path, env, cloud):
     return {
         "spec": spec, "app": app, "repo": repo, "envs": envs, "hdr": HEADER.format(request=request_path),
         "src": f"{SOURCE}/{spec['workloadType']}/{cloud}", "ref": BLUEPRINT_VERSIONS[(spec["workloadType"], cloud)],
-        "tv": "\n".join(f'    {k:<12} = "{v}"' for k, v in template_values.items()),
-        "labels": "{ " + ", ".join(f'"{k}" = "{v}"' for k, v in labels.items()) + " }",
+        "tv": "\n".join(f'    {k:<12} = {hcl(v)}' for k, v in template_values.items()),
+        "labels": "{ " + ", ".join(f'"{k}" = {hcl(v)}' for k, v in labels.items()) + " }",
         "decommission": "null",
         "agents": spec.get("agents", []),
     }
@@ -513,16 +542,16 @@ def azure_files(req, request_path, env, region, env_regions):
     }, "azurerm")
     main = hdr + f"""module "subscription" {{
   source         = "{src}/subscription?ref={ref}"
-  app            = "{c['app']}"
+  app            = {hcl(c['app'])}
   environment    = "{env}"
   region         = "{region}"
-  cost_centre    = "{spec['costCentre']}"
-  data_class     = "{spec['dataClass']}"
-  criticality    = "{spec['criticality']}"
-  ticket         = "{req['metadata']['ticket']}"
-  monthly_budget = {spec['budgetMonthlyUsd'].get(env, 0)}
-  budget_emails  = {json.dumps(spec['contacts']['budget'])}
-  agents         = {json.dumps(agents)}
+  cost_centre    = {hcl(spec['costCentre'])}
+  data_class     = {hcl(spec['dataClass'])}
+  criticality    = {hcl(spec['criticality'])}
+  ticket         = {hcl(req['metadata']['ticket'])}
+  monthly_budget = {hcl(spec['budgetMonthlyUsd'].get(env, 0))}
+  budget_emails  = {hcl(spec['contacts']['budget'])}
+  agents         = {hcl(agents)}
   commit         = var.commit
 }}
 
@@ -531,16 +560,16 @@ module "workload" {{
   providers = {{
     azurerm = azurerm.team
   }}
-  app              = "{c['app']}"
+  app              = {hcl(c['app'])}
   environment      = "{env}"
   region           = "{region}"
-  regions          = {json.dumps(env_regions)}
+  regions          = {hcl(env_regions)}
   subscription_id  = module.subscription.subscription_id
   deploy_client_id = module.subscription.deploy_identity.client_id
   tags             = {c['labels']}
   owns_repo        = {str(env == c['envs'][0]).lower()}
-  team_slug        = "{c['repo']}"
-  environments     = {json.dumps(c['envs'])}
+  team_slug        = {hcl(c['repo'])}
+  environments     = {hcl(c['envs'])}
   agents           = {"null" if not agents else "{ runtime_identity_id = module.subscription.agents.runtime_identity_id, gateway_client_id = module.subscription.agents.gateway_client_id }"}
   template_values = {{
 {c['tv']}
@@ -662,7 +691,7 @@ run "vends_{env}_{region}" {{
     error_message = "The team repo gets its subscription and deploy identity, and no secret."
   }}
   assert {{
-    condition     = "{env}" != "prod" || "{spec['criticality']}" != "critical" || module.workload.dr.pattern == "active-active"
+    condition     = "{env}" != "prod" || {hcl(spec['criticality'])} != "critical" || module.workload.dr.pattern == "active-active"
     error_message = "A critical prod workload runs active-active in Sydney and Melbourne."
   }}
 }}
@@ -683,31 +712,31 @@ def gcp_files(req, request_path, env, region, env_regions):
         "{ image = \"australia-southeast1-docker.pkg.dev/%s/agents/%s:initial\", models = %s }" % (project_id, c["app"], json.dumps(GCP_DEFAULT_MODELS)))
     main = hdr + f"""module "project" {{
   source         = "{src}/project?ref={ref}"
-  app            = "{c['app']}"
+  app            = {hcl(c['app'])}
   environment    = "{env}"
   region         = "{region}"
-  cost_centre    = "{spec['costCentre']}"
-  data_class     = "{spec['dataClass']}"
-  criticality    = "{spec['criticality']}"
-  ticket         = "{req['metadata']['ticket']}"
-  monthly_budget = {spec['budgetMonthlyUsd'].get(env, 0)}
-  budget_emails  = {json.dumps(spec['contacts']['budget'])}
+  cost_centre    = {hcl(spec['costCentre'])}
+  data_class     = {hcl(spec['dataClass'])}
+  criticality    = {hcl(spec['criticality'])}
+  ticket         = {hcl(req['metadata']['ticket'])}
+  monthly_budget = {hcl(spec['budgetMonthlyUsd'].get(env, 0))}
+  budget_emails  = {hcl(spec['contacts']['budget'])}
   commit         = var.commit
 }}
 
 module "workload" {{
   source                     = "{src}/workload?ref={ref}"
-  app                        = "{c['app']}"
+  app                        = {hcl(c['app'])}
   environment                = "{env}"
   region                     = "{region}"
-  regions                    = {json.dumps(env_regions)}
+  regions                    = {hcl(env_regions)}
   project_id                 = module.project.project_id
   deploy_service_account     = module.project.deploy_identity.email
   workload_identity_provider = module.project.workload_identity_provider
   labels                     = {c['labels']}
   owns_repo                  = {str(env == c['envs'][0]).lower()}
-  team_slug                  = "{c['repo']}"
-  environments               = {json.dumps(c['envs'])}
+  team_slug                  = {hcl(c['repo'])}
+  environments               = {hcl(c['envs'])}
   agents                     = {agents_hcl}
   template_values = {{
 {c['tv']}
@@ -818,7 +847,7 @@ run "vends_{env}_{region}" {{
     error_message = "The project lands in its environment folder and the team repo gets its project."
   }}
   assert {{
-    condition     = "{env}" != "prod" || "{spec['criticality']}" != "critical" || module.workload.dr.pattern == "active-active"
+    condition     = "{env}" != "prod" || {hcl(spec['criticality'])} != "critical" || module.workload.dr.pattern == "active-active"
     error_message = "A critical prod workload runs active-active in Sydney and Melbourne."
   }}
 }}
@@ -885,7 +914,9 @@ def main():
     ok = True
     apps = {}
     for f in a.files:
-        doc = load(f)
+        doc, err = load_request(f)
+        if err:
+            continue
         if "wave" not in doc:
             apps.setdefault(doc.get("spec", {}).get("app"), []).append(f)
     for app, fs in apps.items():
