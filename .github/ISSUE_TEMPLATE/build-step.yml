@@ -1,5 +1,5 @@
 name: Build step
-description: One build step for one cloud (docs/intent.md section 4).
+description: One build step for one cloud (docs/roadmap.md).
 title: "[cloud] Step n: name"
 labels: ["type: build"]
 body:

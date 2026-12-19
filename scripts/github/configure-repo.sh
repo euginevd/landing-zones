@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sets the repo's description, topics, visibility and features (intent.md 2.2).
+# Sets the repo's description, topics, visibility and features (docs/standards/github.md).
 # Safe to re-run. Needs a token with admin rights on the repo.
 set -euo pipefail
 REPO=${REPO:-euginevd/landing-zones}

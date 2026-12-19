@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Policy tests (docs/intent.md 4.1):
+# Policy tests (docs/spec/delivery.md, Testing):
 #  1. OPA unit tests in policies/opa.
 #  2. Every deliberately insecure sample plan in tests/policies/insecure/<cloud>/GR-xx.json must
 #     be denied (or, for detective controls, flagged) with its own GR ID.

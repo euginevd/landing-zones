@@ -19,6 +19,20 @@ phase: day one
 - Labels: `cloud: aws|azure|gcp|cross-cloud`, `type: build|change|bug|exception`, `step: 01` to `step: 15`.
 - Wiki and Projects off.
 
+## Who can do what
+
+| Who | Repo access |
+| --- | --- |
+| Platform engineers | Write through pull requests, approve platform/ and modules/ |
+| SREs and CloudOps | Write through pull requests, approve runbooks and ops changes |
+| Security engineering | Read, and required approver on policies/ and guardrails |
+| SecOps | Read |
+| Auditors and risk | Read |
+| Product teams | Read; they work in their own vended repos |
+| AI agents | Open pull requests on branches, never merge, never edit intent.md without the owner's approval |
+
+Repo description, topics and settings are applied by the scripts in `scripts/github/`.
+
 ## Team repos
 
 Created at vending from `templates/team-repo/`, named after the app, with the team's group given write access and the same ruleset, security settings and Actions defaults.

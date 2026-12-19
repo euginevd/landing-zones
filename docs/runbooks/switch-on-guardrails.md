@@ -11,7 +11,7 @@ last-reviewed: 2026-12-19
 | --- | --- |
 | Use when | The owner says to switch on a hook, workflow, ruleset or scan |
 | Who | The platform team, one piece per issue and pull request |
-| Why they're off | So the first build isn't slowed down (docs/intent.md 1.8 and 4.2) |
+| Why they're off | So the first build isn't slowed down ([delivery spec](../spec/delivery.md#ai-sdlc-guardrails)) |
 
 ## Steps
 
