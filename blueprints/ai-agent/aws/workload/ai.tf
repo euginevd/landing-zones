@@ -1,4 +1,5 @@
-# Agent runtime pieces (docs/spec/aws.md section 11): per-agent identity, a private model profile, memory, tool gateway, invocation logs.
+# Agent runtime pieces (docs/spec/aws.md section 11): a private model profile, memory, tool gateway, invocation logs.
+# Agent roles and workload identities are the team repo's, inside the boundary in boundary.tf (decision aws/0021).
 
 data "aws_caller_identity" "this" {}
 
@@ -24,43 +25,6 @@ locals {
       Action    = "sts:AssumeRole"
       Condition = { StringEquals = { "aws:SourceAccount" = local.account_id } }
     }]
-  })
-}
-
-# Fallback for IAM for agents (preview at re:Invent 2026): one role per agent, so CloudTrail names the agent.
-resource "aws_iam_role" "agent" {
-  for_each             = var.account_level ? toset(var.agents) : toset([])
-  name                 = "${var.account_name}-agent-${each.key}"
-  assume_role_policy   = local.agent_trust
-  max_session_duration = 3600
-}
-
-resource "aws_iam_role_policy" "agent" {
-  for_each = aws_iam_role.agent
-  name     = "invoke-approved-models"
-  role     = each.value.name
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Sid      = "InvokeOwnProfile"
-        Effect   = "Allow"
-        Action   = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream", "bedrock:Converse", "bedrock:ConverseStream"]
-        Resource = ["arn:aws:bedrock:*:${local.account_id}:application-inference-profile/*", "arn:aws:bedrock:*::foundation-model/*", "arn:aws:bedrock:*:*:inference-profile/au.*"]
-      },
-      {
-        Sid      = "Memory"
-        Effect   = "Allow"
-        Action   = ["bedrock-agentcore:CreateEvent", "bedrock-agentcore:GetEvent", "bedrock-agentcore:ListEvents", "bedrock-agentcore:RetrieveMemoryRecords"]
-        Resource = "arn:aws:bedrock-agentcore:*:${local.account_id}:memory/*"
-      },
-      {
-        Sid      = "Tools"
-        Effect   = "Allow"
-        Action   = "bedrock-agentcore:InvokeGateway"
-        Resource = "arn:aws:bedrock-agentcore:*:${local.account_id}:gateway/*"
-      },
-    ]
   })
 }
 
@@ -97,12 +61,6 @@ resource "aws_bedrockagentcore_gateway" "this" {
   role_arn        = "arn:aws:iam::${local.account_id}:role/${var.account_name}-agent-gateway"
   kms_key_arn     = local.kms_key_arn
   depends_on      = [aws_iam_role.gateway]
-}
-
-resource "aws_bedrockagentcore_workload_identity" "agent" {
-  for_each = toset(var.agents)
-  region   = local.aws_region
-  name     = "${var.account_name}-${each.key}"
 }
 
 resource "aws_bedrock_model_invocation_logging_configuration" "this" {

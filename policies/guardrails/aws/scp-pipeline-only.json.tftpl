@@ -32,6 +32,33 @@
       "Condition": {
         "ArnNotLike": { "aws:PrincipalARN": ${jsonencode(identity_admins)} }
       }
+    },
+    {
+      "Sid": "GR05AppRolesInsideBoundary",
+      "Effect": "Deny",
+      "Action": [
+        "iam:CreateRole", "iam:PutRolePolicy", "iam:DeleteRolePolicy", "iam:AttachRolePolicy", "iam:DetachRolePolicy",
+        "iam:PutRolePermissionsBoundary"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalARN": ${jsonencode(identity_admins)},
+          "iam:PermissionsBoundary": "arn:aws:iam::$${aws:PrincipalAccount}:policy/*-boundary"
+        }
+      }
+    },
+    {
+      "Sid": "GR05BoundariesStay",
+      "Effect": "Deny",
+      "Action": [
+        "iam:DeleteRolePermissionsBoundary", "iam:CreatePolicyVersion", "iam:DeletePolicy", "iam:DeletePolicyVersion",
+        "iam:SetDefaultPolicyVersion"
+      ],
+      "Resource": ["arn:aws:iam::*:role/*", "arn:aws:iam::*:policy/*-boundary"],
+      "Condition": {
+        "ArnNotLike": { "aws:PrincipalARN": ${jsonencode(identity_admins)} }
+      }
     }
   ]
 }

@@ -38,6 +38,7 @@ jobs:
       - run: terraform -chdir=infra plan -input=false
         env:
           TF_VAR_tags: ${{ vars.TAGS_JSON }}
+          TF_VAR_permissions_boundary_arn: ${{ vars.PERMISSIONS_BOUNDARY_ARN }}
 
   evals:
     if: github.event_name == 'push'
@@ -86,3 +87,4 @@ jobs:
       - run: terraform -chdir=infra apply -input=false -auto-approve
         env:
           TF_VAR_tags: ${{ vars.TAGS_JSON }}
+          TF_VAR_permissions_boundary_arn: ${{ vars.PERMISSIONS_BOUNDARY_ARN }}

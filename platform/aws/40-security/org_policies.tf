@@ -37,7 +37,7 @@ locals {
     }
     "lz-scp-pipeline-only" = {
       type        = "SERVICE_CONTROL_POLICY"
-      description = "GR-05 only the pipeline writes, outside Sandbox, and deploy identities can't change their own trust or permissions"
+      description = "GR-05 only the pipeline writes, outside Sandbox; deploy identities can't change their own trust or permissions; team roles stay inside the vended boundary"
       content = templatefile("${local.guardrails}/scp-pipeline-only.json.tftpl", {
         writer_roles         = var.deploy_role_patterns
         identity_admins      = var.identity_admin_roles

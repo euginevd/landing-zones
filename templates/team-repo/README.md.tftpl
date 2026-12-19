@@ -16,3 +16,22 @@ Workload repo for **${app}**, vended by landing-zones from request `${ticket}`.
 3. Nobody deploys from a laptop. The deploy role trusts only this repo and its environments.
 
 Console access is read-only, through single sign-on. Change the account itself (budget, access, new environment) with a Modify request, not here.
+%{ if cloud == "aws" ~}
+
+## Adding an IAM role
+
+Make every role with the landing zone's [`app-role` module](https://github.com/euginevd/landing-zones/tree/main/modules/aws/app-role). It names the role `${app}-<env>-<name>` and attaches the account's permissions boundary, which arrives as the `PERMISSIONS_BOUNDARY_ARN` repository variable. The deploy role can't create any other kind of role, so a hand-made `aws_iam_role` fails at apply, and Checkov's `CKV_LZ_5` fails it in the pull request first. Admin policies (AdministratorAccess, PowerUserAccess, IAMFullAccess, `*` on `*`) are refused too.
+
+```hcl
+module "role_worker" {
+  source                   = "git::https://github.com/euginevd/landing-zones.git//modules/aws/app-role?ref=<landing-zones commit>"
+  prefix                   = "${app}-<env>"
+  name                     = "worker"
+  permissions_boundary_arn = var.permissions_boundary_arn
+  assume_role_policy       = jsonencode({ Version = "2012-10-17", Statement = [{ Effect = "Allow", Principal = { Service = "lambda.amazonaws.com" }, Action = "sts:AssumeRole" }] })
+  inline_policies          = { worker = data.aws_iam_policy_document.worker.json }
+}
+```
+
+If a role needs a service the boundary doesn't allow, ask the platform team in an issue on landing-zones.
+%{ endif ~}

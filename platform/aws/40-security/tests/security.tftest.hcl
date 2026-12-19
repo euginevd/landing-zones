@@ -103,6 +103,28 @@ run "deploy_roles_cannot_change_their_own_trust" {
   }
 }
 
+# GR-05 and decision aws/0021: outside the platform's own identities, every role carries a vended boundary that stays on.
+run "team_roles_stay_inside_their_boundary" {
+  command = apply
+
+  assert {
+    condition = (
+      jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[2].Effect == "Deny" &&
+      contains(jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[2].Action, "iam:CreateRole") &&
+      jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[2].Condition.ArnNotLike["iam:PermissionsBoundary"] == "arn:aws:iam::$${aws:PrincipalAccount}:policy/*-boundary" &&
+      !contains(jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[2].Condition.ArnNotLike["aws:PrincipalARN"], "arn:aws:iam::*:role/*-deploy")
+    )
+    error_message = "Team deploy roles must not create or change a role without its account's boundary."
+  }
+  assert {
+    condition = (
+      contains(jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[3].Action, "iam:DeleteRolePermissionsBoundary") &&
+      contains(jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[3].Resource, "arn:aws:iam::*:policy/*-boundary")
+    )
+    error_message = "Only the platform may take a boundary off a role or change a boundary policy."
+  }
+}
+
 run "team_deploy_roles_never_identity_admins" {
   command = plan
   variables {

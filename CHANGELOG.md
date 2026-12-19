@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- `modules/aws/app-role` and a vended permissions boundary per AWS account (`PERMISSIONS_BOUNDARY_ARN`): team repos make their own roles, named `<app>-<env>-*` and always inside the boundary. The deploy role, `lz-scp-pipeline-only` (GR-05) and Checkov `CKV_LZ_5` enforce it (decision aws/0021).
 - GR-07 app-code check: the `app-code` tag must be four lowercase letters. On every plan through the tags module and OPA; in AWS, Azure and GCP built but off behind `enforce_app_code_tag`.
 - Private VPCs from the request form: vending builds one from IPAM and attaches it to Cloud WAN (decision aws/0020).
 - Shared endpoints for Step Functions, EventBridge, AppConfig, Bedrock Agents and AgentCore Gateway.
@@ -16,6 +17,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - Per-cloud platform READMEs with layer, network and identity diagrams, and a guide for connecting ServiceNow.
 
 ### Changed
+- The AWS ai-agent blueprint no longer creates agent roles or AgentCore workload identities; team repos create them inside the boundary (decision aws/0021).
 - AGENTS.md is now the SRE team's operating manual: change classes, SDLC gates, commands and a review checklist.
 - README restructured as a reference architecture.
 - The guardrail catalogue states each control's domain and phase, and exactly where GR-02, 05, 06, 13 and 14 stop.

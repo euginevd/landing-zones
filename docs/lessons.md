@@ -2,6 +2,10 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first.
 
+## 2026-12-19: app roles
+
+- The team deploy role had PowerUserAccess, which leaves out IAM, while the team repo's Terraform made a dozen roles. Mocked tests can't see a missing IAM permission. When a module or template creates a resource type, check the deploy role can create it.
+
 ## 2026-12-19: network vending
 
 - A shared resource is only useful once its consumers can reach it. The hub had IPAM pools, a core network and endpoints, but the pools' tag rule refused dev and test VPCs and the core network wasn't shared with any team account. Build the first consumer alongside the hub.

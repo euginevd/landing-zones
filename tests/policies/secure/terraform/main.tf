@@ -35,3 +35,9 @@ resource "google_storage_bucket" "data" {
   public_access_prevention = "enforced"
   labels                   = local.tags
 }
+
+# A narrow managed policy passes CKV_LZ_6.
+resource "aws_iam_role_policy_attachment" "vpc_access" {
+  role       = "amla-dev-tools"
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
+}
