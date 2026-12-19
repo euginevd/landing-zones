@@ -11,7 +11,11 @@ for env in prod azure-prod gcp-prod; do
   gh api -X PUT "repos/$REPO/environments/$env" --input - >/dev/null <<JSON
 { "wait_timer": 0, "prevent_self_review": true,
   "reviewers": [ { "type": "User", "id": $REVIEWER_ID } ],
-  "deployment_branch_policy": { "protected_branches": true, "custom_branch_policies": false } }
+  "deployment_branch_policy": { "protected_branches": false, "custom_branch_policies": true } }
 JSON
+  # main is named because "protected branches" is documented for classic branch protection, and main uses a ruleset.
+  policies="repos/$REPO/environments/$env/deployment-branch-policies"
+  names=$(gh api "$policies" --jq '.branch_policies[].name')
+  grep -qx main <<<"$names" || gh api -X POST "$policies" -f name=main -f type=branch >/dev/null
 done
 echo "Environments applied to $REPO"

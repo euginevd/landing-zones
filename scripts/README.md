@@ -24,4 +24,4 @@
 | `labels.sh` | Yes |
 | `apply-ruleset.sh` + `ruleset-main.json` + `required-checks.json` | No; on since 19 December 2026 with `SOLO=1` |
 | `apply-security-settings.sh` + `allowed-actions.json` | No; on since 19 December 2026 with `DEPENDABOT=0` |
-| `apply-environments.sh` | No, switched on later |
+| `apply-environments.sh` | No; `dev` and `prod` are on since December 2026, the per-cloud ones come with the pipeline |
