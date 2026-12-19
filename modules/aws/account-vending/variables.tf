@@ -1,0 +1,56 @@
+variable "name" {
+  description = "Account name, team-app-env (from shared/naming)."
+  type        = string
+}
+
+variable "email_domain" {
+  description = "Domain for account root emails; each account gets aws+<name>@<domain>, a shared mailbox."
+  type        = string
+  default     = "arcvault.com.au"
+}
+
+variable "ou_id" {
+  description = "OU the account is created in. It must be registered with Control Tower, so the account is enrolled on arrival."
+  type        = string
+}
+
+variable "tags" {
+  description = "The eight mandatory tags, plus backup."
+  type        = map(string)
+}
+
+variable "backup_tier" {
+  description = "Backup tier tag for the account (tier-critical, tier-important or tier-standard)."
+  type        = string
+  validation {
+    condition     = contains(["tier-critical", "tier-important", "tier-standard"], var.backup_tier)
+    error_message = "backup_tier must be tier-critical, tier-important or tier-standard."
+  }
+}
+
+variable "monthly_budget_usd" {
+  description = "Monthly budget in USD, the currency AWS cost data is kept in. Alerts go out at 80% (forecast and actual) and 100% (actual)."
+  type        = number
+}
+
+variable "budget_emails" {
+  description = "Who gets budget alerts: the team's and the cost centre owner's mailboxes."
+  type        = list(string)
+}
+
+variable "data_residency_policy_id" {
+  description = "GR-08 data residency SCP, attached when the account holds Australian customer data. Null to skip."
+  type        = string
+  default     = null
+}
+
+variable "decommission" {
+  description = "True moves the account to Suspended. Closing it after log retention is a separate, later change."
+  type        = bool
+  default     = false
+}
+
+variable "suspended_ou_id" {
+  description = "Suspended OU, for decommissioned accounts."
+  type        = string
+}

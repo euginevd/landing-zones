@@ -1,0 +1,35 @@
+# AML agents: triage transaction monitoring alerts and draft suspicious matter reports; an analyst decides.
+apiVersion: v1
+kind: Create
+metadata:
+  ticket: RITM0012345
+  requestedBy: fincrime-product-owner
+  approvedBy: cc-4521-owner
+spec:
+  team: fincrime
+  app: aml-agents
+  costCentre: cc-4521
+  workloadType: ai-agent
+  dataClass: restricted
+  customerData: true
+  criticality: critical
+  regions:
+    primary: sydney
+    recovery: melbourne
+  environments: [dev, prod]
+  budgetMonthlyUsd:
+    dev: 2000
+    prod: 10000
+  contacts:
+    team: fincrime-aml-agents@arcvault.com.au
+    budget: [fincrime-aml-agents@arcvault.com.au, cc-4521-owner@arcvault.com.au]
+  techStack: [python, containers]
+  aiServices: [bedrock-agentcore, claude]
+  dependsOn:
+    - { system: transaction-monitoring, cloud: onprem, volume: high }
+  materialProvider: true
+  exitPlan: docs/exit-plans/aml-agents.md in the team repo
+placement:
+  cloud: aws
+  decidedBy: platform
+  overrideReason: null

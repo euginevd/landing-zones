@@ -1,0 +1,12 @@
+# AWS first deploy
+
+For a bank adopting this repo. Nothing here has been applied; this is the order the code expects.
+
+1. **00-bootstrap**, with a local backend the first time, then migrate state into the bucket it creates. This creates the organisation, Security OU, core accounts and the Control Tower landing zone.
+2. In the Control Tower console or with `UpdateLandingZone`, switch on **automatic account enrolment**. The provider has no argument for it (decision aws/0015).
+3. **10-org**, **20-identity**, **30-logging** (sydney, then melbourne and singapore), **40-security**.
+4. **50-network/sydney** first (it creates IPAM, Cloud WAN, the DX gateway and the delegations), then melbourne and singapore. Order the Direct Connect cross-connects and AWS Interconnect - multicloud separately (decision aws/0014).
+5. **60-transitional**.
+6. Tenants. For each new tenant's primary region folder, apply `-target=module.account` first so the workload provider has an account ID, then a full apply. Then run `scripts/aws/delete-default-vpcs.sh` with the account's execution role.
+
+Each layer reads the ones before it through remote state, so a later layer fails to plan until the earlier ones are applied.

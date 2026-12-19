@@ -4,7 +4,9 @@
 | --- | --- |
 | `check.sh` | terraform fmt, validate and test in every folder |
 | `tflint.sh` | tflint in every folder |
-| `policy-test.sh` | OPA tests and Checkov against sample plans |
+| `policy-test.sh` | OPA tests (guardrails and placement) and Checkov against sample plans |
+| `vend.py` | Validate a request, recommend a cloud, generate its tenant folders (`--check` for drift) |
+| `aws/delete-default-vpcs.sh` | Vending step: removes default VPCs from a new account |
 | `hooks/` | Scripts the git hooks call |
 | `github/` | Repo settings, ruleset and labels as scripts (not applied) |
 

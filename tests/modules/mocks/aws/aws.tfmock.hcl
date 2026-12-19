@@ -231,3 +231,11 @@ mock_resource "aws_kms_replica_key" {
     arn = "arn:aws:kms:ap-southeast-4:111111111111:key/mrk-00000000000000000000000000000001"
   }
 }
+
+mock_data "aws_kms_alias" {
+  defaults = {
+    arn            = "arn:aws:kms:ap-southeast-4:300000000001:alias/mock"
+    target_key_arn = "arn:aws:kms:ap-southeast-4:300000000001:key/mrk-00000000000000000000000000000001"
+    target_key_id  = "mrk-00000000000000000000000000000001"
+  }
+}

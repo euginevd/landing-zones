@@ -37,4 +37,16 @@ if [ -d tests/policies/insecure/terraform ] && command -v checkov >/dev/null; th
     && pass "checkov passes the secure Terraform" || { bad "checkov failed the secure Terraform"; cat /tmp/checkov-secure.log; }
 fi
 
+shopt -s nullglob
+reqs=(requests/teams/*.yaml)
+if [ ${#reqs[@]} -gt 0 ]; then
+  python3 scripts/vend.py validate "${reqs[@]}" >/tmp/vend.log 2>&1 && pass "request files pass the v1 schema (${#reqs[@]})" || { bad "request schema"; cat /tmp/vend.log; }
+  for r in "${reqs[@]}"; do
+    python3 scripts/vend.py place "$r" >/tmp/place.log 2>&1 && pass "placement has no blocking rule: $r" || { bad "placement: $r"; cat /tmp/place.log; }
+  done
+  if [ -d tenants ] && find tenants -name main.tf | grep -q .; then
+    python3 scripts/vend.py generate --check "${reqs[@]}" >/tmp/drift.log 2>&1 && pass "tenant folders match their requests" || { bad "tenant drift"; cat /tmp/drift.log; }
+  fi
+fi
+
 [ $fail -eq 0 ] && echo "All policy tests passed" || { echo "Policy tests failed"; exit 1; }
