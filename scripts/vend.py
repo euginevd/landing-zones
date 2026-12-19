@@ -28,7 +28,7 @@ SOURCE = "git::https://github.com/euginevd/landing-zones.git//blueprints"
 
 # Blueprint versions tenants are pinned to, as commit SHAs (immutable; tags can move). Bump, regenerate, roll out.
 BLUEPRINT_VERSIONS = {
-    ("ai-agent", "aws"): "5d4d9050bb2e02a240970ea7cd5718c04f930217",  # four-letter app codes, six mandatory tags (#191)
+    ("ai-agent", "aws"): "fa91f4b2a509d80a039ea0feb16403025091a1a4",  # app roles inside a vended boundary (#195)
     ("ai-agent", "azure"): "5d4d9050bb2e02a240970ea7cd5718c04f930217",  # four-letter app codes, six mandatory tags (#191)
     ("ai-agent", "gcp"): "5d4d9050bb2e02a240970ea7cd5718c04f930217",  # four-letter app codes, six mandatory tags (#191)
 }
@@ -271,7 +271,6 @@ module "workload" {{
   tags              = {tags}
   backup_tier       = "tier-{spec['criticality']}"
   team_slug         = "{repo}"
-  agents            = {hcl(spec.get('agents', ['agent']))}
 {network}  template_values = {{
 {tv}
   }}
@@ -475,8 +474,8 @@ run "ai_{env}_{region}" {{
     error_message = "The account must have its own profile on an approved model."
   }}
   assert {{
-    condition     = length(module.workload.agent_role_arns) == {len(spec.get('agents', ['agent']))}
-    error_message = "Each agent gets its own identity."
+    condition     = module.workload.permissions_boundary_arn != null && contains(module.workload.repo.variables, "PERMISSIONS_BOUNDARY_ARN")
+    error_message = "The team repo gets the vended boundary it makes its roles inside (decision aws/0021)."
   }}
 }}
 """
