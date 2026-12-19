@@ -1,6 +1,5 @@
 # Tooling spec
 
-
 ## 1. Overview
 
 Capability first, vendor second. These are the bank’s existing tool standards, set by its security and architecture teams, not by the landing zone. The landing zone builds only the hooks: connectors, identities, agents baked into machine images, and log feeds. It never deploys the tools themselves. The hooks live in platform/shared/, or in each cloud’s layers where they’re cloud-specific.

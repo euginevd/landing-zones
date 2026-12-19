@@ -12,8 +12,6 @@ Documents follow the usual policy, standard, procedure split:
 
 Policies change through the year, not just at annual review. All standards follow Information Security Policy v3.2 and are next reviewed by 19 December 2027; a standard that differs says so under its title. When GRC updates a policy, an issue is raised in the repo (automatically from ServiceNow GRC, or by hand), and one pull request updates the policy copy, the standard and the guardrail code together. New rules go out in audit mode first, then switch to deny.
 
-*Diagram: A policy change flows down to code in one pull request (Policy to code · three tiers and their owners)*
-
 | Standard | Owner | Applies from |
 | --- | --- | --- |
 | [AI agent standard](ai-agents.md) | AI platform | phase two |

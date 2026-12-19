@@ -1,9 +1,6 @@
 # Network spec
 
-
 Each cloud runs its own hub, set out in its cloud spec. This spec sets the rules they share, so the three clouds and the data centres behave as one network.
-
-*Diagram: Every cloud and the data centres meet over private links (Multi-cloud network · on-premises, three hubs, private links)*
 
 ## 1. IP plan
 

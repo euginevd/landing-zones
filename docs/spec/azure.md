@@ -1,9 +1,8 @@
 # Azure spec
 
-
 Follows Microsoft’s Azure landing zone conceptual architecture from the Cloud Adoption Framework, as current in December 2026, built with the Terraform Azure Verified Modules for Platform Landing Zone (ALZ). Regions: Australia East (Sydney, home region), Australia Southeast (Melbourne, its paired region) and Southeast Asia (Singapore). The cross-cloud specs apply here unchanged: [identity](identity.md), [network](network.md), [guardrails](../standards/guardrails.md) and [tooling](tooling.md).
 
-*Diagram: Azure in the repo: same shape as AWS (Azure in the repo · same shape as AWS)*
+![Azure platform layers 00 to 60 with their main services](../images/azure-layers.svg)
 
 Where the bank departs from Microsoft’s defaults, the section says so and why.
 
@@ -20,8 +19,6 @@ Done when: terraform init works against remote state, and the pipeline signs in 
 ## 2. Org
 
 Layer 10. The standard ALZ management group hierarchy, from the avm-ptn-alz module and the Azure Landing Zones Library.
-
-*Diagram: Azure management groups follow the standard landing zone layout (Azure management groups · standard landing zone layout)*
 
 | Management group | Holds |
 | --- | --- |
@@ -53,7 +50,7 @@ Layer 20. Entra ID is native here, so most of docs/spec/identity.md applies dire
 - Microsoft Entra Domain Services in infra-identity, only for servers that must join a domain, with a trust to the on-premises AD.
 - Two break-glass accounts, excluded from conditional access, with sign-in alerts to Sentinel.
 
-*Diagram: People can look; only the pipeline can change things (Identity and access · people, pipeline, agents, break-glass)*
+![Azure identity and deploy trust: people, pipeline and break-glass](../images/azure-identity.svg)
 
 Done when: each group signs in with exactly the access it should have, and admin roles expire on their own.
 
@@ -64,8 +61,6 @@ Layer 30.
 - One central Log Analytics workspace in infra-management for operations, as ALZ recommends, and a Sentinel workspace in sec-security-tooling for security.
 - Diagnostic settings and the Azure Monitor Agent pushed by policy (ALZ’s DeployIfNotExists initiatives), so new resources log from day one.
 - Activity logs and Entra sign-in logs also copied to a storage account with an immutability policy, kept for seven years.
-
-*Diagram: Every subscription logs centrally; security data goes to Sentinel (Logging and security flow · subscriptions to SOC)*
 
 Done when: an action in any subscription shows up in both workspaces, and log settings can’t be removed.
 
@@ -86,7 +81,7 @@ Done when: a person can’t change a resource outside Sandbox, and Defender for 
 
 Layer 50, per region. Microsoft offers two topologies; the bank uses Virtual WAN, which Microsoft recommends for several regions with several on-premises sites, and which mirrors Cloud WAN in AWS.
 
-*Diagram: One Virtual WAN, a secured hub in each region (Azure network · Virtual WAN, secured hubs, on-premises)*
+![Azure network: hybrid links, hub with inspection, spokes, edge and address plan](../images/azure-network.svg)
 
 - One Virtual WAN with a secured hub in each region. Routing intent sends private and internet traffic through the hub’s firewall: Azure Firewall Premium by default, or Palo Alto Cloud NGFW, the bank’s choice, running in the hub as a managed service and managed from Panorama.
 - ExpressRoute Direct from Sydney and Melbourne into the hubs, encrypted with MACsec as in AWS, with site-to-site VPN as backup. Links to AWS and GCP follow docs/spec/network.md.

@@ -97,8 +97,6 @@ Guardrails run end to end, from the engineer’s laptop to the running agent, us
 
 The agent works, a control checks, a person decides. The agent never deploys or approves its own work.
 
-*Diagram: Agents write and propose; people approve; only the pipeline deploys (AI SDLC loop · issue to deploy)*
-
 ## Brownfield intake
 
 *Brownfield means cloud accounts that already exist before the landing zone; greenfield means starting fresh.*
