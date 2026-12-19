@@ -42,7 +42,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "AWS account ID or Azure subscription ID"
+            "description": "AWS account ID, Azure subscription ID or GCP project ID"
           },
           "name": {
             "type": "string"
@@ -61,14 +61,17 @@
               "ready",
               "moved"
             ],
-            "description": "moved means it now sits in its target OU or management group"
+            "description": "moved means it now sits in its target OU, management group or folder"
           },
           "target": {
             "enum": [
               "workloads_prod",
               "workloads_nonprod",
               "corp",
-              "online"
+              "online",
+              "production",
+              "nonproduction",
+              "development"
             ]
           },
           "tenant": {
@@ -175,6 +178,35 @@
                   "enum": [
                     "corp",
                     "online"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "cloud": {
+            "const": "gcp"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "properties": {
+                "id": {
+                  "pattern": "^[a-z][a-z0-9-]{4,28}[a-z0-9]$"
+                },
+                "target": {
+                  "enum": [
+                    "production",
+                    "nonproduction",
+                    "development"
                   ]
                 }
               }

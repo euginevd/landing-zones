@@ -156,3 +156,15 @@ mock_resource "google_backup_dr_backup_vault" {
     id = "projects/arcv-mock/locations/australia-southeast2/backupVaults/bv-mock"
   }
 }
+
+mock_data "google_cloud_identity_group_lookup" {
+  defaults = {
+    name = "groups/00000000pipelines"
+  }
+}
+
+mock_resource "google_network_connectivity_internal_range" {
+  defaults = {
+    id = "projects/arcv-mock/locations/global/internalRanges/ir-mock"
+  }
+}

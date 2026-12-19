@@ -1,0 +1,60 @@
+mock_provider "google" {
+  source = "../../../../tests/modules/mocks/google"
+}
+mock_provider "google-beta" {}
+mock_provider "azuread" {
+  source = "../../../../tests/modules/mocks/azuread"
+}
+
+override_module {
+  target  = module.project.module.project
+  outputs = { project_id = "arcv-fincrime-aml-agents-prod", project_number = "300000000001" }
+}
+
+override_data {
+  target = data.terraform_remote_state.bootstrap
+  values = { outputs = { pool_name = "projects/100000000101/locations/global/workloadIdentityPools/github" } }
+}
+
+override_data {
+  target = data.terraform_remote_state.org
+  values = { outputs = { folders = { production = "folders/200000000003", nonproduction = "folders/200000000004", development = "folders/200000000005", sandbox = "folders/200000000006", decommissioned = "folders/200000000009" } } }
+}
+
+override_data {
+  target = data.terraform_remote_state.network[0]
+  values = { outputs = { core = {
+    networks        = { prod = { id = "projects/arcv-infra-vpc-prod/global/networks/vpc-prod" } }
+    internal_ranges = { "sydney/prod" = { id = "projects/arcv-infra-vpc-prod/locations/global/internalRanges/ir-prod-sydney", cidr = "10.128.0.0/15" } }
+  } } }
+}
+
+variables {
+  team           = "fincrime"
+  app            = "aml-agents"
+  environment    = "prod"
+  region         = "sydney"
+  cost_centre    = "cc-4521"
+  data_class     = "restricted"
+  criticality    = "critical"
+  ticket         = "RITM0012345"
+  monthly_budget = 10000
+  budget_emails  = ["fincrime-aml-agents@arcvault.com.au"]
+}
+
+# Step 9 done when (part): one request file produces a project the team can deploy to.
+run "vend" {
+  command = apply
+  assert {
+    condition     = output.project_id == "arcv-fincrime-aml-agents-prod" && output.folder == "folders/200000000003" && output.subnet.attached
+    error_message = "One request gives a project in Production on the prod Shared VPC."
+  }
+  assert {
+    condition     = one(output.deploy_identity.subjects) == "repo:arcvault/fincrime-aml-agents:environment:prod"
+    error_message = "The deploy SA trusts only the team's repo."
+  }
+  assert {
+    condition     = output.readonly_group.display_name == "cld-fincrime-aml-agents-prod-readonly"
+    error_message = "The team's read-only group follows the naming standard."
+  }
+}

@@ -19,7 +19,7 @@ resource "google_backup_dr_backup_vault" "this" {
   effective_time                             = var.enforced_from
   access_restriction                         = "WITHIN_ORGANIZATION"
   backup_retention_inheritance               = "INHERIT_VAULT_RETENTION"
-  force_delete                               = false
+  ignore_inactive_datasources                = false
   labels                                     = var.labels
 }
 
