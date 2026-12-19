@@ -25,6 +25,28 @@ I design cloud security and landing zones for enterprises. This is how I'd build
 
 A bank in three clouds needs the same answers in each: where data may live, who can change what, how logs are kept, how traffic is inspected, how keys are held, and how a new team gets started without a ticket queue. This repo writes those answers down once, in [one intent](docs/intent.md), three cloud specs and a set of [decision records](docs/decisions/index.md), then implements them with each cloud's native controls. Every provider, module and action is pinned, and the [changelog](CHANGELOG.md) records each update.
 
+## Start here
+
+| You are | Read first |
+| --- | --- |
+| An architect | The [architecture vision](docs/intent.md), then the [decision records](docs/decisions/index.md) |
+| An SRE or platform engineer | [AGENTS.md](AGENTS.md), the [runbooks](docs/runbooks/README.md) and the [delivery spec](docs/spec/delivery.md) |
+| In security, risk or audit | The [guardrails](docs/standards/guardrails.md), the [control matrix](docs/standards/control-matrix.md) and the [trust boundaries](docs/standards/trust-boundaries.md) |
+| Adopting it for your own organisation | The [production guide](docs/guides/production.md) and the [compatibility matrix](docs/compatibility.md) |
+
+The [docs map](docs/README.md) lists every page by type.
+
+## Quick start
+
+You need Terraform 1.17.3, Python 3 with `pyyaml` and `jsonschema`, and OPA and Checkov for the policy tests. Exact versions are in the [compatibility matrix](docs/compatibility.md). No cloud account is needed: every test runs against mocked providers.
+
+```sh
+git clone https://github.com/euginevd/landing-zones.git && cd landing-zones
+scripts/check.sh modules/aws/team-vpc                    # fmt, validate and the mocked tests for one module
+scripts/policy-test.sh                                    # guardrails, placement, vending and tenant drift
+python3 scripts/vend.py place requests/teams/aml-agents.yaml   # see where a sample team lands, and why
+```
+
 ## Architecture overview
 
 <p align="center">
@@ -34,6 +56,8 @@ A bank in three clouds needs the same answers in each: where data may live, who 
 Each cloud gets its own native landing zone, not a lowest-common-denominator abstraction. What stays the same is the intent, the guardrails, the naming and tagging, and the way teams ask for a home. Five more diagrams, from the enterprise view to brownfield migration, are in [docs/architecture.md](docs/architecture.md).
 
 ### Architecture principles
+
+The full set, with scope and requirements, is in the [architecture vision](docs/intent.md).
 
 | Principle | What it means here |
 | --- | --- |
@@ -47,17 +71,7 @@ Each cloud gets its own native landing zone, not a lowest-common-denominator abs
 
 ### Platform layers
 
-Each cloud has the same seven layers. They apply in number order, and each reads the ones before it through remote state.
-
-| Layer | Purpose | AWS | Azure | Google Cloud |
-| --- | --- | --- | --- | --- |
-| `00-bootstrap` | State, pipeline identities, the organisation root | Organizations, state bucket, OIDC roles | State storage, deploy identities | Bootstrap folder and project, state bucket, Workload Identity Federation |
-| `10-org` | Hierarchy and guardrails | OUs, Control Tower, SCPs and RCPs | Management groups and Azure Policy through the ALZ library | Folders, Organization Policy, IAM deny |
-| `20-identity` | People and privileged access | IAM Identity Center | Entra ID, Conditional Access, PIM | Cloud Identity, Privileged Access Manager |
-| `30-logging` | Central, tamper-resistant logs | Organisation CloudTrail to a locked archive | Log Analytics and archive storage with locks | Organisation log sinks |
-| `40-security` | Detection, keys and posture | GuardDuty, Security Hub, Inspector, Macie, KMS | Defender for Cloud, Key Vault and Managed HSM | Security Command Center, Cloud KMS, VPC Service Controls |
-| `50-network` | Hub, inspection and hybrid links | Cloud WAN, IPAM, Network Firewall | Virtual WAN, IPAM, Azure Firewall | Shared VPC, Cloud NGFW |
-| `60-transitional` | Landing area for existing estates | Transitional OU | Transitional management group | Transitional folder |
+Each cloud has the same seven layers, `00-bootstrap` to `60-transitional`, applied in number order, each in its own state. [Decision 0007](docs/decisions/0007-layers.md) shows what each layer owns and what it reads.
 
 ## Workload vending
 
@@ -160,8 +174,6 @@ scripts/policy-test.sh            # OPA, Checkov, schemas, placement, vending, t
 scripts/tflint.sh                 # tflint everywhere
 ```
 
-You need Terraform 1.17.3, plus Python 3 with `pyyaml` and `jsonschema`, OPA and Checkov for the policy tests. Exact versions are in [docs/compatibility.md](docs/compatibility.md).
-
 Some of what the tests prove: a deliberately insecure change is refused by policy, a model outside the approved list is refused in every cloud, a critical prod app in one region fails the plan, a brownfield account can't leave Transitional until it's clean, and an unapproved GCP service is refused at vending.
 
 The repo's own guardrails are built but switched off, so each can be turned on in an order that suits the team: Git and agent hooks, and eleven workflows (checks, OPA and Checkov, Trivy, Gitleaks, Semgrep, CodeQL, actionlint and zizmor, Infracost, SBOM, plan and apply). Secret scanning, push protection and a main branch ruleset are already on. [The switch-on guide](docs/runbooks/switch-on-guardrails.md) covers the rest, one at a time.
@@ -169,13 +181,28 @@ The repo's own guardrails are built but switched off, so each can be turned on i
 > [!IMPORTANT]
 > This code has not been deployed to a live cloud. Offline validation shows the code is consistent and that policy refuses what it should, but it does not establish runtime control effectiveness or production readiness. The [production guide](docs/guides/production.md) covers what to replace, test and prove before real use.
 
+## Status
+
+| | |
+| --- | --- |
+| Built | All fifteen build steps in AWS, Azure and Google Cloud, in code, tested against mocked providers |
+| Switched off on purpose | The repo's own hooks and workflows, until the owner turns them on ([switch-on runbook](docs/runbooks/switch-on-guardrails.md)) |
+| Not done | Deployment to a live cloud, and the phase-two tools connected for real |
+| Next | The [roadmap](docs/roadmap.md) and the [changelog](CHANGELOG.md) |
+
 ## Architecture documentation
 
 | Document | What it covers |
 | --- | --- |
-| [Intent](docs/intent.md) | What's being built and why. Everything else follows it |
-| [Cloud specs](docs/spec/) | AWS, Azure and Google Cloud, plus identity, network and tooling |
-| [Standards](docs/standards/) | Naming, tagging, guardrails, control matrix, AI agents, resilience and more |
+| [Architecture vision](docs/intent.md) | What the landing zones are for and the rules they keep. Everything else follows it |
+| [Docs map](docs/README.md) | Every page, by type |
+| [Cloud specs](docs/spec/) | AWS, Azure and Google Cloud, plus identity, network, tooling and delivery |
+| [Standards](docs/standards/README.md) | Naming, tagging, guardrails, control matrix, AI agents, resilience and more |
 | [Decision records](docs/decisions/index.md) | Why each choice was made, per cloud |
-| [Trust boundaries](docs/standards/trust-boundaries.md) | Who and what can cross each boundary, and the tests that prove it |
 | [Runbooks](docs/runbooks/README.md) | First deploy, DR tests, incident response, the AI kill switch and more |
+| [Roadmap](docs/roadmap.md) | Build order, day one and phase two |
+| [Production guide](docs/guides/production.md) | Taking it from a fork to a landing zone you'd run |
+
+---
+
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
