@@ -68,11 +68,13 @@ module "project" {
     parent_range  = local.core.internal_ranges["${var.region}/${local.vpc_key}"].id
     prefix_length = var.subnet_prefix_length
   }
-  github       = { owner = var.github_owner, repository = module.naming.repo, environment = var.environment, pool = data.terraform_remote_state.bootstrap.outputs.pool_name }
-  team_group   = "${module.groups.groups["readonly"].display_name}@${module.config.domain}"
-  budget       = { amount = var.monthly_budget, contacts = var.budget_emails }
-  decommission = var.decommission
-  labels       = merge(module.tags.tags, { "backup-tier" = "tier-${var.criticality}" })
+  github            = { owner = var.github_owner, repository = module.naming.repo, environment = var.environment, pool = data.terraform_remote_state.bootstrap.outputs.pool_name }
+  team_group        = "${module.groups.groups["readonly"].display_name}@${module.config.domain}"
+  budget            = { amount = var.monthly_budget, contacts = var.budget_emails }
+  decommission      = var.decommission
+  approved_services = local.approved_services
+  apis              = distinct(concat(local.base_apis, var.extra_apis))
+  labels            = merge(module.tags.tags, { "backup-tier" = "tier-${var.criticality}" })
 }
 
 data "terraform_remote_state" "security" {
@@ -82,6 +84,8 @@ data "terraform_remote_state" "security" {
 }
 
 locals {
+  approved_services = one([for p in yamldecode(file("${path.module}/../../../../policies/guardrails/gcp/org-policies.yaml")).guardrails["GR-11"].policies : p.allow if p.constraint == "gcp.restrictServiceUsage"])
+  base_apis         = ["compute.googleapis.com", "run.googleapis.com", "storage.googleapis.com", "secretmanager.googleapis.com", "cloudkms.googleapis.com", "logging.googleapis.com", "monitoring.googleapis.com", "iam.googleapis.com", "iamcredentials.googleapis.com", "backupdr.googleapis.com", "osconfig.googleapis.com", "aiplatform.googleapis.com", "modelarmor.googleapis.com", "artifactregistry.googleapis.com"]
   # Confidential and restricted data sit inside the customer data perimeter (decision gcp/0010).
   in_perimeter = contains(["confidential", "restricted"], var.data_class) && var.environment != "sbx" && var.decommission == null
 }

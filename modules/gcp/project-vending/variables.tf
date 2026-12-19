@@ -65,10 +65,20 @@ variable "grantable_roles" {
   default     = ["roles/viewer", "roles/logging.viewer", "roles/monitoring.viewer", "roles/run.invoker", "roles/aiplatform.user", "roles/storage.objectViewer", "roles/secretmanager.secretAccessor"]
 }
 
+variable "approved_services" {
+  description = "GR-11 approved services; null skips the check."
+  type        = list(string)
+  default     = null
+}
+
 variable "apis" {
   description = "APIs to enable."
   type        = list(string)
-  default     = ["compute.googleapis.com", "run.googleapis.com", "storage.googleapis.com", "secretmanager.googleapis.com", "cloudkms.googleapis.com", "logging.googleapis.com", "monitoring.googleapis.com", "iam.googleapis.com", "iamcredentials.googleapis.com", "backupdr.googleapis.com", "osconfig.googleapis.com"]
+  validation {
+    condition     = var.approved_services == null || alltrue([for a in var.apis : contains(var.approved_services, a)])
+    error_message = "Only services on the GR-11 approved list can be enabled; ask for a risk assessment to add one."
+  }
+  default = ["compute.googleapis.com", "run.googleapis.com", "storage.googleapis.com", "secretmanager.googleapis.com", "cloudkms.googleapis.com", "logging.googleapis.com", "monitoring.googleapis.com", "iam.googleapis.com", "iamcredentials.googleapis.com", "backupdr.googleapis.com", "osconfig.googleapis.com"]
 }
 
 variable "budget" {

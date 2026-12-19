@@ -30,3 +30,45 @@ variable "secops_email" {
   type        = string
   default     = "secops@arcvault.com.au"
 }
+
+variable "platform_email" {
+  description = "Platform team mailbox for alerts and budgets. Fictional."
+  type        = string
+  default     = "cloud-platform@arcvault.com.au"
+}
+
+variable "datadog_principal" {
+  description = "Datadog's service account that impersonates sa-datadog, from the Datadog GCP integration page. Fictional."
+  type        = string
+  default     = "ddgci-0000000000000000@datadog-gci-sts-au1-prod.iam.gserviceaccount.com"
+}
+
+variable "venafi_principal" {
+  description = "Venafi's federated identity allowed to act as sa-venafi. Fictional."
+  type        = string
+  default     = "principalSet://iam.googleapis.com/projects/100000000101/locations/global/workloadIdentityPools/venafi/*"
+}
+
+variable "cost_centre_budgets" {
+  description = "Monthly AUD budget per cost centre label."
+  type        = map(number)
+  default     = { cc-1000 = 150000, cc-4521 = 40000, cc-4610 = 25000 }
+}
+
+variable "thales_endpoints" {
+  description = "Thales CipherTrust Manager EKM addresses on-premises, reached over the interconnect. Fictional."
+  type        = map(string)
+  default     = { syd-dc1 = "10.10.20.10", mel-dc2 = "10.20.20.10" }
+}
+
+variable "thales_server_certificate" {
+  description = "DER (base64) of the CipherTrust EKM server certificate. Placeholder until the key ceremony."
+  type        = string
+  default     = "MIIBplaceholder"
+}
+
+variable "secops_group" {
+  description = "SecOps group that copies evidence to sec-forensics. Fictional."
+  type        = string
+  default     = "cld-secops@arcvault.com.au"
+}

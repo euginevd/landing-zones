@@ -72,6 +72,14 @@ module "project" {
   language_tag                = "en-AU"
 }
 
+# VM Manager: patch state and OS inventory for every server in the project.
+resource "google_compute_project_metadata_item" "osconfig" {
+  for_each = local.delete_now ? {} : { enable-osconfig = "TRUE", enable-guest-attributes = "TRUE" }
+  project  = module.project[0].project_id
+  key      = each.key
+  value    = each.value
+}
+
 resource "google_service_account" "deploy" {
   count        = local.delete_now ? 0 : 1
   project      = module.project[0].project_id

@@ -67,3 +67,12 @@ run "vend" {
     error_message = "The team's read-only group follows the naming standard."
   }
 }
+
+# Step 13 done when (part): an unapproved service is refused.
+run "unapproved_service_refused" {
+  command = plan
+  variables {
+    extra_apis = ["notebooks.googleapis.com"]
+  }
+  expect_failures = [var.extra_apis]
+}
