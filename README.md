@@ -2,7 +2,7 @@
 
 # Enterprise Multi-Cloud Landing Zones
 
-**Secure by design. Automated by default. Built for 2027.**
+**Secure by design. Automated by default. Kept current.**
 
 A reference architecture for AWS, Azure and Google Cloud landing zones, written as one Terraform monorepo for a fictional Australian bank.
 
@@ -21,7 +21,7 @@ A reference architecture for AWS, Azure and Google Cloud landing zones, written 
 
 ## About this reference
 
-I design cloud security and landing zones for a living. This is how I'd build them for a regulated Australian organisation going into 2027, starting fresh, with what I've learned from that work and the services each cloud offers now.
+I design cloud security and landing zones for enterprises. This is how I'd build them from scratch for a regulated Australian organisation, using each cloud's current services.
 
 A bank running in three clouds needs the same answers in each: where data may live, who can change what, how logs are kept, how traffic is inspected, how keys are held, and how a new team gets started without a ticket queue. This repo writes those answers down once, in [one intent](docs/intent.md), three cloud specs and 113 decision records, then implements them in each cloud's native controls.
 
