@@ -20,13 +20,17 @@ list_dirs() {
   find "$@" -type f -name '*.tf' -not -path '*/.terraform/*' -not -path '*/tests/*' -not -path '*/examples/*' -print0 2>/dev/null \
     | xargs -0 -r -n1 dirname | sort -u
 }
+# Exit 2 when the folder list can't be built, so a failed analysis never reads as "nothing to check".
+abort() { printf 'ERROR %s\n' "$1" >&2; exit 2; }
 if [ "${roots[0]}" = "--changed" ]; then
   # Changed folders, the folders that call them, and the folders that read changed policies, templates or mocks.
-  mapfile -t dirs < <(python3 scripts/affected.py "${roots[@]:1}")
-  [ ${#dirs[@]} -eq 0 ] && echo "No Terraform folder affected."
+  list=$(python3 scripts/affected.py "${roots[@]:1}") || abort "dependency analysis failed (scripts/affected.py ${roots[*]:1})"
 else
-  mapfile -t dirs < <(list_dirs "${roots[@]}")
+  for r in "${roots[@]}"; do [ -d "$r" ] || abort "no such folder: $r"; done
+  list=$(list_dirs "${roots[@]}") || abort "could not list Terraform folders under ${roots[*]}"
 fi
+mapfile -t dirs < <(printf '%s' "$list" | sed '/^$/d')
+[ ${#dirs[@]} -eq 0 ] && echo "No Terraform folder affected."
 
 pass=0; fail=0; failed=()
 for d in "${dirs[@]}"; do

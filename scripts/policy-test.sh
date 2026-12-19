@@ -59,6 +59,8 @@ wf_ok=1
 for f in tests/policies/workflows/bad/*.yml; do python3 scripts/check-trust-boundaries.py "$f" >/dev/null 2>&1 && { wf_ok=0; bad "trust boundary check let $f through"; }; done
 [ $wf_ok -eq 1 ] && pass "trust boundary check refuses injection, racing deploys and unpinned actions"
 
+python3 tests/scripts/test_check.py >/tmp/test-check.log 2>&1 && pass "check.sh fails on a bad base ref or missing folder" || { bad "check.sh regression tests"; cat /tmp/test-check.log; }
+
 python3 scripts/azure/check-alz-lib.py >/tmp/alzlib.log 2>&1 && pass "azure ALZ library consistent, canary mirrors live" || { bad "azure ALZ library"; cat /tmp/alzlib.log; }
 
 shopt -s nullglob

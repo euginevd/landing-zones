@@ -16,7 +16,10 @@ SOURCE = re.compile(r'source\s*=\s*"(\.{1,2}/[^"]+)"')
 
 
 def git(*args):
-    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+    out = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+    if out.returncode != 0:
+        sys.exit(f"git {' '.join(args)} failed: {out.stderr.strip()}")
+    return out.stdout.splitlines()
 
 
 def folders():
