@@ -1,4 +1,4 @@
-# Who approves what (AGENTS.md section 2, docs/intent.md 1.7 and 3.2).
+# Who approves what (AGENTS.md section 2, docs/standards/github.md, docs/standards/repo-layout.md).
 # In a bank each section maps to the GitHub team named above it. In this public reference they all resolve to the repo owner.
 # The last matching pattern wins.
 

@@ -63,7 +63,7 @@ sequenceDiagram
     Vend-->>SN: Account ID and access group, ticket closed
 ```
 
-Specs: [placement](standards/placement.md), [naming](standards/naming.md), [intent 1.4](intent.md).
+Specs: [placement](standards/placement.md), [naming](standards/naming.md), [vending](spec/delivery.md#vending).
 
 ## 3. Guardrail lifecycle
 

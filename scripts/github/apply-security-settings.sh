@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Repo security settings (intent.md 2.2). DEPENDABOT=0 leaves Dependabot alerts and updates as they are.
+# Repo security settings (docs/standards/github.md). DEPENDABOT=0 leaves Dependabot alerts and updates as they are.
 set -euo pipefail
 REPO=${REPO:-euginevd/landing-zones}
 gh api -X PATCH "repos/$REPO" --input - >/dev/null <<'JSON'
