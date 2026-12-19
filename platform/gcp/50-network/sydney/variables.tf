@@ -38,6 +38,7 @@ variable "ai_teams" {
   type = map(object({
     models            = list(string)
     tokens_per_minute = number
+    suspended         = optional(bool, false)
   }))
   validation {
     condition     = alltrue(flatten([for t in values(var.ai_teams) : [for m in t.models : contains(local.approved_models, m)]]))

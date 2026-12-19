@@ -138,8 +138,9 @@ resource "google_apigee_api_deployment" "gateway" {
 }
 
 # One product per team: the models it may call and its token quota, read by the proxy's LLMTokenQuota.
+# A suspended team loses its product, so its agents' calls are refused (GR-13 kill switch).
 resource "google_apigee_api_product" "team" {
-  for_each      = var.teams
+  for_each      = { for k, t in var.teams : k => t if !t.suspended }
   org_id        = google_apigee_organization.this.id
   name          = "ai-${each.key}"
   display_name  = "AI models for ${each.key}"

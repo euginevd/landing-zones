@@ -35,10 +35,11 @@ variable "approved_models" {
 }
 
 variable "teams" {
-  description = "Team => models it may call (from approved_models) and tokens a minute."
+  description = "Team => models it may call (from approved_models), tokens a minute, and suspended to stop it (kill switch)."
   type = map(object({
     models            = list(string)
     tokens_per_minute = number
+    suspended         = optional(bool, false)
   }))
   default = {}
   validation {

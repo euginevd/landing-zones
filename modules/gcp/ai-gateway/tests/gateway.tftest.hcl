@@ -55,3 +55,17 @@ run "offshore_region_refused" {
   }
   expect_failures = [var.regions]
 }
+
+run "suspended_team_is_cut_off" {
+  command = plan
+  variables {
+    teams = {
+      aml-agents  = { models = ["publishers/google/models/gemini-3.5-flash"], tokens_per_minute = 200000, suspended = true }
+      docs-agents = { models = ["publishers/google/models/gemini-3.5-flash"], tokens_per_minute = 1000 }
+    }
+  }
+  assert {
+    condition     = keys(google_apigee_api_product.team) == ["docs-agents"] && join(",", output.suspended_teams) == "aml-agents"
+    error_message = "A suspended team loses its API product, and is reported."
+  }
+}

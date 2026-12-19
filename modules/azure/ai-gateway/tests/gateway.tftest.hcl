@@ -73,3 +73,21 @@ run "offshore_refused" {
   }
   expect_failures = [var.model_locations]
 }
+
+run "suspended_team_is_cut_off" {
+  command = plan
+  variables {
+    teams = {
+      "aml-agents"   = { client_ids = ["00000000-0000-0000-0000-0000000a6e01"], deployments = ["gpt-5.6-sol"], tokens_per_minute = 20000, suspended = true }
+      "fraud-agents" = { client_ids = ["00000000-0000-0000-0000-0000000f4a01"], deployments = ["gpt-5.6-sol"], tokens_per_minute = 20000 }
+    }
+  }
+  assert {
+    condition     = !strcontains(azurerm_api_management_api_policy.openai.xml_content, "0000000a6e01") && strcontains(azurerm_api_management_api_policy.openai.xml_content, "0000000f4a01")
+    error_message = "A suspended team's agents must drop out of the gateway's token check."
+  }
+  assert {
+    condition     = join(",", output.suspended_teams) == "aml-agents"
+    error_message = "Suspended teams must be reported."
+  }
+}

@@ -180,7 +180,7 @@ controls:
       aws: [platform/aws/40-security/org_policies.tf]
       azure: [policies/guardrails/azure/GR-13-approved-ai-models.json, platform/azure/50-network/sydney/ai.tf]
       gcp: [policies/guardrails/gcp/org-policies.yaml, platform/gcp/50-network/sydney/ai.tf]
-    tests: [platform/azure/50-network/sydney/tests/network.tftest.hcl, platform/gcp/50-network/sydney/tests/network.tftest.hcl]
+    tests: [platform/azure/50-network/sydney/tests/network.tftest.hcl, platform/gcp/50-network/sydney/tests/network.tftest.hcl, platform/aws/40-security/tests/security.tftest.hcl, modules/azure/ai-gateway/tests/gateway.tftest.hcl, modules/gcp/ai-gateway/tests/gateway.tftest.hcl]
     limits: Governs which models are reachable, not what agents do with them; see docs/standards/ai-agents.md.
     owner: AI platform
   GR-14:

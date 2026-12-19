@@ -119,3 +119,13 @@ variable "audit_manager" {
   type        = bool
   default     = false
 }
+
+variable "ai_suspended_accounts" {
+  description = "Accounts whose AI agents are stopped (GR-13 kill switch, docs/runbooks/ai-kill-switch.md). Empty in normal running."
+  type        = list(string)
+  default     = []
+  validation {
+    condition     = alltrue([for id in var.ai_suspended_accounts : can(regex("^[0-9]{12}$", id))])
+    error_message = "ai_suspended_accounts takes 12-digit account IDs."
+  }
+}

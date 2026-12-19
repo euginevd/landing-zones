@@ -1,0 +1,36 @@
+---
+policy: Information Security Policy v3.2
+owner: AI platform
+reviewed: 2026-12-19
+next-review: 2027-12-19
+phase: phase two
+---
+
+# AI agent standard
+
+The landing zone gives AI agent workloads their foundations and hard boundaries. It isn't an AI application framework: what an agent does, which decisions it may take and when a person approves them belong to the app owner. This standard sets the line between the two, so nothing falls between them. It follows ASD's *Careful adoption of agentic AI services* (2026) and *Deploying AI systems securely* (2024).
+
+## Responsibility contract
+
+| # | Contract | Platform provides | App owner is responsible for | AWS | Azure | GCP |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Separate workload and agent identities | A deploy identity for the pipeline and one identity per agent, never shared, never with keys (GR-09) | Giving each agent only the permissions its task needs | IAM role and AgentCore workload identity per agent | Entra agent identity per agent | Agent Engine agent identity per agent |
+| 2 | Approved models, tools and MCP servers | The approved model list (GR-13) and a tool gateway that exposes only registered tools | Choosing which approved models and tools each agent uses, and registering its MCP servers with the platform | SCP model allow-list; AgentCore Gateway (MCP) per app | Allowed models policy; models only through APIM | Allowed models org policy; Agent Gateways |
+| 3 | Controlled network paths | Model and tool calls through private endpoints and the AI gateways only; no direct internet (GR-02, GR-12) | Not adding other egress paths | Bedrock VPC endpoints required by SCP | Private endpoints, public access off | PSC endpoints, VPC Service Controls |
+| 4 | Execution isolation | Managed agent runtimes that isolate each session | Keeping state and secrets out of prompts and memory it doesn't need | AgentCore Runtime | Foundry Agent Service in the team's subscription | Agent Engine in the team's project |
+| 5 | Token, cost and execution limits | Per-team token limits at the gateway and budgets with alerts | Per-agent step, time and tool-call limits inside the app | Application inference profile per app, budgets | APIM `llm-token-limit` per team, budgets | Apigee token quota per team, budgets |
+| 6 | Agent audit telemetry | Model invocation logs, gateway logs and identity logs to the locked log archive and SIEM | Logging each agent decision and tool call with a trace ID | Bedrock invocation logging, CloudTrail | APIM diagnostics, token metrics, Entra sign-ins | Apigee analytics, Cloud Audit Logs |
+| 7 | Emergency revocation | A kill switch per team that stops model, agent and tool calls in minutes ([runbook](../runbooks/ai-kill-switch.md)) | A way to stop or drain its own agents, and a fallback for the business process | `ai_suspended_accounts` in 40-security: deny SCP | `suspended` on the team in `ai_teams`: gateway refuses its agents | `suspended` on the team in `ai_teams`: API product removed |
+| 8 | Security evaluation before deploy | A deploy workflow that won't deploy unless `evals/run.sh` passes | Writing and maintaining the evals (injection, tool misuse, leakage, escalation, regression) | Team repo deploy workflow | Team repo deploy workflow | Team repo deploy workflow |
+| 9 | Human approval and business authorisation | Nothing: the platform can't know which decisions need a person | Deciding which actions need a person, building that approval into the app and recording it | App | App | App |
+
+Content filtering (Bedrock Guardrails, Azure AI Content Safety, Model Armor) runs on every call at the platform level, but it's a backstop, not a substitute for the app's own checks.
+
+## Rules
+
+- A new agent gets its identity through a Modify request, not by hand.
+- An agent never uses the deploy identity, and the deploy identity never calls a model.
+- A tool or MCP server is registered with the platform before an agent can reach it; an unregistered one isn't reachable through the gateway.
+- The kill switch is tested on each team at least once a year, in non-production.
+
+Done when: every agent workload has its own identities, reaches models and tools only through the gateways, has a working kill switch, and can't deploy without passing evals.
