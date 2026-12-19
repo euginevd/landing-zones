@@ -2,6 +2,20 @@
 
 Versions follow semantic versioning for the repo as a whole. Git tags can't be pushed from the build environment, so each release names the commit it was cut from; tenants pin blueprints by commit SHA in `scripts/vend.py`. See [docs/compatibility.md](docs/compatibility.md) for what each release was tested with.
 
+## 1.3.0, 19 December 2026
+
+A refinement pass that fixed only genuine gaps.
+
+- Guardrails classified per cloud for all 14 controls, including procedural layers and the principals each native control exempts. Residual risks are kept apart from accepted risks, and audit-to-deny has a rollback (#98).
+- Exceptions must be scoped, time-bound (12 months), traceable and revocable, checked with bad samples (#98).
+- Framework mapping corrected against ASD's ISM catalogue and the current CPS 230 and CPS 234. CPG 235 added. Platform, workload and organisation responsibilities split (#98).
+- Log delivery health runbook, tool offboarding, resilience targets versus demonstrated results, platform failure scenarios, and traffic that bypasses central inspection (#98).
+- AWS deploy roles can't change their own trust or other pipeline roles. GCP blocks external IPv6. Team deploy workflows pass values through env, closing an injection path and fixing a broken tags value. The trust-boundary check refuses `${{ }}` in scripts and deploys without concurrency (#100).
+- Vending refuses offshore recovery of confidential data, a recovery region equal to the primary, critical workloads without recovery, blocked or unexplained placements, duplicate apps and orphaned tenant folders (#100).
+- Brownfield promotion also blocks on public exposure, overlapping ranges and resources outside approved regions, with entry, quarantine, rollback and exit documented. Tenants re-pinned (this release).
+
+Not taken: committing lock files (the build sandbox can't reach the registry), switching on workflows or adding CI gates, and README changes.
+
 ## 1.2.0, 19 December 2026
 
 From two reviews of the repo, taken where they held up against the code.

@@ -45,3 +45,9 @@ run "unready_account_cannot_move" {
 
   expect_failures = [aws_organizations_account.brownfield]
 }
+
+run "exposed_or_overlapping_account_cannot_move" {
+  command = plan
+  variables { migrations_dir = "tests/fixtures/exposed" }
+  expect_failures = [aws_organizations_account.brownfield]
+}

@@ -1,6 +1,6 @@
 # Compatibility matrix
 
-What release 1.2.0 was built and tested with. Everything is pinned to an exact version; nothing floats. Tests run with mocked providers only (see the README), so this records what the code was validated against, not what has been deployed.
+What release 1.3.0 was built and tested with. Everything is pinned to an exact version; nothing floats. Tests run with mocked providers only (see the README), so this records what the code was validated against, not what has been deployed. Baseline dated 19 December 2026.
 
 ## Terraform and providers
 
@@ -65,10 +65,11 @@ Every action is pinned to a full commit SHA, and `scripts/check-trust-boundaries
 
 ## Test evidence
 
-| Check | Result at 1.2.0 |
-| --- | --- |
-| `scripts/check.sh` (fmt, init, validate, test) | 85 folders pass, mocked providers |
-| `scripts/policy-test.sh` | OPA, Checkov, control matrix, trust boundaries, capabilities, tenant drift all pass |
-| `scripts/tflint.sh` | clean |
+| Check | Kind | Result at 1.3.0 |
+| --- | --- | --- |
+| `scripts/check.sh` (fmt, init, validate, test) | Static validation and mocked tests | 85 folders pass, mocked providers |
+| `scripts/policy-test.sh` | Policy tests on sample plans and repo files, with deliberately bad samples that must fail | OPA, Checkov, control matrix, exceptions, trust boundaries, capabilities, vending and tenant drift all pass |
+| `scripts/tflint.sh` | Static lint | clean |
+| Deploy to a real cloud | Runtime | Never run. Nothing here proves a cloud honours the configuration, that the layers apply in order, or that a DR tier is met. |
 
-Re-run them yourself; see "Test it without a cloud" in the README.
+Mocked tests prove the code says the right thing, not that it works. During development run `scripts/check.sh --changed` and `scripts/policy-test.sh`. The `--changed` run picks up changed Terraform files only, so after editing a policy template or YAML that a layer reads, check that layer by name. Run everything before a release.

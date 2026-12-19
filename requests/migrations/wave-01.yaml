@@ -16,6 +16,9 @@ accounts:
       localUsers: 0
       criticalFindings: 0
       logsCentral: true
+      publicExposures: 0
+      overlappingRanges: 0
+      outsideApprovedRegions: 0
       checkedAt: "2026-12-18"
   - id: "400000000002"
     name: legacy-cards-dev
@@ -30,4 +33,7 @@ accounts:
       localUsers: 2
       criticalFindings: 4
       logsCentral: true
+      publicExposures: 0
+      overlappingRanges: 0
+      outsideApprovedRegions: 0
       checkedAt: "2026-12-18"

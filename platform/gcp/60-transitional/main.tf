@@ -29,6 +29,9 @@ locals {
       a.readiness.localUsers == 0 ? [] : ["${a.readiness.localUsers} non-federated accounts"],
       a.readiness.criticalFindings == 0 ? [] : ["${a.readiness.criticalFindings} critical findings open"],
       a.readiness.logsCentral ? [] : ["logs not reaching lz-audit"],
+      a.readiness.publicExposures == 0 ? [] : ["${a.readiness.publicExposures} public exposures (GR-02, GR-03)"],
+      a.readiness.overlappingRanges == 0 ? [] : ["${a.readiness.overlappingRanges} ranges overlap the IP plan"],
+      a.readiness.outsideApprovedRegions == 0 ? [] : ["${a.readiness.outsideApprovedRegions} resources outside approved regions (GR-01)"],
       [for e in try(a.exceptions, []) : "${e} missing from the register" if !contains(keys(local.exceptions), e)],
       [for e in try(a.exceptions, []) : "${e} expired" if contains(keys(local.exceptions), e) && try(tostring(local.exceptions[e].expires), "0000-00-00") < local.today],
     )

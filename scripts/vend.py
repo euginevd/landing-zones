@@ -26,9 +26,9 @@ SOURCE = "git::https://github.com/euginevd/landing-zones.git//blueprints"
 
 # Blueprint versions tenants are pinned to, as commit SHAs (immutable; tags can move). Bump, regenerate, roll out.
 BLUEPRINT_VERSIONS = {
-    ("ai-agent", "aws"): "1ddb290fd337301b0223a08c04555d78ff677ad3",  # landing-zones 1.2.0 blueprints
-    ("ai-agent", "azure"): "1ddb290fd337301b0223a08c04555d78ff677ad3",  # landing-zones 1.2.0 blueprints
-    ("ai-agent", "gcp"): "1ddb290fd337301b0223a08c04555d78ff677ad3",  # landing-zones 1.2.0 blueprints
+    ("ai-agent", "aws"): "91aeba2076253a3fee2facdb7ce789cabf405442",  # landing-zones 1.3.0 blueprints
+    ("ai-agent", "azure"): "91aeba2076253a3fee2facdb7ce789cabf405442",  # landing-zones 1.3.0 blueprints
+    ("ai-agent", "gcp"): "91aeba2076253a3fee2facdb7ce789cabf405442",  # landing-zones 1.3.0 blueprints
 }
 GCP_DEFAULT_MODELS = ["publishers/google/models/gemini-3.5-flash"]
 
