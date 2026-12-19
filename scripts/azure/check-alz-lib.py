@@ -29,5 +29,10 @@ for live, pol in [("bank-hierarchy", "bank"), ("bank-canary-hierarchy", "bank-ca
     p = {m["id"]: m["parent_id"] for m in load(pol)}
     if h != p or not all(m["exists"] for m in load(pol)):
         errors.append(f"{pol} must reuse every management group of {live} with exists: true")
+AMBA = {"amba_root", "amba_platform", "amba_landing_zones", "amba_management", "amba_connectivity", "amba_identity"}
+h = {m["id"]: m["parent_id"] for m in load("bank-hierarchy")}
+for m in load("bank-amba"):
+    if h.get(m["id"], "missing") != m["parent_id"] or not m["exists"] or not set(m["archetypes"]) <= AMBA:
+        errors.append(f"bank-amba: {m['id']} must be an existing bank group with AMBA archetypes only")
 print("\n".join(errors) or "ALZ library consistent")
 sys.exit(1 if errors else 0)

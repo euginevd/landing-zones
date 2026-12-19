@@ -46,10 +46,10 @@ locals {
     email_security_contact                      = jsonencode({ value = var.security_contact })
   }
 
-  # Defender for Cloud: CSPM plus Servers, Containers, Storage, Key Vault and databases on every subscription.
+  # Defender for Cloud: CSPM (with AI security posture) plus Servers, Containers, Storage, Key Vault, databases and AI threat protection on every subscription.
   defender_plans = {
     for p in ["enableAscForServers", "enableAscForServersVulnerabilityAssessments", "enableAscForSql", "enableAscForSqlOnVm", "enableAscForStorage",
-    "enableAscForContainers", "enableAscForKeyVault", "enableAscForArm", "enableAscForOssDb", "enableAscForCosmosDbs", "enableAscForCspm", "enableAscForAppServices"] :
+    "enableAscForContainers", "enableAscForKeyVault", "enableAscForArm", "enableAscForOssDb", "enableAscForCosmosDbs", "enableAscForCspm", "enableAscForAppServices", "enableAscForAI"] :
     p => jsonencode({ value = "DeployIfNotExists" })
   }
 

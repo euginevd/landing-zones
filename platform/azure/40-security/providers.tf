@@ -24,3 +24,21 @@ provider "msgraph" {
   tenant_id = module.config.tenant_id
   use_oidc  = true
 }
+
+provider "azurerm" {
+  alias                           = "security"
+  subscription_id                 = module.config.subscriptions.security
+  tenant_id                       = module.config.tenant_id
+  use_oidc                        = true
+  resource_provider_registrations = "none"
+  features {}
+}
+
+provider "azurerm" {
+  alias                           = "forensics"
+  subscription_id                 = module.config.subscriptions.forensics
+  tenant_id                       = module.config.tenant_id
+  use_oidc                        = true
+  resource_provider_registrations = "none"
+  features {}
+}

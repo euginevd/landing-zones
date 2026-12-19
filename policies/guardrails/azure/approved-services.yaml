@@ -1,0 +1,63 @@
+# GR-11 approved services: resource types risk-assessed under CPS 230. Extended by request once assessed.
+# Platform types that policies and vending deploy are included so remediation keeps working.
+resourceTypes:
+  # Platform and governance
+  - Microsoft.Resources/resourceGroups
+  - Microsoft.Resources/deployments
+  - Microsoft.Authorization/roleAssignments
+  - Microsoft.Authorization/locks
+  - Microsoft.ManagedIdentity/userAssignedIdentities
+  - Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials
+  - Microsoft.Insights/diagnosticSettings
+  - Microsoft.Insights/dataCollectionRuleAssociations
+  - Microsoft.Insights/actionGroups
+  - Microsoft.Insights/metricAlerts
+  - Microsoft.Insights/scheduledQueryRules
+  - Microsoft.Insights/activityLogAlerts
+  - Microsoft.Consumption/budgets
+  - Microsoft.Maintenance/configurationAssignments
+  - Microsoft.Security/pricings
+  # Network
+  - Microsoft.Network/virtualNetworks
+  - Microsoft.Network/virtualNetworks/subnets
+  - Microsoft.Network/networkSecurityGroups
+  - Microsoft.Network/networkInterfaces
+  - Microsoft.Network/privateEndpoints
+  - Microsoft.Network/privateEndpoints/privateDnsZoneGroups
+  - Microsoft.Network/applicationGateways
+  - Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies
+  - Microsoft.Network/loadBalancers
+  - Microsoft.Network/publicIPAddresses
+  # Compute and containers
+  - Microsoft.Compute/virtualMachines
+  - Microsoft.Compute/virtualMachines/extensions
+  - Microsoft.Compute/disks
+  - Microsoft.Compute/diskEncryptionSets
+  - Microsoft.ContainerService/managedClusters
+  - Microsoft.ContainerRegistry/registries
+  - Microsoft.App/managedEnvironments
+  - Microsoft.App/containerApps
+  - Microsoft.Web/serverFarms
+  - Microsoft.Web/sites
+  # Data
+  - Microsoft.Storage/storageAccounts
+  - Microsoft.Sql/servers
+  - Microsoft.Sql/servers/databases
+  - Microsoft.DBforPostgreSQL/flexibleServers
+  - Microsoft.DocumentDB/databaseAccounts
+  - Microsoft.Search/searchServices
+  - Microsoft.EventHub/namespaces
+  - Microsoft.ServiceBus/namespaces
+  # Security and keys
+  - Microsoft.KeyVault/vaults
+  - Microsoft.KeyVault/managedHSMs
+  - Microsoft.RecoveryServices/vaults
+  - Microsoft.DataProtection/backupVaults
+  # AI
+  - Microsoft.CognitiveServices/accounts
+  - Microsoft.CognitiveServices/accounts/deployments
+  - Microsoft.CognitiveServices/accounts/projects
+  - Microsoft.CognitiveServices/accounts/raiPolicies
+  # Monitoring
+  - Microsoft.OperationalInsights/workspaces
+  - Microsoft.Insights/components

@@ -40,3 +40,8 @@ output "idps_mode" {
   description = "IDPS mode on Azure Firewall Premium."
   value       = local.azure_fw ? azurerm_firewall_policy.this[0].intrusion_detection[0].mode : "panorama"
 }
+
+output "connections" {
+  description = "Platform VNets connected to this hub."
+  value       = { for k, c in azurerm_virtual_hub_connection.extra : k => c.remote_virtual_network_id }
+}

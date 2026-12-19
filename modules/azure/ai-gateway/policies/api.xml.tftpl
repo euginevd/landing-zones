@@ -1,0 +1,59 @@
+<policies>
+  <inbound>
+    <base />
+    <validate-azure-ad-token tenant-id="${tenant_id}" output-token-variable-name="jwt">
+      <audiences>
+        <audience>https://cognitiveservices.azure.com</audience>
+      </audiences>
+      <client-application-ids>
+%{ for id in client_ids ~}
+        <application-id>${id}</application-id>
+%{ endfor ~}
+      </client-application-ids>
+    </validate-azure-ad-token>
+    <set-variable name="deployment" value="@(context.Request.MatchedParameters.GetValueOrDefault("deployment-id", ""))" />
+    <set-variable name="appid" value="@(((Jwt)context.Variables["jwt"]).Claims.GetValueOrDefault("appid", ((Jwt)context.Variables["jwt"]).Claims.GetValueOrDefault("azp", "")))" />
+    <choose>
+%{ for team, t in teams ~}
+      <when condition="@(new [] { ${join(", ", [for c in t.client_ids : "\"${c}\""])} }.Contains((string)context.Variables["appid"]))">
+        <choose>
+          <when condition="@(!new [] { ${join(", ", [for d in t.deployments : "\"${d}\""])} }.Contains((string)context.Variables["deployment"]))">
+            <return-response>
+              <set-status code="403" reason="Model not approved for ${team}" />
+            </return-response>
+          </when>
+        </choose>
+        <llm-token-limit counter-key="${team}" tokens-per-minute="${t.tokens_per_minute}" estimate-prompt-tokens="true" remaining-tokens-header-name="x-ratelimit-remaining-tokens" />
+        <set-variable name="team" value="${team}" />
+      </when>
+%{ endfor ~}
+      <otherwise>
+        <return-response>
+          <set-status code="403" reason="Caller has no model access" />
+        </return-response>
+      </otherwise>
+    </choose>
+    <llm-emit-token-metric namespace="ai-gateway">
+      <dimension name="Team" value="@((string)context.Variables["team"])" />
+      <dimension name="Deployment" value="@((string)context.Variables["deployment"])" />
+    </llm-emit-token-metric>
+    <authentication-managed-identity resource="https://cognitiveservices.azure.com" client-id="${client_id}" />
+    <set-backend-service backend-id="${primary}" />
+  </inbound>
+  <backend>
+    <retry condition="@(context.Response.StatusCode == 429 || context.Response.StatusCode >= 500)" count="1" interval="0" first-fast-retry="true">
+      <choose>
+        <when condition="@(context.Response != null && (context.Response.StatusCode == 429 || context.Response.StatusCode >= 500))">
+          <set-backend-service backend-id="${secondary}" />
+        </when>
+      </choose>
+      <forward-request buffer-request-body="true" />
+    </retry>
+  </backend>
+  <outbound>
+    <base />
+  </outbound>
+  <on-error>
+    <base />
+  </on-error>
+</policies>

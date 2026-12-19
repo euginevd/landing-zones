@@ -1,0 +1,75 @@
+{
+  "name": "approved-ai-models",
+  "properties": {
+    "displayName": "GR-13 Approved AI models only, deployed regionally",
+    "description": "Model deployments must use an approved model and a regional SKU, so prompts and completions are processed in the deployment's region. Global and Data Zone SKUs are refused.",
+    "policyType": "Custom",
+    "mode": "All",
+    "metadata": {
+      "category": "Guardrails",
+      "grId": "GR-13",
+      "version": "1.0.0",
+      "source": "https://github.com/euginevd/landing-zones"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect"
+        }
+      },
+      "allowedSkus": {
+        "type": "Array",
+        "defaultValue": [
+          "Standard",
+          "ProvisionedManaged"
+        ],
+        "metadata": {
+          "displayName": "Regional deployment SKUs"
+        }
+      },
+      "allowedModels": {
+        "type": "Array",
+        "defaultValue": [
+          "gpt-4.1",
+          "gpt-4.1-mini",
+          "text-embedding-3-large"
+        ],
+        "metadata": {
+          "displayName": "Risk-assessed models"
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.CognitiveServices/accounts/deployments"
+          },
+          {
+            "anyOf": [
+              {
+                "field": "Microsoft.CognitiveServices/accounts/deployments/sku.name",
+                "notIn": "[parameters('allowedSkus')]"
+              },
+              {
+                "field": "Microsoft.CognitiveServices/accounts/deployments/model.name",
+                "notIn": "[parameters('allowedModels')]"
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

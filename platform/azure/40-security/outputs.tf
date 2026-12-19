@@ -41,3 +41,19 @@ output "guardrail_set_ids" {
   description = "Policy set ID per GR, and its live stage."
   value       = { for k, s in azurerm_management_group_policy_set_definition.guardrail : k => { id = s.id, stage = var.guardrail_stages[k], scope = local.all_guardrails[k].scope } }
 }
+
+output "approved_resource_types" {
+  description = "GR-11 approved resource types."
+  value       = local.approved_types
+}
+
+output "operations" {
+  description = "Patch rings, baseline alerts and where they go."
+  value = {
+    patch_rings        = sort(keys(azurerm_maintenance_configuration.ring))
+    patch_scopes       = { for k, a in azurerm_management_group_policy_assignment.patch_ring : k => a.management_group_id }
+    amba_architecture  = "bank-amba"
+    amba_assignments   = module.amba.policy_assignment_resource_ids
+    amba_action_groups = jsondecode(local.amba_defaults.amba_alz_byo_action_group).value
+  }
+}

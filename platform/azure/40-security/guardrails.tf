@@ -14,7 +14,11 @@ locals {
     secure_transfer      = "/providers/Microsoft.Authorization/policyDefinitions/404c3081-a854-4457-ae30-26a93ef643f9"
     storage_min_tls      = "/providers/Microsoft.Authorization/policyDefinitions/fe83a0eb-a853-422d-aac2-1bffd182c5d0"
     vm_backup            = "/providers/Microsoft.Authorization/policyDefinitions/013e242c-8828-4970-87b3-ab247555486d"
+    ai_no_local_auth     = "/providers/Microsoft.Authorization/policyDefinitions/71ef260a-8f18-47b7-abcb-62d0673d94dc"
+    allowed_types        = "/providers/Microsoft.Authorization/policyDefinitions/a08ec900-254a-4555-9bf5-e42af04b5c5c"
   }
+
+  approved_types = yamldecode(file("${local.policy_dir}/approved-services.yaml")).resourceTypes
 
   required_tags = jsondecode(file("${local.policy_dir}/GR-07-require-tags.json")).properties.parameters.tagNames.defaultValue
 
@@ -57,6 +61,10 @@ locals {
       title    = "Customer data stays in Australia", scope = "root", modify = false
       policies = [{ ref = "residency", id = azurerm_policy_definition.custom["GR-08-data-residency"].id, parameters = {} }]
     }
+    "GR-09" = {
+      title    = "No long-lived keys", scope = "root", modify = false
+      policies = [{ ref = "ai-local-auth", id = local.builtin.ai_no_local_auth, parameters = { effect = { value = "Deny" } } }]
+    }
     "GR-10" = {
       title = "Encryption in transit", scope = "root", modify = false
       policies = [
@@ -67,6 +75,14 @@ locals {
   }
 
   guardrails_phase_two = {
+    "GR-11" = {
+      title    = "Approved services only", scope = "landing_zones", modify = false
+      policies = [{ ref = "resource-types", id = local.builtin.allowed_types, parameters = { listOfResourceTypesAllowed = { value = local.approved_types } } }]
+    }
+    "GR-13" = {
+      title    = "Approved AI models only", scope = "root", modify = false
+      policies = [{ ref = "ai-models", id = azurerm_policy_definition.custom["GR-13-approved-ai-models"].id, parameters = {} }]
+    }
     "GR-14" = {
       title    = "Backups on by tier", scope = "landing_zones", modify = false
       policies = [{ ref = "vm-backup", id = local.builtin.vm_backup, parameters = { effect = { value = "AuditIfNotExists" } } }]

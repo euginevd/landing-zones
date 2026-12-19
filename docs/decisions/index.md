@@ -104,6 +104,9 @@ One record per decision, cross-cloud first, then one folder per cloud. Records c
 | 0012 | [Hierarchy first, ALZ policy later](azure/0012-hierarchy-then-policy.md) | Azure | Management groups in 10-org, ALZ archetypes in 40-security, strays land in Decommissioned |
 | 0013 | [Entra Agent ID through msgraph](azure/0013-agent-id-via-graph.md) | Azure | One blueprint per app and one Agent ID per agent, trusting only the runtime managed identity |
 | 0014 | [Native resources where AVM needs azurerm 4.x](azure/0014-native-over-avm-on-azurerm4.md) | Azure | Logging and Virtual WAN built natively on azurerm 5.x until the AVM patterns catch up |
+| 0015 | [AI gateway placement and approved models](azure/0015-ai-gateway-and-models.md) | Azure | Gateway in 50-network Sydney; regional gpt-4.1 family only, enforced by GR-13 |
+| 0016 | [AMBA from the library, Datadog through Event Hubs](azure/0016-operations-feed.md) | Azure | bank-amba architecture, one action group, no Datadog keys in Azure |
+| 0017 | [Bank controls done by hand](azure/0017-manual-bank-controls.md) | Azure | Agreement and reservations, HSM ceremony and Thales import, DR test runs |
 
 ## GCP
 

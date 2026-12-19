@@ -5,6 +5,14 @@ mock_provider "azapi" {
 mock_provider "azurerm" {
   source = "../../../tests/modules/mocks/azurerm"
 }
+mock_provider "azurerm" {
+  alias  = "security"
+  source = "../../../tests/modules/mocks/azurerm"
+}
+mock_provider "azurerm" {
+  alias  = "forensics"
+  source = "../../../tests/modules/mocks/azurerm"
+}
 mock_provider "msgraph" {
   source = "../../../tests/modules/mocks/msgraph"
 }
@@ -15,6 +23,10 @@ mock_provider "random" {}
 override_module {
   target  = module.alz
   outputs = { policy_assignment_resource_ids = { "bank/Deploy-MDFC-Config-H224" = "/providers/Microsoft.Management/managementGroups/bank/providers/Microsoft.Authorization/policyAssignments/Deploy-MDFC-Config-H224" } }
+}
+override_module {
+  target  = module.amba
+  outputs = { policy_assignment_resource_ids = { "bank/Deploy-AMBA-Res-SvcHlth" = "/providers/Microsoft.Management/managementGroups/bank/providers/Microsoft.Authorization/policyAssignments/Deploy-AMBA-Res-SvcHlth" } }
 }
 override_module {
   target  = module.alz_canary
@@ -94,18 +106,83 @@ run "guardrails" {
     error_message = "Central backup vault must be locked with seven-year critical retention."
   }
 
-  # GR-09: no new client secrets.
+  # GR-09: no new client secrets, and no keys on AI services.
   assert {
-    condition     = contains(output.app_secrets_banned, "passwordAddition")
-    error_message = "Client secrets must be refused on new apps."
+    condition     = contains(output.app_secrets_banned, "passwordAddition") && output.guardrail_assignments["live/GR-09"].enforce
+    error_message = "Client secrets and AI service keys must be refused."
+  }
+
+  # Step 11 done when (part): a global model deployment is refused everywhere.
+  assert {
+    condition = (output.guardrail_assignments["live/GR-13"].enforce && output.guardrail_assignments["live/GR-13"].scope == "/providers/Microsoft.Management/managementGroups/bank"
+      && !contains(jsondecode(azurerm_policy_definition.custom["GR-13-approved-ai-models"].parameters).allowedSkus.defaultValue, "GlobalStandard")
+    && !contains(jsondecode(azurerm_policy_definition.custom["GR-13-approved-ai-models"].parameters).allowedSkus.defaultValue, "DataZoneStandard"))
+    error_message = "GR-13 must refuse Global and Data Zone deployments across the bank."
+  }
+  assert {
+    condition     = jsondecode(output.alz_settings.modify.root.policy_assignments["Deploy-MDFC-Config-H224"].parameters.enableAscForAI).value == "DeployIfNotExists"
+    error_message = "Defender for AI services must be on for every subscription that uses Foundry."
+  }
+
+  # Step 13 done when (part): an unapproved service is refused, on the canary first.
+  assert {
+    condition = (output.guardrail_assignments["canary/GR-11"].enforce && output.guardrail_assignments["canary/GR-11"].scope == "/providers/Microsoft.Management/managementGroups/bank-canary-landingzones"
+    && !contains(output.approved_resource_types, "Microsoft.Databricks/workspaces") && contains(output.approved_resource_types, "Microsoft.CognitiveServices/accounts"))
+    error_message = "Only risk-assessed resource types can be created in landing zones."
   }
 }
 
 run "audit_first" {
   command = plan
-  variables { guardrail_stages = { "GR-01" = "live", "GR-02" = "live", "GR-03" = "live", "GR-04" = "live", "GR-06" = "live", "GR-07" = "live", "GR-08" = "canary-audit", "GR-10" = "canary", "GR-14" = "canary" } }
+  variables { guardrail_stages = { "GR-01" = "live", "GR-02" = "live", "GR-03" = "live", "GR-04" = "live", "GR-06" = "live", "GR-07" = "live", "GR-08" = "canary-audit", "GR-09" = "live", "GR-10" = "canary", "GR-11" = "canary", "GR-13" = "live", "GR-14" = "canary" } }
   assert {
     condition     = !azurerm_management_group_policy_assignment.guardrail["canary/GR-08"].enforce && !contains(keys(azurerm_management_group_policy_assignment.guardrail), "live/GR-08")
     error_message = "A new guardrail starts in DoNotEnforce on the canary only."
+  }
+}
+
+# Step 12 done when: patch status shows for every server, and a platform fault raises an alert.
+run "operations" {
+  command = apply
+  assert {
+    condition     = join(",", output.operations.patch_rings) == "ring0,ring1,ring2" && alltrue([for s in values(output.operations.patch_scopes) : s == "/providers/Microsoft.Management/managementGroups/bank"])
+    error_message = "Every Azure VM and Arc server across the bank is on a patch ring."
+  }
+  assert {
+    condition     = !contains(keys(output.alz_settings.modify.root.policy_assignments), "Enable-AUM-CheckUpdates")
+    error_message = "ALZ's update assessment must stay as shipped, so patch status shows for every server."
+  }
+  assert {
+    condition     = output.operations.amba_architecture == "bank-amba" && contains(keys(output.operations.amba_assignments), "bank/Deploy-AMBA-Res-SvcHlth")
+    error_message = "AMBA service and resource health alerts must cover the bank."
+  }
+  assert {
+    condition     = one(output.operations.amba_action_groups) == azurerm_monitor_action_group.platform.id && one(azurerm_monitor_action_group.platform.event_hub_receiver).event_hub_name == "alerts"
+    error_message = "Platform alerts go to the ops mailbox and to Datadog."
+  }
+  assert {
+    condition     = contains(azurerm_monitor_activity_log_alert.service_health.criteria[0].service_health[0].events, "Incident")
+    error_message = "A service incident in the bank's regions raises an alert."
+  }
+  assert {
+    condition     = one(azurerm_consumption_budget_management_group.cost_centre["cc-4521"].filter[0].tag).name == "cost-centre"
+    error_message = "Budgets are split by the cost-centre tag."
+  }
+}
+
+# Step 13: key custody, evidence and the tenant boundary. Approved services are asserted in "guardrails".
+run "bank_controls" {
+  command = apply
+  assert {
+    condition     = !output.bank_controls.hsm_public && !output.bank_controls.byok_kek
+    error_message = "The Managed HSM is private, and the Thales KEK waits for the security domain ceremony."
+  }
+  assert {
+    condition     = output.bank_controls.forensics_lock == "Locked" && output.bank_controls.forensics_days == 2557
+    error_message = "Evidence is kept write-once for seven years."
+  }
+  assert {
+    condition     = output.bank_controls.block_moves_in && output.bank_controls.block_moves_out && length(output.bank_controls.exempt_principals) == 1
+    error_message = "Subscriptions can't be moved into or out of the tenant except by vending."
   }
 }
