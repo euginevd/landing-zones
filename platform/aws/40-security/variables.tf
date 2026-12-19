@@ -62,7 +62,7 @@ variable "approved_services" {
   description = "AWS services risk-assessed under CPS 230 (GR-11). Extended by request."
   type        = list(string)
   default = [
-    "access-analyzer", "acm", "acm-pca", "apigateway", "application-autoscaling", "athena", "autoscaling",
+    "access-analyzer", "acm", "acm-pca", "apigateway", "appconfig", "application-autoscaling", "athena", "autoscaling",
     "backup", "bedrock", "bedrock-agentcore", "budgets", "ce", "cloudformation", "cloudfront", "cloudtrail",
     "cloudwatch", "config", "detective", "dynamodb", "ec2", "ecr", "ecs", "eks", "elasticfilesystem",
     "elasticloadbalancing", "events", "fms", "glue", "guardduty", "iam", "inspector2", "kms", "lambda", "logs",

@@ -78,3 +78,11 @@ run "no_other_segment" {
   }
   expect_failures = [var.segment]
 }
+
+run "size_within_the_pool" {
+  command = plan
+  variables {
+    netmask_length = 16
+  }
+  expect_failures = [var.netmask_length]
+}
