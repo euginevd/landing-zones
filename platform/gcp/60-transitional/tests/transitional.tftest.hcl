@@ -43,3 +43,9 @@ run "unready_project_cannot_move" {
   variables { migrations_dir = "tests/fixtures/premature" }
   expect_failures = [google_project.brownfield]
 }
+
+run "exposed_or_overlapping_project_cannot_move" {
+  command = plan
+  variables { migrations_dir = "tests/fixtures/exposed" }
+  expect_failures = [google_project.brownfield]
+}

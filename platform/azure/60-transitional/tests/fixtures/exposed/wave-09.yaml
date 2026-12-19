@@ -1,0 +1,19 @@
+# Marked moved while public exposures and overlapping ranges remain: must be refused.
+wave: wave-09
+cloud: azure
+accounts:
+  - id: "00000000-0000-0000-0000-000000000499"
+    name: legacy-rushed-prod
+    owner: markets
+    status: moved
+    target: corp
+    exceptions: []
+    readiness:
+      iacAdoptionPct: 100
+      longLivedKeys: 0
+      localUsers: 0
+      criticalFindings: 0
+      logsCentral: true
+      publicExposures: 1
+      overlappingRanges: 1
+      outsideApprovedRegions: 0

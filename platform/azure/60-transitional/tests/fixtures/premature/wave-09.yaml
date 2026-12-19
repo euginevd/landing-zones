@@ -14,3 +14,6 @@ accounts:
       localUsers: 0
       criticalFindings: 2
       logsCentral: false
+      publicExposures: 0
+      overlappingRanges: 0
+      outsideApprovedRegions: 0

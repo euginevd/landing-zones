@@ -93,7 +93,10 @@
               "longLivedKeys",
               "localUsers",
               "criticalFindings",
-              "logsCentral"
+              "logsCentral",
+              "publicExposures",
+              "overlappingRanges",
+              "outsideApprovedRegions"
             ],
             "properties": {
               "iacAdoptionPct": {
@@ -119,6 +122,21 @@
               "checkedAt": {
                 "type": "string",
                 "format": "date"
+              },
+              "publicExposures": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Public IPs, public buckets or endpoints, and internet ingress not through the edge"
+              },
+              "overlappingRanges": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Network ranges that overlap the IP plan"
+              },
+              "outsideApprovedRegions": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Resources in regions GR-01 doesn't allow"
               }
             }
           }

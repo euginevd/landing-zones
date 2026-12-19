@@ -1,0 +1,20 @@
+# Marked moved while public exposures and overlapping ranges remain: must be refused.
+apiVersion: v1
+wave: wave-09
+cloud: gcp
+accounts:
+  - id: legacy-cards-batch-prod
+    name: legacy-cards-batch-prod
+    owner: cards
+    status: moved
+    target: production
+    exceptions: []
+    readiness:
+      iacAdoptionPct: 100
+      longLivedKeys: 0
+      localUsers: 0
+      criticalFindings: 0
+      logsCentral: true
+      publicExposures: 1
+      overlappingRanges: 1
+      outsideApprovedRegions: 0

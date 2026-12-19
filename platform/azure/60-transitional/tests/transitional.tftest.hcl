@@ -41,3 +41,9 @@ run "unready_subscription_cannot_move" {
   variables { migrations_dir = "tests/fixtures/premature" }
   expect_failures = [azurerm_management_group_subscription_association.brownfield]
 }
+
+run "exposed_or_overlapping_subscription_cannot_move" {
+  command = plan
+  variables { migrations_dir = "tests/fixtures/exposed" }
+  expect_failures = [azurerm_management_group_subscription_association.brownfield]
+}
