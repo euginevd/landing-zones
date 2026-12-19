@@ -18,15 +18,17 @@ From the request: data classification, whether it holds customer data, criticali
 
 Hard rules rule a cloud or region out, gates add sign-offs, preferences pick among what's left.
 
-1. Customer data: Australian customer data only in Sydney or Melbourne.
+1. Customer data: Australian customer data, and any confidential or restricted data, only in Sydney or Melbourne, recovery copy included.
 2. Service availability: the services and AI models asked for must exist in the chosen region.
-3. Resilience: critical workloads need an in-country recovery region in the same cloud.
+3. Resilience: critical workloads must name a recovery region, different from the primary, and the cloud must have one in-country.
 4. Material arrangements: a critical workload on a material service provider needs risk sign-off and a tested exit plan (APRA CPS 230).
 5. Regulator notice: a new material arrangement is flagged so risk can notify APRA.
 6. Dependencies: a workload that talks heavily to an existing system goes to that system's cloud.
 7. Concentration: if one cloud already holds more critical workloads than the risk limit, the next-best cloud is recommended.
 8. Best fit: Azure for Microsoft-stack and Azure OpenAI workloads, GCP for data and analytics, AWS for everything else.
 9. Commitments: where two clouds tie, the one with unused committed spend wins.
+
+The platform team can place a workload against the recommendation only with an `overrideReason`, and never on a cloud that rules 1 to 3 rule out. `scripts/vend.py generate` refuses either, and refuses a request whose file isn't named after its app or whose app another request already uses.
 
 ## Output
 

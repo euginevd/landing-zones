@@ -1,0 +1,35 @@
+# Must fail: the file name differs from spec/app.
+apiVersion: v1
+kind: Create
+metadata:
+  ticket: RITM0012345
+  requestedBy: aml-agents-product-owner
+  approvedBy: cc-4521-owner
+spec:
+  app: aml-agents
+  costCentre: cc-4521
+  workloadType: ai-agent
+  dataClass: restricted
+  customerData: true
+  criticality: critical
+  regions:
+    primary: sydney
+    recovery: melbourne
+  environments: [dev, prod]
+  budgetMonthlyUsd:
+    dev: 2000
+    prod: 10000
+  contacts:
+    team: aml-agents@bank.example.com
+    budget: [aml-agents@bank.example.com, cc-4521-owner@bank.example.com]
+  techStack: [python, containers]
+  aiServices: [bedrock-agentcore, claude]
+  agents: [triage, smr-drafter]
+  dependsOn:
+    - { system: transaction-monitoring, cloud: onprem, volume: high }
+  materialProvider: true
+  exitPlan: docs/exit-plans/aml-agents.md in the team repo
+placement:
+  cloud: aws
+  decidedBy: platform
+  overrideReason: null

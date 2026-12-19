@@ -55,6 +55,9 @@ refused=$(python3 scripts/check-exceptions.py --dir tests/policies/exceptions/ba
 python3 scripts/check-capabilities.py >/tmp/caps.log 2>&1 && pass "$(cat /tmp/caps.log)" || { bad "tooling capabilities"; cat /tmp/caps.log; }
 python3 scripts/check-controls.py >/tmp/controls.log 2>&1 && pass "$(cat /tmp/controls.log)" || { bad "control matrix"; cat /tmp/controls.log; }
 python3 scripts/check-trust-boundaries.py >/tmp/trust.log 2>&1 && pass "$(cat /tmp/trust.log)" || { bad "trust boundaries"; cat /tmp/trust.log; }
+wf_ok=1
+for f in tests/policies/workflows/bad/*.yml; do python3 scripts/check-trust-boundaries.py "$f" >/dev/null 2>&1 && { wf_ok=0; bad "trust boundary check let $f through"; }; done
+[ $wf_ok -eq 1 ] && pass "trust boundary check refuses injection, racing deploys and unpinned actions"
 
 python3 scripts/azure/check-alz-lib.py >/tmp/alzlib.log 2>&1 && pass "azure ALZ library consistent, canary mirrors live" || { bad "azure ALZ library"; cat /tmp/alzlib.log; }
 
@@ -69,6 +72,12 @@ if [ ${#reqs[@]} -gt 0 ]; then
   done
   if [ -n "$(find tenants -name main.tf -print -quit 2>/dev/null)" ]; then
     python3 scripts/vend.py generate --check "${reqs[@]}" >/tmp/drift.log 2>&1 && pass "tenant folders match their requests" || { bad "tenant drift"; cat /tmp/drift.log; }
+    vb=tests/policies/requests/bad
+    v_ok=1
+    python3 scripts/vend.py validate $vb/name/*.yaml >/dev/null 2>&1 && { v_ok=0; bad "vending accepted a request not named after its app"; }
+    python3 scripts/vend.py validate requests/teams/fraud-agents.yaml $vb/override/fraud-agents.yaml >/dev/null 2>&1 && { v_ok=0; bad "vending accepted two requests for one app"; }
+    for f in $vb/override/*.yaml $vb/ruled-out/*.yaml; do python3 scripts/vend.py generate --check "$f" >/dev/null 2>&1 && { v_ok=0; bad "vending generated $f"; }; done
+    [ $v_ok -eq 1 ] && pass "vending refuses misnamed, duplicate, unexplained and ruled-out placements"
   fi
 fi
 

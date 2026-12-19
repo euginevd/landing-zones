@@ -27,6 +27,25 @@ errors contains msg if {
 	msg := sprintf("Rule 1: customer data can't be recovered to %s", [recovery])
 }
 
+# Confidential and restricted data stay in Australia too, including their recovery copy (resilience.md).
+errors contains msg if {
+	spec.dataClass in {"confidential", "restricted"}
+	some r in {primary, recovery}
+	r != null
+	not r in cfg.australian_regions
+	msg := sprintf("Rule 1: %s data can't be placed or recovered in %s", [spec.dataClass, r])
+}
+
+# A recovery region must be a different region, and critical workloads must name one.
+errors contains "Rule 3: the recovery region must differ from the primary" if {
+	recovery == primary
+}
+
+errors contains "Rule 3: critical workloads need a recovery region" if {
+	spec.criticality == "critical"
+	recovery == null
+}
+
 # 2. Services asked for must exist in the primary region.
 ruled_out[cloud] := sprintf("Rule 2: %s not in %s", [concat(", ", sort(missing)), primary]) if {
 	some cloud in cfg.clouds

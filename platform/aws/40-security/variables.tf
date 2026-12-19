@@ -36,6 +36,22 @@ variable "deploy_role_patterns" {
   ]
 }
 
+variable "identity_admin_roles" {
+  description = "Roles that may change pipeline roles and OIDC providers (GR-05): the platform deploy role, vending and break-glass. Team deploy roles are left out so they can't widen their own trust."
+  type        = list(string)
+  default = [
+    "arn:aws:iam::*:role/lz-deploy",
+    "arn:aws:iam::*:role/lz-break-glass",
+    "arn:aws:iam::*:role/AWSControlTowerExecution",
+    "arn:aws:iam::*:role/aws-reserved/sso.amazonaws.com/*/AWSReservedSSO_lz-break-glass_*",
+    "arn:aws:iam::*:role/stacksets-exec-*",
+  ]
+  validation {
+    condition     = !anytrue([for r in var.identity_admin_roles : strcontains(r, "*-deploy")])
+    error_message = "Team deploy roles (*-deploy) must not be identity admins, or they could widen their own trust."
+  }
+}
+
 variable "image_providers" {
   description = "Allowed machine image providers: AWS and the golden image account (infra-shared-services)."
   type        = list(string)

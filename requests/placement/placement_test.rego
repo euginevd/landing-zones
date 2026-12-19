@@ -30,7 +30,7 @@ test_aml_agents_lands_on_aws if {
 test_customer_data_not_in_singapore if {
 	req := json.patch(aml, [{"op": "replace", "path": "/spec/regions/primary", "value": "singapore"}])
 	r := placement.recommendation with input as req
-	count(r.errors) == 1
+	"Rule 1: customer data can't be placed in singapore" in r.errors
 }
 
 test_microsoft_stack_goes_to_azure if {
@@ -64,4 +64,25 @@ test_concentration_limit if {
 	r := placement.recommendation with input as req with data.placement_config.critical_workloads.aws as 10
 	r.cloud != "aws"
 	"aws" in r.overLimit
+}
+
+test_restricted_data_not_recovered_offshore if {
+	req := json.patch(aml, [
+		{"op": "replace", "path": "/spec/customerData", "value": false},
+		{"op": "replace", "path": "/spec/regions/recovery", "value": "singapore"},
+	])
+	r := placement.recommendation with input as req
+	count(r.errors) == 1
+}
+
+test_recovery_must_differ_from_primary if {
+	req := json.patch(aml, [{"op": "replace", "path": "/spec/regions/recovery", "value": "sydney"}])
+	r := placement.recommendation with input as req
+	"Rule 3: the recovery region must differ from the primary" in r.errors
+}
+
+test_critical_needs_a_recovery_region if {
+	req := json.patch(aml, [{"op": "remove", "path": "/spec/regions/recovery"}])
+	r := placement.recommendation with input as req
+	"Rule 3: critical workloads need a recovery region" in r.errors
 }

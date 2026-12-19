@@ -51,6 +51,10 @@ run "security" {
     error_message = "Day-one guardrails are enforced at the org."
   }
   assert {
+    condition     = output.org_policies["org/compute.disableVpcExternalIpv6"].gr == "GR-02" && output.org_policies["org/compute.disableVpcExternalIpv6"].stage == "live"
+    error_message = "GR-02 must block external IPv6 too, or IPv6 bypasses the IPv4 rule."
+  }
+  assert {
     condition     = contains(keys(output.org_policies), "policy_staging/gcp.restrictServiceUsage") && !contains(keys(output.org_policies), "org/gcp.restrictServiceUsage")
     error_message = "Phase-two guardrails start on Policy Staging."
   }

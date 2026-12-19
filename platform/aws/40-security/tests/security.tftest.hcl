@@ -69,6 +69,33 @@ override_data {
   }
 }
 
+run "deploy_roles_cannot_change_their_own_trust" {
+  command = apply
+
+  # GR-05: pipeline roles and OIDC providers change only through the platform deploy role, vending or break-glass.
+  assert {
+    condition = (
+      jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[1].Effect == "Deny" &&
+      contains(jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[1].Action, "iam:UpdateAssumeRolePolicy") &&
+      contains(jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[1].Resource, "arn:aws:iam::*:role/*-deploy") &&
+      contains(jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[1].Resource, "arn:aws:iam::*:oidc-provider/*")
+    )
+    error_message = "Deploy roles must be protected from changing their own trust and permissions."
+  }
+  assert {
+    condition     = !contains(jsondecode(aws_organizations_policy.this["lz-scp-pipeline-only"].content).Statement[1].Condition.ArnNotLike["aws:PrincipalARN"], "arn:aws:iam::*:role/*-deploy")
+    error_message = "Team deploy roles must not be exempt from the identity protection."
+  }
+}
+
+run "team_deploy_roles_never_identity_admins" {
+  command = plan
+  variables {
+    identity_admin_roles = ["arn:aws:iam::*:role/lz-deploy", "arn:aws:iam::*:role/*-deploy"]
+  }
+  expect_failures = [var.identity_admin_roles]
+}
+
 run "people_cannot_write_outside_sandbox" {
   command = apply
 
