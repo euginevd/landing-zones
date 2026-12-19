@@ -1,0 +1,4 @@
+<VerifyIAM name="VI-Agent-Identity">
+  <Resource>organizations/{organization.name}/environments/{environment.name}</Resource>
+  <Permission>apigee.proxies.invoke</Permission>
+</VerifyIAM>

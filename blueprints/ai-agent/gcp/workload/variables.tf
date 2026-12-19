@@ -67,3 +67,12 @@ variable "backup_protected" {
   }))
   default = {}
 }
+
+variable "agents" {
+  description = "Agent container image and the approved models it calls; null for no agents."
+  type = object({
+    image  = string
+    models = list(string)
+  })
+  default = null
+}

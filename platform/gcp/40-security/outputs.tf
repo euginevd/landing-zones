@@ -12,3 +12,8 @@ output "pipeline_only" {
   description = "Folders under GR-05, and who is exempt."
   value       = { folders = keys(google_iam_deny_policy.pipeline_only), exceptions = local.exceptions }
 }
+
+output "perimeter" {
+  description = "Customer data perimeter name and restricted services."
+  value       = { name = google_access_context_manager_service_perimeter.customer_data.name, services = local.perimeter_services }
+}

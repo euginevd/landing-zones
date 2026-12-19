@@ -74,3 +74,20 @@ module "project" {
   decommission = var.decommission
   labels       = merge(module.tags.tags, { "backup-tier" = "tier-${var.criticality}" })
 }
+
+data "terraform_remote_state" "security" {
+  count   = local.in_perimeter ? 1 : 0
+  backend = "gcs"
+  config  = { bucket = module.config.state.bucket, prefix = "${module.config.state.prefix}/40-security" }
+}
+
+locals {
+  # Confidential and restricted data sit inside the customer data perimeter (decision gcp/0010).
+  in_perimeter = contains(["confidential", "restricted"], var.data_class) && var.environment != "sbx" && var.decommission == null
+}
+
+resource "google_access_context_manager_service_perimeter_resource" "customer_data" {
+  count          = local.in_perimeter ? 1 : 0
+  perimeter_name = data.terraform_remote_state.security[0].outputs.perimeter.name
+  resource       = "projects/${module.project.project_number}"
+}

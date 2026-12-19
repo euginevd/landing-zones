@@ -1,0 +1,24 @@
+<ProxyEndpoint name="default">
+  <PreFlow name="PreFlow">
+    <Request>
+      <Step><Name>VI-Agent-Identity</Name></Step>
+      <Step><Name>VA-Team-Product</Name></Step>
+      <Step><Name>LTQ-Team-Tokens</Name></Step>
+      <Step><Name>SUP-Model-Armor</Name></Step>
+    </Request>
+    <Response>
+      <Step><Name>SMR-Model-Armor</Name></Step>
+      <Step><Name>LTQ-Count-Tokens</Name></Step>
+    </Response>
+  </PreFlow>
+  <HTTPProxyConnection>
+    <BasePath>/v1</BasePath>
+  </HTTPProxyConnection>
+  <RouteRule name="melbourne">
+    <Condition>request.header.x-lz-region = "melbourne"</Condition>
+    <TargetEndpoint>melbourne</TargetEndpoint>
+  </RouteRule>
+  <RouteRule name="sydney">
+    <TargetEndpoint>sydney</TargetEndpoint>
+  </RouteRule>
+</ProxyEndpoint>

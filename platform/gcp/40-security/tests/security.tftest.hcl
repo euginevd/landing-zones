@@ -18,12 +18,18 @@ override_data {
     bootstrap      = "folders/200000000000", common = "folders/200000000001", network = "folders/200000000002", production = "folders/200000000003",
     nonproduction  = "folders/200000000004", development = "folders/200000000005", sandbox = "folders/200000000006",
     policy_staging = "folders/200000000007", transitional = "folders/200000000008", decommissioned = "folders/200000000009"
-  } } }
+    }
+    projects = { ai_platform = { id = "arcv-infra-ai-platform", number = "300000000006", folder = "common" } }
+  } }
 }
 
 # Step 5 done when: a person can't change a resource outside Sandbox (SCC sees every project from org activation).
 run "security" {
   command = apply
+  assert {
+    condition     = contains(output.perimeter.services, "aiplatform.googleapis.com") && endswith(output.perimeter.name, "/servicePerimeters/lz_customer_data")
+    error_message = "Models and customer data sit inside a VPC Service Controls perimeter."
+  }
   assert {
     condition     = !contains(output.pipeline_only.folders, "sandbox") && contains(output.pipeline_only.folders, "production") && length(output.pipeline_only.folders) == 9
     error_message = "GR-05 covers every folder but Sandbox."

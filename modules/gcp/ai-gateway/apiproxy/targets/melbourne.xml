@@ -1,0 +1,13 @@
+<TargetEndpoint name="melbourne">
+  <HTTPTargetConnection>
+    <Authentication>
+      <GoogleAccessToken>
+        <Scopes><Scope>https://www.googleapis.com/auth/cloud-platform</Scope></Scopes>
+      </GoogleAccessToken>
+    </Authentication>
+    <LoadBalancer>
+      <Server name="vertex-melbourne"/>
+    </LoadBalancer>
+    <Path>/v1</Path>
+  </HTTPTargetConnection>
+</TargetEndpoint>

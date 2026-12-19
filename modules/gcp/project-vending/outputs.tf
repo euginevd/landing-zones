@@ -36,3 +36,8 @@ output "lifecycle" {
     deleted      = local.delete_now
   }
 }
+
+output "project_number" {
+  description = "Project number, or null once deleted."
+  value       = local.delete_now ? null : module.project[0].project_number
+}

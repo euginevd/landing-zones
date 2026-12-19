@@ -32,3 +32,8 @@ output "workload_identity_provider" {
   description = "For the team repo's GCP_WORKLOAD_IDENTITY_PROVIDER."
   value       = "${data.terraform_remote_state.bootstrap.outputs.pool_name}/providers/github"
 }
+
+output "perimeter" {
+  description = "VPC Service Controls perimeter the project is in, if any."
+  value       = local.in_perimeter ? data.terraform_remote_state.security[0].outputs.perimeter.name : null
+}

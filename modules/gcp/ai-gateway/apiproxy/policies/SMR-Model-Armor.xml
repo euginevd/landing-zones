@@ -1,0 +1,5 @@
+<SanitizeModelResponse name="SMR-Model-Armor">
+  <IgnoreUnresolvedVariables>false</IgnoreUnresolvedVariables>
+  <TemplateName>projects/{organization.name}/locations/{system.region.name}/templates/lz-default</TemplateName>
+  <LLMResponseSource>{jsonPath('$.candidates[-1].content.parts[-1].text',response.content,true)}</LLMResponseSource>
+</SanitizeModelResponse>

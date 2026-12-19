@@ -5,6 +5,10 @@ terraform {
       source  = "hashicorp/google"
       version = "8.12.0"
     }
+    google-beta = {
+      source  = "hashicorp/google-beta"
+      version = "8.12.0"
+    }
   }
 
   backend "gcs" {}
