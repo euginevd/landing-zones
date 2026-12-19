@@ -40,12 +40,21 @@ def order(path):
 
 
 def uses(root, changed):
-    """True if the root's folder changed, or it calls a changed local module or blueprint."""
-    if any(str(c).startswith(str(root) + "/") for c in changed):
+    """True if the root's folder changed, or it calls a changed local module or blueprint, directly or through another module."""
+    if any(c.is_relative_to(root) for c in changed):
         return True
-    text = " ".join(p.read_text() for p in (ROOT / root).glob("*.tf"))
     shared = {"/".join(c.parts[:3]) for c in changed if c.parts[0] in ("modules", "blueprints", "policies")}
-    return any(s.split("/", 1)[1] in text for s in shared)
+    seen, queue = set(), [ROOT / root]
+    while queue:
+        folder = queue.pop()
+        if folder in seen:
+            continue
+        seen.add(folder)
+        text = " ".join(p.read_text(encoding="utf-8") for p in folder.glob("*.tf"))
+        if any(s.split("/", 1)[1] in text for s in shared):
+            return True
+        queue += [(folder / s).resolve() for s in re.findall(r'source\s*=\s*"(\.{1,2}/[^"]+)"', text)]
+    return False
 
 
 def main():
@@ -59,7 +68,7 @@ def main():
         out = subprocess.run(["git", "diff", "--name-only", f"{a.base}...HEAD"], capture_output=True, text=True, check=True, cwd=ROOT)
         changed = [pathlib.Path(l) for l in out.stdout.split()]
         selected = {r for r in selected if uses(r, changed)}
-    print(json.dumps({"include": [{"root": str(r), "cloud": cloud(r)} for r in sorted(selected, key=order)]}))
+    print(json.dumps({"include": [{"root": r.as_posix(), "cloud": cloud(r)} for r in sorted(selected, key=order)]}))
 
 
 if __name__ == "__main__":

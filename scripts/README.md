@@ -7,6 +7,8 @@
 | `policy-test.sh` | OPA tests (guardrails and placement) and Checkov against sample plans |
 | `vend.py` | Validate a request, recommend a cloud, generate its tenant folders for AWS, Azure or GCP (`--check` for drift) |
 | `check-capabilities.py` | Every tooling capability is hooked in per cloud, and every evidence path exists (`policies/tooling/`) |
+| `check-exceptions.py` | Every exception has an owner, approvers and an expiry date that hasn't passed (`policies/exceptions/`) |
+| `pipeline/plan-policy.sh` | Fails a plan that breaks an OPA guardrail; prints warnings |
 | `pipeline/roots.py` | Terraform roots a change touches, in apply order, as a workflow matrix |
 | `pipeline/backend.sh` | Backend settings for a root: one state file per folder, named after its path |
 | `aws/delete-default-vpcs.sh` | Vending step: removes default VPCs from a new account |

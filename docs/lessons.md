@@ -2,6 +2,12 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first.
 
+## 2026-12-19: pipeline audit
+
+- A check that passes on sample plans proves nothing about real ones unless the workflow runs it. The OPA guardrails were tested but never called on a plan; `scripts/pipeline/plan-policy.sh` now runs in both places.
+- Find the folders a module change touches by following module calls all the way down. Matching only the root's own text missed roots that use a module through another module.
+- In a workflow step, `test && command` as the last line fails the step when the test is false. Use `if`.
+
 ## 2026-12-19: bootstrap build
 
 - The registry at registry.terraform.io may be unreachable from locked-down build sandboxes. Providers can be mirrored from releases.hashicorp.com into a filesystem mirror, and vendor modules sourced from Git with a pinned tag instead of the registry.

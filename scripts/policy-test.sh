@@ -7,7 +7,8 @@
 #  4. OPA request and placement policies against the request files.
 #  5. Checkov, with the custom checks in policies/checkov, must fail the insecure Terraform in
 #     tests/policies/insecure/terraform and pass the secure Terraform.
-#  6. The Azure ALZ library: archetypes exist and the canary hierarchy mirrors the live one.
+#  6. The plan gate (scripts/pipeline/plan-policy.sh), and no expired exceptions.
+#  7. The Azure ALZ library: archetypes exist and the canary hierarchy mirrors the live one.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 fail=0
@@ -37,6 +38,14 @@ if [ -d tests/policies/insecure/terraform ] && command -v checkov >/dev/null; th
   checkov -d tests/policies/secure/terraform --external-checks-dir policies/checkov --framework terraform --check CKV_LZ_1,CKV_LZ_3,CKV_LZ_7,CKV_LZ_9 --compact --quiet --skip-download >/tmp/checkov-secure.log 2>&1 \
     && pass "checkov passes the secure Terraform" || { bad "checkov failed the secure Terraform"; cat /tmp/checkov-secure.log; }
 fi
+
+# The same gate the plan and apply workflows run on a real plan.
+gate_ok=1
+for f in tests/policies/secure/*.json; do scripts/pipeline/plan-policy.sh "$f" >/dev/null 2>&1 || { gate_ok=0; bad "plan gate blocked $f"; }; done
+for c in aws azure gcp; do scripts/pipeline/plan-policy.sh "tests/policies/insecure/$c/GR-01.json" >/dev/null 2>&1 && { gate_ok=0; bad "plan gate let $c GR-01 through"; }; done
+[ $gate_ok -eq 1 ] && pass "plan gate blocks insecure plans and passes secure ones"
+
+python3 scripts/check-exceptions.py >/tmp/exceptions.log 2>&1 && pass "$(cat /tmp/exceptions.log)" || { bad "exceptions register"; cat /tmp/exceptions.log; }
 
 python3 scripts/check-capabilities.py >/tmp/caps.log 2>&1 && pass "$(cat /tmp/caps.log)" || { bad "tooling capabilities"; cat /tmp/caps.log; }
 
