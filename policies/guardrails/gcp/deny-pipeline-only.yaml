@@ -1,0 +1,40 @@
+# GR-05: people can look, only the pipeline changes. Denied to everyone but the deploy service accounts and break-glass,
+# on every folder but Sandbox. Extend by service as teams adopt them.
+permissions:
+  - compute.googleapis.com/instances.create
+  - compute.googleapis.com/instances.delete
+  - compute.googleapis.com/instances.setMetadata
+  - compute.googleapis.com/instances.setServiceAccount
+  - compute.googleapis.com/firewalls.create
+  - compute.googleapis.com/firewalls.update
+  - compute.googleapis.com/firewalls.delete
+  - compute.googleapis.com/networks.create
+  - compute.googleapis.com/networks.delete
+  - compute.googleapis.com/subnetworks.create
+  - compute.googleapis.com/subnetworks.delete
+  - compute.googleapis.com/routes.create
+  - compute.googleapis.com/routes.delete
+  - storage.googleapis.com/buckets.create
+  - storage.googleapis.com/buckets.delete
+  - storage.googleapis.com/buckets.update
+  - storage.googleapis.com/buckets.setIamPolicy
+  - container.googleapis.com/clusters.create
+  - container.googleapis.com/clusters.update
+  - container.googleapis.com/clusters.delete
+  - run.googleapis.com/services.create
+  - run.googleapis.com/services.update
+  - run.googleapis.com/services.delete
+  - cloudsql.googleapis.com/instances.create
+  - cloudsql.googleapis.com/instances.update
+  - cloudsql.googleapis.com/instances.delete
+  - bigquery.googleapis.com/datasets.create
+  - bigquery.googleapis.com/datasets.delete
+  - cloudkms.googleapis.com/cryptoKeys.create
+  - cloudkms.googleapis.com/cryptoKeyVersions.destroy
+  - iam.googleapis.com/serviceAccounts.create
+  - iam.googleapis.com/serviceAccounts.delete
+  - iam.googleapis.com/roles.create
+  - iam.googleapis.com/roles.update
+  - cloudresourcemanager.googleapis.com/projects.setIamPolicy
+  - cloudresourcemanager.googleapis.com/projects.delete
+  - cloudresourcemanager.googleapis.com/folders.setIamPolicy

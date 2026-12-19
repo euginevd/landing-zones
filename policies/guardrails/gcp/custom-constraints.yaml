@@ -1,0 +1,16 @@
+# Custom organization policy constraints, each tagged with its GR ID in the name and description.
+constraints:
+  lzSslPolicyModernTls:
+    gr: GR-10
+    display_name: GR-10 SSL policies use TLS 1.2 or later with a modern profile
+    resource_types: [compute.googleapis.com/SslPolicy]
+    method_types: [CREATE, UPDATE]
+    condition: resource.minTlsVersion != 'TLS_1_2' || resource.profile == 'COMPATIBLE'
+    action_type: DENY
+  lzBucketRequireLabels:
+    gr: GR-07
+    display_name: GR-07 Buckets carry the required labels
+    resource_types: [storage.googleapis.com/Bucket]
+    method_types: [CREATE, UPDATE]
+    condition: "!['app', 'owner', 'cost-centre', 'environment', 'data-class', 'criticality'].all(l, l in resource.labels)"
+    action_type: DENY

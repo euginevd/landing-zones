@@ -1,0 +1,89 @@
+# Organization Policy for the bank's guardrails (docs/standards/guardrails.md), managed constraints first.
+# Each entry: constraint, then enforce (boolean) or allow/deny (list). scope: org (default) or a folder key.
+# platform/gcp/40-security assigns them by each GR's stage; custom constraints are in custom-constraints.yaml.
+guardrails:
+  GR-01:
+    title: Allowed regions only
+    policies:
+      - constraint: gcp.resourceLocations
+        allow: [in:australia-southeast1-locations, in:australia-southeast2-locations, in:asia-southeast1-locations]
+  GR-02:
+    title: No direct internet
+    policies:
+      - constraint: compute.vmExternalIpAccess
+        deny: [all]
+      - constraint: compute.skipDefaultNetworkCreation
+        enforce: true
+      - constraint: sql.restrictPublicIp
+        enforce: true
+      - constraint: compute.restrictProtocolForwardingCreationForTypes
+        allow: [INTERNAL]
+  GR-03:
+    title: No public storage
+    policies:
+      - constraint: storage.publicAccessPrevention
+        enforce: true
+      - constraint: storage.uniformBucketLevelAccess
+        enforce: true
+  GR-04:
+    title: Encryption with bank-owned keys
+    policies:
+      - constraint: gcp.restrictNonCmekServices
+        deny: [storage.googleapis.com, bigquery.googleapis.com, sqladmin.googleapis.com, compute.googleapis.com, aiplatform.googleapis.com, pubsub.googleapis.com, secretmanager.googleapis.com]
+  GR-08:
+    title: Customer data stays in Australia
+    policies:
+      - constraint: gcp.resourceLocations
+        scope: production
+        allow: [in:australia-southeast1-locations, in:australia-southeast2-locations]
+  GR-09:
+    title: No long-lived keys
+    policies:
+      - constraint: iam.managed.disableServiceAccountKeyCreation
+        enforce: true
+      - constraint: iam.managed.disableServiceAccountKeyUpload
+        enforce: true
+      - constraint: iam.automaticIamGrantsForDefaultServiceAccounts
+        enforce: true
+  GR-10:
+    title: Encryption in transit
+    policies:
+      - constraint: gcp.restrictTLSVersion
+        deny: [TLS_VERSION_1, TLS_VERSION_1_1]
+      - constraint: custom.lzSslPolicyModernTls
+        enforce: true
+  GR-11:
+    title: Approved services only
+    policies:
+      - constraint: gcp.restrictServiceUsage
+        allow: [compute.googleapis.com, container.googleapis.com, run.googleapis.com, storage.googleapis.com, bigquery.googleapis.com,
+          sqladmin.googleapis.com, alloydb.googleapis.com, pubsub.googleapis.com, secretmanager.googleapis.com, cloudkms.googleapis.com,
+          logging.googleapis.com, monitoring.googleapis.com, iam.googleapis.com, iamcredentials.googleapis.com, sts.googleapis.com,
+          cloudresourcemanager.googleapis.com, serviceusage.googleapis.com, dns.googleapis.com, networkconnectivity.googleapis.com,
+          servicenetworking.googleapis.com, artifactregistry.googleapis.com, aiplatform.googleapis.com, modelarmor.googleapis.com,
+          discoveryengine.googleapis.com, backupdr.googleapis.com, osconfig.googleapis.com, certificatemanager.googleapis.com,
+          cloudbilling.googleapis.com, billingbudgets.googleapis.com, apigee.googleapis.com, securitycenter.googleapis.com,
+          privilegedaccessmanager.googleapis.com, managedidentities.googleapis.com, privateca.googleapis.com, networksecurity.googleapis.com,
+          networkservices.googleapis.com, orgpolicy.googleapis.com, accesscontextmanager.googleapis.com, cloudasset.googleapis.com,
+          essentialcontacts.googleapis.com, cloudidentity.googleapis.com, firestore.googleapis.com]
+  GR-13:
+    title: Approved AI models only
+    policies:
+      - constraint: vertexai.allowedModels
+        allow: [publishers/google/models/gemini-2.5-pro, publishers/google/models/gemini-2.5-flash, publishers/google/models/text-embedding-005]
+  # Secure by default at vending (docs/spec/gcp.md section 5), part of the baseline rather than one GR.
+  BASE:
+    title: Secure by default
+    policies:
+      - constraint: compute.requireOsLogin
+        enforce: true
+      - constraint: compute.requireShieldedVm
+        enforce: true
+      - constraint: iam.allowedPolicyMemberDomains
+        allow: [CUSTOMER_ID]
+      - constraint: compute.disableSerialPortAccess
+        enforce: true
+      - constraint: compute.setNewProjectDefaultToZonalDNSOnly
+        enforce: true
+      - constraint: essentialcontacts.allowedContactDomains
+        allow: ["@arcvault.com.au"]

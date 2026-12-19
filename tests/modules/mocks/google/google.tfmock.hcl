@@ -55,3 +55,34 @@ mock_resource "google_service_account" {
     email = "sa-mock@arcv-mock.iam.gserviceaccount.com"
   }
 }
+
+mock_data "google_logging_project_cmek_settings" {
+  defaults = {
+    service_account_id = "service-org-100000000001@gcp-sa-logging.iam.gserviceaccount.com"
+  }
+}
+
+mock_resource "google_logging_project_bucket_config" {
+  defaults = {
+    id = "projects/arcv-sec-log-archive/locations/australia-southeast1/buckets/lz-audit"
+  }
+}
+
+mock_resource "google_logging_organization_sink" {
+  defaults = {
+    writer_identity = "serviceAccount:o100000000001-000000@gcp-sa-logging.iam.gserviceaccount.com"
+  }
+}
+
+mock_resource "google_pubsub_topic" {
+  defaults = {
+    id = "projects/arcv-sec-log-archive/topics/mock"
+  }
+}
+
+mock_resource "google_monitoring_notification_channel" {
+  defaults = {
+    id   = "projects/arcv-mock/notificationChannels/100"
+    name = "projects/arcv-mock/notificationChannels/100"
+  }
+}
