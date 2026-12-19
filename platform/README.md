@@ -1,6 +1,6 @@
 # Platform
 
-Shared layers per cloud, owned by the platform team, applied in number order:
+Shared layers per cloud, owned by the platform team, applied in number order. Each cloud has its own overview and layer diagram: [AWS](aws/), [Azure](azure/), [Google Cloud](gcp/).
 
 | Layer | Builds |
 | --- | --- |
