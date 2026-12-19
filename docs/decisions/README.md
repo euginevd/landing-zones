@@ -94,6 +94,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | aws/0019 | [Cost exports](aws/0019-cost-exports.md) | S3-managed keys, reviewed yearly | accepted | aws | finops |
 | aws/0020 | [Team VPCs](aws/0020-team-vpc.md) | Optional private VPC per account | accepted | aws | network team |
 | aws/0021 | [App roles](aws/0021-app-roles.md) | Team repos make their own roles inside a vended boundary | accepted | aws | security engineering |
+| aws/0022 | [Role guardrails](aws/0022-role-guardrails.md) | Pull request check, module, deploy role policy and SCP | accepted | aws | security engineering |
 | azure/0001 | [Base](azure/0001-base.md) | AVM for Platform Landing Zone | accepted, partly superseded | azure | platform team |
 | azure/0002 | [Vending](azure/0002-vending.md) | Subscription vending module | accepted | azure | platform team |
 | azure/0003 | [Org structure](azure/0003-org.md) | ALZ hierarchy | accepted | azure | platform team |

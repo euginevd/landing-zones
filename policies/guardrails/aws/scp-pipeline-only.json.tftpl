@@ -49,6 +49,28 @@
       }
     },
     {
+      "Sid": "GR05AppRolesNamedForTheirApp",
+      "Effect": "Deny",
+      "Action": [
+        "iam:CreateRole", "iam:DeleteRole", "iam:UpdateAssumeRolePolicy", "iam:PutRolePolicy", "iam:AttachRolePolicy",
+        "iam:PutRolePermissionsBoundary", "iam:TagRole", "iam:UntagRole"
+      ],
+      "NotResource": "arn:aws:iam::*:role/$${aws:PrincipalTag/lz-role-prefix}-*",
+      "Condition": {
+        "ArnNotLike": { "aws:PrincipalARN": ${jsonencode(identity_admins)} }
+      }
+    },
+    {
+      "Sid": "GR05NoAdminPolicies",
+      "Effect": "Deny",
+      "Action": ["iam:AttachRolePolicy", "iam:AttachUserPolicy", "iam:AttachGroupPolicy", "iam:PutRolePermissionsBoundary"],
+      "Resource": "*",
+      "Condition": {
+        "ArnLike": { "iam:PolicyARN": ${jsonencode(admin_policies)} },
+        "ArnNotLike": { "aws:PrincipalARN": ${jsonencode(identity_admins)} }
+      }
+    },
+    {
       "Sid": "GR05BoundariesStay",
       "Effect": "Deny",
       "Action": [

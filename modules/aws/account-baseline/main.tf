@@ -7,6 +7,7 @@ module "pipeline_roles" {
   create_oidc_provider = true
   deploy_subjects      = ["repo:${var.github_repository}:environment:${var.environment}"]
   deploy_policy_arns   = var.deploy_policy_arns
+  deploy_role_tags     = { lz-role-prefix = var.name }
 }
 
 module "state" {

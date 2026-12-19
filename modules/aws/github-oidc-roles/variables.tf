@@ -57,3 +57,9 @@ variable "max_session_duration" {
   type        = number
   default     = 3600
 }
+
+variable "deploy_role_tags" {
+  description = "Tags on the deploy role. lz-role-prefix sets the only role names it may create (lz-scp-pipeline-only, GR-05)."
+  type        = map(string)
+  default     = {}
+}
