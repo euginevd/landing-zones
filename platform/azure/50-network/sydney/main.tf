@@ -118,7 +118,6 @@ data "azurerm_key_vault_secret" "psk" {
 
 module "hub" {
   source         = "../../../../modules/azure/network-hub"
-  region         = local.region
   code           = local.r.code
   location       = local.r.location
   virtual_wan_id = local.core.virtual_wan_id
@@ -126,7 +125,6 @@ module "hub" {
   dns_prefix     = local.nets.dns
   region_block   = local.plan.block
   environments   = local.plan.environments
-  onprem_ranges  = module.ip_plan.onprem_ranges
   firewall       = var.firewall
   expressroute   = local.expressroute
   expressroute_port = local.expressroute == null ? null : {

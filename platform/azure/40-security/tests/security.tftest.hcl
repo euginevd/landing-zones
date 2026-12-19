@@ -13,6 +13,9 @@ mock_provider "azurerm" {
   alias  = "forensics"
   source = "../../../tests/modules/mocks/azurerm"
 }
+mock_provider "azuread" {
+  source = "../../../tests/modules/mocks/azuread"
+}
 mock_provider "msgraph" {
   source = "../../../tests/modules/mocks/msgraph"
 }
@@ -184,5 +187,14 @@ run "bank_controls" {
   assert {
     condition     = output.bank_controls.block_moves_in && output.bank_controls.block_moves_out && length(output.bank_controls.exempt_principals) == 1
     error_message = "Subscriptions can't be moved into or out of the tenant except by vending."
+  }
+}
+
+# Step 15 done when (part): every required capability is connected through an identity in this repo.
+run "tool_connectors" {
+  command = plan
+  assert {
+    condition     = length(output.tool_connectors) == 10 && contains(output.tool_connectors["wiz"], "Reader")
+    error_message = "Every tool connects through its own app with read roles at the root (Venafi is in operations.tf)."
   }
 }

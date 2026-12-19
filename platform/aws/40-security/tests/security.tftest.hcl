@@ -227,3 +227,12 @@ run "unapproved_service_refused" {
     error_message = "The allow-list applies org-wide."
   }
 }
+
+# Step 15 done when (part): every required capability is connected through an identity in this repo.
+run "tool_connectors" {
+  command = plan
+  assert {
+    condition     = length(output.tool_connectors.roles) == 11 && contains(keys(output.tool_connectors.agents), "cortex-xdr")
+    error_message = "Every tool in the catalogue has a vendor-trusted role in every account, and every server gets the EDR agent."
+  }
+}

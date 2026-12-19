@@ -134,12 +134,12 @@ variable "home_region" {
   default     = "ap-southeast-2"
 }
 
-variable "commit" {
+""" + ("""variable "commit" {
   description = "Git commit SHA, set by the pipeline."
   type        = string
   default     = "local"
 }
-"""
+""" if primary else "")
     platform_state = f"""data "terraform_remote_state" "org" {{
   backend = "s3"
   config = {{
@@ -181,8 +181,7 @@ module "access" {{
         tags = "module.account.tags"
     else:
         account_role = 'data.terraform_remote_state.primary.outputs.execution_role_arn'
-        main = hdr + platform_state + f"""
-data "terraform_remote_state" "primary" {{
+        main = hdr + f"""data "terraform_remote_state" "primary" {{
   backend = "s3"
   config = {{
     bucket       = var.state_bucket
@@ -243,19 +242,20 @@ output "backup_vault" {
   value       = module.workload.backup_vault
 }
 """
+    identity_provider = """provider "aws" {
+  alias  = "identity"
+  region = var.home_region
+  assume_role {
+    role_arn = "arn:aws:iam::${data.terraform_remote_state.org.outputs.account_ids["infra-identity"]}:role/AWSControlTowerExecution"
+  }
+}
+""" if primary else ""
     providers = hdr + f"""# Management account, through the pipeline's vending role.
 provider "aws" {{
   region = "{AWS_REGIONS[region]}"
 }}
 
-provider "aws" {{
-  alias  = "identity"
-  region = var.home_region
-  assume_role {{
-    role_arn = "arn:aws:iam::${{data.terraform_remote_state.org.outputs.account_ids["infra-identity"]}}:role/AWSControlTowerExecution"
-  }}
-}}
-
+{identity_provider}
 # The team's account. On the first apply, module.account is applied first (-target).
 provider "aws" {{
   alias  = "account"
@@ -272,14 +272,23 @@ provider "github" {{
 }}
 """
     mocks = "../../../../../../tests/modules/mocks"
-    test = hdr + f"""mock_provider "aws" {{
-  source = "{mocks}/aws"
-}}
-mock_provider "aws" {{
+    identity_mock = f"""mock_provider "aws" {{
   alias  = "identity"
   source = "{mocks}/aws"
 }}
-mock_provider "aws" {{
+""" if primary else ""
+    org_override = """
+override_data {
+  target = data.terraform_remote_state.org
+  values = {
+    outputs = { account_ids = { "infra-identity" = "200000000021" } }
+  }
+}
+""" if primary else ""
+    test = hdr + f"""mock_provider "aws" {{
+  source = "{mocks}/aws"
+}}
+{identity_mock}mock_provider "aws" {{
   alias  = "account"
   source = "{mocks}/aws"
 }}
@@ -287,14 +296,7 @@ mock_provider "azuread" {{
   source = "{mocks}/azuread"
 }}
 mock_provider "github" {{}}
-
-override_data {{
-  target = data.terraform_remote_state.org
-  values = {{
-    outputs = {{ account_ids = {{ "infra-identity" = "200000000021" }} }}
-  }}
-}}
-
+{org_override}
 override_data {{
   target = module.workload.data.terraform_remote_state.bootstrap
   values = {{

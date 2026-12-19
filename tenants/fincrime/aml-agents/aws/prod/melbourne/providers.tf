@@ -4,13 +4,6 @@ provider "aws" {
   region = "ap-southeast-4"
 }
 
-provider "aws" {
-  alias  = "identity"
-  region = var.home_region
-  assume_role {
-    role_arn = "arn:aws:iam::${data.terraform_remote_state.org.outputs.account_ids["infra-identity"]}:role/AWSControlTowerExecution"
-  }
-}
 
 # The team's account. On the first apply, module.account is applied first (-target).
 provider "aws" {

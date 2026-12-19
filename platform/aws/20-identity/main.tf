@@ -35,7 +35,6 @@ data "terraform_remote_state" "bootstrap" {
 
 locals {
   account_ids = data.terraform_remote_state.org.outputs.account_ids
-  ou_ids      = data.terraform_remote_state.org.outputs.ou_ids
   root_id     = data.terraform_remote_state.bootstrap.outputs.root_id
 
   # Permission set per platform group. Writes outside Sandbox are still blocked by the GR-05 SCP:

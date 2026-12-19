@@ -3,10 +3,6 @@ mock_provider "aws" {
   source = "../../../../../../tests/modules/mocks/aws"
 }
 mock_provider "aws" {
-  alias  = "identity"
-  source = "../../../../../../tests/modules/mocks/aws"
-}
-mock_provider "aws" {
   alias  = "account"
   source = "../../../../../../tests/modules/mocks/aws"
 }
@@ -14,13 +10,6 @@ mock_provider "azuread" {
   source = "../../../../../../tests/modules/mocks/azuread"
 }
 mock_provider "github" {}
-
-override_data {
-  target = data.terraform_remote_state.org
-  values = {
-    outputs = { account_ids = { "infra-identity" = "200000000021" } }
-  }
-}
 
 override_data {
   target = module.workload.data.terraform_remote_state.bootstrap

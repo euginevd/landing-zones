@@ -1,0 +1,152 @@
+# Where each tooling capability (docs/spec/tooling.md) is hooked in, per cloud. scripts/check-capabilities.py checks every path exists,
+# and that every required capability is built in all three clouds. status: built (in code here), vendor (hook built here, the tool's own
+# setting done in the tool), phase-two (spec says later), manual (a recorded hand step, see the decision).
+apiVersion: v1
+capabilities:
+  identity:
+    need: required
+    aws: { status: built, evidence: [platform/aws/20-identity/main.tf] }
+    azure: { status: built, evidence: [platform/azure/20-identity/main.tf, platform/shared/entra/main.tf] }
+    gcp: { status: built, evidence: [platform/gcp/20-identity/main.tf] }
+  code-and-pipeline:
+    need: required
+    aws: { status: built, evidence: [.github/workflows/apply.yml.disabled, platform/aws/00-bootstrap/main.tf] }
+    azure: { status: built, evidence: [.github/workflows/apply.yml.disabled, platform/azure/00-bootstrap/main.tf] }
+    gcp: { status: built, evidence: [.github/workflows/apply.yml.disabled, platform/gcp/00-bootstrap/main.tf] }
+  terraform:
+    need: required
+    done_when: Every layer plans and applies from GitHub Actions with remote, locked state.
+    aws: { status: built, evidence: [modules/aws/state-backend, scripts/pipeline/backend.sh, scripts/pipeline/roots.py] }
+    azure: { status: built, evidence: [modules/azure/state-backend, scripts/pipeline/backend.sh] }
+    gcp: { status: built, evidence: [modules/gcp/state-bucket, scripts/pipeline/backend.sh] }
+  ngfw:
+    need: required
+    done_when: One Panorama rule base is enforced in every hub, and a blocked flow is blocked the same way in each cloud.
+    aws: { status: built, evidence: [modules/aws/network-hub/firewall.tf] }
+    azure: { status: built, evidence: [modules/azure/network-hub/firewall.tf] }
+    gcp: { status: built, evidence: [modules/gcp/network-core, modules/gcp/network-region] }
+    note: Native firewall by default, Palo Alto behind the same inspection slot by switch; Panorama pushes the one rule base (vendor).
+  siem:
+    need: required
+    done_when: Sentinel receives sign-ins, changes and findings from all three clouds.
+    aws: { status: built, evidence: [modules/aws/log-archive-region/main.tf] }
+    azure: { status: built, evidence: [platform/azure/30-logging/main.tf] }
+    gcp: { status: built, evidence: [platform/gcp/30-logging/main.tf] }
+  edr:
+    need: required
+    done_when: Every running server in every cloud reports a healthy agent.
+    aws: { status: built, evidence: [modules/aws/tool-connectors/main.tf, policies/tooling/connectors.yaml] }
+    azure: { status: manual, evidence: [docs/decisions/0058-tool-hooks.md], note: Approved images and Azure Arc carry the agent; Defender for Servers is the fallback }
+    gcp: { status: built, evidence: [modules/gcp/tool-connectors/main.tf] }
+  vulnerabilities:
+    need: required
+    done_when: Every running server reports to Qualys, and critical findings past their patch window raise a ticket in ServiceNow.
+    aws: { status: built, evidence: [modules/aws/tool-connectors/main.tf, platform/aws/40-security/security_services.tf] }
+    azure: { status: built, evidence: [modules/azure/tool-connectors/main.tf, platform/azure/40-security/operations.tf] }
+    gcp: { status: built, evidence: [modules/gcp/tool-connectors/main.tf, platform/gcp/40-security/operations.tf] }
+  pam:
+    need: required
+    done_when: Break-glass credentials sit only in the vault, and every server admin session is recorded.
+    aws: { status: built, evidence: [modules/aws/break-glass/main.tf, platform/aws/40-security/operations.tf] }
+    azure: { status: built, evidence: [platform/azure/20-identity/break_glass.tf] }
+    gcp: { status: built, evidence: [platform/gcp/20-identity/main.tf] }
+  keys:
+    need: required
+    done_when: Restricted data in every cloud is encrypted with a key that never leaves the bank's HSMs, and revoking it blocks access.
+    aws: { status: built, evidence: [modules/aws/external-key-store/main.tf] }
+    azure: { status: built, evidence: [platform/azure/40-security/bank_controls.tf, docs/runbooks/azure-managed-hsm.md] }
+    gcp: { status: built, evidence: [platform/gcp/40-security/bank_controls.tf] }
+  backup:
+    need: required
+    done_when: Every critical app has a tested restore from the immutable copy.
+    aws: { status: built, evidence: [platform/aws/40-security/backup.tf, docs/runbooks/dr-test.md] }
+    azure: { status: built, evidence: [modules/azure/backup-vault, docs/runbooks/dr-test-azure.md] }
+    gcp: { status: built, evidence: [modules/gcp/backup, docs/runbooks/dr-test-gcp.md] }
+    note: Commvault connects through its connector role; native immutable vaults are the fallback and are always on.
+  intake:
+    need: common
+    aws: { status: built, evidence: [scripts/vend.py, requests/schemas/request.v1.json] }
+    azure: { status: built, evidence: [scripts/vend.py] }
+    gcp: { status: built, evidence: [scripts/vend.py] }
+  cnapp:
+    need: common
+    done_when: Wiz sees every account, subscription and project, and flags an insecure pull request before it merges.
+    aws: { status: built, evidence: [modules/aws/tool-connectors/main.tf] }
+    azure: { status: built, evidence: [modules/azure/tool-connectors/main.tf] }
+    gcp: { status: built, evidence: [modules/gcp/tool-connectors/main.tf] }
+    note: Wiz CI/CD scanning of pull requests is phase two, once the workflows are on.
+  private-access:
+    need: common
+    done_when: A staff member reaches a private app in each cloud without a VPN, and a non-compliant device is refused.
+    aws: { status: vendor, evidence: [modules/aws/network-hub/hybrid.tf], note: Prisma Access reaches apps over the hybrid links }
+    azure: { status: vendor, evidence: [modules/azure/network-hub] }
+    gcp: { status: vendor, evidence: [modules/gcp/network-region] }
+  governance:
+    need: common
+    done_when: The first quarterly review runs across every team group.
+    aws: { status: built, evidence: [modules/shared/entra-groups, platform/shared/entra/main.tf] }
+    azure: { status: built, evidence: [modules/shared/entra-groups] }
+    gcp: { status: built, evidence: [modules/shared/entra-groups] }
+    note: SailPoint governs the Entra groups every cloud maps to; the review itself runs in SailPoint.
+  secrets:
+    need: common
+    done_when: No app reads a secret from code, config or a variable, only from Vault.
+    aws: { status: built, evidence: [modules/aws/tool-connectors/main.tf] }
+    azure: { status: built, evidence: [modules/azure/tool-connectors/main.tf] }
+    gcp: { status: built, evidence: [modules/gcp/tool-connectors/main.tf] }
+  certificates:
+    need: common
+    done_when: Every certificate is in the inventory, and none expires without being renewed.
+    aws: { status: built, evidence: [platform/aws/40-security/operations.tf, modules/aws/tool-connectors/main.tf] }
+    azure: { status: built, evidence: [platform/azure/40-security/operations.tf] }
+    gcp: { status: built, evidence: [platform/gcp/40-security/operations.tf] }
+  crypto-readiness:
+    need: common
+    done_when: The crypto inventory covers every cloud, and each critical system has a dated transition plan.
+    aws: { status: built, evidence: [docs/standards/keys-and-secrets.md] }
+    azure: { status: built, evidence: [docs/standards/keys-and-secrets.md] }
+    gcp: { status: built, evidence: [docs/standards/keys-and-secrets.md] }
+  ai-agent-inventory:
+    need: common
+    done_when: Every agent in every cloud appears in one inventory with an owner, and an unregistered one is flagged within a day.
+    aws: { status: built, evidence: [blueprints/ai-agent/aws/workload, modules/aws/tool-connectors/main.tf] }
+    azure: { status: built, evidence: [modules/azure/agent-identity, modules/azure/tool-connectors/main.tf] }
+    gcp: { status: built, evidence: [modules/gcp/ai-gateway/main.tf, modules/gcp/tool-connectors/main.tf] }
+  registry:
+    need: common
+    done_when: Every image in a native registry traces back to Artifactory, nothing pulls from public sources directly, and an unsigned image is refused.
+    aws: { status: built, evidence: [modules/aws/tool-connectors/main.tf] }
+    azure: { status: built, evidence: [modules/azure/tool-connectors/main.tf] }
+    gcp: { status: built, evidence: [modules/gcp/tool-connectors/main.tf] }
+    note: Artifactory replicates into each native registry with its connector identity; signature enforcement on clusters comes with the Kubernetes blueprint.
+  code-security:
+    need: common
+    done_when: Every repo in the organisation has it switched on, and a pushed secret is blocked.
+    aws: { status: built, evidence: [modules/shared/team-repo/main.tf, scripts/github/apply-security-settings.sh] }
+    azure: { status: built, evidence: [modules/shared/team-repo/main.tf] }
+    gcp: { status: built, evidence: [modules/shared/team-repo/main.tf] }
+  coding-agents:
+    need: common
+    done_when: Every engineer's agent signs in through Entra, uses central settings, and its sessions show up in Sentinel.
+    aws: { status: built, evidence: [AGENTS.md, .claude/settings.json] }
+    azure: { status: built, evidence: [AGENTS.md, .claude/settings.json] }
+    gcp: { status: built, evidence: [AGENTS.md, .claude/settings.json] }
+    note: Entra sign-in and session logs are set in the GitHub and Anthropic enterprise consoles (vendor).
+  observability:
+    need: common
+    done_when: Every account, subscription and project reports to Datadog, and each team has a default dashboard.
+    aws: { status: built, evidence: [platform/aws/30-logging/sydney/observability.tf, modules/aws/tool-connectors/main.tf] }
+    azure: { status: built, evidence: [platform/azure/40-security/operations.tf] }
+    gcp: { status: built, evidence: [platform/gcp/40-security/operations.tf] }
+  segmentation:
+    need: optional
+    done_when: Every brownfield server has an Illumio policy, and traffic outside it is blocked.
+    aws: { status: phase-two, evidence: [modules/aws/tool-connectors/main.tf] }
+    azure: { status: phase-two, evidence: [modules/azure/tool-connectors/main.tf] }
+    gcp: { status: phase-two, evidence: [modules/gcp/tool-connectors/main.tf] }
+  cost:
+    need: optional
+    done_when: Every team sees its spend across clouds in one view.
+    aws: { status: built, evidence: [modules/aws/tool-connectors/main.tf] }
+    azure: { status: built, evidence: [platform/azure/40-security/operations.tf, modules/azure/tool-connectors/main.tf] }
+    gcp: { status: built, evidence: [platform/gcp/40-security/operations.tf, modules/gcp/tool-connectors/main.tf] }

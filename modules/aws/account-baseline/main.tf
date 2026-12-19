@@ -12,7 +12,6 @@ module "pipeline_roles" {
 module "state" {
   source                 = "../state-backend"
   bucket_name            = "${var.name}-tfstate"
-  admin_role_arns        = [module.pipeline_roles.deploy_role_arn]
   state_reader_role_arns = [module.pipeline_roles.plan_role_arn, module.pipeline_roles.deploy_role_arn]
 }
 

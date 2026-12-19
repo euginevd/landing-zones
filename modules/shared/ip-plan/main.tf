@@ -16,7 +16,7 @@ locals {
   # Every range in the plan, as start and end addresses, for the overlap check.
   all_ranges = concat(
     [for r in var.onprem_ranges : { name = "onprem:${r}", cidr = r }],
-    [for cloud, block in var.cloud_blocks : { name = "${cloud}", cidr = block }],
+    [for cloud, block in var.cloud_blocks : { name = cloud, cidr = block }],
   )
   bounds = [
     for r in local.all_ranges : {

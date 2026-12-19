@@ -1,8 +1,3 @@
-variable "region" {
-  description = "Region folder name."
-  type        = string
-}
-
 variable "location" {
   description = "GCP region."
   type        = string

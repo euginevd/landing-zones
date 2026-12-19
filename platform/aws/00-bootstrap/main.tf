@@ -99,7 +99,6 @@ resource "aws_organizations_account" "core" {
 module "state" {
   source                 = "../../../modules/aws/state-backend"
   bucket_name            = var.state_bucket_name
-  admin_role_arns        = [module.pipeline.deploy_role_arn]
   state_reader_role_arns = [module.pipeline.plan_role_arn, module.pipeline.deploy_role_arn]
 }
 
