@@ -6,6 +6,8 @@ compact: true
 quiet: true
 skip-check:
   # Covered by something stronger
+  - CKV_LZ_5         # For team repos' own Terraform. In a plan, roles from modules/aws/app-role look raw too; the deploy role's policy and lz-scp-pipeline-only enforce the boundary at apply
+  - CKV_LZ_6         # Same: team repos' own Terraform. The platform's pipeline roles carry broad policies by design, bounded by SCPs (GR-05); team deploy roles can't attach them
   - CKV_LZ_7         # AWS tags come from default_tags, which this check can't see; OPA GR-07 reads tags_all on the same plan
   - CKV2_AWS_11      # Security Lake collects VPC flow logs from every account (30-logging)
   - CKV_AZURE_216    # Threat intelligence is set to Deny on the firewall policy, not the firewall

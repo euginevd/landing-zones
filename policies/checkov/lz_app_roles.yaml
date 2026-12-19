@@ -1,0 +1,11 @@
+metadata:
+  id: "CKV_LZ_5"
+  name: "GR-05: make IAM roles with modules/aws/app-role, which names them <app>-<env>-* and attaches the vended boundary; a raw aws_iam_role fails at apply (decision aws/0021)"
+  category: "IAM"
+  guideline: "modules/aws/app-role/README.md"
+definition:
+  # For team repos' own Terraform, scanned without downloading modules. The attribute is never set, so any raw role fails.
+  cond_type: attribute
+  resource_types: ["aws_iam_role"]
+  attribute: gr05_use_app_role_module
+  operator: exists

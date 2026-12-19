@@ -1,6 +1,6 @@
 # 0016. AI previews
 
-> Partly superseded by [aws/0021](../aws/0021-workload-identities.md) (team repos create AgentCore workload identities).
+> Partly superseded by [aws/0021](../aws/0021-app-roles.md) (team repos create agent roles and AgentCore workload identities, inside a vended boundary).
 
 ## Context
 

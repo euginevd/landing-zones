@@ -77,12 +77,6 @@ variable "template_values" {
   default     = {}
 }
 
-variable "agents" {
-  description = "The app's agents; each gets its own IAM role. The team repo creates their AgentCore workload identities."
-  type        = list(string)
-  default     = ["agent"]
-}
-
 variable "model_profile" {
   description = "Approved cross-region (Australia) inference profile the app's own profile copies from."
   type        = string

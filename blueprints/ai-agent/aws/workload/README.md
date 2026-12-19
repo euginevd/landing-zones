@@ -20,7 +20,6 @@ The blueprint overview is in [../README.md](../README.md).
 | `repo` | Team repo name: the app code. | `string` | n/a | yes |
 | `tags` | Mandatory tags (from the account part), plus backup. | `map(string)` | n/a | yes |
 | `team_slug` | GitHub team for the app's engineers. | `string` | n/a | yes |
-| `agents` | The app's agents; each gets its own IAM role. The team repo creates their AgentCore workload identities. | `list(string)` | `["agent"]` | no |
 | `first_environment` | Environment the repo's pull request plans run against. | `string` | `"dev"` | no |
 | `home_region` | Home region. | `string` | `"ap-southeast-2"` | no |
 | `model_profile` | Approved cross-region (Australia) inference profile the app's own profile copies from. | `string` | `"au.anthropic.claude-sonnet-5-5-v1:0"` | no |
@@ -34,10 +33,10 @@ The blueprint overview is in [../README.md](../README.md).
 
 | Name | Description |
 | --- | --- |
-| `agent_role_arns` | Agent name => IAM role (account-level folders only). |
 | `backup_vault` | Local backup vault in this region. |
 | `deploy_role_arn` | Deploy role the team's repo assumes (account-level folders only). |
 | `dr` | DR pattern and targets for this workload's tier. |
+| `permissions_boundary_arn` | The boundary every team-made role must carry (account-level folders only). |
 | `inference_profile_arn` | The app's application inference profile in this region. |
 | `repo` | Team repo, GitHub environment and the variables the pipeline reads (account-level folders only). |
 | `repo_files` | Starter files written to the team repo (owning folder only). |

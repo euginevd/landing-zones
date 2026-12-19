@@ -29,3 +29,21 @@ resource "google_storage_bucket" "public" {
   location                 = "US"
   public_access_prevention = "inherited"
 }
+
+# CKV_LZ_5: a team role made by hand, outside the app-role module and its boundary.
+resource "aws_iam_role" "raw" {
+  name               = "amla-dev-tools"
+  assume_role_policy = "{}"
+}
+
+# CKV_LZ_6: an admin managed policy on a team role.
+resource "aws_iam_role_policy_attachment" "admin" {
+  role       = aws_iam_role.raw.name
+  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+}
+
+# CKV_AWS_62: every action on every resource, inline.
+resource "aws_iam_role_policy" "everything" {
+  role   = aws_iam_role.raw.name
+  policy = jsonencode({ Version = "2012-10-17", Statement = [{ Effect = "Allow", Action = "*", Resource = "*" }] })
+}

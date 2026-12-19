@@ -1,0 +1,11 @@
+metadata:
+  id: "CKV_LZ_6"
+  name: "GR-05: no AdministratorAccess, PowerUserAccess, IAMFullAccess or job-function policies on a role; write a policy with the actions it needs (decision aws/0021)"
+  category: "IAM"
+  guideline: "modules/aws/app-role/README.md"
+definition:
+  cond_type: attribute
+  resource_types: ["aws_iam_role_policy_attachment", "aws_iam_policy_attachment"]
+  attribute: policy_arn
+  operator: not_regex_match
+  value: "^arn:aws:iam::aws:policy/(AdministratorAccess.*|PowerUserAccess|IAMFullAccess|job-function/.*)$"

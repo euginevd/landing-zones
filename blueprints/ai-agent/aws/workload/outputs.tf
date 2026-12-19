@@ -27,9 +27,9 @@ output "inference_profile_arn" {
   value       = aws_bedrock_inference_profile.app.arn
 }
 
-output "agent_role_arns" {
-  description = "Agent name => IAM role (account-level folders only)."
-  value       = { for k, r in aws_iam_role.agent : k => r.arn }
+output "permissions_boundary_arn" {
+  description = "The boundary every team-made role must carry (account-level folders only)."
+  value       = var.account_level ? aws_iam_policy.boundary[0].arn : null
 }
 
 output "dr" {

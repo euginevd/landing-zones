@@ -35,7 +35,6 @@ variables {
   owns_repo     = true
   environments  = ["dev", "prod"]
   backup_tier   = "tier-critical"
-  agents        = ["triage", "smr-drafter"]
   team_slug     = "amla"
   tags = {
     app-code            = "amla", environment = "prod", owner = "amla-owners", cost-centre = "cc-4521"
@@ -89,10 +88,6 @@ run "private_approved_model" {
   assert {
     condition     = endswith(aws_bedrock_inference_profile.app.model_source[0].copy_from, "inference-profile/au.anthropic.claude-sonnet-5-5-v1:0")
     error_message = "The app's profile must copy an approved Australian inference profile."
-  }
-  assert {
-    condition     = length(output.agent_role_arns) == 2
-    error_message = "Each agent gets its own role."
   }
   assert {
     condition     = aws_bedrock_model_invocation_logging_configuration.this.logging_config[0].s3_config[0].bucket_name == "lz-log-archive-syd-200000000001"
@@ -206,4 +201,42 @@ run "no_internet_option" {
     network = { vpc = true, internet = "egress" }
   }
   expect_failures = [var.network]
+}
+
+# Decision aws/0021: the team makes its own roles, only inside the vended boundary.
+run "app_roles_inside_boundary" {
+  command = apply
+
+  assert {
+    condition     = aws_iam_policy.boundary[0].name == "amla-prod-boundary" && contains(output.repo.variables, "PERMISSIONS_BOUNDARY_ARN")
+    error_message = "The boundary is vended and handed to the team repo as PERMISSIONS_BOUNDARY_ARN."
+  }
+  assert {
+    condition     = !anytrue([for s in jsondecode(aws_iam_policy.boundary[0].policy).Statement : s.Effect == "Allow" && anytrue([for a in flatten([s.Action]) : startswith(a, "iam:") && a != "iam:PassRole" || startswith(a, "sts:")])])
+    error_message = "App roles get no IAM changes and can't assume other roles."
+  }
+  assert {
+    condition = (
+      jsondecode(aws_iam_role_policy.deploy_app_roles[0].policy).Statement[0].Resource == "arn:aws:iam::111111111111:role/amla-prod-*" &&
+      jsondecode(aws_iam_role_policy.deploy_app_roles[0].policy).Statement[0].Condition.StringEquals["iam:PermissionsBoundary"] == aws_iam_policy.boundary[0].arn &&
+      contains(jsondecode(aws_iam_role_policy.deploy_app_roles[0].policy).Statement[0].Action, "iam:CreateRole")
+    )
+    error_message = "The deploy role creates only amla-prod-* roles, and only with the boundary attached."
+  }
+  assert {
+    condition = (
+      jsondecode(aws_iam_role_policy.deploy_app_roles[0].policy).Statement[3].Effect == "Deny" &&
+      contains(jsondecode(aws_iam_role_policy.deploy_app_roles[0].policy).Statement[3].Resource, "arn:aws:iam::111111111111:role/amla-prod-deploy") &&
+      contains(jsondecode(aws_iam_role_policy.deploy_app_roles[0].policy).Statement[3].Resource, "arn:aws:iam::111111111111:policy/amla-prod-boundary") &&
+      jsondecode(aws_iam_role_policy.deploy_app_roles[0].policy).Statement[5].Action == "iam:DeleteRolePermissionsBoundary"
+    )
+    error_message = "The deploy role can't change the platform's roles or the boundary, or take a boundary off."
+  }
+  assert {
+    condition = (
+      jsondecode(aws_iam_role_policy.deploy_app_roles[0].policy).Statement[4].Effect == "Deny" &&
+      contains(jsondecode(aws_iam_role_policy.deploy_app_roles[0].policy).Statement[4].Condition.ArnLike["iam:PolicyARN"], "arn:aws:iam::aws:policy/AdministratorAccess")
+    )
+    error_message = "The deploy role must not attach AdministratorAccess or other broad managed policies."
+  }
 }
