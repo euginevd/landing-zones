@@ -114,7 +114,7 @@ resource "azurerm_management_lock" "forensics" {
   name       = "evidence"
   scope      = azurerm_resource_group.forensics.id
   lock_level = "CanNotDelete"
-  notes      = "Incident evidence: docs/runbooks/incident-response-azure.md."
+  notes      = "Incident evidence: docs/runbooks/incident-response.md."
 }
 
 # Tenant subscription policy: no subscriptions moved in or out of the tenant, except by the vending identity.

@@ -17,7 +17,7 @@ Some section 13 controls are not Terraform:
 
 - The Microsoft agreement, reservations and savings plans are bought centrally by procurement and FinOps.
 - Managed HSM activation (the security domain ceremony) and Thales key import are done by key custodians under two-person control (docs/runbooks/azure-managed-hsm.md). Terraform creates the HSM, then the key exchange key once `hsm_activated` is set.
-- DR tests are run by app teams (docs/runbooks/dr-test-azure.md); the code proves the tier's pattern and refuses a critical prod app in one region.
+- DR tests are run by app teams (docs/runbooks/dr-test.md); the code proves the tier's pattern and refuses a critical prod app in one region.
 
 Subscriptions created outside vending land in Decommissioned (hierarchy settings, decision 0012), and the tenant subscription policy blocks moving subscriptions in or out of the tenant except by the vending identity.
 

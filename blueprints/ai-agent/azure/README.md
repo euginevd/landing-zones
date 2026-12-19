@@ -13,4 +13,4 @@ Teams don't deploy models. They call the shared gateway (`platform/azure/50-netw
 
 ## DR
 
-Set `regions` to every region the app runs in, primary first. A critical prod app needs Sydney and Melbourne (active-active); agent threads in Cosmos DB then replicate to Melbourne. The yearly test is [docs/runbooks/dr-test-azure.md](../../../docs/runbooks/dr-test-azure.md).
+Set `regions` to every region the app runs in, primary first. A critical prod app needs Sydney and Melbourne (active-active); agent threads in Cosmos DB then replicate to Melbourne. The yearly test is [DR test runbook](../../../docs/runbooks/dr-test.md).

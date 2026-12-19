@@ -1,6 +1,21 @@
+---
+type: runbook
+owner: platform team
+status: current
+last-reviewed: 2026-12-19
+---
+
 # Switch on the guardrails
 
-Everything below is built but switched off, so the first build isn't slowed down (docs/intent.md 1.8 and 4.2). Switch each piece on only when the owner says so, one at a time, each under its own issue, and fix what it finds before the next.
+| | |
+| --- | --- |
+| Use when | The owner says to switch on a hook, workflow, ruleset or scan |
+| Who | The platform team, one piece per issue and pull request |
+| Why they're off | So the first build isn't slowed down (docs/intent.md 1.8 and 4.2) |
+
+## Steps
+
+Switch each piece on in this order, and fix what it finds before the next.
 
 | Order | Guardrail | How to switch on |
 | --- | --- | --- |
@@ -16,7 +31,13 @@ From step 6 on, a person approves every merge.
 
 On this public repo, steps 3 and 6 are on in a form that suits its single maintainer: `DEPENDABOT=0 apply-security-settings.sh` and `SOLO=1 apply-ruleset.sh`. Changes to `main` need a pull request but no second approver, and Dependabot stays off. A bank runs both scripts without those options.
 
-Pipeline done when: a deliberately insecure change gets blocked on its pull request. `tests/policies/insecure/` holds the sample change to try.
+## Verify
+
+A deliberately insecure change gets blocked on its pull request. `tests/policies/insecure/` holds the sample change to try.
+
+## Rollback
+
+Rename the workflow back to `.disabled`, or remove the rule or setting, in a pull request.
 
 ## Repository variables and secrets for plan and apply
 
