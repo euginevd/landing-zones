@@ -90,7 +90,7 @@ Network comes later: the request form will ask whether the team needs a VPC or V
 | Region | Role | Data |
 | --- | --- | --- |
 | Sydney | Primary | Customer data allowed |
-| Melbourne | Disaster recovery and active-active for critical systems | Customer data allowed |
+| Melbourne | Disaster recovery; critical apps can run active-active | Customer data allowed |
 | Singapore | Asia expansion and non-customer workloads | No Australian customer data |
 
 - Every workload spans at least two availability zones; critical ones span three.
@@ -162,7 +162,7 @@ The landing zone is built greenfield, but the bank’s existing estate is large 
 - Logging first: transitional accounts send logs to the central logging area from day one.
 - Access clean-up: long-lived keys and local users are removed before an account leaves Transitional.
 
-IaC adoption is how much of the estate is managed as code, measured as the share of resources carrying the pipeline’s repo and commit tags. New accounts start at 100%, since only the pipeline can write to them. Brownfield accounts get there in stages:
+IaC adoption is how much of the estate is managed as code, measured as the share of resources carrying the pipeline’s repo and commit tags. New accounts start at 100%, since people can’t write outside Sandbox. Brownfield accounts get there in stages:
 
 1. Discover: Wiz and each cloud’s inventory list every resource; anything without repo and commit tags counts as unmanaged.
 2. Decide: each resource is imported, replaced by a vended equivalent, or retired, recorded against its migration wave.
