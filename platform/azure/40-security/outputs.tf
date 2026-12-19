@@ -31,3 +31,8 @@ output "app_secrets_banned" {
   description = "Credential types refused on new app registrations (GR-09)."
   value       = [for r in local.credential_bans : r.restrictionType]
 }
+
+output "central_backup" {
+  description = "Central backup vault protections."
+  value       = module.central_backup.protection
+}

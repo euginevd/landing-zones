@@ -13,6 +13,7 @@ locals {
     inherit_rg_tag       = "/providers/Microsoft.Authorization/policyDefinitions/ea3f2387-9b95-492a-a190-fcdc54f7b070"
     secure_transfer      = "/providers/Microsoft.Authorization/policyDefinitions/404c3081-a854-4457-ae30-26a93ef643f9"
     storage_min_tls      = "/providers/Microsoft.Authorization/policyDefinitions/fe83a0eb-a853-422d-aac2-1bffd182c5d0"
+    vm_backup            = "/providers/Microsoft.Authorization/policyDefinitions/013e242c-8828-4970-87b3-ab247555486d"
   }
 
   required_tags = jsondecode(file("${local.policy_dir}/GR-07-require-tags.json")).properties.parameters.tagNames.defaultValue
@@ -65,10 +66,18 @@ locals {
     }
   }
 
+  guardrails_phase_two = {
+    "GR-14" = {
+      title    = "Backups on by tier", scope = "landing_zones", modify = false
+      policies = [{ ref = "vm-backup", id = local.builtin.vm_backup, parameters = { effect = { value = "AuditIfNotExists" } } }]
+    }
+  }
+
   # Canary always gets every GR; live only once a GR reaches the live stage.
+  all_guardrails = merge(local.guardrails, local.guardrails_phase_two)
   assignments = merge(
-    { for gr, g in local.guardrails : "canary/${gr}" => merge(g, { gr = gr, mg = local.cmg_id[g.scope], enforce = var.guardrail_stages[gr] != "canary-audit" }) },
-    { for gr, g in local.guardrails : "live/${gr}" => merge(g, { gr = gr, mg = local.mg_id[g.scope], enforce = true }) if var.guardrail_stages[gr] == "live" }
+    { for gr, g in local.all_guardrails : "canary/${gr}" => merge(g, { gr = gr, mg = local.cmg_id[g.scope], enforce = var.guardrail_stages[gr] != "canary-audit" }) },
+    { for gr, g in local.all_guardrails : "live/${gr}" => merge(g, { gr = gr, mg = local.mg_id[g.scope], enforce = true }) if var.guardrail_stages[gr] == "live" }
   )
 }
 
@@ -86,7 +95,7 @@ resource "azurerm_policy_definition" "custom" {
 }
 
 resource "azurerm_management_group_policy_set_definition" "guardrail" {
-  for_each            = local.guardrails
+  for_each            = local.all_guardrails
   name                = lower(each.key)
   management_group_id = local.tenant_root
   display_name        = "${each.key} ${each.value.title}"

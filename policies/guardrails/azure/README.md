@@ -14,6 +14,7 @@ Custom Azure Policy definitions for the bank's guardrails (docs/standards/guardr
 | GR-08 | `GR-08-data-residency` | |
 | GR-09 | | Tenant app management policy: no client secrets (`40-security/entra.tf`) |
 | GR-10 | | Secure transfer, minimum TLS 1.2 |
-| GR-11, GR-13, GR-14 | Steps 13, 11 and 8 | |
+| GR-11, GR-13 | Steps 13 and 11 | |
+| GR-14 | Tag-based backup per subscription (`modules/azure/backup-vault`) | Azure Backup should be enabled for VMs (audit) |
 
 New or changed guardrails run on the `bank-canary` hierarchy first, in DoNotEnforce, then enforced on the canary, then live (decision azure/0004). The stage of each GR is the `guardrail_stages` variable in `40-security`.
