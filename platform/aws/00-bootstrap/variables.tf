@@ -19,13 +19,13 @@ variable "github_repository" {
 variable "email_domain" {
   description = "Domain for account root emails. Fictional."
   type        = string
-  default     = "arcvault.com.au"
+  default     = "bank.example.com"
 }
 
 variable "state_bucket_name" {
   description = "Name of the Terraform state bucket."
   type        = string
-  default     = "arcvault-lz-tfstate-syd"
+  default     = "bank-lz-tfstate-syd"
 }
 
 variable "log_retention_days" {

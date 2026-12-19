@@ -5,8 +5,8 @@ mock_provider "google" {
 run "state" {
   command = apply
   variables {
-    project_id = "arcv-sec-tf-seed"
-    name       = "arcv-lz-tfstate-syd"
+    project_id = "bank-sec-tf-seed"
+    name       = "bank-lz-tfstate-syd"
     location   = "australia-southeast1"
     labels     = { app = "landing-zone" }
   }

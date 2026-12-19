@@ -174,7 +174,7 @@ resource "azurerm_private_endpoint" "kv" {
 resource "azurerm_cognitive_account" "this" {
   for_each                           = var.model_locations
   name                               = "ais-lz-ai-${each.key}"
-  custom_subdomain_name              = "arcvault-lz-ai-${each.key}"
+  custom_subdomain_name              = "bank-lz-ai-${each.key}"
   resource_group_name                = azurerm_resource_group.this.name
   location                           = each.value
   kind                               = "AIServices"
@@ -265,7 +265,7 @@ resource "azurerm_api_management" "this" {
   name                 = "apim-${local.name}"
   resource_group_name  = azurerm_resource_group.this.name
   location             = var.location
-  publisher_name       = "Arcvault Bank AI platform"
+  publisher_name       = "Bank AI platform"
   publisher_email      = var.publisher_email
   sku_name             = "Premium_2"
   zones                = ["1", "2"]

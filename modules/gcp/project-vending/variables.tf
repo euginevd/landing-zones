@@ -56,7 +56,7 @@ variable "team_group" {
 variable "pipeline_group" {
   description = "Group of deploy service accounts exempt from GR-05."
   type        = string
-  default     = "cld-pipelines@arcvault.com.au"
+  default     = "cld-pipelines@bank.example.com"
 }
 
 variable "grantable_roles" {

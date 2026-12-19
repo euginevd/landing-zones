@@ -7,13 +7,13 @@ run "edge" {
   command = apply
   variables {
     org_id     = "100000000001"
-    project_id = "arcv-infra-network"
+    project_id = "bank-infra-network"
     apps = {
-      "payments-portal" = { hostnames = ["pay.arcvault.com.au"], region = "australia-southeast1", service_attachment = "projects/arcv-payments-portal-prod/regions/australia-southeast1/serviceAttachments/portal" }
+      "payments-portal" = { hostnames = ["pay.bank.example.com"], region = "australia-southeast1", service_attachment = "projects/bank-payments-portal-prod/regions/australia-southeast1/serviceAttachments/portal" }
     }
     labels      = { app = "landing-zone" }
-    hub_network = "projects/arcv-infra-network/global/networks/vpc-hub"
-    hub_subnets = { "australia-southeast1" = "projects/arcv-infra-network/regions/australia-southeast1/subnetworks/snet-hub-syd" }
+    hub_network = "projects/bank-infra-network/global/networks/vpc-hub"
+    hub_subnets = { "australia-southeast1" = "projects/bank-infra-network/regions/australia-southeast1/subnetworks/snet-hub-syd" }
   }
   assert {
     condition     = output.apps["payments-portal"].scheme == "EXTERNAL_MANAGED" && output.apps["payments-portal"].security_policy == google_compute_security_policy.edge.id

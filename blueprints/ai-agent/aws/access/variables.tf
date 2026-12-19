@@ -11,7 +11,7 @@ variable "readonly_group" {
 variable "state_bucket" {
   description = "Platform state bucket."
   type        = string
-  default     = "arcvault-lz-tfstate-syd"
+  default     = "bank-lz-tfstate-syd"
 }
 
 variable "home_region" {

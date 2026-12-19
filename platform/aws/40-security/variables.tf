@@ -19,7 +19,7 @@ variable "australian_regions" {
 variable "state_bucket" {
   description = "Terraform state bucket, from 00-bootstrap."
   type        = string
-  default     = "arcvault-lz-tfstate-syd"
+  default     = "bank-lz-tfstate-syd"
 }
 
 variable "deploy_role_patterns" {

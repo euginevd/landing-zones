@@ -19,7 +19,7 @@ override_data {
 override_resource {
   target          = aws_organizations_account.brownfield
   override_during = plan
-  values          = { arn = "arn:aws:organizations::111111111111:account/o-arcvault01/400000000001" }
+  values          = { arn = "arn:aws:organizations::111111111111:account/o-bank000001/400000000001" }
 }
 
 # Done when: a sample existing account moves from Transitional to Workloads with no guardrail failures.

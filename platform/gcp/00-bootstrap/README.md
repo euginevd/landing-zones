@@ -4,7 +4,7 @@ Run once by hand by an organisation administrator, then only through the pipelin
 
 Creates the Bootstrap folder and the `sec-tf-seed` project with a deletion lien, then:
 
-- Terraform state in `arcv-lz-tfstate-syd`: versioned, uniform access, public access prevention, HSM-protected CMK.
+- Terraform state in `bank-lz-tfstate-syd`: versioned, uniform access, public access prevention, HSM-protected CMK.
 - A Workload Identity Federation pool that accepts only the bank's GitHub owners.
 - `sa-lz-plan`: read-only at the organisation, trusted for pull requests and the `gcp-plan` environment.
 - `sa-lz-deploy`: builds folders, projects, policy, logging and networks, trusted only for the `gcp-prod` environment.
@@ -16,4 +16,4 @@ terraform init -backend=false && terraform apply           # first run, local st
 terraform init -backend-config=backend.hcl -migrate-state   # then move state in
 ```
 
-`backend.hcl` (not committed) holds `bucket = "arcv-lz-tfstate-syd"` and `prefix = "platform/gcp/00-bootstrap"`.
+`backend.hcl` (not committed) holds `bucket = "bank-lz-tfstate-syd"` and `prefix = "platform/gcp/00-bootstrap"`.

@@ -343,8 +343,8 @@ resource "google_privateca_certificate_authority" "issuing" {
   config {
     subject_config {
       subject {
-        organization = "ArcVault Bank (fictional)"
-        common_name  = "ArcVault GCP Issuing CA Sydney"
+        organization = "Fictional Bank"
+        common_name  = "Bank GCP Issuing CA Sydney"
       }
     }
     x509_config {

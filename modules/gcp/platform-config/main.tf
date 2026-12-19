@@ -5,10 +5,10 @@ module "ip_plan" {
 locals {
   # Fictional organisation, billing account and project IDs. Replace when adopting (docs/guides/production.md).
   org_id          = "100000000001"
-  customer_id     = "C00arcv01"
-  domain          = "arcvault.com.au"
+  customer_id     = "C00bank01"
+  domain          = "bank.example.com"
   billing_account = "0A0A0A-0B0B0B-0C0C0C"
-  prefix          = "arcv"
+  prefix          = "bank"
 
   # Platform projects by folder (docs/spec/gcp.md section 2). Project IDs carry the bank prefix.
   projects = {

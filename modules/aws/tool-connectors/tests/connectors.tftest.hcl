@@ -4,8 +4,8 @@ mock_provider "aws" {
 
 variables {
   connectors = {
-    wiz    = { principal = "arn:aws:iam::000000000101:role/wiz-access-connector", external_id = "arcvault-wiz-0001", managed_policies = ["SecurityAudit", "ViewOnlyAccess"] }
-    qualys = { principal = "arn:aws:iam::000000000102:root", external_id = "arcvault-qualys-0001", managed_policies = ["SecurityAudit"] }
+    wiz    = { principal = "arn:aws:iam::000000000101:role/wiz-access-connector", external_id = "bank-wiz-0001", managed_policies = ["SecurityAudit", "ViewOnlyAccess"] }
+    qualys = { principal = "arn:aws:iam::000000000102:root", external_id = "bank-qualys-0001", managed_policies = ["SecurityAudit"] }
   }
   server_agents = { cortex-xdr = "PaloAltoNetworks-CortexXDR", qualys-agent = "QualysCloudAgent" }
   target_ou_ids = ["r-abcd"]
@@ -16,7 +16,7 @@ variables {
 run "connectors" {
   command = apply
   assert {
-    condition     = output.template.Resources.RoleWiz.Properties.AssumeRolePolicyDocument.Statement[0].Condition.StringEquals["sts:ExternalId"] == "arcvault-wiz-0001"
+    condition     = output.template.Resources.RoleWiz.Properties.AssumeRolePolicyDocument.Statement[0].Condition.StringEquals["sts:ExternalId"] == "bank-wiz-0001"
     error_message = "Each vendor role needs its external ID, so no other customer of the vendor can use it."
   }
   assert {

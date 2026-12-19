@@ -1,5 +1,5 @@
 > [!IMPORTANT]
-> **Disclaimer:** a repo like this is typically private; it's shown here as public for sharing purposes, with fictional names, policies and data. ArcVault is not a real bank, every ID and address is a placeholder, and nothing here has been applied to a real cloud.
+> **Disclaimer:** a repo like this is typically private; it's shown here as public for sharing purposes, with fictional names, policies and data for a fictional Australian bank. Every ID and address is a placeholder, and nothing here has been applied to a real cloud.
 
 <div align="center">
 

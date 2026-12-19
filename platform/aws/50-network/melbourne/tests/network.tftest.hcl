@@ -13,7 +13,7 @@ mock_provider "aws" {
 override_data {
   target = data.terraform_remote_state.bootstrap
   values = {
-    outputs = { organization_id = "o-arcvault01", root_id = "r-abcd" }
+    outputs = { organization_id = "o-bank000001", root_id = "r-abcd" }
   }
 }
 
@@ -26,10 +26,10 @@ override_data {
         "infra-network"        = "200000000011"
       }
       ou_arns = {
-        infrastructure    = "arn:aws:organizations::111111111111:ou/o-arcvault01/ou-abcd-infr0001"
-        workloads_prod    = "arn:aws:organizations::111111111111:ou/o-arcvault01/ou-abcd-prod0001"
-        workloads_nonprod = "arn:aws:organizations::111111111111:ou/o-arcvault01/ou-abcd-nonp0001"
-        sandbox           = "arn:aws:organizations::111111111111:ou/o-arcvault01/ou-abcd-sand0001"
+        infrastructure    = "arn:aws:organizations::111111111111:ou/o-bank000001/ou-abcd-infr0001"
+        workloads_prod    = "arn:aws:organizations::111111111111:ou/o-bank000001/ou-abcd-prod0001"
+        workloads_nonprod = "arn:aws:organizations::111111111111:ou/o-bank000001/ou-abcd-nonp0001"
+        sandbox           = "arn:aws:organizations::111111111111:ou/o-bank000001/ou-abcd-sand0001"
       }
     }
   }

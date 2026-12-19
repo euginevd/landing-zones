@@ -28,7 +28,7 @@ variables {
   }
   vpn_sites                       = { onprem = { ip = "203.0.113.20", asn = 65010, bgp_peer = "169.254.21.1", psk_secret_id = "x" } }
   vpn_psks                        = { onprem = "mock-not-a-secret" }
-  dns_forwarders                  = { "corp.arcvault.com.au" = ["10.0.0.10"], "aws.bank.internal" = ["10.68.2.4"] }
+  dns_forwarders                  = { "corp.bank.example.com" = ["10.0.0.10"], "aws.bank.internal" = ["10.68.2.4"] }
   network_manager_id              = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-connectivity-syd/providers/Microsoft.Network/networkManagers/avnm-lz"
   security_admin_configuration_id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-connectivity-syd/providers/Microsoft.Network/networkManagers/avnm-lz/securityAdminConfigurations/sac-lz-baseline"
   log_analytics_workspace_id      = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-management-syd/providers/Microsoft.OperationalInsights/workspaces/law-lz-ops-syd"

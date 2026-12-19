@@ -4,7 +4,7 @@ data "aws_caller_identity" "this" {}
 
 locals {
   cost_tags  = ["app", "owner", "cost-centre", "environment", "data-class", "criticality", "repo", "commit"]
-  cur_bucket = "arcvault-lz-cur-${data.aws_caller_identity.this.account_id}"
+  cur_bucket = "bank-lz-cur-${data.aws_caller_identity.this.account_id}"
 }
 
 resource "aws_ce_cost_allocation_tag" "this" {

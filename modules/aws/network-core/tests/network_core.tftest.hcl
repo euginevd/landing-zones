@@ -11,10 +11,10 @@ variables {
     singapore = { block = "10.80.0.0/13", environments = { prod = "10.80.0.0/15", nonprod = "10.82.0.0/15", shared = "10.84.0.0/15", sandbox = "10.86.0.0/15" } }
   }
   environment_ou_arns = {
-    prod    = "arn:aws:organizations::111111111111:ou/o-arcvault01/ou-abcd-prod0001"
-    nonprod = "arn:aws:organizations::111111111111:ou/o-arcvault01/ou-abcd-nonp0001"
-    shared  = "arn:aws:organizations::111111111111:ou/o-arcvault01/ou-abcd-infr0001"
-    sandbox = "arn:aws:organizations::111111111111:ou/o-arcvault01/ou-abcd-sand0001"
+    prod    = "arn:aws:organizations::111111111111:ou/o-bank000001/ou-abcd-prod0001"
+    nonprod = "arn:aws:organizations::111111111111:ou/o-bank000001/ou-abcd-nonp0001"
+    shared  = "arn:aws:organizations::111111111111:ou/o-bank000001/ou-abcd-infr0001"
+    sandbox = "arn:aws:organizations::111111111111:ou/o-bank000001/ou-abcd-sand0001"
   }
 }
 
@@ -70,7 +70,7 @@ run "pools_shared_to_matching_ou" {
   command = plan
 
   assert {
-    condition     = aws_ram_principal_association.pools["prod"].principal == "arn:aws:organizations::111111111111:ou/o-arcvault01/ou-abcd-prod0001"
+    condition     = aws_ram_principal_association.pools["prod"].principal == "arn:aws:organizations::111111111111:ou/o-bank000001/ou-abcd-prod0001"
     error_message = "Prod pools must be shared only with the prod OU."
   }
   assert {

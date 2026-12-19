@@ -72,7 +72,7 @@ variable "content_filter_threshold" {
 variable "publisher_email" {
   description = "API Management publisher contact. Fictional."
   type        = string
-  default     = "ai-platform@arcvault.com.au"
+  default     = "ai-platform@bank.example.com"
 }
 
 variable "log_analytics_workspace_id" {

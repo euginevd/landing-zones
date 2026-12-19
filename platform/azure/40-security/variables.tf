@@ -7,7 +7,7 @@ variable "location" {
 variable "security_contact" {
   description = "Defender for Cloud security contact. Fictional."
   type        = string
-  default     = "soc@arcvault.com.au"
+  default     = "soc@bank.example.com"
 }
 
 variable "allowed_locations" {
@@ -54,7 +54,7 @@ variable "commit" {
 variable "platform_ops_email" {
   description = "Platform operations mailbox for alerts. Fictional."
   type        = string
-  default     = "platform-ops@arcvault.com.au"
+  default     = "platform-ops@bank.example.com"
 }
 
 variable "datadog_principal_id" {
@@ -95,8 +95,8 @@ variable "cost_centre_budgets" {
     contacts = list(string)
   }))
   default = {
-    "cc-1000" = { monthly = 60000, contacts = ["platform-finops@arcvault.com.au"] }
-    "cc-4521" = { monthly = 15000, contacts = ["cc-4521-owner@arcvault.com.au"] }
+    "cc-1000" = { monthly = 60000, contacts = ["platform-finops@bank.example.com"] }
+    "cc-4521" = { monthly = 15000, contacts = ["cc-4521-owner@bank.example.com"] }
   }
 }
 

@@ -181,8 +181,8 @@ resource "aws_acmpca_certificate_authority" "root" {
     key_algorithm     = "EC_secp384r1"
     signing_algorithm = "SHA384WITHECDSA"
     subject {
-      common_name  = "ArcVault Internal Root CA"
-      organization = "ArcVault Bank (fictional)"
+      common_name  = "Bank Internal Root CA"
+      organization = "Fictional Bank"
       country      = "AU"
     }
   }
@@ -198,8 +198,8 @@ resource "aws_acmpca_certificate_authority" "issuing" {
     key_algorithm     = "EC_prime256v1"
     signing_algorithm = "SHA256WITHECDSA"
     subject {
-      common_name  = "ArcVault Internal Issuing CA 1"
-      organization = "ArcVault Bank (fictional)"
+      common_name  = "Bank Internal Issuing CA 1"
+      organization = "Fictional Bank"
       country      = "AU"
     }
   }

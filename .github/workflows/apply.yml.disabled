@@ -82,7 +82,7 @@ jobs:
         with:
           app-id: ${{ vars.LZ_VENDING_APP_ID }}
           private-key: ${{ secrets.LZ_VENDING_APP_KEY }}
-          owner: arcvault # zizmor: ignore[github-app] repo doesn't exist until vended
+          owner: bank # zizmor: ignore[github-app] repo doesn't exist until vended
           permission-administration: write
           permission-contents: write
           permission-environments: write

@@ -6,7 +6,7 @@ override_data {
   target = data.terraform_remote_state.bootstrap
   values = { outputs = {
     bootstrap_folder = "folders/200000000000"
-    service_accounts = { deploy = { member = "serviceAccount:sa-lz-deploy@arcv-sec-tf-seed.iam.gserviceaccount.com" } }
+    service_accounts = { deploy = { member = "serviceAccount:sa-lz-deploy@bank-sec-tf-seed.iam.gserviceaccount.com" } }
   } }
 }
 
@@ -18,7 +18,7 @@ run "org" {
     error_message = "All ten folders exist, with the bank's additions."
   }
   assert {
-    condition     = output.creators["roles/resourcemanager.projectCreator"] == toset(["serviceAccount:sa-lz-deploy@arcv-sec-tf-seed.iam.gserviceaccount.com"]) && length(output.creators["roles/billing.creator"]) == 0
+    condition     = output.creators["roles/resourcemanager.projectCreator"] == toset(["serviceAccount:sa-lz-deploy@bank-sec-tf-seed.iam.gserviceaccount.com"]) && length(output.creators["roles/billing.creator"]) == 0
     error_message = "Only the deploy service account creates projects; nobody creates billing accounts."
   }
   assert {

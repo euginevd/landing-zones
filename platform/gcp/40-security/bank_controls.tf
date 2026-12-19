@@ -39,10 +39,10 @@ resource "google_kms_ekm_connection" "thales" {
   name                = "ekm-thales-syd"
   location            = "australia-southeast1"
   key_management_mode = "CLOUD_KMS"
-  crypto_space_path   = "v0/cryptospaces/arcvault-restricted"
+  crypto_space_path   = "v0/cryptospaces/bank-restricted"
   service_resolvers {
     service_directory_service = google_service_directory_service.thales.id
-    hostname                  = "ekm.arcvault.internal"
+    hostname                  = "ekm.bank.internal"
     server_certificates {
       raw_der = var.thales_server_certificate
     }

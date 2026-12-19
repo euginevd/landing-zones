@@ -55,7 +55,7 @@ resource "azurerm_resource_group" "forensics" {
 
 resource "azurerm_storage_account" "forensics" {
   provider                        = azurerm.forensics
-  name                            = "arcvaultlzforensicssyd"
+  name                            = "banklzforensicssyd"
   resource_group_name             = azurerm_resource_group.forensics.name
   location                        = var.location
   account_tier                    = "Standard"

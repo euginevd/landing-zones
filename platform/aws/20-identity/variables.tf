@@ -19,13 +19,13 @@ variable "governed_regions" {
 variable "state_bucket" {
   description = "Terraform state bucket, from 00-bootstrap."
   type        = string
-  default     = "arcvault-lz-tfstate-syd"
+  default     = "bank-lz-tfstate-syd"
 }
 
 variable "security_alert_email" {
   description = "Security team address for break-glass alarms. Fictional."
   type        = string
-  default     = "security-alerts@arcvault.com.au"
+  default     = "security-alerts@bank.example.com"
 }
 
 variable "human_session" {

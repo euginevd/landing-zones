@@ -13,7 +13,7 @@ override_data {
 variables {
   account_name  = "fincrime-aml-agents-prod"
   repo          = "fincrime-aml-agents"
-  github_owner  = "arcvault"
+  github_owner  = "bank"
   environment   = "prod"
   region        = "sydney"
   regions       = ["sydney", "melbourne"]

@@ -8,7 +8,7 @@ variables {
   suspended_ou_id          = "ou-abcd-susp0001"
   backup_tier              = "tier-critical"
   monthly_budget_usd       = 15000
-  budget_emails            = ["fincrime-aml-agents@arcvault.com.au"]
+  budget_emails            = ["fincrime-aml-agents@bank.example.com"]
   data_residency_policy_id = "p-gr08mock"
   tags = {
     app        = "aml-agents", owner = "fincrime", cost-centre = "cc-4521", environment = "prod"

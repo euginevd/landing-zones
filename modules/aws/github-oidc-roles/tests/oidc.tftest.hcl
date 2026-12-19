@@ -5,7 +5,7 @@ mock_provider "aws" {
 variables {
   github_repository = "euginevd/landing-zones"
   name_prefix       = "lz"
-  state_bucket_arn  = "arn:aws:s3:::arcvault-tfstate-syd"
+  state_bucket_arn  = "arn:aws:s3:::bank-tfstate-syd"
 }
 
 run "roles_trust_only_this_repo" {

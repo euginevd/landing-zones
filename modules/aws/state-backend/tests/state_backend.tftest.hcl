@@ -3,7 +3,7 @@ mock_provider "aws" {
 }
 
 variables {
-  bucket_name            = "arcvault-tfstate-syd"
+  bucket_name            = "bank-tfstate-syd"
   admin_role_arns        = ["arn:aws:iam::111111111111:role/lz-deploy"]
   state_reader_role_arns = ["arn:aws:iam::111111111111:role/lz-plan", "arn:aws:iam::111111111111:role/lz-deploy"]
 }

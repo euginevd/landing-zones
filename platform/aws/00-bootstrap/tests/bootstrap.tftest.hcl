@@ -11,7 +11,7 @@ run "bootstrap" {
     error_message = "Remote state must use S3 native locking and encryption."
   }
   assert {
-    condition     = module.state.bucket == "arcvault-lz-tfstate-syd"
+    condition     = module.state.bucket == "bank-lz-tfstate-syd"
     error_message = "State bucket name is wrong."
   }
 

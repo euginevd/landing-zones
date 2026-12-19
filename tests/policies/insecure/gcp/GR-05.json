@@ -14,7 +14,7 @@
         "after": {
           "project": "x",
           "role": "roles/editor",
-          "member": "user:alice@arcvault.com.au"
+          "member": "user:alice@bank.example.com"
         }
       }
     }

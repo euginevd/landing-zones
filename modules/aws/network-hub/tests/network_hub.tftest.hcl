@@ -10,8 +10,8 @@ variables {
   core_network_id  = "core-network-0mock0000000000001"
   core_network_arn = "arn:aws:networkmanager::200000000011:core-network/core-network-0mock0000000000001"
   dx_gateway_id    = "11111111-2222-3333-4444-555555555555"
-  org_arn          = "arn:aws:organizations::111111111111:organization/o-arcvault01"
-  dns_forwarders   = { "corp.arcvault.com.au" = ["10.0.0.10", "10.16.0.10"] }
+  org_arn          = "arn:aws:organizations::111111111111:organization/o-bank000001"
+  dns_forwarders   = { "corp.bank.example.com" = ["10.0.0.10", "10.16.0.10"] }
   direct_connect = {
     location          = "EqSY3"
     bandwidth         = "10Gbps"

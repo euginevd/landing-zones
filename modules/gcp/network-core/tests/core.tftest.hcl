@@ -12,10 +12,10 @@ run "core" {
   command = apply
   variables {
     org_id         = "100000000001"
-    projects       = { network = "arcv-infra-network", prod = "arcv-infra-vpc-prod", nonprod = "arcv-infra-vpc-nonprod", dev = "arcv-infra-vpc-dev" }
+    projects       = { network = "bank-infra-network", prod = "bank-infra-vpc-prod", nonprod = "bank-infra-vpc-nonprod", dev = "bank-infra-vpc-dev" }
     regions        = { for r, v in run.config.regions : r => { location = v.location, ranges = run.config.networks[r] } }
     sandbox_folder = "folders/200000000006"
-    dns_forwarders = { "corp.arcvault.com.au" = ["10.0.0.10"], "azure.bank.internal" = ["10.100.2.4", "10.108.2.4"] }
+    dns_forwarders = { "corp.bank.example.com" = ["10.0.0.10"], "azure.bank.internal" = ["10.100.2.4", "10.108.2.4"] }
     labels         = { app = "landing-zone" }
   }
   assert {
@@ -44,12 +44,12 @@ run "palo_alto" {
   command = plan
   variables {
     org_id         = "100000000001"
-    projects       = { network = "arcv-infra-network", prod = "arcv-infra-vpc-prod", nonprod = "arcv-infra-vpc-nonprod", dev = "arcv-infra-vpc-dev" }
+    projects       = { network = "bank-infra-network", prod = "bank-infra-vpc-prod", nonprod = "bank-infra-vpc-nonprod", dev = "bank-infra-vpc-dev" }
     regions        = { for r, v in run.config.regions : r => { location = v.location, ranges = run.config.networks[r] } }
     sandbox_folder = "folders/200000000006"
     dns_forwarders = {}
     labels         = {}
-    firewall       = { type = "paloalto", intercept_endpoint_group = "projects/arcv-infra-network/locations/global/interceptEndpointGroups/panos" }
+    firewall       = { type = "paloalto", intercept_endpoint_group = "projects/bank-infra-network/locations/global/interceptEndpointGroups/panos" }
   }
   assert {
     condition     = google_network_security_security_profile.this.type == "CUSTOM_INTERCEPT"

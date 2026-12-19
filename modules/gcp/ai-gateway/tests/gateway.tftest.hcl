@@ -6,11 +6,11 @@ mock_provider "google-beta" {
 }
 
 variables {
-  project_id = "arcv-infra-ai-platform"
+  project_id = "bank-infra-ai-platform"
   org_id     = "100000000001"
   network = {
-    project  = "arcv-infra-network"
-    vpc      = "projects/arcv-infra-network/global/networks/vpc-hub"
+    project  = "bank-infra-network"
+    vpc      = "projects/bank-infra-network/global/networks/vpc-hub"
     ai_range = { sydney = "10.132.2.0/23", melbourne = "10.140.2.0/23" }
     dns_zone = "gcp-bank-internal"
     dns_name = "gcp.bank.internal."

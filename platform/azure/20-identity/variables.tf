@@ -1,7 +1,7 @@
 variable "initial_domain" {
   description = "Tenant's onmicrosoft.com domain, for cloud-only break-glass accounts. Fictional."
   type        = string
-  default     = "arcvaultbank.onmicrosoft.com"
+  default     = "bankexample.onmicrosoft.com"
 }
 
 variable "domain_services" {
@@ -16,8 +16,8 @@ variable "domain_services" {
   })
   default = {
     enabled        = true
-    domain_name    = "aadds.arcvault.com.au"
-    onprem_fqdn    = "corp.arcvault.com.au"
+    domain_name    = "aadds.bank.example.com"
+    onprem_fqdn    = "corp.bank.example.com"
     onprem_dns_ips = ["10.0.0.10", "10.16.0.10"]
     trust_vault_id = "/subscriptions/00000000-0000-0000-0000-000000000103/resourceGroups/rg-lz-identity-syd/providers/Microsoft.KeyVault/vaults/kv-lz-identity-syd"
     trust_secret   = "aadds-trust"

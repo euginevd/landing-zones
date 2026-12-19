@@ -25,8 +25,8 @@ variables {
     dns_servers   = ["10.100.2.4"]
   }
   team_group_object_id = "00000000-0000-0000-0000-000000000031"
-  github               = { owner = "arcvault", repository = "payments-fraud", environments = ["prod"] }
-  budget               = { amount = 5000, contacts = ["payments-fraud@arcvault.com.au"] }
+  github               = { owner = "bank", repository = "payments-fraud", environments = ["prod"] }
+  budget               = { amount = 5000, contacts = ["payments-fraud@bank.example.com"] }
   tags                 = { app = "fraud", owner = "payments", "backup-tier" = "tier-critical" }
 }
 
@@ -37,7 +37,7 @@ run "active" {
     error_message = "A new private app lands in Corp, connected to the hub."
   }
   assert {
-    condition     = one(output.deploy_identity.subjects) == "repo:arcvault/payments-fraud:environment:prod"
+    condition     = one(output.deploy_identity.subjects) == "repo:bank/payments-fraud:environment:prod"
     error_message = "The deploy identity trusts only the team repo's environment."
   }
   assert {
