@@ -1,0 +1,17 @@
+apiVersion: v1
+wave: wave-99
+cloud: aws
+accounts:
+  - id: "400000000009"
+    name: legacy-too-soon
+    email: aws+legacy-too-soon@arcvault.com.au
+    owner: cards
+    status: moved
+    target: workloads_nonprod
+    exceptions: [EXC-9999]
+    readiness:
+      iacAdoptionPct: 80
+      longLivedKeys: 1
+      localUsers: 0
+      criticalFindings: 0
+      logsCentral: true

@@ -36,10 +36,10 @@ run "org_structure" {
     error_message = "Top-level OUs must sit under the root."
   }
 
-  # Registered with Control Tower: every OU created here has the baseline, at one version, so no drift.
+  # Every OU but Transitional is registered with Control Tower, at one version, so none drift.
   assert {
-    condition     = length(aws_controltower_baseline.ou) == length(aws_organizations_organizational_unit.top) + length(aws_organizations_organizational_unit.workloads)
-    error_message = "Every OU must be registered with Control Tower."
+    condition     = length(aws_controltower_baseline.ou) == length(aws_organizations_organizational_unit.top) + length(aws_organizations_organizational_unit.workloads) - 1 && !contains(keys(aws_controltower_baseline.ou), "transitional")
+    error_message = "Every OU except Transitional must be registered with Control Tower."
   }
   assert {
     condition     = length(distinct([for b in aws_controltower_baseline.ou : b.baseline_version])) == 1

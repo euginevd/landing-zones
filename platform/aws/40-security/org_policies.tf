@@ -14,7 +14,8 @@ locals {
     "lambda:function", "dynamodb:table", "kms:key", "ecs:cluster", "eks:cluster", "elasticloadbalancing:loadbalancer",
     "secretsmanager:secret", "sns:topic", "sqs:queue", "bedrock-agentcore:runtime",
   ]
-  non_sandbox_ous = { for k, v in local.ou_ids : k => v if k != "sandbox" && k != "workloads" }
+  # Transitional gets detective controls only until its accounts move out (docs/spec/aws.md section 10).
+  non_sandbox_ous = { for k, v in local.ou_ids : k => v if !contains(["sandbox", "workloads", "transitional"], k) }
 
   policies = {
     # --- Day one ---
