@@ -1,0 +1,9 @@
+id: EXC-0103
+control: GR-09
+scope: legacy-cards-dev / iam-user-ci
+reason: Approved by platform only, must be refused
+owner: cards
+approved_by: [platform]
+approved_on: 2026-12-01
+issue: 103
+expires: 2027-03-31

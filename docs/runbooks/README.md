@@ -7,6 +7,7 @@ Procedures for SREs, CloudOps and security. Each runbook says when to use it, wh
 | [switch-on-guardrails.md](switch-on-guardrails.md) | The owner says to switch on hooks, workflows, rulesets and scans |
 | [aws-first-deploy.md](aws-first-deploy.md) | Deploying the AWS layers and first tenants for real, in order |
 | [incident-response.md](incident-response.md) | A high or critical AWS security finding, or a suspected compromise |
+| [log-delivery-health.md](log-delivery-health.md) | Setting up and running the checks that logs arrive, cover everything and stay intact |
 | [ai-kill-switch.md](ai-kill-switch.md) | An AI agent misbehaves or is suspected of compromise, or a model is withdrawn |
 | [dr-test.md](dr-test.md) | Yearly DR test for each AWS workload, by tier |
 | [dr-test-azure.md](dr-test-azure.md) | Yearly DR test for each Azure workload, by tier |

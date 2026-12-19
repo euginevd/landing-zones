@@ -50,6 +50,16 @@ The same standards apply in every cloud; each cloud spec says how.
 | East-west | Inspected between zones, not within one |
 | Platform services | Private endpoints only, no public endpoints |
 
+Not everything goes through the inspection hubs, by design:
+
+- Calls to cloud APIs through private endpoints (VPC endpoints, Private Link, Private Service Connect) and gateway endpoints for S3 stay in the spoke. They're controlled by endpoint policies and GR-12, not the firewall.
+- Traffic inside one VPC, VNet or subnet, and between zones in one region, isn't inspected unless it crosses a trust zone.
+- Managed services replicate and back up over the provider's network (cross-region replication, backup copies, managed database replicas).
+- Control-plane traffic, the console and provider telemetry never touch the bank's network.
+- DNS queries go to the cloud's resolver and are filtered there (section 5), not at the firewall.
+
+Inspection needs symmetric routing. AWS sets appliance mode on the inspection hub's transit gateway attachment, Azure uses routing intent on the virtual hub, and GCP inspects in place, through Cloud NGFW Enterprise endpoints in each zone or the Palo Alto intercept endpoint group, so routing symmetry doesn't arise there.
+
 Exceptions follow the same rule everywhere: same trust zone, heavy traffic, approved and recorded with an owner and an expiry date.
 
 ## 5. DNS

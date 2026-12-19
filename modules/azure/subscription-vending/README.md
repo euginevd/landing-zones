@@ -3,7 +3,7 @@
 One team subscription from a request file (docs/spec/azure.md section 9), built on Microsoft's `Azure/avm-ptn-alz-sub-vending/azure`:
 
 - Subscription alias in Corp, or Online for an approved internet-facing app.
-- A VNet with its range from the AVNM IPAM pool for the environment, connected to the regional hub with routing intent, so all traffic is inspected.
+- A VNet with its range from the AVNM IPAM pool for the environment, connected to the regional hub with routing intent, so internet, on-premises and spoke-to-spoke traffic goes through the hub firewall. Private endpoint traffic inside the VNet and the provider's own traffic don't (docs/spec/network.md section 4).
 - A deploy identity per team that trusts only the team repo's GitHub environments, with Contributor and a conditioned RBAC admin role that can grant only listed data roles to service principals.
 - Reader for the team's Entra group, and a monthly budget with alerts at 80% and 100% actual and 100% forecast.
 
