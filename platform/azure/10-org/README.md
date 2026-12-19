@@ -1,6 +1,8 @@
 # Azure 10-org
 
-The ALZ management group hierarchy from `Azure/avm-ptn-alz/azurerm` and the Azure Landing Zones Library (`platform/alz` at `2026.12.1`), extended by the bank's own library in [`../lib`](../lib) (docs/spec/azure.md section 2).
+The ALZ management group hierarchy, from `Azure/avm-ptn-alz/azurerm` and the Azure Landing Zones Library (`platform/alz` at `2026.12.1`), extended by the bank's library in [`../lib`](../lib). Spec: docs/spec/azure.md section 2.
+
+## What it builds
 
 ```
 Tenant root
@@ -19,10 +21,22 @@ Tenant root
 └── bank-canary               same shape, for policy testing
 ```
 
-- This layer builds the hierarchy only (`hierarchy_only` archetype). ALZ policy archetypes are assigned by `40-security` once the logging and network resources they point at exist, using the `bank` architecture with `exists: true`.
-- No Prod and NonProd management groups, on purpose (decision azure/0003).
-- `bank-canary` mirrors the live hierarchy; `scripts/azure/check-alz-lib.py` checks that in `scripts/policy-test.sh`.
-- Hierarchy settings: only principals with management group write access (the deploy identity) can create management groups, and new subscriptions land in Decommissioned, where nothing can be built, until vending places them.
-- AVM telemetry is off.
+| Piece | What it does |
+| --- | --- |
+| Hierarchy | Management groups only (`hierarchy_only` archetype). `40-security` assigns the ALZ policy archetypes once the logging and network resources they point at exist |
+| `bank-canary` | Mirrors the live hierarchy; `scripts/azure/check-alz-lib.py` checks it in `scripts/policy-test.sh` |
+| Hierarchy settings | Only the deploy identity can create management groups, and new subscriptions land in Decommissioned until vending places them |
 
-Tests replace the ALZ module with what it would create from the library files, because the `alz` provider has to call Azure to resolve built-in policies.
+No Prod and NonProd management groups, on purpose (decision azure/0003). AVM telemetry is off.
+
+## State and regions
+
+One state, tenant-wide.
+
+## By hand
+
+None.
+
+## Done when
+
+The hierarchy exists in code, the canary copy matches it, and no one but the pipeline can create a management group. Tested by `tests/org.tftest.hcl`, which replaces the ALZ module with what it would create from the library files, because the `alz` provider has to call Azure to resolve built-in policies.
