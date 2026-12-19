@@ -30,7 +30,7 @@ I keep it current. Providers, modules and actions are pinned to their latest rel
 ## Architecture overview
 
 <p align="center">
-  <img src="docs/images/architecture-overview.png" alt="One security intent with three cloud-native implementations: platform layers 00 to 60, and AWS, Azure and Google Cloud columns for governance, network, workloads and AI, sharing Entra ID, Sentinel and on-premises connectivity" width="100%">
+  <img src="docs/images/architecture-overview.webp" alt="One security intent with three cloud-native implementations: platform layers 00 to 60, and AWS, Azure and Google Cloud columns for governance, network, workloads and AI, sharing Entra ID, Sentinel and on-premises connectivity" width="100%">
 </p>
 
 Each cloud gets its own native landing zone, not a lowest-common-denominator abstraction. What stays the same is the intent, the guardrails, the naming and tagging, and the way teams ask for a home. Seven more diagrams, from the enterprise view to brownfield migration, are in [docs/architecture.md](docs/architecture.md).
@@ -66,7 +66,7 @@ Entra ID, shared by all three clouds, lives in [`platform/shared/entra`](platfor
 ## Workload vending
 
 <p align="center">
-  <img src="docs/images/workload-vending.png" alt="Workload vending in five steps: request, policy, approval, generate, provision, ending in an account, subscription or project that is ready to build" width="100%">
+  <img src="docs/images/workload-vending.webp" alt="Workload vending in five steps: request, policy, approval, generate, provision, ending in an account, subscription or project that is ready to build" width="100%">
 </p>
 
 1. **Request.** A team adds one YAML file under [`requests/teams/`](requests/teams/), or raises the same request in ServiceNow.
