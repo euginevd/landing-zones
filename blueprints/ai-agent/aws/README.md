@@ -14,7 +14,7 @@ On a first apply the pipeline applies `module.account` first (`-target`), becaus
 
 ## AI pieces
 
-One IAM role and AgentCore workload identity per agent in the request, an inference profile on an approved Australian model, short-term memory, a tool gateway, and model invocation logs to Log Archive.
+One IAM role per agent in the request, an inference profile on an approved Australian model, short-term memory, a tool gateway, and model invocation logs to Log Archive. Each agent's AgentCore workload identity belongs to the team repo, which creates it as `<app>-<env>-<agent>` alongside the agent's runtime (decision [aws/0021](../../../docs/decisions/aws/0021-workload-identities.md)).
 
 ## Network
 

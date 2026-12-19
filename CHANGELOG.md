@@ -16,6 +16,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - Per-cloud platform READMEs with layer, network and identity diagrams, and a guide for connecting ServiceNow.
 
 ### Changed
+- AWS ai-agent blueprint: agents still get a vended IAM role each, but their AgentCore workload identities move to the team repo (decision aws/0021).
 - AGENTS.md is now the SRE team's operating manual: change classes, SDLC gates, commands and a review checklist.
 - README restructured as a reference architecture.
 - The guardrail catalogue states each control's domain and phase, and exactly where GR-02, 05, 06, 13 and 14 stop.

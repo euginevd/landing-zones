@@ -1,4 +1,4 @@
-# Agent runtime pieces (docs/spec/aws.md section 11): per-agent identity, a private model profile, memory, tool gateway, invocation logs.
+# Agent runtime pieces (docs/spec/aws.md section 11): per-agent IAM role, a private model profile, memory, tool gateway, invocation logs.
 
 data "aws_caller_identity" "this" {}
 
@@ -97,12 +97,6 @@ resource "aws_bedrockagentcore_gateway" "this" {
   role_arn        = "arn:aws:iam::${local.account_id}:role/${var.account_name}-agent-gateway"
   kms_key_arn     = local.kms_key_arn
   depends_on      = [aws_iam_role.gateway]
-}
-
-resource "aws_bedrockagentcore_workload_identity" "agent" {
-  for_each = toset(var.agents)
-  region   = local.aws_region
-  name     = "${var.account_name}-${each.key}"
 }
 
 resource "aws_bedrock_model_invocation_logging_configuration" "this" {

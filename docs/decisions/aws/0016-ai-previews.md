@@ -1,5 +1,7 @@
 # 0016. AI previews
 
+> Partly superseded by [aws/0021](../aws/0021-workload-identities.md) (team repos create AgentCore workload identities).
+
 ## Context
 
 Bedrock Gateway and IAM for agents are designed in, but AWS provider 6.75.0 has no resources for them.

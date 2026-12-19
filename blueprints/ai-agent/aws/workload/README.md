@@ -20,7 +20,7 @@ The blueprint overview is in [../README.md](../README.md).
 | `repo` | Team repo name: the app code. | `string` | n/a | yes |
 | `tags` | Mandatory tags (from the account part), plus backup. | `map(string)` | n/a | yes |
 | `team_slug` | GitHub team for the app's engineers. | `string` | n/a | yes |
-| `agents` | The app's agents; each gets its own IAM role and AgentCore workload identity. | `list(string)` | `["agent"]` | no |
+| `agents` | The app's agents; each gets its own IAM role. The team repo creates their AgentCore workload identities. | `list(string)` | `["agent"]` | no |
 | `first_environment` | Environment the repo's pull request plans run against. | `string` | `"dev"` | no |
 | `home_region` | Home region. | `string` | `"ap-southeast-2"` | no |
 | `model_profile` | Approved cross-region (Australia) inference profile the app's own profile copies from. | `string` | `"au.anthropic.claude-sonnet-5-5-v1:0"` | no |

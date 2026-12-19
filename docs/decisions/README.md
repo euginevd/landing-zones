@@ -88,11 +88,12 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | aws/0013 | [Hub firewall](aws/0013-firewall.md) | Terraform owns the hub firewall | accepted | aws | network team |
 | aws/0014 | [Interconnect in code](aws/0014-interconnect.md) | Gateway and segment in code, order by hand | accepted | aws | network team |
 | aws/0015 | [Vending](aws/0015-vending.md) | Built in the repo, no AFT | accepted | aws | platform team |
-| aws/0016 | [AI previews](aws/0016-ai-previews.md) | Fallbacks until the provider catches up | accepted | aws | platform team |
+| aws/0016 | [AI previews](aws/0016-ai-previews.md) | Fallbacks until the provider catches up | accepted, partly superseded | aws | platform team |
 | aws/0017 | [Manual controls](aws/0017-manual.md) | Commercial and one-off items by hand | accepted, partly superseded | aws | platform team |
 | aws/0018 | [Audit Manager](aws/0018-audit-manager.md) | Off unless already in use | accepted | aws | security engineering |
 | aws/0019 | [Cost exports](aws/0019-cost-exports.md) | S3-managed keys, reviewed yearly | accepted | aws | finops |
 | aws/0020 | [Team VPCs](aws/0020-team-vpc.md) | Optional private VPC per account | accepted | aws | network team |
+| aws/0021 | [Workload identities](aws/0021-workload-identities.md) | Roles vended, workload identities in the team repo | accepted | aws | platform team |
 | azure/0001 | [Base](azure/0001-base.md) | AVM for Platform Landing Zone | accepted, partly superseded | azure | platform team |
 | azure/0002 | [Vending](azure/0002-vending.md) | Subscription vending module | accepted | azure | platform team |
 | azure/0003 | [Org structure](azure/0003-org.md) | ALZ hierarchy | accepted | azure | platform team |

@@ -78,7 +78,7 @@ variable "template_values" {
 }
 
 variable "agents" {
-  description = "The app's agents; each gets its own IAM role and AgentCore workload identity."
+  description = "The app's agents; each gets its own IAM role. The team repo creates their AgentCore workload identities."
   type        = list(string)
   default     = ["agent"]
 }
