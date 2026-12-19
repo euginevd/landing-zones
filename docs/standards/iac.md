@@ -1,8 +1,10 @@
 ---
-policy: Information Security Policy v3.2
+type: standard
 owner: Cloud Platform
-reviewed: 2026-12-19
+status: current
+last-reviewed: 2026-12-19
 next-review: 2027-12-19
+policy: Information Security Policy v3.2
 phase: day one
 ---
 
@@ -34,3 +36,13 @@ Adoption per account is reported monthly from Wiz and each cloud's inventory.
 ## Tooling
 
 Terraform CLI 1.17.3 in GitHub Actions, exact provider pins, partial backends with the real config supplied at init. Teams may use any IaC tool in their own repos, as long as it deploys through their pipeline and deploy identity and carries the required tags.
+
+## Enforcement
+
+- GR-05 in each cloud keeps people read-only.
+- Weekly drift detection plans every folder.
+- Adoption is reported monthly from Wiz and each cloud's inventory.
+
+## Exceptions
+
+Exceptions go in the [exceptions register](../../policies/exceptions/README.md): one control, one scope, an owner, platform and security approval, and an expiry within 12 months.

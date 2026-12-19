@@ -1,8 +1,10 @@
 ---
-policy: Information Security Policy v3.2
+type: standard
 owner: Governance, Risk and Compliance
-reviewed: 2026-12-19
+status: current
+last-reviewed: 2026-12-19
 next-review: 2027-12-19
+policy: Information Security Policy v3.2
 phase: phase two
 ---
 
@@ -36,3 +38,7 @@ The landing zone covers only part of each framework. Three owners split the rest
 A framework row above is met only when all three parts are.
 
 Evidence is collected continuously by AWS Assurance (Audit Manager only where the bank already uses it; until the provider supports Assurance, Config conformance packs and Security Hub), Defender for Cloud regulatory compliance and Security Command Center compliance.
+
+## Exceptions
+
+Exceptions go in the [exceptions register](../../policies/exceptions/README.md): one control, one scope, an owner, platform and security approval, and an expiry within 12 months.

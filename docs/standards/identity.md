@@ -1,8 +1,10 @@
 ---
-policy: Information Security Policy v3.2
+type: standard
 owner: Identity team and Cloud Platform
-reviewed: 2026-12-19
+status: current
+last-reviewed: 2026-12-19
 next-review: 2027-12-19
+policy: Information Security Policy v3.2
 phase: day one
 ---
 
@@ -25,3 +27,13 @@ Rules:
 - Group membership comes from SailPoint with manager approval; the platform team never adds members.
 - Human sessions last at most 8 hours; admin elevation at most 4.
 - Offshore engineers get no role in `restricted` prod accounts.
+
+## Enforcement
+
+- GR-09 refuses keys and secrets in each cloud.
+- `modules/shared/entra-groups` and each cloud's `20-identity` layer build the groups and their access.
+- Membership and reviews run in SailPoint ([decision 0044](../decisions/0044-iga.md)).
+
+## Exceptions
+
+Exceptions go in the [exceptions register](../../policies/exceptions/README.md): one control, one scope, an owner, platform and security approval, and an expiry within 12 months.

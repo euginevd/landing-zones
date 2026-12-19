@@ -1,8 +1,10 @@
 ---
-policy: Information Security Policy v3.2
+type: standard
 owner: Security engineering
-reviewed: 2026-12-19
+status: current
+last-reviewed: 2026-12-19
 next-review: 2027-12-19
+policy: Information Security Policy v3.2
 phase: day one
 ---
 
@@ -24,3 +26,7 @@ Where one identity, repo or pipeline stage could reach further than it should, a
 | Runners are isolated | GitHub-hosted runners are ephemeral; Azure's private runners sit in their own runner subnet | Not provable with mocks; checked in the sandbox organisation | Self-hosted runners are only as clean as their image; rebuild them often |
 | People can't bypass the pipeline | GR-05 in each cloud | Guardrail tests, control matrix | See guardrails.md section 3 for Azure's inherited and privileged roles |
 | AI agents can be stopped | Kill switch per cloud | Gateway and 40-security tests | See ai-agents.md |
+
+## Exceptions
+
+Exceptions go in the [exceptions register](../../policies/exceptions/README.md): one control, one scope, an owner, platform and security approval, and an expiry within 12 months.

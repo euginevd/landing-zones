@@ -1,8 +1,10 @@
 ---
-policy: Information Security Policy v3.2
+type: standard
 owner: Cloud Centre of Excellence
-reviewed: 2026-12-19
+status: current
+last-reviewed: 2026-12-19
 next-review: 2027-12-19
+policy: Information Security Policy v3.2
 phase: day one
 ---
 
@@ -30,4 +32,10 @@ Region folder names are spelled out (`sydney`, `melbourne`, `singapore`); resour
 
 Where a cloud limits name length (GCP project IDs are 30 characters), the name is cut at a word boundary and a 4-character hash of the full name is added. `modules/shared/naming` does this for every cloud, so nothing builds names by hand.
 
-Enforced by: `modules/shared/naming`, the request schema in `requests/schemas/`, and the OPA naming rule in `policies/opa/`.
+## Enforcement
+
+`modules/shared/naming`, the request schema in `requests/schemas/`, and the OPA naming rule in `policies/opa/`.
+
+## Exceptions
+
+Exceptions go in the [exceptions register](../../policies/exceptions/README.md): one control, one scope, an owner, platform and security approval, and an expiry within 12 months.

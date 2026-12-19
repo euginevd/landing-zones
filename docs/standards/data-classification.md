@@ -1,8 +1,10 @@
 ---
-policy: Information Security Policy v3.2
+type: standard
 owner: Chief Data Office
-reviewed: 2026-12-19
+status: current
+last-reviewed: 2026-12-19
 next-review: 2027-12-19
+policy: Information Security Policy v3.2
 phase: day one
 ---
 
@@ -24,4 +26,10 @@ The class on each request drives:
 - Offshore access: engineers in Bengaluru get no role in accounts tagged `restricted` and `prod`.
 - Keys: see keys-and-secrets.md.
 
-Enforced by: the request schema, the placement policy, GR-08 in each cloud and the `data-class` tag.
+## Enforcement
+
+the request schema, the placement policy, GR-08 in each cloud and the `data-class` tag.
+
+## Exceptions
+
+Exceptions go in the [exceptions register](../../policies/exceptions/README.md): one control, one scope, an owner, platform and security approval, and an expiry within 12 months.

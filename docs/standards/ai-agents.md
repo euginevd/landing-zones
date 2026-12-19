@@ -1,8 +1,10 @@
 ---
-policy: Information Security Policy v3.2
+type: standard
 owner: AI platform
-reviewed: 2026-12-19
+status: current
+last-reviewed: 2026-12-19
 next-review: 2027-12-19
+policy: Information Security Policy v3.2
 phase: phase two
 ---
 
@@ -34,3 +36,7 @@ Content filtering (Bedrock Guardrails, Azure AI Content Safety, Model Armor) run
 - The kill switch is tested on each team at least once a year, in non-production.
 
 Done when: every agent workload has its own identities, reaches models and tools only through the gateways, has a working kill switch, and can't deploy without passing evals.
+
+## Exceptions
+
+Exceptions go in the [exceptions register](../../policies/exceptions/README.md): one control, one scope, an owner, platform and security approval, and an expiry within 12 months.

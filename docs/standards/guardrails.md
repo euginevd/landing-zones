@@ -1,5 +1,14 @@
-# Guardrails standard
+---
+type: standard
+owner: Security engineering
+status: current
+last-reviewed: 2026-12-19
+next-review: 2027-12-19
+policy: Information Security Policy v3.2
+phase: day one
+---
 
+# Guardrails standard
 
 *A guardrail is an automatic rule that blocks or flags anything outside policy, such as a resource in an unapproved region.*
 
