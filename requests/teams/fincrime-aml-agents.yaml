@@ -21,8 +21,8 @@ spec:
     dev: 2000
     prod: 10000
   contacts:
-    team: fincrime-aml-agents@arcvault.com.au
-    budget: [fincrime-aml-agents@arcvault.com.au, cc-4521-owner@arcvault.com.au]
+    team: fincrime-aml-agents@bank.example.com
+    budget: [fincrime-aml-agents@bank.example.com, cc-4521-owner@bank.example.com]
   techStack: [python, containers]
   aiServices: [bedrock-agentcore, claude]
   agents: [triage, smr-drafter]

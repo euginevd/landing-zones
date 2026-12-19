@@ -10,13 +10,13 @@ data "terraform_remote_state" "primary" {
 }
 
 module "workload" {
-  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/workload?ref=a5b0ea1c0fb3b41484d7d01d37428369c1827176"
+  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/workload?ref=c80b2c058eb97762757d807040965c736e5f750e"
   providers = {
     aws = aws.account
   }
   account_name      = "fincrime-aml-agents-prod"
   repo              = "fincrime-aml-agents"
-  github_owner      = "arcvault"
+  github_owner      = "bank"
   environment       = "prod"
   region            = "melbourne"
   regions           = ["sydney", "melbourne"]

@@ -2,13 +2,13 @@
 provider "google" {
   region                = "australia-southeast1"
   user_project_override = true
-  billing_project       = "arcv-sec-tf-seed"
+  billing_project       = "bank-sec-tf-seed"
 }
 
 provider "google-beta" {
   region                = "australia-southeast1"
   user_project_override = true
-  billing_project       = "arcv-sec-tf-seed"
+  billing_project       = "bank-sec-tf-seed"
 }
 
 provider "azuread" {
@@ -16,5 +16,5 @@ provider "azuread" {
 }
 
 provider "github" {
-  owner = "arcvault"
+  owner = "bank"
 }

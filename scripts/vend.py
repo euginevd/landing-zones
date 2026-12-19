@@ -21,14 +21,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCHEMA = ROOT / "requests/schemas/request.v1.json"
 MIGRATION_SCHEMA = ROOT / "requests/schemas/migration.v1.json"
 PLACEMENT = ROOT / "requests/placement"
-GITHUB_OWNER = "arcvault"
+GITHUB_OWNER = "bank"
 SOURCE = "git::https://github.com/euginevd/landing-zones.git//blueprints"
 
 # Blueprint versions tenants are pinned to, as commit SHAs (immutable; tags can move). Bump, regenerate, roll out.
 BLUEPRINT_VERSIONS = {
-    ("ai-agent", "aws"): "a5b0ea1c0fb3b41484d7d01d37428369c1827176",  # ai-agent/aws v1.2.0
-    ("ai-agent", "azure"): "bfb9e8bcdfe57057b9af22c6f6f2b0d06a1a8a01",  # ai-agent/azure v1.0.0
-    ("ai-agent", "gcp"): "bfb9e8bcdfe57057b9af22c6f6f2b0d06a1a8a01",  # ai-agent/gcp v1.0.0
+    ("ai-agent", "aws"): "c80b2c058eb97762757d807040965c736e5f750e",  # ai-agent/aws v1.2.0
+    ("ai-agent", "azure"): "c80b2c058eb97762757d807040965c736e5f750e",  # ai-agent/azure v1.0.0
+    ("ai-agent", "gcp"): "c80b2c058eb97762757d807040965c736e5f750e",  # ai-agent/gcp v1.0.0
 }
 GCP_DEFAULT_MODELS = ["publishers/google/models/gemini-2.5-pro"]
 
@@ -125,7 +125,7 @@ def aws_files(req, request_path, env, region, primary, env_regions):
     variables = hdr + """variable "state_bucket" {
   description = "Platform state bucket."
   type        = string
-  default     = "arcvault-lz-tfstate-syd"
+  default     = "bank-lz-tfstate-syd"
 }
 
 variable "home_region" {
@@ -622,7 +622,7 @@ def gcp_files(req, request_path, env, region, env_regions):
     c = common(req, request_path, env, "gcp")
     spec, hdr, src, ref = c["spec"], c["hdr"], c["src"], c["ref"]
     agents = c["agents"]
-    project_id = f"arcv-{c['team']}-{c['app']}-{env}"[:30]
+    project_id = f"bank-{c['team']}-{c['app']}-{env}"[:30]
     versions = hcl_versions(hdr, {
         "google": ("hashicorp/google", "8.12.0"), "google-beta": ("hashicorp/google-beta", "8.12.0"),
         "azuread": ("hashicorp/azuread", "3.10.0"), "github": ("integrations/github", "6.13.0"),
@@ -688,13 +688,13 @@ output "dr" {
     providers = hdr + f"""provider "google" {{
   region                = "{ {'sydney': 'australia-southeast1', 'melbourne': 'australia-southeast2', 'singapore': 'asia-southeast1'}[region] }"
   user_project_override = true
-  billing_project       = "arcv-sec-tf-seed"
+  billing_project       = "bank-sec-tf-seed"
 }}
 
 provider "google-beta" {{
   region                = "{ {'sydney': 'australia-southeast1', 'melbourne': 'australia-southeast2', 'singapore': 'asia-southeast1'}[region] }"
   user_project_override = true
-  billing_project       = "arcv-sec-tf-seed"
+  billing_project       = "bank-sec-tf-seed"
 }}
 
 provider "azuread" {{
@@ -737,8 +737,8 @@ override_data {{
 override_data {{
   target = module.project.data.terraform_remote_state.network[0]
   values = {{ outputs = {{ core = {{
-    networks        = {{ {vpc} = {{ id = "projects/arcv-infra-vpc-{vpc}/global/networks/vpc-{vpc}" }} }}
-    internal_ranges = {{ "{region}/{vpc}" = {{ id = "projects/arcv-infra-vpc-{vpc}/locations/global/internalRanges/ir-{vpc}-{region}", cidr = "10.128.0.0/15" }} }}
+    networks        = {{ {vpc} = {{ id = "projects/bank-infra-vpc-{vpc}/global/networks/vpc-{vpc}" }} }}
+    internal_ranges = {{ "{region}/{vpc}" = {{ id = "projects/bank-infra-vpc-{vpc}/locations/global/internalRanges/ir-{vpc}-{region}", cidr = "10.128.0.0/15" }} }}
   }} }} }}
 }}
 """
@@ -755,7 +755,7 @@ override_data {{
   target = module.workload.data.terraform_remote_state.network[0]
   values = {{ outputs = {{ ai_gateway = {{
     url            = "https://ai.gcp.bank.internal"
-    agent_gateways = {{ "{region}/CLIENT_TO_AGENT" = "projects/arcv-infra-ai-platform/locations/australia-southeast1/agentGateways/agw-client-to-agent-{region}", "{region}/AGENT_TO_ANYWHERE" = "projects/arcv-infra-ai-platform/locations/australia-southeast1/agentGateways/agw-agent-to-anywhere-{region}" }}
+    agent_gateways = {{ "{region}/CLIENT_TO_AGENT" = "projects/bank-infra-ai-platform/locations/australia-southeast1/agentGateways/agw-client-to-agent-{region}", "{region}/AGENT_TO_ANYWHERE" = "projects/bank-infra-ai-platform/locations/australia-southeast1/agentGateways/agw-agent-to-anywhere-{region}" }}
   }} }} }}
 }}
 """
