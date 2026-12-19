@@ -49,6 +49,10 @@ run "security" {
     error_message = "Only the bank's Cloud Identity customer can be granted roles."
   }
   assert {
+    condition     = output.central_backup.vault.location == "australia-southeast2" && length(output.central_backup.plans) == 3
+    error_message = "Platform backups go to the central vault in Melbourne, by tier."
+  }
+  assert {
     condition     = alltrue([for k, gr in output.custom_constraints : startswith(gr, "GR-")])
     error_message = "Every custom constraint carries its GR ID."
   }

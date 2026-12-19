@@ -86,3 +86,73 @@ mock_resource "google_monitoring_notification_channel" {
     name = "projects/arcv-mock/notificationChannels/100"
   }
 }
+
+mock_resource "google_compute_network" {
+  defaults = {
+    id        = "projects/arcv-mock/global/networks/vpc-mock"
+    self_link = "https://www.googleapis.com/compute/v1/projects/arcv-mock/global/networks/vpc-mock"
+  }
+}
+
+mock_resource "google_network_connectivity_hub" {
+  defaults = {
+    id = "projects/arcv-infra-network/locations/global/hubs/ncc-lz"
+  }
+}
+
+mock_resource "google_network_security_security_profile" {
+  defaults = {
+    id = "organizations/100000000001/locations/global/securityProfiles/mock"
+  }
+}
+
+mock_resource "google_network_security_security_profile_group" {
+  defaults = {
+    id = "organizations/100000000001/locations/global/securityProfileGroups/lz-inspect"
+  }
+}
+
+mock_resource "google_compute_firewall_policy" {
+  defaults = {
+    id   = "locations/global/firewallPolicies/100"
+    name = "100"
+  }
+}
+
+mock_resource "google_compute_subnetwork" {
+  defaults = {
+    id        = "projects/arcv-mock/regions/australia-southeast1/subnetworks/snet-mock"
+    self_link = "https://www.googleapis.com/compute/v1/projects/arcv-mock/regions/australia-southeast1/subnetworks/snet-mock"
+  }
+}
+
+mock_resource "google_compute_router" {
+  defaults = {
+    id = "projects/arcv-mock/regions/australia-southeast1/routers/cr-mock"
+  }
+}
+
+mock_resource "google_compute_interconnect" {
+  defaults = {
+    id = "projects/arcv-mock/global/interconnects/ic-mock"
+  }
+}
+
+mock_resource "google_network_security_firewall_endpoint" {
+  defaults = {
+    id = "organizations/100000000001/locations/australia-southeast1-a/firewallEndpoints/mock"
+  }
+}
+
+mock_resource "google_compute_security_policy" {
+  defaults = {
+    id        = "projects/arcv-infra-network/global/securityPolicies/ca-lz-edge"
+    self_link = "https://www.googleapis.com/compute/v1/projects/arcv-infra-network/global/securityPolicies/ca-lz-edge"
+  }
+}
+
+mock_resource "google_backup_dr_backup_vault" {
+  defaults = {
+    id = "projects/arcv-mock/locations/australia-southeast2/backupVaults/bv-mock"
+  }
+}
