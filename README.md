@@ -17,13 +17,13 @@ A reference architecture for AWS, Azure and Google Cloud landing zones, written 
 </div>
 
 > [!NOTE]
-> The bank is fictional, and so are its names, IDs, policies and data. A repo like this would normally be private. I've made it public so you can read it, run the tests and take what's useful.
+> The bank is fictional, and so are its names, IDs, policies and data. A repo like this would normally be private. It's public so you can read it, run the tests and take what's useful.
 
 ## About this reference
 
 I design cloud security and landing zones for enterprises. This is how I'd build them from scratch for a regulated Australian organisation, using each cloud's current services.
 
-A bank running in three clouds needs the same answers in each: where data may live, who can change what, how logs are kept, how traffic is inspected, how keys are held, and how a new team gets started without a ticket queue. This repo writes those answers down once, in [one intent](docs/intent.md), three cloud specs and 113 decision records, then implements them in each cloud's native controls. Providers, modules and actions are pinned to their latest releases, and the [changelog](CHANGELOG.md) records each one.
+A bank in three clouds needs the same answers in each: where data may live, who can change what, how logs are kept, how traffic is inspected, how keys are held, and how a new team gets started without a ticket queue. This repo writes those answers down once, in [one intent](docs/intent.md), three cloud specs and a set of [decision records](docs/decisions/index.md), then implements them with each cloud's native controls. Every provider, module and action is pinned, and the [changelog](CHANGELOG.md) records each update.
 
 ## Architecture overview
 
