@@ -8,11 +8,13 @@
 """
 import argparse
 import json
+import math
 import pathlib
 import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 
 import jsonschema
 import yaml
@@ -52,14 +54,26 @@ def load_request(path):
     return doc, None
 
 
+class VendError(Exception):
+    """A request that can't be vended; reported cleanly, never as a traceback."""
+
+
+HCL_ESCAPES = {'"': '\\"', "\\": "\\\\", "\n": "\\n", "\r": "\\r", "\t": "\\t"}
+
+
 def hcl(value):
-    """A request value as an HCL literal. JSON escapes quotes, backslashes and newlines; ${ and %{ are escaped so they can't interpolate."""
+    """A request value as an HCL literal. Quotes, backslashes and newlines are escaped, other Unicode is kept as UTF-8, control characters are refused; ${ and %{ are escaped so they can't interpolate."""
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, (int, float)):
+        if not math.isfinite(value):
+            raise VendError(f"{value} is not a finite number")
         return json.dumps(value)
     if isinstance(value, str):
-        return json.dumps(value).replace("${", "$${").replace("%{", "%%{")
+        bad = [c for c in value if c not in HCL_ESCAPES and unicodedata.category(c) in ("Cc", "Cs")]
+        if bad:
+            raise VendError(f"{value!r} contains a control or surrogate character U+{ord(bad[0]):04X}")
+        return '"' + "".join(HCL_ESCAPES.get(c, c) for c in value).replace("${", "$${").replace("%{", "%%{") + '"'
     if isinstance(value, (list, tuple)):
         return "[" + ", ".join(hcl(v) for v in value) + "]"
     raise TypeError(f"no HCL encoding for {type(value).__name__}")
@@ -866,27 +880,48 @@ def tenant_files(req, rel, cloud):
             yield folder, (azure_files if cloud == "azure" else gcp_files)(req, rel, env, region, env_regions)
 
 
-def generate(path, check):
+def render(path, tmp):
+    """Renders one validated request's tenant files into tmp. Raises VendError; writes nothing to the repo."""
     req = load(path)
     if "placement" not in req:
-        sys.exit(f"{path}: no placement yet; the platform team sets it when approving the pull request")
+        raise VendError("no placement yet; the platform team sets it when approving the pull request")
     cloud = req["placement"]["cloud"]
     if (req["spec"]["workloadType"], cloud) not in BLUEPRINT_VERSIONS:
-        sys.exit(f"{path}: no {req['spec']['workloadType']} blueprint for {cloud} yet")
+        raise VendError(f"no {req['spec']['workloadType']} blueprint for {cloud} yet")
     r = place(path)
     if r["errors"]:
-        sys.exit(f"{path}: placement blocks it: {'; '.join(sorted(r['errors']))}")
+        raise VendError(f"placement blocks it: {'; '.join(sorted(r['errors']))}")
     if cloud in r["ruledOut"]:
-        sys.exit(f"{path}: {cloud} is ruled out ({r['ruledOut'][cloud]}); an override can't bring it back")
+        raise VendError(f"{cloud} is ruled out ({r['ruledOut'][cloud]}); an override can't bring it back")
     if cloud != r["cloud"] and not req["placement"].get("overrideReason"):
-        sys.exit(f"{path}: placed on {cloud} but the recommendation is {r['cloud']}; record placement/overrideReason")
-    rel = pathlib.Path(path).resolve().relative_to(ROOT).as_posix()
+        raise VendError(f"placed on {cloud} but the recommendation is {r['cloud']}; record placement/overrideReason")
+    try:
+        rel = pathlib.Path(path).resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        raise VendError("request files must be inside the repository") from None
+    for folder, files in tenant_files(req, rel, cloud):
+        for name, content in files.items():
+            (pathlib.Path(tmp) / folder / name).parent.mkdir(parents=True, exist_ok=True)
+            (pathlib.Path(tmp) / folder / name).write_text(content, encoding="utf-8", newline="\n")
+
+
+def generate(files, check):
+    """Renders the whole batch first; writes (or checks drift) only if every request rendered."""
     with tempfile.TemporaryDirectory() as tmp:
-        for folder, files in tenant_files(req, rel, cloud):
-            for name, content in files.items():
-                (pathlib.Path(tmp) / folder / name).parent.mkdir(parents=True, exist_ok=True)
-                (pathlib.Path(tmp) / folder / name).write_text(content, encoding="utf-8", newline="\n")
-        subprocess.run(["terraform", "fmt", "-list=false", "-recursive", tmp], check=True)
+        ok = True
+        for f in files:
+            try:
+                render(f, tmp)
+            except VendError as e:
+                print(f"{f}: {e}", file=sys.stderr)
+                ok = False
+        if not ok:
+            print("Batch aborted; no tenant files written.", file=sys.stderr)
+            return False
+        fmt = subprocess.run(["terraform", "fmt", "-list=false", "-recursive", tmp], capture_output=True, text=True)
+        if fmt.returncode != 0:
+            print(f"terraform fmt refused the generated files; no tenant files written.\n{fmt.stderr}", file=sys.stderr)
+            return False
         drift = []
         for src in sorted(pathlib.Path(tmp).rglob("*")):
             if not src.is_file():
@@ -911,30 +946,30 @@ def main():
     p.add_argument("--check", action="store_true", help="generate: report drift instead of writing")
     p.add_argument("files", nargs="+")
     a = p.parse_args()
-    ok = True
+    # Preflight the whole batch: schema first, then duplicates, before anything is placed or written.
+    valid = [f for f in a.files if validate(f)]
+    ok = len(valid) == len(a.files)
     apps = {}
-    for f in a.files:
-        doc, err = load_request(f)
-        if err:
-            continue
+    for f in valid:
+        doc = load(f)
         if "wave" not in doc:
-            apps.setdefault(doc.get("spec", {}).get("app"), []).append(f)
+            apps.setdefault(doc["spec"]["app"], []).append(f)
     for app, fs in apps.items():
         if len(fs) > 1:
             print(f"spec/app {app} is requested by more than one file: {', '.join(fs)}", file=sys.stderr)
             ok = False
-    for f in a.files:
-        if not validate(f):
-            ok = False
-            continue
-        if a.command == "place":
+    if a.command == "place":
+        for f in valid:
             comment, r = placement_comment(f)
             print(comment)
             ok = ok and not r["errors"]
-        elif a.command == "generate":
-            ok = generate(f, a.check) and ok
-    if a.command == "generate" and a.check and ok:
-        ok = orphans(a.files) and ok
+    elif a.command == "generate":
+        if not ok:
+            print("Batch aborted; no tenant files written.", file=sys.stderr)
+            sys.exit(1)
+        ok = generate(a.files, a.check)
+        if a.check and ok:
+            ok = orphans(a.files)
     sys.exit(0 if ok else 1)
 
 

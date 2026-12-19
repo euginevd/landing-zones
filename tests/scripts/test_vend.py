@@ -1,4 +1,4 @@
-"""Regression tests for scripts/vend.py: unsafe values and malformed requests. Run by policy-test.sh."""
+"""Regression tests for scripts/vend.py: unsafe values, malformed requests and batch preflight. Run by policy-test.sh."""
 import copy
 import importlib.util
 import pathlib
@@ -20,6 +20,17 @@ class Hcl(unittest.TestCase):
         self.assertEqual(vend.hcl('a"b\\c\nd'), '"a\\"b\\\\c\\nd"')
         self.assertEqual(vend.hcl("x${var.secret}@bank.example.com"), '"x$${var.secret}@bank.example.com"')
         self.assertEqual(vend.hcl("%{ if true }x%{ endif }"), '"%%{ if true }x%%{ endif }"')
+
+    def test_unicode_kept_and_controls_refused(self):
+        self.assertEqual(vend.hcl("café 😀"), '"café 😀"')
+        for bad in ("a\bb", "x\x01y", "\x7f", "\ud800", float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=repr(bad)):
+                self.assertRaises(vend.VendError, vend.hcl, bad)
+
+    def test_encoded_strings_parse_as_hcl(self):
+        src = "locals {\n  x = [" + ", ".join(vend.hcl(v) for v in ("café 😀", 'q"\\\n\t', "${x}%{y}")) + "]\n}\n"
+        out = subprocess.run(["terraform", "fmt", "-"], input=src, capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
 
     def test_lists_and_scalars(self):
         self.assertEqual(vend.hcl(["a", "b"]), '["a", "b"]')
@@ -48,6 +59,60 @@ class Requests(unittest.TestCase):
         self.assertIn('"x$${file(\\"/etc/passwd\\")}\\"@bank.example.com"', main)
         out = subprocess.run(["terraform", "fmt", "-check", "-"], input=main, capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stderr)
+
+
+def cli(*args):
+    return subprocess.run([sys.executable, str(ROOT / "scripts/vend.py"), *args], cwd=ROOT, capture_output=True, text=True, timeout=300)
+
+
+class Cli(unittest.TestCase):
+    """The real command line: clean errors, a non-zero exit, and nothing written for a bad batch."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(dir=ROOT)
+        self.dir = pathlib.Path(self.tmp.name)
+        self.tenant = {p: p.read_bytes() for p in (ROOT / "tenants/aml-agents").rglob("*") if p.is_file() and ".terraform" not in p.parts}
+
+    def tearDown(self):
+        changed = [p for p, b in self.tenant.items() if not p.exists() or p.read_bytes() != b]
+        for p in changed:
+            p.write_bytes(self.tenant[p])
+        self.tmp.cleanup()
+        self.assertEqual(changed, [], "a refused batch wrote tenant files")
+
+    def write(self, sub, name, text):
+        f = self.dir / sub / name
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text)
+        return str(f)
+
+    def changed_request(self, sub, email):
+        req = yaml.safe_load((ROOT / "requests/teams/aml-agents.yaml").read_text())
+        req["spec"]["contacts"]["budget"] = [email]
+        return self.write(sub, "aml-agents.yaml", yaml.safe_dump(req, sort_keys=False))
+
+    def assert_refused(self, out):
+        self.assertNotEqual(out.returncode, 0, out.stdout)
+        self.assertNotIn("Traceback", out.stderr)
+
+    def test_malformed_requests_fail_cleanly(self):
+        for text in ("apiVersion: v1\nspec: 3\n", "apiVersion: v1\nspec: null\n", "apiVersion: v1\nspec: []\n", "spec: [unclosed", ""):
+            with self.subTest(text=text):
+                f = self.write("m", "aml-agents.yaml", text)
+                for command in ("validate", "place", "generate"):
+                    self.assert_refused(cli(command, f))
+
+    def test_invalid_request_aborts_the_whole_batch(self):
+        good = self.changed_request("a", "changed@bank.example.com")
+        bad = self.write("a", "bad.yaml", "apiVersion: v1\nspec: 3\n")
+        out = cli("generate", good, bad)
+        self.assert_refused(out)
+        self.assertIn("no tenant files written", out.stderr)
+
+    def test_duplicate_requests_write_nothing(self):
+        out = cli("generate", self.changed_request("a", "one@bank.example.com"), self.changed_request("b", "two@bank.example.com"))
+        self.assert_refused(out)
+        self.assertIn("requested by more than one file", out.stderr)
 
 
 if __name__ == "__main__":
