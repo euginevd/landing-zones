@@ -9,7 +9,7 @@ How I'd build them for a bank going into 2027. Teams ask with one request file, 
 [![AWS provider](https://img.shields.io/badge/aws-6.75.0-232F3E?logo=amazonwebservices&logoColor=white)](platform/aws)
 [![azurerm](https://img.shields.io/badge/azurerm-5.16.0-0078D4?logo=microsoftazure&logoColor=white)](platform/azure)
 [![google](https://img.shields.io/badge/google-8.12.0-4285F4?logo=googlecloud&logoColor=white)](platform/gcp)
-[![Tests](https://img.shields.io/badge/terraform%20test-85%20folders%2C%20188%20runs-2EA44F)](#test-it-without-a-cloud)
+[![Tests](https://img.shields.io/badge/terraform%20test-86%20folders%2C%20213%20runs-2EA44F)](#test-it-without-a-cloud)
 [![Guardrails](https://img.shields.io/badge/guardrails-14%20across%203%20clouds-2EA44F)](#guardrails)
 [![Licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
@@ -59,7 +59,7 @@ From one request file, in whichever cloud placement picks:
 | | AWS | Azure | GCP |
 | --- | --- | --- | --- |
 | A home | Account in the Workloads OU, enrolled in Control Tower | Subscription in Corp or Online | Project in its environment folder |
-| Network | VPC from IPAM on the regional hub | VNet from the IPAM pool on the Virtual WAN hub | Subnet in the environment's Shared VPC |
+| Network | On request: a private VPC from IPAM, attached to the Cloud WAN hub, with no internet access | VNet from the IPAM pool on the Virtual WAN hub | Subnet in the environment's Shared VPC |
 | Deploy identity | Role trusting only the team repo | Managed identity, federated to the team repo | Service account, federated to the team repo |
 | People | Read-only through Identity Center | Reader through Entra | Viewer through Cloud Identity |
 | AI agents | AgentCore with Bedrock in Australia | Foundry Agent Service via the private AI gateway | Agent Runtime via the private Apigee gateway |

@@ -35,7 +35,7 @@ One record per decision, cross-cloud first, then one folder per cloud. Records c
 | 0027 | [Ownership](0027-ownership.md) | Governance | Platform team owns platform/ and modules/; security engineering approves policies/ and guardrails; product… |
 | 0028 | [Standards](0028-standards.md) | Governance | Cloud standards in docs/standards/, policy copies in docs/policies/, enforced in policies/ |
 | 0029 | [Brownfield](0029-brownfield.md) | Governance | Transitional area per cloud; guardrails in audit mode, then deny |
-| 0030 | [Parked](0030-parked.md) | Governance | Developer portal, tenant network patterns |
+| 0030 | [Parked](0030-parked.md) | Governance | Developer portal. Tenant network patterns have since been picked up in aws/0020 |
 | 0031 | [Guardrails](0031-guardrails.md) | Governance | One cloud-neutral catalogue, each control with an ID and a native build per cloud |
 | 0032 | [Approved services](0032-approved-services.md) | Governance | Allow-list of cloud services, each risk-assessed before use |
 | 0033 | [Key custody](0033-key-custody.md) | Governance | Customer-managed keys per account by default; restricted data on bank-held keys in Thales HSMs; secrets in… |
@@ -89,6 +89,7 @@ One record per decision, cross-cloud first, then one folder per cloud. Records c
 | 0017 | [Controls that live outside Terraform](aws/0017-commercial-and-manual-controls.md) | AWS | Support, Savings Plans, Security Incident Response and circuit orders set up by hand and recorded |
 | 0018 | [Audit Manager off by default](aws/0018-audit-manager-closed.md) | AWS | Closed to new accounts since 30 April 2026; on only where the bank already uses it |
 | 0019 | [Cost exports keep S3-managed encryption](aws/0019-cost-export-encryption.md) | AWS | AWS writes exports that way; billing data only, reviewed yearly |
+| 0020 | [Team VPCs from the request form](aws/0020-team-vpc.md) | AWS | Optional private VPC per account from IPAM, on Cloud WAN, with no internet; off by default |
 
 ## Azure
 

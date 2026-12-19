@@ -1,0 +1,28 @@
+# Must fail: internet access isn't offered, only none.
+apiVersion: v1
+kind: Create
+metadata:
+  ticket: RITM0012409
+  requestedBy: payments-product-owner
+  approvedBy: cc-4610-owner
+spec:
+  app: net-egress
+  costCentre: cc-4610
+  workloadType: ai-agent
+  dataClass: internal
+  customerData: false
+  criticality: standard
+  regions:
+    primary: sydney
+  environments: [dev]
+  budgetMonthlyUsd:
+    dev: 500
+  contacts:
+    team: net-egress@bank.example.com
+    budget: [net-egress@bank.example.com]
+  techStack: [python]
+  aiServices: [claude]
+  network: { vpc: true, internet: egress }
+placement:
+  cloud: aws
+  decidedBy: platform

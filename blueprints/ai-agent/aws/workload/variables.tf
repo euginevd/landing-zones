@@ -100,3 +100,25 @@ variable "home_region" {
   type        = string
   default     = "ap-southeast-2"
 }
+
+variable "network" {
+  description = "From the request's network block: a private VPC, its internet access (none for now) and on-premises routes."
+  type = object({
+    vpc      = optional(bool, false)
+    internet = optional(string, "none")
+    on_prem  = optional(bool, false)
+  })
+  default = {}
+  validation {
+    condition     = var.network.internet == "none"
+    error_message = "Team VPCs have no internet access; only \"none\" is supported."
+  }
+  validation {
+    condition     = var.network.vpc || !var.network.on_prem
+    error_message = "On-premises connectivity needs a VPC."
+  }
+  validation {
+    condition     = !(var.network.vpc && var.environment == "sbx")
+    error_message = "Sandbox has no Cloud WAN segment, so it can't have a vended VPC."
+  }
+}

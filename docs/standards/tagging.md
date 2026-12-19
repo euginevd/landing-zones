@@ -27,6 +27,8 @@ Keys are lowercase with dashes in every cloud, so the same keys work as AWS tags
 
 Backup tags are separate and optional: `backup` = `tier-critical`, `tier-important` or `tier-standard` opts a resource into the matching backup plan (see backup.md).
 
+VPCs also carry `segment` (`prod` or `nonprod`). It picks their Cloud WAN segment, and the IPAM pools refuse a VPC without it.
+
 Enforced by:
 
 - AWS: tag policy (management policy) plus `default_tags` in every provider block.

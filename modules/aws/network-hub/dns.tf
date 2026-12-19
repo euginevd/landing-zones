@@ -1,6 +1,13 @@
 # Interface endpoints, Resolver endpoints and forwarding rules, handed to every VPC through a Route 53 Profile.
 
 locals {
+  # Most services resolve at <service>.<region>.amazonaws.com. These don't, or have a name in front (record "*").
+  endpoint_dns = { for s in var.interface_endpoints : s => lookup({
+    "ecr.api"                   = { zone = "api.ecr", record = "" }
+    "ecr.dkr"                   = { zone = "dkr.ecr", record = "*" }
+    "bedrock-agentcore.gateway" = { zone = "gateway.bedrock-agentcore", record = "*" }
+  }, s, { zone = s, record = "" }) }
+
   endpoint_subnets = [for i in range(2) : aws_subnet.this["endpoint-${i}"].id]
   resolver_subnets = [for i in range(2) : aws_subnet.this["resolver-${i}"].id]
 }
@@ -36,7 +43,7 @@ resource "aws_vpc_endpoint" "interface" {
 
 resource "aws_route53_zone" "endpoint" {
   for_each = toset(var.interface_endpoints)
-  name     = "${each.value}.${var.region}.amazonaws.com"
+  name     = "${local.endpoint_dns[each.value].zone}.${var.region}.amazonaws.com"
   comment  = "Shared interface endpoint for ${each.value}"
   vpc {
     vpc_id     = aws_vpc.this["endpoints"].id
@@ -47,7 +54,7 @@ resource "aws_route53_zone" "endpoint" {
 resource "aws_route53_record" "endpoint" {
   for_each = toset(var.interface_endpoints)
   zone_id  = aws_route53_zone.endpoint[each.value].zone_id
-  name     = ""
+  name     = local.endpoint_dns[each.value].record
   type     = "A"
   alias {
     name                   = try(aws_vpc_endpoint.interface[each.value].dns_entry[0].dns_name, "")

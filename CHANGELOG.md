@@ -1,6 +1,12 @@
 # Changelog
 
-Versions follow semantic versioning for the repo as a whole. Git tags can't be pushed from the build environment, so each release names the commit it was cut from; tenants pin blueprints by commit SHA in `scripts/vend.py`. See [docs/compatibility.md](docs/compatibility.md) for what each release was tested with.
+Versions follow semantic versioning for the repo as a whole. Tenants pin blueprints by commit SHA in `scripts/vend.py`. See [docs/compatibility.md](docs/compatibility.md) for what each release was tested with.
+
+## Unreleased
+
+- Teams can ask for a private network on the request form. On AWS, vending builds a VPC from the IP plan, attaches it to Cloud WAN and gives the team repo its IDs (#105, decision aws/0020).
+- Team accounts can now attach to the core network, and draw ranges from the right IPAM pool in dev and test (#105).
+- The shared ECR endpoints resolve under the names AWS clients use, and the hub shares endpoints for Step Functions, EventBridge, AppConfig, Bedrock Agents and AgentCore Gateway (#105).
 
 ## 1.3.0, 19 December 2026
 
@@ -13,8 +19,6 @@ A refinement pass that fixed only genuine gaps.
 - AWS deploy roles can't change their own trust or other pipeline roles. GCP blocks external IPv6. Team deploy workflows pass values through env, closing an injection path and fixing a broken tags value. The trust-boundary check refuses `${{ }}` in scripts and deploys without concurrency (#100).
 - Vending refuses offshore recovery of confidential data, a recovery region equal to the primary, critical workloads without recovery, blocked or unexplained placements, duplicate apps and orphaned tenant folders (#100).
 - Brownfield promotion also blocks on public exposure, overlapping ranges and resources outside approved regions, with entry, quarantine, rollback and exit documented. Tenants re-pinned (this release).
-
-Not taken: committing lock files (the build sandbox can't reach the registry), switching on workflows or adding CI gates, and README changes.
 
 ## 1.2.0, 19 December 2026
 

@@ -108,6 +108,8 @@ def aws_files(req, request_path, env, region, primary, env_regions):
         "environments": ", ".join(envs), "cost_centre": spec["costCentre"], "data_class": spec["dataClass"],
     }
     tv = "\n".join(f'    {k:<12} = "{v}"' for k, v in template_values.items())
+    net = spec.get("network", {})
+    vpc = net.get("vpc", False)  # off by default: without it the tenant doesn't mention the network at all
 
     versions = hdr + """terraform {
   required_version = ">= 1.17.3, < 1.18.0"
@@ -198,6 +200,12 @@ module "access" {{
 }}
 """
         tags = "data.terraform_remote_state.primary.outputs.tags"
+    network = f"""  network = {{
+    vpc      = true
+    internet = "{net.get('internet', 'none')}"
+    on_prem  = {str(net.get('onPrem', False)).lower()}
+  }}
+""" if vpc else ""
     main += f"""
 module "workload" {{
   source = "{src}/workload?ref={ref}"
@@ -218,7 +226,7 @@ module "workload" {{
   backup_tier       = "tier-{spec['criticality']}"
   team_slug         = "{repo}"
   agents            = {json.dumps(spec.get('agents', ['agent']))}
-  template_values = {{
+{network}  template_values = {{
 {tv}
   }}
 }}
@@ -247,7 +255,17 @@ output "backup_vault" {
   description = "Local backup vault."
   value       = module.workload.backup_vault
 }
-"""
+""" + ("""
+output "vpc_id" {
+  description = "The team's private VPC."
+  value       = module.workload.vpc_id
+}
+
+output "subnet_ids" {
+  description = "Private subnet IDs, one per availability zone."
+  value       = module.workload.subnet_ids
+}
+""" if vpc else "")
     identity_provider = """provider "aws" {
   alias  = "identity"
   region = var.home_region
@@ -310,6 +328,36 @@ override_data {{
   }}
 }}
 """
+    if vpc:
+        segment = "prod" if env == "prod" else "nonprod"
+        test += f"""
+override_data {{
+  target = module.workload.data.terraform_remote_state.network[0]
+  values = {{
+    outputs = {{
+      core = {{
+        env_pool_ids     = {{ "{region}-{segment}" = "ipam-pool-0mock{segment}" }}
+        core_network_id  = "core-network-0mock0000000000001"
+        core_network_arn = "arn:aws:networkmanager::200000000011:core-network/core-network-0mock0000000000001"
+      }}
+      hub = {{ dns_profile_id = "rp-mock{region}" }}
+    }}
+  }}
+}}
+
+# The request asks for a private VPC, so the team gets one with a subnet per zone.
+run "network_{env}_{region}" {{
+  command = apply
+
+  assert {{
+    condition     = module.workload.vpc_id != null && length(module.workload.subnet_ids) == {3 if spec['criticality'] == 'critical' else 2}
+    error_message = "The account must get its VPC, with {'three' if spec['criticality'] == 'critical' else 'two'} private subnets."
+  }}
+""" + (f"""  assert {{
+    condition     = contains(module.workload.repo.variables, "VPC_ID") && contains(module.workload.repo.variables, "SUBNET_IDS_JSON")
+    error_message = "The team repo's {env} environment must get the network IDs."
+  }}
+""" if primary else "") + "}\n"
     if primary:
         test += """
 override_data {

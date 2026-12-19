@@ -30,6 +30,10 @@ Hard rules rule a cloud or region out, gates add sign-offs, preferences pick amo
 
 The platform team can place a workload against the recommendation only with an `overrideReason`, and never on a cloud that rules 1 to 3 rule out. `scripts/vend.py generate` refuses either, and refuses a request whose file isn't named after its app or whose app another request already uses.
 
+## Network
+
+A request that asks for a VPC (`network.vpc: true`) is refused on any cloud but AWS, which is the only one with network vending so far, and for Sandbox, which isn't attached to the hub. Teams without a `network` block aren't affected.
+
 ## Output
 
 A pull request comment with the recommended cloud and region, the rules that decided it, and the clouds ruled out and why.

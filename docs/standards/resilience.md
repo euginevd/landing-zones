@@ -22,7 +22,7 @@ The RTO and RPO below are targets. A workload has demonstrated them only once it
 
 ## What the landing zone provides, and what the app must build
 
-The landing zone gives a critical workload a second region (a Melbourne tenant folder or region), the network to reach it, backup policies by tag and cross-region backup copies. Active-active and warm standby are app designs: the team builds the replication, traffic steering and data consistency, and only a passed DR test shows the tier is met. Nothing in this repo has been deployed or failed over, so no tier is demonstrated here.
+The landing zone gives a critical workload a second region (a Melbourne tenant folder or region), the network to reach it, backup policies by tag and cross-region backup copies. Active-active and warm standby are app designs: the team builds the replication, traffic steering and data consistency, and only a passed DR test shows the tier is met.
 
 ## Platform failure scenarios
 

@@ -46,6 +46,19 @@ errors contains "Rule 3: critical workloads need a recovery region" if {
 	recovery == null
 }
 
+# Network vending is built for AWS so far, and Sandbox has no segment to attach to.
+wants_vpc if spec.network.vpc
+
+errors contains "Network: a VPC can only be vended on AWS so far" if {
+	wants_vpc
+	object.get(object.get(input, "placement", {}), "cloud", recommended) != "aws"
+}
+
+errors contains "Network: Sandbox isn't attached to the network hub, so it can't have a VPC; request it for dev, test or prod" if {
+	wants_vpc
+	"sbx" in spec.environments
+}
+
 # 2. Services asked for must exist in the primary region.
 ruled_out[cloud] := sprintf("Rule 2: %s not in %s", [concat(", ", sort(missing)), primary]) if {
 	some cloud in cfg.clouds

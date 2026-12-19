@@ -86,3 +86,45 @@ test_critical_needs_a_recovery_region if {
 	r := placement.recommendation with input as req
 	"Rule 3: critical workloads need a recovery region" in r.errors
 }
+
+with_vpc := json.patch(aml, [
+	{"op": "add", "path": "/spec/environments", "value": ["dev", "test", "prod"]},
+	{"op": "add", "path": "/spec/network", "value": {"vpc": true, "internet": "none", "onPrem": true}},
+])
+
+test_vpc_on_aws_is_allowed if {
+	r := placement.recommendation with input as with_vpc
+	r.cloud == "aws"
+	count(r.errors) == 0
+}
+
+test_vpc_only_on_aws_for_now if {
+	req := json.patch(with_vpc, [
+		{"op": "replace", "path": "/spec/aiServices", "value": ["azure-openai"]},
+		{"op": "replace", "path": "/spec/techStack", "value": ["dotnet"]},
+		{"op": "replace", "path": "/spec/dependsOn", "value": []},
+	])
+	r := placement.recommendation with input as req
+	r.cloud == "azure"
+	"Network: a VPC can only be vended on AWS so far" in r.errors
+}
+
+test_vpc_checks_the_approved_cloud if {
+	req := json.patch(with_vpc, [{"op": "add", "path": "/placement", "value": {"cloud": "gcp"}}])
+	"Network: a VPC can only be vended on AWS so far" in placement.recommendation.errors with input as req
+}
+
+test_no_vpc_in_sandbox if {
+	req := json.patch(with_vpc, [{"op": "replace", "path": "/spec/environments", "value": ["sbx", "dev"]}])
+	r := placement.recommendation with input as req
+	count(r.errors) == 1
+}
+
+test_network_off_changes_nothing if {
+	req := json.patch(with_vpc, [
+		{"op": "replace", "path": "/spec/network", "value": {"vpc": false}},
+		{"op": "replace", "path": "/spec/environments", "value": ["sbx"]},
+	])
+	r := placement.recommendation with input as req
+	count(r.errors) == 0
+}

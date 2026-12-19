@@ -55,6 +55,24 @@ run "native_hub" {
   }
 }
 
+# A private zone under the wrong name resolves nothing, and agents couldn't pull images or call their tools.
+run "endpoint_names_resolve" {
+  command = plan
+
+  assert {
+    condition     = aws_route53_zone.endpoint["ecr.api"].name == "api.ecr.ap-southeast-2.amazonaws.com" && aws_route53_zone.endpoint["ecr.dkr"].name == "dkr.ecr.ap-southeast-2.amazonaws.com"
+    error_message = "ECR's DNS names are the service name turned around."
+  }
+  assert {
+    condition     = aws_route53_record.endpoint["ecr.dkr"].name == "*" && aws_route53_record.endpoint["bedrock-agentcore.gateway"].name == "*"
+    error_message = "Registries and gateways have their own ID in front of the name."
+  }
+  assert {
+    condition     = aws_route53_zone.endpoint["kms"].name == "kms.ap-southeast-2.amazonaws.com" && aws_route53_record.endpoint["kms"].name == ""
+    error_message = "Other services resolve at their own name."
+  }
+}
+
 run "paloalto_hub" {
   command = plan
 

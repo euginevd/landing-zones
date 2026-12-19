@@ -1,0 +1,28 @@
+# Must fail: Sandbox isn't attached to the network hub.
+apiVersion: v1
+kind: Create
+metadata:
+  ticket: RITM0012409
+  requestedBy: payments-product-owner
+  approvedBy: cc-4610-owner
+spec:
+  app: net-sandbox
+  costCentre: cc-4610
+  workloadType: ai-agent
+  dataClass: internal
+  customerData: false
+  criticality: standard
+  regions:
+    primary: sydney
+  environments: [sbx]
+  budgetMonthlyUsd:
+    sbx: 500
+  contacts:
+    team: net-sandbox@bank.example.com
+    budget: [net-sandbox@bank.example.com]
+  techStack: [python]
+  aiServices: [claude]
+  network: { vpc: true }
+placement:
+  cloud: aws
+  decidedBy: platform
