@@ -1,0 +1,66 @@
+mock_provider "google" {
+  source = "../../../tests/modules/mocks/google"
+}
+
+override_data {
+  target = data.terraform_remote_state.bootstrap
+  values = { outputs = { service_accounts = { deploy = { member = "serviceAccount:sa-lz-deploy@arcv-sec-tf-seed.iam.gserviceaccount.com" } } } }
+}
+
+override_data {
+  target = data.terraform_remote_state.identity
+  values = { outputs = { break_glass_accounts = ["bg-01@arcvault.com.au", "bg-02@arcvault.com.au"] } }
+}
+
+override_data {
+  target = data.terraform_remote_state.org
+  values = { outputs = { folders = {
+    bootstrap      = "folders/200000000000", common = "folders/200000000001", network = "folders/200000000002", production = "folders/200000000003",
+    nonproduction  = "folders/200000000004", development = "folders/200000000005", sandbox = "folders/200000000006",
+    policy_staging = "folders/200000000007", transitional = "folders/200000000008", decommissioned = "folders/200000000009"
+  } } }
+}
+
+# Step 5 done when: a person can't change a resource outside Sandbox (SCC sees every project from org activation).
+run "security" {
+  command = apply
+  assert {
+    condition     = !contains(output.pipeline_only.folders, "sandbox") && contains(output.pipeline_only.folders, "production") && length(output.pipeline_only.folders) == 9
+    error_message = "GR-05 covers every folder but Sandbox."
+  }
+  assert {
+    condition     = contains(output.pipeline_only.exceptions, "principal://iam.googleapis.com/projects/-/serviceAccounts/sa-lz-deploy@arcv-sec-tf-seed.iam.gserviceaccount.com") && length(output.pipeline_only.exceptions) == 4
+    error_message = "Only the deploy service accounts and break-glass are exempt."
+  }
+  assert {
+    condition     = output.org_policies["org/gcp.resourceLocations"].gr == "GR-01" && output.org_policies["production/gcp.resourceLocations"].gr == "GR-08"
+    error_message = "Regions at the org, Australia only on Production."
+  }
+  assert {
+    condition     = !output.org_policies["org/iam.managed.disableServiceAccountKeyCreation"].dry_run && output.org_policies["org/compute.vmExternalIpAccess"].stage == "live"
+    error_message = "Day-one guardrails are enforced at the org."
+  }
+  assert {
+    condition     = contains(keys(output.org_policies), "policy_staging/gcp.restrictServiceUsage") && !contains(keys(output.org_policies), "org/gcp.restrictServiceUsage")
+    error_message = "Phase-two guardrails start on Policy Staging."
+  }
+  assert {
+    condition     = one(google_org_policy_policy.guardrail["org/iam.allowedPolicyMemberDomains"].spec[0].rules[0].values).allowed_values[0] == "is:C00arcv01"
+    error_message = "Only the bank's Cloud Identity customer can be granted roles."
+  }
+  assert {
+    condition     = alltrue([for k, gr in output.custom_constraints : startswith(gr, "GR-")])
+    error_message = "Every custom constraint carries its GR ID."
+  }
+}
+
+run "dry_run_first" {
+  command = plan
+  variables {
+    guardrail_stages = { "GR-01" = "live", "GR-02" = "live", "GR-03" = "live", "GR-04" = "live", "GR-08" = "live", "GR-09" = "live", "GR-10" = "canary-audit", "GR-11" = "canary", "GR-13" = "live", "BASE" = "live" }
+  }
+  assert {
+    condition     = output.org_policies["policy_staging/gcp.restrictTLSVersion"].dry_run && length(google_org_policy_policy.guardrail["policy_staging/gcp.restrictTLSVersion"].spec) == 0
+    error_message = "A new guardrail starts in dry-run on Policy Staging."
+  }
+}
