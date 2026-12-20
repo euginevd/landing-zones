@@ -48,6 +48,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - The ServiceNow form is short: app code, workload type, environments and budgets, with the rest read from the CMDB record. `x-source` in the request schema says who fills each field.
 
 ### Fixed
+- Claude 5.5 Bedrock IDs match AWS's model cards (#246): `au.anthropic.claude-sonnet-5-5` and `anthropic.claude-opus-5-5`, with no `-v1:0` suffix, in the ai-agent blueprint default and the 40-security tests.
 - `docs/spec/delivery.md`: six required tags, not eight, and the app owner approves requests, matching the tagging standard and the ServiceNow guide.
 - Vending escapes request values in generated Terraform and rejects malformed request files.
 - The AWS region guardrail allows the global RAM calls the Cloud WAN share needs.
