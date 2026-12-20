@@ -116,8 +116,8 @@ dash(lx+412,ly-5,lx+452,ly-5); text(lx+464,ly,'Connected',15,500,SUB)
 # 1 Governed delivery (slim; the vending image tells the full story)
 y1=136; h1=134
 rect(M,y1,W-2*M,h1,LANE,LANE,10)
-head(M+20,y1+40,'1','Governed delivery','every change takes one path; the account vending image shows it in full')
-steps=[(['servicenow'],'Request','ServiceNow',True),(['github'],'Pull request','GitHub',False),(['opa'],'Policy checks','OPA and Checkov',False),(['github'],'Review and merge','GitHub, platform team',True),(['terraform'],'Plan and apply','Terraform, GitHub Actions',True)]
+head(M+20,y1+40,'1','Governed delivery','all infrastructure changes take this path; the account vending image shows it in full')
+steps=[(['servicenow'],'Request','ServiceNow',True),(['github'],'Pull request','GitHub',False),(['opa'],'Policy checks','OPA and Checkov',False),(['github'],'Review and merge','GitHub, platform team',True),(['terraform'],'Plan, approve and apply','Terraform, GitHub Actions',True)]
 g1=44; n1=len(steps); cw1=(W-2*M-40-(n1-1)*g1)/n1; cy1=y1+58; ch1=58
 for i,(ics,t,tool,gt) in enumerate(steps):
     x=M+20+i*(cw1+g1); rect(x,cy1,cw1,ch1,'#fff',TEAL if i==n1-1 else BOR,12,None,2 if i==n1-1 else 1.3)
@@ -134,9 +134,9 @@ rows=[('Hierarchy','and guardrails',[
   [('azure-management-groups','Management groups'),('azure-policy','Azure Policy')],
   [('gcp-administration','Folders'),('gcp-security-official','Org Policy'),('gcp-iam','IAM deny')]]),
  ('Identity','and access',[
-  [('entra-id','Entra SSO'),('aws-iam-identity-center','Identity Center'),('aws-iam','IAM roles')],
+  [('entra-id','Entra ID federation'),('aws-iam-identity-center','Identity Center'),('aws-iam','IAM roles')],
   [('entra-id','Entra ID'),('azure-pim','PIM'),('azure-managed-identity','Managed identity')],
-  [('entra-id','Entra SSO'),('gcp-iam','PAM'),('gcp-workload-identity','Workload identity')]]),
+  [('entra-id','Entra ID federation'),('gcp-iam','PAM'),('gcp-workload-identity','Workload identity')]]),
  ('Connectivity','hub and spoke',[
   [('aws-cloud-wan','Cloud WAN'),('aws-network-firewall','Network Firewall'),('aws-direct-connect','Direct Connect')],
   [('azure-virtual-wan','Virtual WAN'),('azure-firewall','Azure Firewall'),('azure-expressroute','ExpressRoute')],
@@ -151,7 +151,7 @@ rows=[('Hierarchy','and guardrails',[
   [('gcp-project-official','Project'),('gcp-vpc-official','Subnet'),('gcp-generic','Backup and DR')]]),
  ('AI and agents','optional blueprint',[
   [('aws-bedrock','Bedrock'),('aws-agentcore','AgentCore')],
-  [('azure-foundry','AI Foundry'),('azure-api-management','API Management')],
+  [('azure-foundry','Microsoft Foundry'),('azure-api-management','API Management')],
   [('gcp-vertex-ai','Vertex AI'),('gcp-apigee','Apigee')]]),
 ]
 rowh=104; hdr=96; top=y2+62+hdr; chh=hdr+len(rows)*rowh+4; h2=62+chh+20+110
@@ -166,7 +166,7 @@ for c,(h,n,s,f,st) in enumerate(clouds):
     rx=cx+colw-24
     for lab in ['Melbourne','Sydney']:
         w_=len(lab)*7.6+40; rx-=w_; rect(rx,py+26,w_,28,'#fff',st,14,None,1.4); o.append(f'<circle cx="{rx+15}" cy="{py+40}" r="4" fill="{TEAL}"/>'); text(rx+26,py+45,lab,14,600); rx-=8
-    text(cx+colw-24,py+76,'region pair, active and recovery',14,500,SUB,'end')
+    text(cx+colw-24,py+76,'Primary and recovery regions',14,500,SUB,'end')
 ai=len(rows)-1
 for r,(a,b,cells) in enumerate(rows):
     ry=top+r*rowh
@@ -182,7 +182,7 @@ for r,(a,b,cells) in enumerate(rows):
         cx=px+lw+c*colw; cell=(colw-48)/3
         for k,(h,t) in enumerate(items):
             mx=cx+24+cell*k+cell/2
-            img(h,mx-22,ry+8,44); text(mx,ry+76,t,16,500,INK,'middle')
+            img(h,mx-22,ry+8,44); text(mx,ry+76,t,16,600,INK,'middle')
 # one identity foundation for every cloud
 ey=py+chh+30; eh=78
 for c in range(3):
@@ -190,7 +190,7 @@ for c in range(3):
 rect(px+lw+5,ey,3*colw-10,eh,TINT,TEAL,10,None,2.2)
 img('entra-id',px+lw+26,ey+18,42)
 text(px+lw+84,ey+34,'Shared identity foundation',18,700); text(px+lw+84+262,ey+34,'platform/shared/entra',14,600,TEAL,mono=True)
-text(px+lw+84,ey+58,'One Entra ID tenant signs people in to every cloud: phishing-resistant MFA, admin only through PIM, groups governed by SailPoint.',16,500)
+text(px+lw+84,ey+58,'One Entra ID tenant for every cloud: phishing-resistant MFA, privileged access through PIM, independent emergency access, SailPoint groups.',16,500)
 text(px+4,ey+34,'One identity',19,700); text(px+4,ey+58,'for every cloud',16,500,SUB)
 
 # keyless deployment, shown once
@@ -205,10 +205,10 @@ gx3=M+w3/2; dots(gx3,y3-4,gx3,y2+h2+6)
 tag(gx3+12,y2+h2+18,'applies to every cloud',anchor='start',mono=False,size=14,fill=PAPER)
 gc=[('shield','Guardrails first','GR-01 to GR-14',['14 guardrails live before any team','arrives, checked on every plan.'],None),
 ('lock','Zero trust by default','GR-02, GR-12',['Phishing-resistant sign-in, no standing','admin, private networks only.'],None),
-('key','Keyless everywhere','GR-09',['Pipelines and agents use federated,','short-lived identities. No cloud keys.'],None),
-('archive','Evidence by default','GR-06',['Logs can\'t be turned off and land in','locked, immutable archives.'],None),
+('key','Keyless everywhere','GR-09',['Pipelines and agents use federated,','short-lived identity. No long-lived','deployment credentials.'],None),
+('archive','Evidence by default','GR-06',['Logging protected against unauthorised','changes, kept in immutable archives.'],None),
 ('bot','AI agent controls','GR-13',['Approved models only, tools through','a gateway, a kill switch per team.'],None),
-('pq','Post-quantum ready','keys and secrets standard',['TLS 1.3 with hybrid post-quantum key','exchange, and an inventory of algorithms.'],None),
+('pq','Post-quantum readiness','keys and secrets standard',['Hybrid post-quantum key exchange where','supported, and an inventory of algorithms.'],None),
 ('map','Data residency','GR-01, GR-08',['Australian customer data stays in','Sydney and Melbourne.'],None),
 ('clock','Exceptions in Git','policies/exceptions/',['Each with an owner, approvers','and an expiry date.'],None),
 ('scale','Control mappings','policies/controls/',['Mapped, not certified.',None],None)]
@@ -221,7 +221,7 @@ for i,(k,t,pth_,ls,badge) in enumerate(gc):
     if badge: chip(x+cw3-16-(len(badge)*7.6+18),y+12,badge,fill='#FFF6E8',stroke='#EDC27E',col='#8A5A00',mono=False,size=14)
     text(x+16,y+56,pth_,14,600,TEAL,mono=True)
     if k=='scale':
-        text(x+16,y+84,'ISM Dec 2026, CPS 234, CPS 230,',16,500); text(x+16,y+105,'Essential Eight, CIS. Not certified.',16,500,SUB)
+        text(x+16,y+82,'Mapped to ISM Dec 2026, CPS 234,',16,500); text(x+16,y+103,'CPS 230, Essential Eight and CIS.',16,500,SUB); text(x+16,y+124,'Not certified.',16,500,SUB)
     else:
         for j,l in enumerate([l for l in ls if l]): text(x+16,y+82+j*21,l,16,500,INK if j==0 else SUB)
 
