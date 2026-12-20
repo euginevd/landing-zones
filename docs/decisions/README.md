@@ -76,6 +76,8 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0061 | [PAM](0061-pam.md) | CyberArk | accepted | all | security engineering |
 | 0062 | [Secrets](0062-secrets.md) | CyberArk, synced into each cloud's store | accepted | all | security engineering |
 | 0063 | [WAF and DDoS](0063-waf-ddos.md) | Cloudflare in front of all three clouds | accepted | all | network team |
+| 0064 | [Data loss prevention](0064-dlp.md) | Microsoft Purview, Prisma Access for outbound traffic | accepted | all | security engineering |
+| 0065 | [GRC](0065-grc.md) | ServiceNow IRM | accepted | all | security engineering |
 | aws/0001 | [Base](aws/0001-base.md) | Control Tower 4.0 | accepted | aws | platform team |
 | aws/0002 | [Vending (first version)](aws/0002-vending-aft.md) | Patterned on AFT | superseded | aws | platform team |
 | aws/0003 | [Org structure](aws/0003-org.md) | Security, Infrastructure, Workloads and more | accepted | aws | platform team |
