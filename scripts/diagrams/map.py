@@ -209,9 +209,9 @@ for r,(ln,ls) in enumerate(rows):
     text(mx+4,ry+23,ln,16,600,TEAL,mono=True); text(mx+4,ry+44,ls,16,500,SUB)
     for c in range(3):
         cx=mx+lw+c*colw; slug=['aws','azure','gcp'][c]
-        if (ln,c) in perreg:
-            nic('folder',cx+colw/2-70,ry+15,24); tag(cx+colw/2-36,ry+14,'3 regions',anchor='start')
-        else: nic('folder',cx+colw/2-12,ry+15,24)
+        nic('folder',cx+22,ry+15,24)
+        text(cx+56,ry+33,f'{ln}/',16,500,INK,mono=True)
+        if (ln,c) in perreg: tag(cx+colw-22,ry+14,'3 regions',anchor='end_')
 # shared entra: one identity foundation for all three clouds
 ey=py+chh+34; eh=72
 for c in range(3):
@@ -229,7 +229,7 @@ tx=cx_(2)+cw-54
 pxm=px+70
 pth(rp([(pxm,y3),(pxm,by),(TB[2],by)]),head=False,dash='1 5',sw=3)
 for xx in TB: line(xx,by,xx,cy+ch+6,dash='1 5',sw=3)
-shield(pxm+14,by+6,20); text(pxm+40,by+22,'policies/ checks every tenant plan too',14,600,TEAL)
+shield(pxm+14,by+6,20); text(pxm+40,by+22,'Policy checks on applicable tenant plans',14,600,TEAL)
 # bridge where the platform arrow crosses the policy line
 line(tx,by-9,tx,by+9,head=False,sw=12,c=LANE)
 line(tx,y3-2,tx,cy+ch+6)
