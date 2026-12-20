@@ -117,7 +117,7 @@ def lanecard(y,h,n,t,sub,ptr=None,pill=None):
 
 # header and legend
 text(M,70,'Multi-cloud landing zones: resilience',38,700)
-text(M,104,'How each tier recovers from the primary to the recovery region, how backups survive ransomware, and how tests prove APRA CPS 230 tolerance levels.',18,500,SUB)
+text(M,104,'How each tier recovers from the primary to the recovery region, how backups survive ransomware, and how recovery tests demonstrate performance against CPS 230 tolerance levels.',18,500,SUB)
 lx=1120; ly=50
 line(lx,ly+16,lx+46,ly+16); text(lx+56,ly+21,'Replicate, fail over',14,500,SUB)
 line(lx+212,ly+16,lx+258,ly+16,dash='7 5'); text(lx+268,ly+21,'Backup copy',14,500,SUB)
@@ -129,9 +129,9 @@ def colx(c): return X0+c*(CW+GAP)
 
 # 1 Recovery tiers
 y=132; H1=300
-lanecard(y,H1,'1','Tiers',['Picked when a','workload is','requested, by its','criticality tag'])
-TI=[('Critical','critical','Active-active in Sydney and Melbourne','Three availability zones in each region','15 min','5 min','Hourly backups, monthly copies kept 7 years','DR test twice a year'),
-    ('Important','important','Warm standby in Melbourne','Two availability zones, scaled up to fail over','4 h','1 h','Daily backups, central copy kept 1 year','DR test every year'),
+lanecard(y,H1,'1','Tiers',['Bank-defined','targets, not','CPS 230','thresholds'])
+TI=[('Critical','critical','Active-active in Sydney and Melbourne','Multi-zone deployment where supported','15 min','5 min','Hourly backups, monthly copies kept 7 years','DR test twice a year'),
+    ('Important','important','Warm standby in Melbourne','Multi-zone where supported, scaled up to fail over','4 h','1 h','Daily backups, central copy kept 1 year','DR test every year'),
     ('Standard','standard','Restore from immutable backups','Rebuilt in Melbourne from the central copy','24 h','24 h','Daily backups, central copy kept 90 days','DR test every year')]
 for c,(t,tg,a,b,rto,rpo,bk,dr) in enumerate(TI):
     x=colx(c); cy=y+14; ch=H1-28
@@ -160,21 +160,21 @@ CL=[('aws','AWS','ap-southeast-2','ap-southeast-4','#FFF6E8','#EDC27E'),('azure'
 FO=[[('i','aws-arc','Traffic switch','ARC Region switch plan, started by the team'),
      ('i2',('aws-aurora','aws-dynamodb'),'Data replication','Aurora global database, DynamoDB global tables'),
      ('i','aws-resilience-hub','Readiness checks','Resilience Hub checks each app against its tier')],
-    [('i','azure-front-door','Traffic switch','Front Door origins moved to the recovery region'),
+    [('i','azure-front-door','Traffic switch','Front Door routes traffic to healthy recovery origins'),
      ('i2',('azure-cosmos-db','azure-sql'),'Data replication','Cosmos DB and Azure SQL failover groups'),
      ('n','pulse','Readiness checks','Resiliency in Azure: apps, backups and recovery')],
-    [('i','gcp-load-balancing','Traffic switch','Application Load Balancer moved to Melbourne'),
-     ('i2',('gcp-cloud-sql','gcp-spanner'),'Data replication','Cloud SQL and Spanner replicas, promoted'),
+    [('i','gcp-load-balancing','Traffic switch','Application Load Balancer routes traffic to recovery backends'),
+     ('i2',('gcp-cloud-sql','gcp-spanner'),'Data replication','Cloud SQL replica promotion and Spanner regional resilience'),
      ('n','pulse','Readiness checks','Backup and DR shows each workload\'s protection')]]
 BK=[[('i','aws-backup','Backup policy','AWS Backup organisation policy, applied by tag'),
-     ('n','lock','Locked vault','Vault Lock in compliance mode, copied to Melbourne'),
+     ('n','lock','Immutable backups','Copied to a recovery-region vault where supported'),
      ('n','iso','Tamper protection','Logically air-gapped vault, multi-party approval')],
     [('i','azure-backup','Backup policy','Azure Backup, applied by Azure Policy per tier'),
      ('i','azure-recovery-vault','Locked vault','Immutable vault, copied to the recovery region'),
      ('n','users','Tamper protection','Multi-user authorisation with Resource Guard')],
     [('i','gcp-generic','Backup policy','Backup and DR plans, applied by label per tier'),
      ('n','lock','Locked vault','Backup vault in Melbourne, enforced retention'),
-     ('n','iso','Tamper protection','Organisation-only access and a project lien')]]
+     ('n','iso','Restricted vault access','Enforced retention and project deletion protection')]]
 PB=['Vault Lock: no early deletes, root included','Locked immutability: no early deletes','Enforced retention, locked from its start date']
 for c,(lg,n,r1,r2,cf,cs) in enumerate(CL):
     x=colx(c)
@@ -204,10 +204,10 @@ nic('key',X0+sw_/2+130,sy+12,24); text(X0+sw_/2+166,sy+30,'Backup keys',16,700);
 # 4 Recover clean
 y4=y3+H3+58+14; H4=262
 lanecard(y4,H4,'4',['Recover','clean'],['After ransomware','or a destructive','event'],['→ logging image','for triage'])
-ST=[('Isolate','n','swap',['Stop the damage spreading','Contain the affected account','Never restore in place']),
+ST=[('Isolate','n','swap',['Stop the damage spreading','Contain the affected account','Restore into an isolated,','trusted recovery environment']),
     ('Restore','n','iso',['Into a clean recovery account,','subscription or project in Melbourne','From the immutable copy']),
-    ('Scan','n','search',['Malware and integrity checks','Restore point picked from','before the event']),
-    ('Cut over','n','check',['Traffic moves only once clean','Measured RTO and RPO','recorded as evidence'])]
+    ('Scan','n','search',['Malware and integrity checks','Restore point verified to','predate compromise']),
+    ('Cut over','n','check',['Traffic moves only once clean','Actual recovery time and data loss','measured against RTO and RPO,','recorded as evidence'])]
 sw4=(W-M-14-X0-3*40)/4
 for i,(t,k,ic,ls) in enumerate(ST):
     x=X0+i*(sw4+40); cy=y4+14; ch=H4-28
@@ -221,13 +221,13 @@ for i,(t,k,ic,ls) in enumerate(ST):
     if i<3: line(x+sw4+4,cy+ch/2,x+sw4+34,cy+ch/2)
 
 # 5 Prove: APRA CPS 230
-y5=y4+H4+14; H5=246
+y5=y4+H4+14; H5=270
 lanecard(y5,H5,'5',['Prove'],['APRA CPS 230,','July 2026','compilation'])
 CP=[('para 35(a)','Critical operations',['Payments, deposits, custody,','settlement and clearing','run on the critical tier']),
-    ('para 37','Tolerance levels',['Maximum disruption, data','loss and minimum service','set per operation']),
+    ('para 37','Tolerance levels',['Maximum disruption, data loss','and minimum service levels','during disruption, set per','critical operation']),
     ('para 42','Testing program',['Every critical operation,','annual BCP exercise, severe','but plausible scenarios']),
     ('para 43','Provider disruption',['Tests include losing a cloud','region or service, and the','cloud as a provider']),
-    ('para 40','Notify APRA',['Within 24 hours of a','disruption outside','tolerance'])]
+    ('para 40','Notify APRA',['As soon as possible and','within 24 hours of a critical','operation disruption','outside tolerance'])]
 sw5=(W-M-14-X0-4*16)/5
 for i,(p,t,ls) in enumerate(CP):
     x=X0+i*(sw5+16); cy=y5+14; ch=H5-28
@@ -240,7 +240,7 @@ for i,(p,t,ls) in enumerate(CP):
 
 H=y5+H5+52
 text(W-M,H-18,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
-svg=wrap(W,H,'Multi-cloud landing zones: resilience','Resilience in AWS, Azure and Google Cloud, side by side. 1 Tiers: critical runs active-active in Sydney and Melbourne with a 15 minute RTO and 5 minute RPO; important runs warm standby in Melbourne with 4 hours and 1 hour; standard restores from immutable backups with 24 hours and 24 hours. 2 Fail over from Sydney to Melbourne: ARC Region switch, Aurora and DynamoDB global data, and Resilience Hub on AWS; Front Door, Cosmos DB and SQL failover groups, and Resiliency in Azure; the Application Load Balancer, Cloud SQL and Spanner replicas, and the Backup and DR console on Google Cloud. 3 Back up: backup policies by tag or label, locked central vaults copied to Melbourne, a logically air-gapped vault with multi-party approval on AWS, multi-user authorisation on Azure, and an organisation-restricted vault with enforced retention on Google Cloud, plus Commvault and keys usable in Melbourne. 4 Recover clean after ransomware: isolate, restore into a clean recovery environment in Melbourne, scan, then cut over. 5 Prove against APRA CPS 230: critical operations, tolerance levels, the testing program, service provider disruption, and notifying APRA within 24 hours.')
+svg=wrap(W,H,'Multi-cloud landing zones: resilience','Resilience in AWS, Azure and Google Cloud, side by side. 1 Tiers: bank-defined targets: critical runs active-active in Sydney and Melbourne with a 15 minute RTO and 5 minute RPO; important runs warm standby in Melbourne with 4 hours and 1 hour; standard restores from immutable backups with 24 hours and 24 hours. 2 Fail over from Sydney to Melbourne: ARC Region switch, Aurora and DynamoDB global data, and Resilience Hub on AWS; Front Door, Cosmos DB and SQL failover groups, and Resiliency in Azure; the Application Load Balancer, Cloud SQL and Spanner replicas, and the Backup and DR console on Google Cloud. 3 Back up: backup policies by tag or label, locked central vaults copied to Melbourne, a logically air-gapped vault with multi-party approval on AWS, multi-user authorisation on Azure, and restricted vault access with enforced retention on Google Cloud, plus Commvault and keys usable in Melbourne. 4 Recover clean after ransomware: isolate, restore into a clean recovery environment in Melbourne, scan, then cut over. 5 Prove against APRA CPS 230: critical operations, tolerance levels, the testing program, service provider disruption, and notifying APRA within 24 hours.')
 svg=svg.replace('markerWidth="17" markerHeight="17"','markerWidth="12" markerHeight="12"',1)
 svg=svg.replace("format('woff2');}</style>","format('woff2');}@font-face{font-family:'Geist';font-weight:500;src:url(data:font/woff2;base64,"+font('Geist-Medium.woff2')+") format('woff2');}@font-face{font-family:'Geist';font-weight:700;src:url(data:font/woff2;base64,"+font('Geist-Bold.woff2')+") format('woff2');}</style>",1)
 pathlib.Path(sys.argv[1] if len(sys.argv)>1 else HERE.parents[1]/'docs/images/resilience.svg').write_text(svg)
