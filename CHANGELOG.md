@@ -8,6 +8,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 
 ### Added
 - Identity and access diagram (`docs/images/identity.svg`), drawn by `scripts/diagrams/identity.py`: people, pipelines and break-glass across AWS, Azure and Google Cloud side by side. It replaces the three per-cloud identity diagrams.
+- Logging and detection diagram (`docs/images/logging.svg`, drawn by `scripts/diagrams/logging.py`): AWS, Azure and Google Cloud side by side, from collection and locked retention through native detection to Sentinel and the SOC.
 - Architecture overview redrawn (`docs/images/overview.svg`, drawn by `scripts/diagrams/overview.py`) in the vending diagram's style: one way in, three cloud-native landing zones, one intent across every cloud, and bank shared services. It fixes Google Cloud identity (Entra sign-in, not Cloud Identity) and no longer lists Entra as a bank service.
 - Every image now lives in `docs/images/` with short names (`overview.svg`, `vending.svg`, `map.svg`, `social.png`), and what draws them is in `scripts/diagrams/`. The draw.io sources and the three per-cloud layer images are removed (the repository map covers layers 00 to 60).
 - Multi-cloud account vending diagram (`docs/images/vending.svg`), drawn by `scripts/diagrams/vending.py`: ServiceNow, GitHub and cloud lanes, the three approval gates, the change record before prod apply, and failure paths. It replaces the draw.io vending diagram.
