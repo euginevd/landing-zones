@@ -149,7 +149,7 @@ for j,(nm,c) in enumerate([('amla/','AWS'),('frda/','Azure'),('doca/','Google Cl
     yy=cy+170+j*25; text(x+16,yy,nm,16,600,mono=True); text(x+80,yy,c,16,500,SUB)
 gate(x+12,cy+ch-46,cw-24,'Reviewed pull request')
 x=vcard(3,['terraform'],'Blueprints','blueprints/ai-agent/')
-body(x,['AWS: account, workload','Azure: subscription','GCP: project, workload','Terraform, three clouds'])
+body(x,['AWS: account, workload','Azure: subscription','GCP: project, workload','Reusable Terraform blueprints','across three clouds'])
 x=vcard(4,['terraform'],'Modules','modules/')
 body(x,['Terraform building blocks','aws/ azure/ gcp/ shared/','Each with its own tests'],1)
 my=cy+ch/2
@@ -171,7 +171,7 @@ shield(px+16,py+16,30); text(px+56,py+40,'policies/',18,700,TEAL,mono=True)
 text(px+16,py+70,'Common control objectives,',16,600,INK); text(px+16,py+90,'cloud-native enforcement',16,600,INK)
 text(px+16,py+112,'Applies to platform and tenants',14,500,SUB)
 o.append(f'<line x1="{px+16}" y1="{py+128}" x2="{px+pw-16}" y2="{py+128}" stroke="{TBOR}"/>')
-pol=[('shield','guardrails/','14 guardrails, GR-01 to GR-14'),('opa','opa/','Guardrail checks on every plan'),
+pol=[('shield','guardrails/','14 guardrails, GR-01 to GR-14'),('opa','opa/','Guardrail checks on applicable plans'),
 ('check','checkov/','Custom IaC rules'),('scale','controls/','APRA, ISM, Essential Eight'),
 ('clock','exceptions/','Owner and expiry, in Git'),('plug','tooling/','Read-only hooks for bank tools'),
 ('archive','backup/','Backup tiers'),('tag','tagging/','Six required tags')]
@@ -184,12 +184,12 @@ bx=mx-14; line(bx,top+8,bx,top+7*rowh-8,head=False,dash='1 5',sw=3)
 for r in range(7): line(bx,top+r*rowh+rowh/2,mx-4,top+r*rowh+rowh/2,dash='1 5',sw=3)
 line(px+pw+4,top+3.5*rowh,bx,top+3.5*rowh,head=False,dash='1 5',sw=3)
 text(bx-6,top-14,'all layers',14,600,TEAL)
-clouds=[('aws','AWS','Control Tower, SRA','#FFF6E8','#EDC27E'),('azure','Azure','Azure Landing Zones','#EDF4FC','#A4C6EA'),('google-cloud','Google Cloud','Foundations','#EEF7F0','#A9D6B6')]
+clouds=[('aws','AWS','platform/aws/','#FFF6E8','#EDC27E'),('azure','Azure','platform/azure/','#EDF4FC','#A4C6EA'),('google-cloud','Google Cloud','platform/gcp/','#EEF7F0','#A9D6B6')]
 chh=66+7*rowh+8
 for c,(h,n,s,f,st) in enumerate(clouds):
     cx=mx+lw+c*colw
     rect(cx+5,py,colw-10,chh,f,st,8,None,1.4)
-    img(h,cx+20,py+16,34); text(cx+64,py+40,n,18,700); text(cx+colw-20,py+40,s,14,500,SUB,'end')
+    img(h,cx+20,py+16,34); text(cx+64,py+40,n,18,700); text(cx+colw-20,py+40,s,14,600,TEAL,'end',mono=True)
 rows=[
 ('00-bootstrap','State and pipeline trust'),
 ('10-org','Hierarchy'),
@@ -209,9 +209,9 @@ for r,(ln,ls) in enumerate(rows):
     text(mx+4,ry+23,ln,16,600,TEAL,mono=True); text(mx+4,ry+44,ls,16,500,SUB)
     for c in range(3):
         cx=mx+lw+c*colw; slug=['aws','azure','gcp'][c]
-        nic('folder',cx+22,ry+15,24)
-        text(cx+56,ry+33,f'{slug}/{ln}/',16,500,INK,mono=True)
-        if (ln,c) in perreg: tag(cx+colw-22,ry+14,'3 regions',anchor='end_')
+        if (ln,c) in perreg:
+            nic('folder',cx+colw/2-70,ry+15,24); tag(cx+colw/2-36,ry+14,'3 regions',anchor='start')
+        else: nic('folder',cx+colw/2-12,ry+15,24)
 # shared entra: one identity foundation for all three clouds
 ey=py+chh+34; eh=72
 for c in range(3):
@@ -221,7 +221,7 @@ img('entra-id',mx+lw+22,ey+18,36)
 text(mx+lw+72,ey+30,'Shared identity foundation',18,700); text(mx+lw+72+258,ey+30,'platform/shared/entra',16,600,TEAL,mono=True)
 text(mx+lw+72,ey+54,'Serves all three clouds: five platform groups in Entra ID with PIM, and a keyless pipeline identity for group management.',16,500,INK)
 text(mx+4,ey+30,'Identity for',16,600,SUB); text(mx+4,ey+52,'every cloud',16,600,SUB)
-text(mx+4,ey+eh+34,'Regions: Sydney, Melbourne, Singapore. Tenants read platform outputs and never change them.',16,500,SUB)
+text(mx+4,ey+eh+34,'One state per folder, or one per region where marked: Sydney, Melbourne, Singapore. Tenants consume platform outputs without modifying the platform.',16,500,SUB)
 
 # platform -> tenants connector (gap between 02 and 03)
 tx=cx_(2)+cw-54
@@ -247,7 +247,7 @@ shield(M+32,y+64,22); text(M+62,y+80,'Applies across the whole repository: every
 bc=[
  ('tests/',[('n','flask')],['Mocked providers','Secure and insecure fixtures','Tests for the scripts']),
  ('scripts/',[('n','term')],['check.sh: fmt, validate, test','policy-test.sh: OPA, Checkov','tflint, pipeline, GitHub setup']),
- ('.github/workflows/',[('i','github-actions')],['GitHub Actions, layer order','Policy, security and cost checks','Keyless cloud auth via OIDC']),
+ ('.github/workflows/',[('i','github-actions')],['GitHub Actions, layer order','Policy, security and cost checks','Keyless cloud authentication via OIDC']),
  ('templates/team-repo/',[('i','github')],['Starter repo per vended team','Keyless deploy workflow','Evals for agent workloads']),
  ('agents/ + AGENTS.md',[('n','bot')],['Rules for AI coding agents','Skills: vend, guardrail, build','A review prompt']),
 ]

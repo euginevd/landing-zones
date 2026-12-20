@@ -107,7 +107,10 @@ o.append(f'<line x1="{lx+508}" y1="{ly0+16}" x2="{lx+558}" y2="{ly0+16}" stroke=
 text(M,104,'From a ServiceNow request to a governed cloud environment on AWS, Azure or Google Cloud.',18,500,SUB)
 
 LW=184; X0=M+LW+12; GAP=18; CW=(W-M-X0-6*GAP)/7
-def colx(c): return X0+c*(CW+GAP)
+# columns 3 and 4 are wider so 'Validate and place' and 'Review and merge' fit at 18px
+CWS=[CW,CW-8,CW-12,CW+24,CW+24,CW-10,CW-18]
+def cw(c): return CWS[c]
+def colx(c): return X0+sum(CWS[:c])+c*GAP
 SN,GH,CL=132,436,760; LH={SN:288,GH:308,CL:336}
 lanes=[(SN,'ServiceNow',['Request, approve','authorise, close'],['servicenow']),(GH,'GitHub',['Engineering','control plane'],['github']),(CL,'Cloud',['One governed','environment'],['aws','azure','google-cloud'])]
 for ly,n,sub,ics in lanes:
@@ -120,7 +123,7 @@ for ly,n,sub,ics in lanes:
     for j,l in enumerate(sub): text(M+26,ly+134+j*22,l,16,500,SUB)
 CH=260
 def card(c,ly,n,title,lines=(),pills=(),hl=False,x=None,w=None,h=CH,dash=None,ts=18):
-    x=colx(c) if x is None else x; w=w or CW; y=ly+14
+    x=colx(c) if x is None else x; w=w or cw(c); y=ly+14
     rect(x,y,w,h,'#fff',TEAL if hl else BOR,8,dash,2 if hl else 1.3)
     if n: circ(x+28,y+30,n); tx=x+52
     else: tx=x+16
@@ -141,67 +144,61 @@ mid=lambda ly: ly+14+CH/2
 card(0,SN,'1','Submit request',['Request a new cloud','environment','App code from CMDB','Workload, environments','Budget per environment'])
 card(1,SN,'2','Approve',['App owner approves.','Security and risk join','when the data class','or criticality needs it'],[('g','Business approval'),('f','Rejected: no PR')])
 # change record wide across cols 4-5
-crx=colx(4); crw=2*CW+GAP
+crx=colx(4); crw=cw(4)+cw(5)+GAP
 x,y=card(None,SN,'','Change record',x=crx,w=crw)
 o[-1]=o[-1]  # noop
 rect(crx+crw-216,y+15,200,28,TINT,'#B9D6D8',14); text(crx+crw-116,y+34,'Before every prod apply',14,600,TEAL,'middle')
 for j,l in enumerate(['A change record is raised from the plan, linked to','the pull request and the ticket.']): text(crx+16,y+84+j*24,l,16,500)
-steps=['Plan','Raised','Authorised','Prod apply']
-cw4=(crw-32-3*22)/4
-for k,t in enumerate(steps):
-    bx=crx+16+k*(cw4+22); by=y+130
-    rect(bx,by,cw4,40,'#F6F8F7' if k<3 else TINT,RULE if k<3 else '#B9D6D8',8)
-    text(bx+cw4/2,by+25,t,14,600,INK if k<3 else TEAL,'middle')
-    if k<3: o.append(f'<line x1="{bx+cw4+3}" y1="{by+20}" x2="{bx+cw4+15}" y2="{by+20}" stroke="{TEAL}" stroke-width="2.4" marker-end="url(#ah)"/>')
+o.append(f'<text x="{crx+16}" y="{y+150}" font-family="Geist,system-ui,-apple-system,\'Segoe UI\',sans-serif" font-size="14" font-weight="600" fill="{INK}">Plan → Raised → Authorised → <tspan fill="{TEAL}">Prod approval → Apply</tspan></text>')
 gate(crx+12,y+CH-46,crw-24,'Change authorised')
 xs,ys=card(2,SN,'','GitHub integration',['A GitHub App that','ServiceNow uses, on','this repo only. Opens','PRs, never merges'])
 xa,ya=card(3,SN,'','One audit trail',['The ticket holds the','PR, placement, plan,','change and result.','The PR is the','engineering record'])
-nic('book',xa+CW-42,ya+16,24)
-card(6,SN,'8','Close request',['Cloud ID, team repo and','access group recorded.','Closes after successful','deployment and','verification'],[('f','Not verified: open')])
+nic('book',xa+cw(3)-42,ya+16,24)
+card(6,SN,'8','Close request',['Cloud ID, team repo','and access group','recorded. Closes once','deployed and verified'],[('f','Not verified: open')])
 # GitHub
-dx=colx(0); dw=2*CW+GAP; dh=178
+dx=colx(0); dw=cw(0)+cw(1)+GAP; dh=178
 rect(dx,GH+14,dw,dh,'#fff',BOR,8,'7 5',1.3)
 img('github',dx+16,GH+28,26); text(dx+52,GH+48,'Direct GitHub request',18,700)
 o.append(f'<line x1="{dx+16}" y1="{GH+68}" x2="{dx+dw-16}" y2="{GH+68}" stroke="{RULE}"/>')
-for j,l in enumerate(['Engineers and migration waves raise the','request file as a pull request. It still carries','a ServiceNow ticket and the app owner\'s','approval, and goes through the same gates.']): text(dx+16,GH+94+j*24,l,16,500)
-card(2,GH,'3','Pull request',['A request/<ticket>','branch adds the file','under requests/teams/.','PR linked to the ticket'])
-x,y=card(3,GH,'4','Validate',[],[('f','Fails: merge blocked')])
+for j,l in enumerate(['Engineers and migration waves raise the request','file as a pull request. It still needs a ServiceNow','ticket and the step 2 approvals, with security','and risk where needed, then the same gates.']): text(dx+16,GH+94+j*24,l,16,500)
+card(2,GH,'3','Pull request',['A request/<ticket>','branch adds the file','in requests/teams/.','PR linked to ticket'])
+x,y=card(3,GH,'4','Validate and place',[],[('f','Fails: merge blocked')])
 row(x+16,y+68,'n','spec','Schema','request.v1.json')
 row(x+16,y+114,'i','opa','OPA placement','Recommends a cloud')
 row(x+16,y+160,'i','terraform','Plan checks','OPA, Checkov, cost')
-card(4,GH,'5','Merge',['Platform team checks','the cloud and tenant','folders, then merges','to protected main.'],[('g','Platform approval')])
+card(4,GH,'5','Review and merge',['Platform team checks','the cloud and tenant','folders, then merges','to protected main.'],[('g','Platform approval')])
 x6,y6=card(5,GH,'6','Provision',[],hl=True)
 row(x6+16,y6+68,'i','terraform','Plan','Terraform, per folder')
 row(x6+16,y6+122,'s',None,'Prod approval','After the change',TEAL)
-row(x6+16,y6+176,'i','github-actions','Apply','GitHub Actions, OIDC')
+row(x6+16,y6+176,'i','github-actions','Apply','Apply approved plan'); text(x6+52,y6+229,'using OIDC',14,500,SUB)
 for k in range(2):
     yy=y6+102+k*54; o.append(f'<line x1="{x6+29}" y1="{yy}" x2="{x6+29}" y2="{yy+18}" stroke="{RULE}" stroke-width="2"/>')
 # verify card col6
 card(6,GH,'7','Hand over',['Verify deployment,','guardrails and access.','Result posted to','the ticket'])
 # arrows
-arrowT(colx(0)+CW+3,mid(SN),colx(1)-6,mid(SN))
-arrowT(colx(1)+CW+3,mid(SN),colx(2)-6,mid(SN))
-ax2=colx(2)+CW/2
+arrowT(colx(0)+cw(0)+3,mid(SN),colx(1)-6,mid(SN))
+arrowT(colx(1)+cw(1)+3,mid(SN),colx(2)-6,mid(SN))
+ax2=colx(2)+cw(2)/2
 arrowT(ax2,SN+14+CH+2,ax2,GH+14-6)
-for c in (2,3,4): arrowT(colx(c)+CW+3,mid(GH),colx(c+1)-6,mid(GH))
+for c in (2,3,4): arrowT(colx(c)+cw(c)+3,mid(GH),colx(c+1)-6,mid(GH))
 # plan -> change record -> production approval
-px=x6+CW-30
-pathT(f'M{x6+CW*0.35} {y6} V{SN+14+CH+6}')
-text(x6+CW*0.35-8,SN+14+CH+26,'plan',14,600,TEAL,'end',mono=True)
-pathT(f'M{x6+CW*0.75} {SN+14+CH} V{y6-6}',dash='7 5'); text(x6+CW*0.75+8,SN+14+CH+26,'authorised',14,600,TEAL,mono=True)
-text(x6+CW*0.85+8,y6-12,'',1)
+px=x6+cw(5)-30
+pathT(f'M{x6+cw(5)*0.35} {y6} V{SN+14+CH+6}')
+text(x6+cw(5)*0.35-8,SN+14+CH+26,'plan',14,600,TEAL,'end',mono=True)
+pathT(f'M{x6+cw(5)*0.75} {SN+14+CH} V{y6-6}',dash='7 5'); text(x6+cw(5)*0.75+8,SN+14+CH+26,'authorised',14,600,TEAL,mono=True)
+text(x6+cw(5)*0.85+8,y6-12,'',1)
 # provision -> verify -> close
-arrowT(x6+CW+3,mid(GH),colx(6)-6,mid(GH))
-arrowT(colx(6)+CW/2,GH+14,colx(6)+CW/2,SN+14+CH+6)
+arrowT(x6+cw(5)+3,mid(GH),colx(6)-6,mid(GH))
+arrowT(colx(6)+cw(6)/2,GH+14,colx(6)+cw(6)/2,SN+14+CH+6)
 # down to cloud
-ax=x6+CW/2
+ax=x6+cw(5)/2
 arrowT(ax,GH+14+CH+2,ax,CL+14-6)
 # direct route dashed
 yb=GH+LH[GH]-12; jx=colx(3)-GAP/2
 pathT(rp([(dx+dw/2,GH+14+dh+2),(dx+dw/2,yb),(jx,yb),(jx,mid(GH)+12)]),dash='7 5')
 # clouds lane
 ly=CL+14; ch2=LH[CL]-28
-fx=colx(0); fw=2*CW+GAP
+fx=colx(0); fw=cw(0)+cw(1)+GAP
 rect(fx,ly,fw,ch2,'#fff',BOR,8,None,1.3)
 text(fx+16,ly+34,'Landing zone foundation',18,700)
 rect(fx+fw-118,ly+16,102,26,TINT,'#B9D6D8',13); text(fx+fw-67,ly+34,'Built first',14,600,TEAL,'middle')
@@ -219,26 +216,27 @@ gx=colx(2); gw=W-M-14-gx
 rect(gx,ly,gw,ch2,'#fff',TEAL,8,None,2)
 text(gx+16,ly+34,'Governed cloud environment',18,700); text(gx+296,ly+34,'one of three, in the cloud the platform team confirmed',16,500,SUB)
 o.append(f'<line x1="{gx+16}" y1="{ly+56}" x2="{gx+gw-16}" y2="{ly+56}" stroke="{RULE}"/>')
-cc=[('aws','aws-account','AWS account',['In the Workloads OU,','under Control Tower','Deploy role trusts','only the team repo'],'#FFF6E8','#EDC27E'),
-    ('azure','azure-subscription','Azure subscription',['In Corp or Online,','on the Virtual WAN hub','Managed identity','federated to the repo'],'#EDF4FC','#A4C6EA'),
-    ('google-cloud','gcp-project','Google Cloud project',['In its environment','folder, on Shared VPC','Service account','federated to the repo'],'#EEF7F0','#A9D6B6')]
-tw=300; og=34; bw=(gw-32-2*og-tw-18)/3
+cc=[('aws','aws-account','AWS account',['In the Workloads OU,','under Control Tower','Deploy role'],'#FFF6E8','#EDC27E'),
+    ('azure','azure-subscription','Azure subscription',['In Corp or Online,','on the Virtual WAN hub','Managed identity'],'#EDF4FC','#A4C6EA'),
+    ('google-cloud','gcp-project','Google Cloud project',['In its environment','folder, on Shared VPC','Service account'],'#EEF7F0','#A9D6B6')]
+tw=318; og=34; bw=(gw-32-2*og-tw-18)/3
 for k,(lg,ic,t,ls,fill,st) in enumerate(cc):
-    bx=gx+16+k*(bw+og); by=ly+72; bh=ch2-88
+    bx=gx+16+k*(bw+og); by=ly+72; bh=ch2-124
     rect(bx,by,bw,bh,fill,st,8,None,1.4)
     img(lg,bx+16,by+16,34); img(ic,bx+bw-58,by+14,40)
     text(bx+16,by+86,t,18,600)
-    for j,l in enumerate(ls): text(bx+16,by+114+j*23+(10 if j>1 else 0),l,16,500,SUB if j<2 else INK)
+    for j,l in enumerate(ls): text(bx+16,by+114+j*23+(10 if j>1 else 0),l,16,500 if j<2 else 600,SUB if j<2 else INK)
     if k<2: text(bx+bw+og/2,by+bh/2+5,'or',14,600,SUB,'middle')
+shield(gx+16,ly+ch2-42,22); text(gx+46,ly+ch2-25,'Each deploy identity: OIDC trust scoped to the approved repo and deployment context',16,500)
 ex=gx+16+3*bw+2*og+18; ew=gx+gw-16-ex
 rect(ex,ly+72,ew,ch2-88,TINT,'#B9D6D8',8)
 text(ex+16,ly+100,'Delivered to the team',18,600,TEAL)
-ev=[('github','i','Team repo, keyless deploy'),('entra-id','i','Read-only console access'),('gate','n','Changes only by pipeline'),('shield','n','14 guardrails, six tags'),('decision','n','Private network, if asked'),('tag','n','Budgets and cost alerts')]
+ev=[('github','i','Team repo, keyless deploy'),('entra-id','i','Read-only console access'),('gate','n','Infrastructure changes via pipeline'),('shield','n','14 guardrails, six tags'),('decision','n','Private network, if asked'),('tag','n','Budgets and cost alerts')]
 for j,(h,kind,t) in enumerate(ev):
     yy=ly+112+j*27
     if kind=='i': img(h,ex+16,yy,20)
     else: nic(h,ex+16,yy,20)
-    text(ex+46,yy+15,t,16,500)
+    text(ex+42,yy+15,t,16,500)
 H=CL+LH[CL]+48
 text(W-M,H-16,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
 svg=wrap(W,H,'Multi-cloud landing zones: account vending','Multi-cloud account vending. ServiceNow: submit, business approval, change record authorised before every production apply, and close. GitHub: a pull request opened by the ServiceNow GitHub integration or directly, validate and place with the schema, OPA placement and plan checks, platform approval and merge, then provision: plan, production approval and apply over OIDC, then verify and hand over. Cloud: one AWS account, Azure subscription or Google Cloud project on the landing zone foundation.')
