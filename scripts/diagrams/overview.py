@@ -203,8 +203,8 @@ rect(M,y3,w3,h3,TINT,TEAL,10,None,1.6)
 head(M+20,y3+40,'3','Secure by design','zero trust by default, written once, applied to every cloud')
 gx3=M+w3/2; dots(gx3,y3-4,gx3,y2+h2+6)
 tag(gx3+12,y2+h2+18,'applies to every cloud',anchor='start',mono=False,size=14,fill=PAPER)
-gc=[('shield','Guardrails first','GR-01 to GR-14',['14 guardrails live before any team','arrives, checked on every plan.'],None),
-('lock','Zero trust by default','GR-02, GR-12',['Phishing-resistant sign-in, no standing','admin, private networks only.'],None),
+gc=[('shield','Guardrails first','GR-01 to GR-14',['14 guardrails live before any team','arrives. Policy checks on every','applicable plan.'],None),
+('lock','Zero trust by default','GR-02, GR-12',['Phishing-resistant sign-in, no standing','admin, private workloads by default.'],None),
 ('key','Keyless everywhere','GR-09',['Pipelines and agents use federated,','short-lived identity. No long-lived','deployment credentials.'],None),
 ('archive','Evidence by default','GR-06',['Logging protected against unauthorised','changes, kept in immutable archives.'],None),
 ('bot','AI agent controls','GR-13',['Approved models only, tools through','a gateway, a kill switch per team.'],None),
