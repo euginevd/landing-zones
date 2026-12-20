@@ -197,9 +197,9 @@ controls:
     ism: [ISM-1511, ISM-1515, ISM-2151]
     enforcement: { aws: native, azure: native, gcp: detective, pipeline: false }
     implementation:
-      aws: [platform/aws/40-security/backup.tf]
-      azure: [modules/azure/backup-vault/policy.tf]
-      gcp: [platform/gcp/40-security/backup.tf, modules/gcp/backup/main.tf]
+      aws: [platform/aws/40-security/backup.tf, platform/aws/40-security/airgap.tf]
+      azure: [modules/azure/backup-vault/policy.tf, platform/azure/40-security/backup.tf]
+      gcp: [platform/gcp/40-security/backup.tf, modules/gcp/backup/main.tf, policies/guardrails/gcp/deny-backup-admins-only.yaml]
     tests: [modules/azure/backup-vault/tests/backup.tftest.hcl, modules/gcp/backup/tests/backup.tftest.hcl]
     limits: Proves backups are configured, not that restores work; restores are tested in the DR runbooks.
     owner: Site reliability engineering

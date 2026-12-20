@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- Backup vaults a single admin can't weaken (#232): an AWS logically air-gapped vault in Melbourne for tier-critical copies with a multi-party approval team, an Azure Resource Guard in the security subscription over both central vaults, and a Google Cloud IAM deny policy so only backup admins restore from or change the central vault.
 - Decommission end to end (#209): a Decommission request now reaches all three clouds (start date = `closeAfter` less the 30-day hold) and asks for a reason and a final backup record; vending refuses it while another request lists the app in `dependsOn`. AWS matches Azure and GCP: Suspended OU, team access and pipeline role policies removed, VPC detached from Cloud WAN, then the VPC deleted and the account closed after the hold. Every cloud returns the network block at close.
 - Resilience Hub readiness for AWS critical and important workloads (#234, part): the ai-agent blueprint registers a service with the tier's RTO, RPO and backup interval, finding resources by their `app-code` tag. Tenants pick it up when re-pinned.
 - Post-deploy verify (#211): `apply-root.yml` (off) checks each tenant after apply with a refresh-only plan and `scripts/pipeline/verify-tenant.py` (OU or folder, GR-08, deploy trust, budget, tags), and the ServiceNow callback closes the ticket only when every folder verifies.
@@ -50,6 +51,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - The ServiceNow form is short: app code, workload type, environments and budgets, with the rest read from the CMDB record. `x-source` in the request schema says who fills each field.
 
 ### Fixed
+- Policy tests: the sandbox network fixture carries `sandboxExpires` and is checked on a fixed date, so it passes the schema again after #212.
 - CPS 230 paragraph numbers in the control matrix now match the July 2026 standard (#231): offshoring notice 60(b), change management risk 23 and 25, service providers 47 and 52, tolerance levels 37, testing 42 and 43.
 - Claude 5.5 Bedrock IDs match AWS's model cards (#246): `au.anthropic.claude-sonnet-5-5` and `anthropic.claude-opus-5-5`, with no `-v1:0` suffix, in the ai-agent blueprint default and the 40-security tests.
 - `docs/spec/delivery.md`: six required tags, not eight, and the app owner approves requests, matching the tagging standard and the ServiceNow guide.

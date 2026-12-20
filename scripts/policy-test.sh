@@ -109,7 +109,7 @@ if [ ${#reqs[@]} -gt 0 ]; then
     expect_refused "internet egress in the schema" "'egress' is not one of" python3 scripts/vend.py validate $vb/network/nete.yaml || v_ok=0
     expect_refused "on-prem without a VPC" "'vpc' is a required property" python3 scripts/vend.py validate $vb/network/neto.yaml || v_ok=0
     for f in $vb/network/{neta,nets}.yaml; do
-      python3 scripts/vend.py validate "$f" >/dev/null 2>&1 || { v_ok=0; bad "$f should pass the schema and fail placement"; }
+      LZ_TODAY=2027-01-01 python3 scripts/vend.py validate "$f" >/dev/null 2>&1 || { v_ok=0; bad "$f should pass the schema and fail placement"; }
       expect_refused "placement of $f" "^- Network: " python3 scripts/vend.py place "$f" || v_ok=0
     done
     [ $v_ok -eq 1 ] && pass "vending refuses misnamed, duplicate, unexplained and ruled-out placements, and networks it can't build"

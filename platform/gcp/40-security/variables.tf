@@ -78,3 +78,9 @@ variable "enforce_app_code_tag" {
   type        = bool
   default     = false
 }
+
+variable "backup_admin_group" {
+  description = "The only people who can restore from, change or remove backups in the central vault."
+  type        = string
+  default     = "cld-backup-admins@bank.example.com"
+}
