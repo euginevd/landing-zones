@@ -192,9 +192,9 @@ img('azure-sentinel',sx+16,SY+14,30); text(sx+56,SY+36,'SIEM: Microsoft Sentinel
 text(sx+300,SY+36,'law-lz-sentinel-syd, for all three clouds and on-premises',15,500,SUB)
 alert(sx+sw_-392,SY+14,376,'Emergency access in any cloud: alert SecOps')
 o.append(f'<line x1="{sx+16}" y1="{SY+56}" x2="{sx+sw_-16}" y2="{SY+56}" stroke="{RULE}"/>')
-IN=[('aws-s3','From AWS: Sentinel AWS S3 connector',[('l','Logs: CloudTrail and VPC flow from the archive'),('f','Findings: GuardDuty, read the same way'),('n','SQS notices; OIDC role, no long-lived credentials')]),
+IN=[('aws-s3','From AWS: Sentinel AWS S3 connector',[('l','Logs: CloudTrail and VPC flow from the archive'),('f','Findings: GuardDuty, read the same way'),('n','SQS notices; OIDC role trusts Sentinel, no stored keys')]),
     ('azure-log-analytics','From Azure: native and connector',[('l','Logs: diagnostic settings write to the workspace'),('f','Findings: Defender XDR connector and export'),('n','Entra ID logs land in the Sentinel workspace')]),
-    ('gcp-pubsub','From Google Cloud: GCP connector',[('l','Logs: organisation sink to a Pub/Sub topic'),('f','Findings: SCC notifications to a Pub/Sub topic'),('n','Entra workload identity, no long-lived credentials')])]
+    ('gcp-pubsub','From Google Cloud: GCP connector',[('l','Logs: organisation sink to a Pub/Sub topic'),('f','Findings: SCC notifications to a Pub/Sub topic'),('n','Pulls with Entra workload identity, no stored keys')])]
 for c,(ic,a,lines) in enumerate(IN):
     bx=colx(c); bw=CW-(16 if c==2 else 0)
     rect(bx+12,SY+70,bw-24,132,'#F6F8F7',RULE,8)
