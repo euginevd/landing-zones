@@ -127,7 +127,7 @@ def seg(d,c=TEAL,dash=None,both=False,head=True,sw=2.4):
     ms=f' marker-start="url(#ahs{k})"' if both else ''
     me=f' marker-end="url(#ah{k})"' if head else ''
     o.append(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{sw}" stroke-linejoin="round" stroke-linecap="round"{ds}{ms}{me}/>')
-def box(x,y,w,h,label,note=None,hl=False,items=(),isz=44):
+def box(x,y,w,h,label,note=None,hl=False,items=(),isz=52):
     rect(x,y,w,h,'#fff',TEAL if hl else BOR,8,None,2.2 if hl else 1.2)
     text(x+14,y+24,label,12.5,600,TEAL if hl else SUB,mono=True,ls='0.5')
     if note: tag(x+w-12-(len(note)*8.6+20),y+8,note,anchor='start')
@@ -169,24 +169,21 @@ for c in range(3):
 ing=[[('aws-waf','CloudFront\nand WAF')],[('azure-front-door','Front Door\nand WAF')],[('gcp-load-balancing','Load\nBalancer'),('gcp-cloud-armor','Cloud\nArmor')]]
 egr=[[('aws-vpc','NAT gateway')],[('azure-virtual-wan','Secured hub')],[('gcp-cloud-nat','Cloud NAT')]]
 for c in range(3):
-    x=cx(c); box(x,yE,half,hE+18,'INGRESS',None,False,ing[c],39)
-    box(x+half+12,yE,half,hE+18,'EGRESS',None,False,egr[c],39)
+    x=cx(c); box(x,yE,half,hE+18,'INGRESS',None,False,ing[c],46)
+    box(x+half+12,yE,half,hE+18,'EGRESS',None,False,egr[c],46)
 # egress up to the internet
 for c in range(3):
     ex=cx(c)+colw-22; seg(f'M{ex} {yE-2} V{yA+hA+5}',EG)
 
 # landing zone columns
 yC=yE+hE+18+40; pad=14
-yH=yC+92; hI=134; hHub=134; hB=140; vg=34
+yH=yC+64; hI=134; hHub=134; hB=140; vg=34
 yHub=yH+hI+vg; yB=yHub+hHub+vg; yCend=yB+hB+pad
 clouds=[('aws','AWS','#FFF6E8','#EDC27E'),('azure','Azure','#EDF4FC','#A4C6EA'),('google-cloud','Google Cloud','#EEF7F0','#A9D6B6')]
 for c,(h_,n,f,st) in enumerate(clouds):
     x=cx(c); rect(x+7,yC-7,colw,yCend-yC,f,st,8,None,1.2); rect(x,yC,colw,yCend-yC,f,st,8,None,1.6)
     tw=len(n)*12.6+44; sx=x+colw/2-tw/2
     img(h_,sx,yC+10,34); text(sx+44,yC+35,n,24,700)
-    # chips sit between the ingress/egress lanes on the left and the egress riser on the right
-    sx0=xout(c)+10; chip(sx0,yC+54,'Sydney',w=72,fill='#fff',stroke=TBOR,col=TEAL); chip(sx0+120,yC+54,'Melbourne',w=98,fill='#fff',stroke=TBOR,col=TEAL)
-    o.append(f'<line x1="{sx0+77}" y1="{yC+67}" x2="{sx0+115}" y2="{yC+67}" stroke="{INK}" stroke-width="1.6" marker-start="url(#ahsi)" marker-end="url(#ahi)"/>')
 # private origins: ingress down into the landing zone; inspection up to egress
 for c in range(3):
     x=cx(c)
@@ -199,11 +196,11 @@ team=[[('aws-vpc','Prod'),('aws-vpc','Nonprod')],[('azure-vnet','Prod'),('azure-
 hyb=[[('aws-direct-connect','Direct\nConnect'),('aws-vpn','VPN')],[('azure-expressroute','ExpressRoute\nDirect'),('azure-vpn','VPN')],[('gcp-interconnect','Interconnect'),('gcp-ha-vpn','HA VPN')]]
 for c in range(3):
     x=cx(c)+pad; w=colw-2*pad
-    box(x,yH,w,hI,'INSPECTION','or Palo Alto',True,insp[c])
+    box(x,yH,w,hI,'INSPECTION',None,True,insp[c])
     box(x,yHub,w,hHub,'HUB',hubn[c],False,hub[c])
     bw=(w-14)*0.44; hw=w-14-bw; hx=x+bw+14+hw/2
-    box(x,yB,bw,hB,'WORKLOADS',None,False,team[c],39)
-    box(x+bw+14,yB,hw,hB,'HYBRID LINK',None,False,hyb[c],39)
+    box(x,yB,bw,hB,'WORKLOADS',None,False,team[c],46)
+    box(x+bw+14,yB,hw,hB,'HYBRID LINK',None,False,hyb[c],46)
     seg(f'M{xin(c)} {yH+hI+2} V{yHub-4}'); seg(f'M{xin(c)} {yHub+hHub+2} V{yB-4}')
     seg(f'M{xout(c)} {yHub-2} V{yH+hI+5}',EG)
     seg(f'M{xout(c)} {yB-2} V{yHub+hHub+5}',EG)
@@ -220,7 +217,6 @@ for y,h,n,t,ls,chips in lanes:
     circ(M+28,y+30,n,16); text(M+54,y+39,t,24,700,TEAL if hl else INK)
     for j,l in enumerate(ls): text(M+16,y+64+j*18,l,14,500,SUB)
     fx=M+16
-    for ch in chips: fx+=chip(fx,y+h-36,ch,fill='#fff',stroke=TBOR,col=TEAL)+6
 
 # bank data centres and the hybrid bus
 yBus=yCend+44
@@ -250,7 +246,7 @@ for k,(a,b2,t) in enumerate(pairs):
     ctext(bx+pw/2,yX+68,t,14.5,500)
 
 # right panel: address plan, trust zones, DNS
-ry=yE; rh=310
+ry=yE; rh=296
 rect(rx,ry,RPW,rh,'#fff',BOR,8,None,1.3); nic('ruler',rx+16,ry+16,26); text(rx+54,ry+37,'Address plan',18,700)
 plan=[('/11','per cloud'),('/13','per region'),('/15','per environment'),('/22','per workload network')]
 for j,(a,b) in enumerate(plan):
@@ -262,7 +258,7 @@ text(rx+16,ry+rh-14,'Plans stop on any overlap.',15,500,SUB)
 ry2=ry+rh+16; rh2=136
 rect(rx,ry2,RPW,rh2,'#fff',BOR,8,None,1.3); nic('shield',rx+16,ry2+16,26); text(rx+54,ry2+37,'Trust zones',18,700)
 for j,l in enumerate(['Prod, nonprod, shared, hybrid.','Prod and nonprod never talk','directly. Approved cross-zone','traffic requires inspection.']): text(rx+16,ry2+66+j*20,l,15,500,SUB if j else INK)
-ry3=ry2+rh2+16; rh3=150
+ry3=ry2+rh2+16; rh3=136
 rect(rx,ry3,RPW,rh3,'#fff',BOR,8,None,1.3); nic('decision',rx+16,ry3+16,26); text(rx+54,ry3+37,'DNS',18,700)
 dl=['One bank.internal namespace.','Resolvers forward between','clouds and on-premises, with','DNS filtering.']
 for j,l in enumerate(dl): text(rx+16,ry3+66+j*20,l,15,500,SUB if j>1 else INK)
