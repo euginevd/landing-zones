@@ -10,6 +10,7 @@
 | `check-capabilities.py` | Every tooling capability is hooked in per cloud, and every evidence path exists (`policies/tooling/`) |
 | `check-attestation.py` | Apps due, overdue, escalated or orphaned for yearly owner attestation (`--cmdb` for retired apps) |
 | `check-exceptions.py` | Every exception has an owner, approvers and an expiry date that hasn't passed (`policies/exceptions/`) |
+| `check-sandboxes.py` | Sandboxes due to expire within 14 days or past their date; `--raise` adds them to the request's decommission block |
 | `pipeline/plan-policy.sh` | Fails a plan that breaks an OPA guardrail; prints warnings |
 | `pipeline/roots.py` | Terraform roots a change touches, in apply order, as a workflow matrix |
 | `pipeline/backend.sh` | Backend settings for a root: one state file per folder, named after its path |

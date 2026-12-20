@@ -10,7 +10,7 @@ data "terraform_remote_state" "org" {
 }
 
 module "account" {
-  source             = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/account?ref=bde46348b8fd09cab59ad762b3f85113668ed50a"
+  source             = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/account?ref=db1778b67cd7213dcef06f6c519f9bd80096b091"
   app                = "amla"
   owner              = "amla-owners"
   environment        = "test"
@@ -21,12 +21,13 @@ module "account" {
   ticket             = "RITM0012345"
   monthly_budget_usd = 1300 # 2000 AUD at 0.65
   budget_emails      = ["amla@bank.example.com", "cc-4521-owner@bank.example.com"]
+  contacts           = { security = "amla@bank.example.com", billing = "cc-4521-owner@bank.example.com", operations = "amla@bank.example.com", phone = "+61 2 5550 0100" }
   decommission       = false
   commit             = var.commit
 }
 
 module "access" {
-  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/access?ref=bde46348b8fd09cab59ad762b3f85113668ed50a"
+  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/access?ref=db1778b67cd7213dcef06f6c519f9bd80096b091"
   providers = {
     aws = aws.identity
   }
@@ -35,7 +36,7 @@ module "access" {
 }
 
 module "workload" {
-  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/workload?ref=bde46348b8fd09cab59ad762b3f85113668ed50a"
+  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/ai-agent/aws/workload?ref=db1778b67cd7213dcef06f6c519f9bd80096b091"
   providers = {
     aws = aws.account
   }

@@ -1,0 +1,48 @@
+# Daily sandbox expiry: warns teams 14 days ahead and opens a pull request that decommissions expired sandboxes.
+# Built but switched off: rename to sandbox-expiry.yml.
+name: sandbox-expiry
+on:
+  schedule:
+    - cron: "0 21 * * *" # 07:00 or 08:00 in Sydney
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  expiry:
+    name: expiry
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pip install -q -r scripts/pipeline/requirements.txt
+      - name: List due and expired sandboxes
+        run: |
+          python3 scripts/check-sandboxes.py --json > "$RUNNER_TEMP/sandboxes.json"
+          python3 scripts/check-sandboxes.py > "$RUNNER_TEMP/sandboxes.md"
+      - name: Warn teams with a sandbox due
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jq -c '.[] | select(.status == "due")' "$RUNNER_TEMP/sandboxes.json" | while read -r r; do
+            app=$(jq -r .app <<<"$r"); title="Sandbox $app-sbx expires $(jq -r .expires <<<"$r")"
+            gh issue list --state open --search "in:title \"$title\"" --json number --jq 'length' | grep -qx 0 || continue
+            gh issue create --title "$title" --label "type: change" --body "The $app sandbox expires on $(jq -r .expires <<<"$r"). Renew it with a Modify request (new \`spec.sandboxExpires\`, at most 90 days ahead), or let it lapse and it will be decommissioned. Team mailbox: $(jq -r .team <<<"$r")."
+          done
+      - name: Raise decommissions for expired sandboxes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jq -e 'any(.[]; .status == "expired")' "$RUNNER_TEMP/sandboxes.json" >/dev/null || exit 0
+          branch="sandbox-expiry/$(date -u +%F)"
+          python3 scripts/check-sandboxes.py --raise >/dev/null
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -qam "Decommission expired sandboxes"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+          gh pr create --head "$branch" --title "Decommission expired sandboxes" --body-file "$RUNNER_TEMP/sandboxes.md"
