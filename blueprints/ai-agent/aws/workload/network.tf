@@ -23,7 +23,7 @@ locals {
 }
 
 module "vpc" {
-  count               = var.network.vpc ? 1 : 0
+  count               = var.network.vpc && !local.closing ? 1 : 0
   source              = "../../../../modules/aws/team-vpc"
   name                = "${var.account_name}-${local.region_codes[var.region]}-vpc"
   region              = local.aws_region
@@ -35,5 +35,6 @@ module "vpc" {
   dns_profile_id      = data.terraform_remote_state.network[0].outputs.hub.dns_profile_id
   flow_log_bucket_arn = "arn:aws:s3:::${local.log_bucket}"
   route_cidrs         = local.network_routes
+  attached            = !local.retiring
   tags                = var.tags
 }

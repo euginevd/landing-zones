@@ -364,3 +364,31 @@ run "secondary_region_gets_its_own_engine_and_spans" {
     error_message = "Each region gets its own engine and Transaction Search; the role policies come from the primary folder."
   }
 }
+
+run "decommission_detaches_and_strips_roles" {
+  command = apply
+  variables {
+    network      = { vpc = true }
+    decommission = "2099-01-01"
+  }
+  assert {
+    condition     = length(module.vpc) == 1 && module.vpc[0].attachment_state == null
+    error_message = "Decommissioning keeps the VPC but detaches it from the core network."
+  }
+  assert {
+    condition     = local.retiring && !local.closing
+    error_message = "Before the hold ends the account is retiring, not closing; the baseline then strips the repo's roles."
+  }
+}
+
+run "vpc_goes_after_the_hold" {
+  command = apply
+  variables {
+    network      = { vpc = true }
+    decommission = "2026-01-01"
+  }
+  assert {
+    condition     = length(module.vpc) == 0 && !contains(module.repo[0].variables, "VPC_ID")
+    error_message = "After the hold the VPC is deleted, which returns its range to the IPAM pool."
+  }
+}

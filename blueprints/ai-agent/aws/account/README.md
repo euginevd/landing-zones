@@ -20,7 +20,7 @@ The blueprint overview is in [../README.md](../README.md).
 | `monthly_budget_usd` | Monthly budget for this environment. | `number` | n/a | yes |
 | `ticket` | ServiceNow request number. | `string` | n/a | yes |
 | `commit` | Git commit SHA, set by the pipeline. | `string` | `"local"` | no |
-| `decommission` | Move the account to Suspended. | `bool` | `false` | no |
+| `decommission` | Date decommissioning starts, or null: Suspended OU, then closed after the hold. | `string` | `null` | no |
 | `home_region` | Home region. | `string` | `"ap-southeast-2"` | no |
 | `state_bucket` | Platform state bucket. | `string` | `"bank-lz-tfstate-syd"` | no |
 

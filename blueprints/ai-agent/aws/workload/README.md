@@ -2,6 +2,8 @@
 
 AI agent blueprint, workload part: runs in the team's account; baselines it, adds its backup vault and wires up the repo.
 
+On decommission (`decommission` is the start date) the pipeline roles lose their policies and the VPC leaves Cloud WAN. After `hold_days` the VPC is deleted, which returns its range to the IPAM pool, in the same run that closes the account. Apply the recovery-region folder before the primary one, since the primary run closes the account.
+
 The blueprint overview is in [../README.md](../README.md).
 
 Critical and important workloads are registered with Resilience Hub (`dr.tf`): a policy with the tier's RTO, RPO and backup interval, and a service that finds the workload's resources by its `app-code` tag, so readiness drift shows between DR tests.
@@ -22,7 +24,9 @@ Critical and important workloads are registered with Resilience Hub (`dr.tf`): a
 | `repo` | Team repo name: the app code. | `string` | n/a | yes |
 | `tags` | Mandatory tags (from the account part), plus backup. | `map(string)` | n/a | yes |
 | `team_slug` | GitHub team for the app's engineers. | `string` | n/a | yes |
+| `decommission` | Date decommissioning starts, or null. | `string` | `null` | no |
 | `first_environment` | Environment the repo's pull request plans run against. | `string` | `"dev"` | no |
+| `hold_days` | Days before a decommissioned account closes; the VPC goes then too. | `number` | `30` | no |
 | `home_region` | Home region. | `string` | `"ap-southeast-2"` | no |
 | `model_profile` | Approved cross-region (Australia) inference profile the app's own profile copies from. | `string` | `"au.anthropic.claude-sonnet-5-5"` | no |
 | `network` | From the request's network block: a private VPC, its internet access (none for now) and on-premises routes. | `object(…)` | `{}` | no |

@@ -31,6 +31,7 @@ The module adds no security groups beyond locking the default one. Those belong 
 | `route_cidrs` | Private ranges to route to the core network. | `list(string)` | n/a | yes |
 | `segment` | Cloud WAN segment the VPC joins, and the IPAM pool's required tag value: prod or nonprod. | `string` | n/a | yes |
 | `tags` | Mandatory tags. | `map(string)` | n/a | yes |
+| `attached` | False detaches the VPC from the core network and the hub's DNS profile (step 2 of decommissioning). | `bool` | `true` | no |
 | `az_count` | Availability zones: three for critical workloads, two for the rest. | `number` | `2` | no |
 | `netmask_length` | VPC size. The pools allow /18 to /26. | `number` | `22` | no |
 

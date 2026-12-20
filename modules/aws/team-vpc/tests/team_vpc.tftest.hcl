@@ -23,7 +23,7 @@ run "private_vpc" {
     error_message = "The range must come from the IPAM pool."
   }
   assert {
-    condition     = aws_vpc.this.tags.segment == "nonprod" && aws_networkmanager_vpc_attachment.this.tags.segment == "nonprod"
+    condition     = aws_vpc.this.tags.segment == "nonprod" && aws_networkmanager_vpc_attachment.this[0].tags.segment == "nonprod"
     error_message = "The segment tag satisfies the IPAM pool and picks the Cloud WAN segment."
   }
   assert {
@@ -43,7 +43,7 @@ run "private_vpc" {
     error_message = "Only the ranges given are routed."
   }
   assert {
-    condition     = aws_route53profiles_association.this.profile_id == "rp-mocksydney"
+    condition     = aws_route53profiles_association.this[0].profile_id == "rp-mocksydney"
     error_message = "The VPC must use the shared DNS profile, or the interface endpoints won't resolve."
   }
   assert {
@@ -125,4 +125,15 @@ run "only_valid_cidrs" {
     route_cidrs = ["10.64.0.0/11", "10.64.0.0/33"]
   }
   expect_failures = [var.route_cidrs]
+}
+
+run "detached" {
+  command = plan
+  variables {
+    attached = false
+  }
+  assert {
+    condition     = length(aws_networkmanager_vpc_attachment.this) == 0 && length(aws_route.core) == 0 && length(aws_route53profiles_association.this) == 0
+    error_message = "A detached VPC has no Cloud WAN attachment, core routes or hub DNS."
+  }
 }

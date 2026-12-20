@@ -22,7 +22,6 @@ module "account" {
   monthly_budget_usd = 1300 # 2000 AUD at 0.65
   budget_emails      = ["amla@bank.example.com", "cc-4521-owner@bank.example.com"]
   contacts           = { security = "amla@bank.example.com", billing = "cc-4521-owner@bank.example.com", operations = "amla@bank.example.com", phone = "+61 2 5550 0100" }
-  decommission       = false
   commit             = var.commit
 }
 

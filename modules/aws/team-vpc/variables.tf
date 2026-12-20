@@ -87,3 +87,9 @@ variable "tags" {
   description = "Mandatory tags."
   type        = map(string)
 }
+
+variable "attached" {
+  description = "False detaches the VPC from the core network and the hub's DNS profile (step 2 of decommissioning)."
+  type        = bool
+  default     = true
+}

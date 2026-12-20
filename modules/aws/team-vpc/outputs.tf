@@ -15,5 +15,5 @@ output "subnet_ids" {
 
 output "attachment_state" {
   description = "Cloud WAN attachment state. Prod waits on the network team's acceptance."
-  value       = aws_networkmanager_vpc_attachment.this.state
+  value       = one(aws_networkmanager_vpc_attachment.this[*].state)
 }
