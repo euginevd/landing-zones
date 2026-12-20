@@ -1,6 +1,6 @@
 # aws/account-vending
 
-Runs in the management account. Creates a team account in a Control Tower registered OU, so automatic enrolment baselines it on arrival; attaches the GR-08 data residency SCP when the account holds customer data; sets a monthly budget with alerts at 80% and 100%; and sets the security, billing and operations alternate contacts to the team's mailboxes. Decommission moves the account to Suspended; closing it is a later change, once log retention has passed.
+Runs in the management account. Creates a team account in a Control Tower registered OU, so automatic enrolment baselines it on arrival; attaches the GR-08 data residency SCP when the account holds customer data; sets a monthly budget with alerts at 80% and 100%; and sets the security, billing and operations alternate contacts to the team's mailboxes. Decommissioning starts from the `decommission` date: the account moves to Suspended (step 1). After `hold_days` (30) the next run drops the account with `close_on_deletion` on, which closes it (step 4); AWS keeps a closed account recoverable for 90 days. The account ID is held in `terraform_data`, so the rest of the tenant still plans during the closing run. `prevent_destroy` is gone because the close is a planned destroy; the tenant pipeline and `vend.py generate --check` are what stop an accidental one.
 
 <!-- BEGIN_TF_DOCS -->
 ## Inputs
@@ -16,7 +16,8 @@ Runs in the management account. Creates a team account in a Control Tower regist
 | `suspended_ou_id` | Suspended OU, for decommissioned accounts. | `string` | n/a | yes |
 | `tags` | The six mandatory tags, plus backup. | `map(string)` | n/a | yes |
 | `data_residency_policy_id` | GR-08 data residency SCP, attached when the account holds Australian customer data. Null to skip. | `string` | `null` | no |
-| `decommission` | True moves the account to Suspended. Closing it after log retention is a separate, later change. | `bool` | `false` | no |
+| `decommission` | Date (YYYY-MM-DD) decommissioning starts, or null. The account moves to Suspended, then closes after the hold. | `string` | `null` | no |
+| `hold_days` | Days in Suspended before the account is closed. | `number` | `30` | no |
 | `email_domain` | Domain for account root emails; each account gets aws+<name>@<domain>, a shared mailbox. | `string` | `"bank.example.com"` | no |
 
 ## Outputs

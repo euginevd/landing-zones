@@ -1,4 +1,4 @@
-# AI agent blueprint, access part: runs in infra-identity and gives the team read-only console access.
+# AI agent blueprint, access part: runs in infra-identity and gives the team read-only console access, removed on decommission.
 
 data "terraform_remote_state" "identity" {
   backend = "s3"
@@ -15,5 +15,5 @@ module "access" {
   account_id        = var.account_id
   instance_arn      = data.terraform_remote_state.identity.outputs.identity_center_instance_arn
   identity_store_id = data.terraform_remote_state.identity.outputs.identity_store_id
-  assignments       = { (var.readonly_group) = data.terraform_remote_state.identity.outputs.permission_set_arns["lz-readonly"] }
+  assignments       = var.decommission ? {} : { (var.readonly_group) = data.terraform_remote_state.identity.outputs.permission_set_arns["lz-readonly"] }
 }

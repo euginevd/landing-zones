@@ -50,6 +50,17 @@ One catalog item per request type: "Request a cloud account" (Create), "Change a
 | Depends on | `spec.dependsOn` | "Talks to other systems" is ticked |
 | Tech stack | `spec.techStack` | Optional, under "More" |
 
+### Close a cloud account
+
+| Form field | Request file | Type |
+| --- | --- | --- |
+| Environments to retire | `decommission.environments` | Tick boxes from the app's environments. All of them retires the app |
+| Close date | `decommission.closeAfter` | Date, once log retention allows. Vending starts the steps 30 days before it |
+| Reason | `decommission.reason` | Free text, at least 10 characters |
+| Final backup or disposal record | `decommission.finalBackup` | Ticket or record of the last backup, or how the data was disposed of |
+
+Retiring every environment is refused while another app's request still lists this one under `dependsOn`.
+
 ### Pulled from the CMDB record, read-only
 
 | Shown as | Request file |

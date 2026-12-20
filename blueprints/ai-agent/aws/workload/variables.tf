@@ -80,7 +80,7 @@ variable "template_values" {
 variable "model_profile" {
   description = "Approved cross-region (Australia) inference profile the app's own profile copies from."
   type        = string
-  default     = "au.anthropic.claude-sonnet-5-5-v1:0"
+  default     = "au.anthropic.claude-sonnet-5-5"
 }
 
 variable "gateway_policy_mode" {
@@ -135,4 +135,16 @@ variable "network" {
     condition     = !(var.network.vpc && var.environment == "sbx")
     error_message = "Sandbox has no Cloud WAN segment, so it can't have a vended VPC."
   }
+}
+
+variable "decommission" {
+  description = "Date decommissioning starts, or null."
+  type        = string
+  default     = null
+}
+
+variable "hold_days" {
+  description = "Days before a decommissioned account closes; the VPC goes then too."
+  type        = number
+  default     = 30
 }

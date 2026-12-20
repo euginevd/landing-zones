@@ -23,3 +23,9 @@ variable "deploy_policy_arns" {
   type        = list(string)
   default     = ["arn:aws:iam::aws:policy/PowerUserAccess"]
 }
+
+variable "retired" {
+  description = "True strips the pipeline roles of their policies, so the team's repo can no longer change the account."
+  type        = bool
+  default     = false
+}

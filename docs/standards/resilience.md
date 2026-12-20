@@ -16,6 +16,7 @@ The RTO, RPO and retention below are bank-defined targets, not CPS 230 threshold
 - After ransomware or a destructive event, recover through a clean recovery environment ([clean recovery](../runbooks/clean-recovery.md)), not straight back into production.
 - Recovery stays in Australia for any `confidential` or `restricted` data.
 - Each tier's DR test is recorded as evidence for APRA CPS 230.
+- Between DR tests, readiness checks catch drift. AWS critical and important workloads are registered with Resilience Hub by their blueprint, against their tier's RTO and RPO. Azure Resiliency goals and the Google Cloud Backup and DR view are checked by hand for now.
 
 ## What the landing zone provides, and what the app must build
 

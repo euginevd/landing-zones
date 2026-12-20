@@ -64,7 +64,8 @@ class Expiry(unittest.TestCase):
         os.environ["LZ_TODAY"] = "2027-01-11"
         sandboxes.raise_decommission(str(self.f))
         req = yaml.safe_load(self.f.read_text())
-        self.assertEqual(req["decommission"], {"environments": ["sbx"], "closeAfter": "2027-02-10"})
+        self.assertEqual({k: req["decommission"][k] for k in ("environments", "closeAfter")}, {"environments": ["sbx"], "closeAfter": "2027-02-10"})
+        self.assertTrue(req["decommission"]["reason"].startswith("Sandbox expired") and req["decommission"]["finalBackup"].startswith("none:"))
         self.assertEqual(req["kind"], "Modify")
         self.assertTrue(self.f.read_text().startswith("# Lending document agents"))
         self.assertTrue(vend.validate(str(self.f)), "a raised decommission must still pass the schema")

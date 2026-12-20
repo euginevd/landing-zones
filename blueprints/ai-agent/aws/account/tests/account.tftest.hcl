@@ -61,3 +61,14 @@ run "dev_goes_to_nonprod" {
     error_message = "Dev account name."
   }
 }
+
+run "decommissioned_account_suspended" {
+  command = plan
+  variables {
+    decommission = "2099-01-01"
+  }
+  assert {
+    condition     = output.parent_id == "ou-abcd-susp0001"
+    error_message = "A decommissioned account moves to Suspended."
+  }
+}

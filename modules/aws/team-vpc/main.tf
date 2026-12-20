@@ -56,6 +56,7 @@ resource "aws_vpc_endpoint" "gateway" {
 
 # Joins the segment named in its tag. The prod segment waits for the network team to accept it.
 resource "aws_networkmanager_vpc_attachment" "this" {
+  count           = var.attached ? 1 : 0
   core_network_id = var.core_network_id
   vpc_arn         = aws_vpc.this.arn
   subnet_arns     = aws_subnet.private[*].arn
@@ -64,7 +65,7 @@ resource "aws_networkmanager_vpc_attachment" "this" {
 
 # Named ranges only, never 0.0.0.0/0.
 resource "aws_route" "core" {
-  for_each               = toset(var.route_cidrs)
+  for_each               = var.attached ? toset(var.route_cidrs) : toset([])
   region                 = var.region
   route_table_id         = aws_route_table.private.id
   destination_cidr_block = each.value
@@ -74,6 +75,7 @@ resource "aws_route" "core" {
 
 # The hub's Route 53 Profile carries the private hosted zones for the shared interface endpoints, and the forwarding rules.
 resource "aws_route53profiles_association" "this" {
+  count       = var.attached ? 1 : 0
   region      = var.region
   name        = var.name
   profile_id  = var.dns_profile_id
@@ -88,4 +90,14 @@ resource "aws_flow_log" "this" {
   log_destination_type = "s3"
   log_destination      = var.flow_log_bucket_arn
   tags                 = merge(var.tags, { Name = var.name })
+}
+
+moved {
+  from = aws_networkmanager_vpc_attachment.this
+  to   = aws_networkmanager_vpc_attachment.this[0]
+}
+
+moved {
+  from = aws_route53profiles_association.this
+  to   = aws_route53profiles_association.this[0]
 }

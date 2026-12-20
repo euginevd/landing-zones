@@ -14,6 +14,7 @@ Used for the central vault in infra-management (`40-security`) and for every tea
 | `resource_group_name` | Resource group for the vaults. | `string` | n/a | yes |
 | `tiers` | Backup tiers from policies/backup/tiers.yaml. | `map(…)` | n/a | yes |
 | `central` | Central vault: keeps the long central retention instead of the local one. | `bool` | `false` | no |
+| `resource_guard_id` | Resource Guard in another subscription; its approvers must agree before soft delete, immutability or retention is weakened. Null for none. | `string` | `null` | no |
 | `subscription_id` | Subscription to assign the tag-based backup policies in. Null to skip (the central vault). | `string` | `null` | no |
 | `tags` | Tags from modules/shared/tags. | `map(string)` | `{}` | no |
 

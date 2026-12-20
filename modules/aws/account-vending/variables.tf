@@ -63,9 +63,19 @@ variable "data_residency_policy_id" {
 }
 
 variable "decommission" {
-  description = "True moves the account to Suspended. Closing it after log retention is a separate, later change."
-  type        = bool
-  default     = false
+  description = "Date (YYYY-MM-DD) decommissioning starts, or null. The account moves to Suspended, then closes after the hold."
+  type        = string
+  default     = null
+  validation {
+    condition     = var.decommission == null || can(formatdate("YYYY", "${var.decommission}T00:00:00Z"))
+    error_message = "decommission is a date such as 2027-03-01."
+  }
+}
+
+variable "hold_days" {
+  description = "Days in Suspended before the account is closed."
+  type        = number
+  default     = 30
 }
 
 variable "suspended_ou_id" {

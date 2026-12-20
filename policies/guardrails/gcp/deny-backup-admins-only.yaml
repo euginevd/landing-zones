@@ -1,0 +1,16 @@
+# GR-14: restoring from, weakening or removing the central backup vault, denied to all but the backup admin group,
+# the deploy service account and break-glass. Every permission here is in Google's deny-supported list.
+permissions:
+  - backupdr.googleapis.com/backupVaults.update
+  - backupdr.googleapis.com/backupVaults.delete
+  - backupdr.googleapis.com/backupVaults.associate
+  - backupdr.googleapis.com/backupPlans.update
+  - backupdr.googleapis.com/backupPlans.delete
+  - backupdr.googleapis.com/backupPlanAssociations.deleteForComputeInstance
+  - backupdr.googleapis.com/backupPlanAssociations.updateForComputeInstance
+  - backupdr.googleapis.com/bvbackups.delete
+  - backupdr.googleapis.com/bvbackups.update
+  - backupdr.googleapis.com/bvbackups.restore
+  - backupdr.googleapis.com/bvdataSources.remove
+  - backupdr.googleapis.com/bvdataSources.update
+  - backupdr.googleapis.com/compute.restoreFromBackupVault

@@ -68,6 +68,10 @@ run "decommission" {
     condition     = output.lifecycle.deleted && output.deploy_identity == null
     error_message = "After the hold the project is deleted."
   }
+  assert {
+    condition     = length(google_compute_subnetwork.team) == 0 && length(google_network_connectivity_internal_range.team) == 0
+    error_message = "The subnet and its internal range go with the project, returning the block to the environment range."
+  }
 }
 
 run "decommissioning" {

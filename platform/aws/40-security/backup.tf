@@ -104,7 +104,7 @@ resource "aws_backup_vault_policy" "central" {
 }
 
 # Org backup policy: resources opt in by the `backup` tag; each plan backs up to the account's
-# local vault, copies to the central vault, and copies Sydney backups to Melbourne.
+# local vault, copies to the central vault, copies Sydney backups to Melbourne, and tier-critical to the air-gapped vault.
 locals {
   backup_policy = {
     plans = {
@@ -126,6 +126,12 @@ locals {
               {
                 "arn:aws:backup:ap-southeast-4:${local.vault_account}:backup-vault:${local.central_vault}" = {
                   target_backup_vault_arn = { "@@assign" = "arn:aws:backup:ap-southeast-4:${local.vault_account}:backup-vault:${local.central_vault}" }
+                  lifecycle               = { delete_after_days = { "@@assign" = tostring(t.central_days) } }
+                }
+              },
+              tier != "tier-critical" ? {} : {
+                "arn:aws:backup:ap-southeast-4:${local.vault_account}:backup-vault:lz-airgap" = {
+                  target_backup_vault_arn = { "@@assign" = "arn:aws:backup:ap-southeast-4:${local.vault_account}:backup-vault:lz-airgap" }
                   lifecycle               = { delete_after_days = { "@@assign" = tostring(t.central_days) } }
                 }
               }
