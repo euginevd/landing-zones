@@ -98,7 +98,7 @@ After apply, the pipeline tells ServiceNow what was built and closes the ticket.
 
 The verify step runs after each tenant apply: a refresh-only plan must show no drift, then `scripts/pipeline/verify-tenant.py` checks the state for the account, subscription or project in its environment's OU, management group or folder; GR-08 attached where the data needs it; a deploy identity that trusts only the team repo's environment; a budget; and the six mandatory tags matching the request.
 
-Production changes also raise a standard change in ServiceNow, linked to the pull request ([delivery spec](../spec/delivery.md#issues)).
+Production changes raise a standard change in ServiceNow before they apply ([delivery spec](../spec/delivery.md#issues)). Set up a "Landing zone apply" standard change template and an OAuth client limited to the Change Management API (`sn_chg_rest`). The `change` job in `apply-root.yml` raises the change from the plan with the pull request, requested item and run link, waits up to an hour for it to reach Scheduled, and only then lets the prod environment approval and the apply go ahead. A refused or cancelled change stops the apply. Afterwards the change closes as successful or unsuccessful.
 
 ## 5. Switching it on
 

@@ -30,6 +30,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - Per-cloud platform READMEs with layer, network and identity diagrams, and a guide for connecting ServiceNow.
 
 ### Changed
+- Production applies wait for an authorised ServiceNow standard change (#210): `apply-root.yml` (off) raises it from the plan with the PR and requested item, waits for Scheduled before the prod approval, and closes it with the result (`scripts/pipeline/change.py`).
 - Tenants pin the ai-agent blueprint at db1778b (#213) in all three clouds and pass `contacts` from the request, so every vended home gets its provider security, billing and operations contacts. `spec.contacts` takes optional `security`, `operations`, `billing` and `phone`.
 - Diagram style spec deduped into one set of rules in `scripts/diagrams/README.md`, and AGENTS.md rule 27 makes every diagram change follow it (#230). Resilience standard and image now agree with the backup standard, and a clean recovery runbook is added.
 - AWS tenants pin the ai-agent blueprint at bde4634 (#204): their gateways get a policy engine, enforcing in prod and logging only in dev and test, and Transaction Search is on. Their deploy roles carry `lz-role-prefix` and they no longer pass an agents list.

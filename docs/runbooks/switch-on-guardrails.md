@@ -34,7 +34,7 @@ Rename the workflow back to `.disabled`, or remove the rule or setting, in a pul
 
 ## Repository variables and secrets for plan and apply
 
-All cloud access is OIDC; the only stored secrets are the vending GitHub App key and the Infracost API key.
+All cloud access is OIDC; the only stored secrets are the vending GitHub App key, the ServiceNow change token and the Infracost API key.
 
 | Name | Kind | Value from |
 | --- | --- | --- |
@@ -43,5 +43,6 @@ All cloud access is OIDC; the only stored secrets are the vending GitHub App key
 | `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_PLAN_SERVICE_ACCOUNT`, `GCP_DEPLOY_SERVICE_ACCOUNT` | variable | `platform/gcp/00-bootstrap` outputs |
 | `LZ_AZURE_RUNNER` | variable | Label of your own runners in the `runner_subnet_id` from `platform/azure/50-network/<region>`. Needed before any Azure plan, because state has no public access. Private repos only |
 | `LZ_VENDING_APP_ID` / `LZ_VENDING_APP_KEY` | variable / environment secret | The vending GitHub App installed on the bank's organisation |
+| `SN_INSTANCE`, `SN_STANDARD_TEMPLATE` / `SN_CHANGE_TOKEN` | variable / secret on the `servicenow` environment | ServiceNow: the instance URL, the sys_id of the "Landing zone apply" standard change template, and an OAuth token for the change API only |
 | `INFRACOST_API_KEY` | secret | Infracost |
 | `GITLEAKS_LICENSE` | secret | Only once the repo is owned by an organisation |
