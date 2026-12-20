@@ -58,7 +58,7 @@ Layer 30.
 
 - One central Log Analytics workspace in infra-management for operations, as ALZ recommends, and a Sentinel workspace in sec-security-tooling for security.
 - Diagnostic settings and the Azure Monitor Agent pushed by policy (ALZ’s DeployIfNotExists initiatives), so new resources log from day one.
-- Activity logs and Entra sign-in logs also copied to a storage account with an immutability policy, kept for seven years.
+- Every subscription's activity log goes to the Sentinel workspace and is exported from there, with Entra sign-in logs, to a storage account with an immutability policy, kept for seven years. The Sentinel data lake holds long-term searchable copies.
 
 Done when: an action in any subscription shows up in both workspaces, and log settings can’t be removed.
 

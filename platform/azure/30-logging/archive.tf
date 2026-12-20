@@ -75,13 +75,12 @@ resource "azurerm_monitor_aad_diagnostic_setting" "entra" {
   }
 }
 
-# Platform subscriptions' activity logs go to both workspaces and the archive now; 40-security's policy does it for every other subscription.
+# Platform subscriptions' activity logs go to Sentinel now; 40-security's policy does it for every other subscription.
 resource "azurerm_monitor_diagnostic_setting" "activity" {
   for_each                   = { for k, v in module.config.subscriptions : k => v if k != "billing_scope" }
   name                       = "lz-activity-logs"
   target_resource_id         = "/subscriptions/${each.value}"
-  log_analytics_workspace_id = azurerm_log_analytics_workspace.ops.id
-  storage_account_id         = azurerm_storage_account.archive.id
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.sentinel.id
 
   dynamic "enabled_log" {
     for_each = toset(["Administrative", "Security", "Policy", "Alert", "ServiceHealth", "ResourceHealth", "Recommendation", "Autoscale"])
@@ -89,4 +88,15 @@ resource "azurerm_monitor_diagnostic_setting" "activity" {
       category = enabled_log.value
     }
   }
+}
+
+# Every subscription's activity log lands in Sentinel, so one export there fills the seven-year archive.
+resource "azurerm_log_analytics_data_export_rule" "archive" {
+  provider                = azurerm.security
+  name                    = "lz-activity-to-archive"
+  resource_group_name     = azurerm_resource_group.sentinel.name
+  workspace_resource_id   = azurerm_log_analytics_workspace.sentinel.id
+  destination_resource_id = azurerm_storage_account.archive.id
+  table_names             = ["AzureActivity"]
+  enabled                 = true
 }

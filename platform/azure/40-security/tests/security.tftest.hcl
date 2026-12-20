@@ -44,7 +44,8 @@ override_data {
   target = data.terraform_remote_state.logging
   values = {
     outputs = {
-      ops_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-management-syd/providers/Microsoft.OperationalInsights/workspaces/law-lz-ops-syd"
+      ops_workspace_id      = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-management-syd/providers/Microsoft.OperationalInsights/workspaces/law-lz-ops-syd"
+      sentinel_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-sentinel-syd/providers/Microsoft.OperationalInsights/workspaces/law-lz-sentinel-syd"
       ama_identity_id  = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-management-syd/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-lz-ama-syd"
       data_collection_rule_ids = {
         vm_insights     = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-management-syd/providers/Microsoft.Insights/dataCollectionRules/dcr-lz-vminsights-syd"
@@ -106,6 +107,10 @@ run "guardrails" {
   assert {
     condition     = jsondecode(output.alz_settings.modify.root.policy_assignments["Deploy-MDFC-Bank"].parameters.enableAscForContainers).value == "DeployIfNotExists"
     error_message = "Defender plans must be switched on by policy."
+  }
+  assert {
+    condition     = jsondecode(output.alz_settings.modify.root.policy_assignments["Deploy-AzActivity-Log"].parameters.logAnalytics).value == "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-sentinel-syd/providers/Microsoft.OperationalInsights/workspaces/law-lz-sentinel-syd"
+    error_message = "Every subscription's activity log must go to the Sentinel workspace."
   }
   assert {
     condition     = !contains(keys(output.alz_settings.modify.root.policy_assignments["Deploy-MDFC-Bank"].parameters), "enableAscForCspm") && output.cspm_subscriptions.security == "Standard" && !contains(keys(output.cspm_subscriptions), "billing_scope")

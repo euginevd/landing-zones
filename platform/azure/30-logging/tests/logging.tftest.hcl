@@ -37,6 +37,10 @@ run "logging" {
     error_message = "Every platform subscription sends activity logs."
   }
   assert {
+    condition     = alltrue([for w in output.protection.activity_workspace : w == output.sentinel_workspace_id]) && length(output.protection.activity_workspace) == 1 && contains(output.protection.archive_export, "AzureActivity")
+    error_message = "Activity logs go to Sentinel, and Sentinel exports them to the seven-year archive."
+  }
+  assert {
     condition     = strcontains(output.protection.break_glass_query, "00000000-0000-0000-0000-000000000022")
     error_message = "The break-glass alert must watch both accounts."
   }

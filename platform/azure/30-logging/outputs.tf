@@ -37,6 +37,8 @@ output "protection" {
     locks               = [azurerm_management_lock.ops.lock_level, azurerm_management_lock.sentinel.lock_level, azurerm_management_lock.archive.lock_level]
     entra_categories    = [for l in azurerm_monitor_aad_diagnostic_setting.entra.enabled_log : l.category]
     activity_targets    = keys(azurerm_monitor_diagnostic_setting.activity)
+    activity_workspace  = distinct([for d in azurerm_monitor_diagnostic_setting.activity : d.log_analytics_workspace_id])
+    archive_export      = azurerm_log_analytics_data_export_rule.archive.table_names
     break_glass_query   = azurerm_sentinel_alert_rule_scheduled.break_glass.query
   }
 }

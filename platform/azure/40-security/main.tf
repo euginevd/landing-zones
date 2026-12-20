@@ -61,6 +61,8 @@ locals {
         "Deploy-MDFC-Bank"      = { parameters = local.defender_plans }
         "Deploy-MDEndpoints"    = { creation_enabled = false }
         "Deploy-MDEndpointsAMA" = { creation_enabled = false }
+        # Every subscription's activity log goes to Sentinel; the export there copies it to the archive (decision azure/0021).
+        "Deploy-AzActivity-Log" = { parameters = { logAnalytics = jsonencode({ value = local.logging.sentinel_workspace_id }) } }
       }
     }
   }
