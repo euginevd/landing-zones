@@ -41,6 +41,11 @@ P={
 'bot':'<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M9 4h6M2 14h2M20 14h2"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/>',
 'folder':'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
 'opa':'<path d="M12 3 3 8v8l9 5 9-5V8z"/><path d="M12 8v8M8.5 10l3.5 2 3.5-2"/>',
+'key':'<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14 9l2 2"/>',
+'pulse':'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+'refresh':'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+'globe':'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
+'layers':'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/>',
 'check':'<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
 }
 def nic(k,x,y,s=26,c=TEAL):
@@ -163,7 +168,8 @@ TB=[cx_(2)+46,cx_(3)+cw/2,cx_(4)+cw/2]
 # 03 Multi-cloud platform foundation (highest)
 y3=y=y2+h2+56; ph=688
 rect(M,y,W-2*M,ph,'#fff',TEAL,10,None,2.4)
-head(M+20,y+40,'3','Multi-cloud platform foundation','platform/   seven layers per cloud, applied in number order, each its own state')
+head(M+20,y+40,'3','Multi-cloud platform foundation','platform/   one foundation, the same in every cloud')
+for k,h in enumerate(['aws','azure','google-cloud']): img(h,W-M-20-(3-k)*46,y+16,34)
 px=M+20; pw=350; py=y+62; pH=ph-82
 # policies panel
 rect(px,py,pw,pH,TINT,TEAL,8,None,1.6)
@@ -178,51 +184,38 @@ pol=[('shield','guardrails/','14 guardrails, GR-01 to GR-14'),('opa','opa/','Gua
 for j,(k,a,b) in enumerate(pol):
     yy=py+146+j*56; nic(k,px+16,yy,24); text(px+52,yy+11,a,16,600,mono=True); text(px+52,yy+32,b,16,500,SUB)
 ty=py+146+5*56
-# matrix
-mx=px+pw+40; mw=W-M-20-mx; lw=218; colw=(mw-lw)/3; rowh=54; top=py+66
-bx=mx-14; line(bx,top+8,bx,top+7*rowh-8,head=False,dash='1 5',sw=3)
-for r in range(7): line(bx,top+r*rowh+rowh/2,mx-4,top+r*rowh+rowh/2,dash='1 5',sw=3)
-line(px+pw+4,top+3.5*rowh,bx,top+3.5*rowh,head=False,dash='1 5',sw=3)
-text(bx-6,top-14,'all layers',14,600,TEAL)
-clouds=[('aws','AWS','platform/aws/','#FFF6E8','#EDC27E'),('azure','Azure','platform/azure/','#EDF4FC','#A4C6EA'),('google-cloud','Google Cloud','platform/gcp/','#EEF7F0','#A9D6B6')]
-chh=66+7*rowh+8
-for c,(h,n,s,f,st) in enumerate(clouds):
-    cx=mx+lw+c*colw
-    rect(cx+5,py,colw-10,chh,f,st,8,None,1.4)
-    img(h,cx+20,py+16,34); text(cx+64,py+40,n,18,700); text(cx+colw-20,py+40,s,14,600,TEAL,'end',mono=True)
-rows=[
-('00-bootstrap','State and pipeline trust'),
-('10-org','Hierarchy'),
-('20-identity','Access through Entra ID'),
-('30-logging','Central, locked logs'),
-('40-security','Guardrails and detection'),
-('50-network','Hub, inspection, hybrid'),
-('60-transitional','Brownfield intake'),
+# target foundation: one stack, the same in every cloud, each band tagged with the folders that build it
+mx=px+pw+40; mw=W-M-20-mx
+def band(yy,h,icon,name,desc,tags,fill='#fff',stroke=BOR,sw=1.3,img_=None):
+    rect(mx,yy,mw,h,fill,stroke,8,None,sw)
+    if img_: img(img_,mx+16,yy+h/2-13,26)
+    else: nic(icon,mx+17,yy+h/2-12,24)
+    text(mx+56,yy+h/2+6,name,18,700); text(mx+340,yy+h/2+6,desc,16,500,SUB)
+    tx_=mx+mw-14
+    for t in reversed(tags):
+        w_=len(t)*8.6+20; tag(tx_-w_,yy+h/2-13,t,anchor='start'); tx_-=w_+8
+top=py
+band(top,60,'layers','Workload landing zones','Prod, nonprod and sandbox, vended per region (section 2)',['tenants/','60-transitional/'],TINT,TEAL,2)
+text(mx+mw/2,top+79,'built on',14,600,TEAL,'middle',mono=True)
+areas=[
+('term',None,'Platform automation','IaC, pipelines, vending and policy as code',['00-bootstrap/']),
+('folder',None,'Organisation','Hierarchy, environments, preventive guardrails',['10-org/','40-security/']),
+(None,'entra-id','Identity and access','Entra ID federation, PIM, workload identity, emergency access',['20-identity/','shared/entra/']),
+('pulse',None,'Security operations','Central logs, SIEM, posture, detection as code',['30-logging/','40-security/']),
+('decision',None,'Connectivity','Hub per region, inspection, hybrid and cross-cloud links, DNS',['50-network/']),
+('key',None,'Data protection','Customer-managed keys, HSM, post-quantum readiness',['30-logging/','40-security/']),
+('refresh',None,'Resilience','Primary and recovery regions, backup tiers',['policies/backup/']),
+('tag',None,'Cost and governance','Tags, budgets, control mapping, exceptions',['policies/']),
 ]
-perreg={('30-logging',0),('50-network',0),('50-network',1),('50-network',2)}
-for r,(ln,ls) in enumerate(rows):
-    ry=top+r*rowh
-    if r>0:
-        o.append(f'<line x1="{mx}" y1="{ry}" x2="{mx+lw-8}" y2="{ry}" stroke="{RULE}"/>')
-        for c in range(3):
-            cx=mx+lw+c*colw; o.append(f'<line x1="{cx+18}" y1="{ry}" x2="{cx+colw-18}" y2="{ry}" stroke="#00000014"/>')
-    text(mx+4,ry+23,ln,16,600,TEAL,mono=True); text(mx+4,ry+44,ls,16,500,SUB)
-    for c in range(3):
-        cx=mx+lw+c*colw; slug=['aws','azure','gcp'][c]
-        nic('folder',cx+22,ry+15,24)
-        text(cx+56,ry+33,f'{ln}/',16,500,INK,mono=True)
-        if (ln,c) in perreg: tag(cx+colw-22,ry+14,'3 regions',anchor='end_')
-# shared entra: one identity foundation for all three clouds
-ey=py+chh+34; eh=72
-for c in range(3):
-    cx=mx+lw+c*colw+colw/2; line(cx,ey-4,cx,py+chh+6)
-rect(mx+lw+5,ey,3*colw-10,eh,TINT,TEAL,8,None,2.2)
-img('entra-id',mx+lw+22,ey+18,36)
-text(mx+lw+72,ey+30,'Shared identity foundation',18,700); text(mx+lw+72+258,ey+30,'platform/shared/entra',16,600,TEAL,mono=True)
-text(mx+lw+72,ey+54,'Serves all three clouds: five platform groups in Entra ID with PIM, and a keyless pipeline identity for group management.',16,500,INK)
-text(mx+4,ey+30,'Identity for',16,600,SUB); text(mx+4,ey+52,'every cloud',16,600,SUB)
-text(mx+4,ey+eh+34,'One state per folder, or one per region where marked: Sydney, Melbourne, Singapore. Tenants consume platform outputs without modifying the platform.',16,500,SUB)
-
+y0=top+90; bh=50; g=5
+for i,(ic,im,n,d,t) in enumerate(areas): band(y0+i*(bh+g),bh,ic,n,d,t,img_=im)
+yr=y0+len(areas)*(bh+g)+11
+rect(mx,yr,mw,54,'#F6F8F7',RULE,8)
+nic('globe',mx+17,yr+15,24); text(mx+56,yr+33,'Regions',18,700)
+for k,(r_,sub) in enumerate([('Sydney','primary'),('Melbourne','recovery'),('Singapore','no Australian customer data')]):
+    xx=mx+340+k*270; text(xx,yr+33,r_,16,600); text(xx+(len(r_)*9+8),yr+33,sub,16,500,SUB)
+# policies apply to every band
+line(px+pw+4,y0+4*(bh+g)-g/2,mx-6,y0+4*(bh+g)-g/2,dash='1 5',sw=3)
 # platform -> tenants connector (gap between 02 and 03)
 tx=cx_(2)+cw-54
 # policies -> platform and tenants: from policies panel up into the vending row
@@ -261,7 +254,7 @@ for i,(t,ics,lines) in enumerate(bc):
     for j,l in enumerate(lines): text(x+16,cy4+62+j*25,l,16,500,INK if j==0 else SUB)
 H=y4+h4+46
 text(W-M,H-18,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
-svg=wrap(W,H,'Multi-cloud landing zones: repository architecture','Repository architecture. 1 Architecture and design: docs. 2 Tenant vending: requests, read by scripts/vend.py, which writes tenants, which call blueprints, which call modules. 3 Multi-cloud platform foundation: policies applying to platform and tenants, platform layers 00 to 60 in AWS, Azure and Google Cloud, and the shared Entra identity foundation; tenants consume platform outputs. 4 Engineering assurance and delivery: tests, scripts, workflows, team repo template and agent rules, applied across the repository.')
+svg=wrap(W,H,'Multi-cloud landing zones: repository architecture','Repository architecture. 1 Architecture and design: docs. 2 Tenant vending: requests, read by scripts/vend.py, which writes tenants, which call blueprints, which call modules. 3 Multi-cloud platform foundation: policies applying to platform and tenants, eight foundation areas, the same in AWS, Azure and Google Cloud, each tagged with its folders; tenants consume platform outputs. 4 Engineering assurance and delivery: tests, scripts, workflows, team repo template and agent rules, applied across the repository.')
 svg=svg.replace("format('woff2');}</style>","format('woff2');}@font-face{font-family:'Geist';font-weight:500;src:url(data:font/woff2;base64,"+font('Geist-Medium.woff2')+") format('woff2');}@font-face{font-family:'Geist';font-weight:700;src:url(data:font/woff2;base64,"+font('Geist-Bold.woff2')+") format('woff2');}</style>",1)
 out=sys.argv[1] if len(sys.argv)>1 else str(HERE.parents[1]/'docs/images/map.svg')
 open(out,'w').write(svg)

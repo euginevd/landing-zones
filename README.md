@@ -162,7 +162,7 @@ The bank's security and operations tools are not deployed by this repo. It build
 ## Repository structure
 
 <p align="center">
-  <img src="docs/images/map.svg" alt="Repository architecture in four sections. Architecture and design: the docs folders. Tenant vending: team requests from ServiceNow or GitHub are input to scripts/vend.py, which writes the tenant folders after a reviewed pull request; tenants call blueprints, which call modules. Multi-cloud platform foundation: policies apply to every platform layer and every tenant plan; layers 00 to 60 in AWS, Azure and Google Cloud; a shared Entra identity foundation serves all three clouds; tenants read platform outputs and never change them. Engineering assurance and delivery: tests, scripts, workflows, the team repo template and agent rules apply across the repository" width="100%">
+  <img src="docs/images/map.svg" alt="Repository architecture in four sections. Architecture and design: the docs folders. Tenant vending: team requests from ServiceNow or GitHub are input to scripts/vend.py, which writes the tenant folders after a reviewed pull request; tenants call blueprints, which call modules. Multi-cloud platform foundation: policies apply to every area; workload landing zones are built on eight foundation areas that are the same in every cloud (platform automation, organisation, identity and access, security operations, connectivity, data protection, resilience, and cost and governance), each tagged with the folders that build it, across Sydney, Melbourne and Singapore. Engineering assurance and delivery: tests, scripts, workflows, the team repo template and agent rules apply across the repository" width="100%">
 </p>
 
 | Folder | What it holds |
