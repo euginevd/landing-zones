@@ -130,8 +130,8 @@ def colx(c): return X0+c*(CW+GAP)
 # 1 Recovery tiers
 y=132; H1=300
 lanecard(y,H1,'1','Tiers',['Bank-defined','targets, not','CPS 230','thresholds'])
-TI=[('Critical','critical','Active-active in Sydney and Melbourne','Multi-zone deployment where supported','15 min','5 min','Hourly backups, monthly copies kept 7 years','DR test twice a year'),
-    ('Important','important','Warm standby in Melbourne','Multi-zone where supported, scaled up to fail over','4 h','1 h','Daily backups, central copy kept 1 year','DR test every year'),
+TI=[('Critical','critical','Active-active in Sydney and Melbourne','Multi-zone deployment where supported','15 min','5 min','Continuous replication, plus hourly backups kept 7 years','DR test twice a year'),
+    ('Important','important','Warm standby in Melbourne','Multi-zone where supported, scaled up to fail over','4 h','1 h','Replication to Melbourne, plus daily backups kept 1 year','DR test every year'),
     ('Standard','standard','Restore from immutable backups','Rebuilt in Melbourne from the central copy','24 h','24 h','Daily backups, central copy kept 90 days','DR test every year')]
 for c,(t,tg,a,b,rto,rpo,bk,dr) in enumerate(TI):
     x=colx(c); cy=y+14; ch=H1-28
@@ -170,7 +170,7 @@ BK=[[('i','aws-backup','Backup policy','AWS Backup organisation policy, applied 
      ('n','lock','Immutable backups','Copied to a recovery-region vault where supported'),
      ('n','iso','Tamper protection','Logically air-gapped vault, multi-party approval')],
     [('i','azure-backup','Backup policy','Azure Backup, applied by Azure Policy per tier'),
-     ('i','azure-recovery-vault','Locked vault','Immutable vault, copied to the recovery region'),
+     ('i','azure-recovery-vault','Locked vault','Immutable backups with cross-region recovery where supported'),
      ('n','users','Tamper protection','Multi-user authorisation with Resource Guard')],
     [('i','gcp-generic','Backup policy','Backup and DR plans, applied by label per tier'),
      ('n','lock','Locked vault','Backup vault in Melbourne, enforced retention'),
@@ -221,7 +221,7 @@ for i,(t,k,ic,ls) in enumerate(ST):
     if i<3: line(x+sw4+4,cy+ch/2,x+sw4+34,cy+ch/2)
 
 # 5 Prove: APRA CPS 230
-y5=y4+H4+14; H5=270
+y5=y4+H4+14; H5=290
 lanecard(y5,H5,'5',['Prove'],['APRA CPS 230,','July 2026','compilation'])
 CP=[('para 35(a)','Critical operations',['Payments, deposits, custody,','settlement and clearing','run on the critical tier']),
     ('para 37','Tolerance levels',['Maximum disruption, data loss','and minimum service levels','during disruption, set per','critical operation']),
@@ -235,8 +235,11 @@ for i,(p,t,ls) in enumerate(CP):
     tag(x+16,cy+16,p,right=False)
     text(x+16,cy+76,t,18,700)
     for j,l in enumerate(ls): text(x+16,cy+106+j*22,l,14 if False else 16,500,INK if j==0 else SUB)
-    pill=[('c','No critical app in one region'),('c','Tier RTO and RPO sit inside'),('c','Measured against the tier'),('c','Clouds on the provider register'),('a','Outside tolerance: 24 hours')][i]
-    (control if pill[0]=='c' else alert)(x+12,cy+ch-44,sw5-24,pill[1])
+    pill=[('c','No critical app in one region'),('c',['Tier RTO and RPO within','operational tolerances']),('c',['Measured against operational','tolerance levels']),('c','Clouds on the provider register'),('a','Outside tolerance: 24 hours')][i]
+    if isinstance(pill[1],list):
+        rect(x+12,cy+ch-60,sw5-24,50,TINT,TEAL,16,None,1.6); shield(x+21,cy+ch-45,20)
+        for j,l in enumerate(pill[1]): text(x+48,cy+ch-39+j*19,l,14,600,TEAL)
+    else: (control if pill[0]=='c' else alert)(x+12,cy+ch-44,sw5-24,pill[1])
 
 H=y5+H5+52
 text(W-M,H-18,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
