@@ -22,7 +22,7 @@ run "org" {
     error_message = "Only the deploy service account creates projects; nobody creates billing accounts."
   }
   assert {
-    condition     = output.projects.network.folder == "network" && output.projects.log_archive.folder == "common" && length(output.projects) == 10
+    condition     = output.projects.network.folder == "network" && output.projects.log_archive.folder == "common" && length(output.projects) == 11
     error_message = "Platform projects sit in Common and Network."
   }
   assert {

@@ -45,6 +45,7 @@ locals {
   # Platform accounts created here; the four core accounts come from bootstrap.
   platform_accounts = {
     "sec-forensics"         = { ou = "security", purpose = "isolated investigations" }
+    "sec-recovery"          = { ou = "security", purpose = "clean recovery in melbourne, no network path" }
     "infra-identity"        = { ou = "infrastructure", purpose = "identity center and managed ad" }
     "infra-network"         = { ou = "infrastructure", purpose = "cloud wan, inspection, edge, dns" }
     "infra-shared-services" = { ou = "infrastructure", purpose = "private ca, golden images, patching" }

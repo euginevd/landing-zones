@@ -33,7 +33,7 @@ run "logging" {
     error_message = "Entra sign-in and audit logs must reach Sentinel and the archive."
   }
   assert {
-    condition     = length(output.protection.activity_targets) == 7
+    condition     = length(output.protection.activity_targets) == 8
     error_message = "Every platform subscription sends activity logs."
   }
   assert {

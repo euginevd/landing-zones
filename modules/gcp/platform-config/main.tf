@@ -16,6 +16,7 @@ locals {
     log_archive      = { name = "sec-log-archive", folder = "common" }
     security_tooling = { name = "sec-security-tooling", folder = "common" }
     forensics        = { name = "sec-forensics", folder = "common" }
+    recovery         = { name = "sec-recovery", folder = "common" }
     identity         = { name = "infra-identity", folder = "common" }
     ai_platform      = { name = "infra-ai-platform", folder = "common" }
     shared_services  = { name = "infra-shared-services", folder = "common" }

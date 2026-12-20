@@ -13,6 +13,10 @@ mock_provider "azurerm" {
   alias  = "forensics"
   source = "../../../tests/modules/mocks/azurerm"
 }
+mock_provider "azurerm" {
+  alias  = "recovery"
+  source = "../../../tests/modules/mocks/azurerm"
+}
 mock_provider "azuread" {
   source = "../../../tests/modules/mocks/azuread"
 }
@@ -205,5 +209,23 @@ run "tool_connectors" {
   assert {
     condition     = length(output.tool_connectors) == 10 && contains(output.tool_connectors["wiz"], "Reader")
     error_message = "Every tool connects through its own app with read roles at the root (Venafi is in operations.tf)."
+  }
+}
+
+# Clean recovery: an empty Melbourne landing spot with no network path, reached only through PIM.
+run "clean_recovery_isolated" {
+  command = apply
+  assert {
+    condition     = azurerm_resource_group.recovery.location == "australiasoutheast" && azurerm_subscription_policy_assignment.recovery_isolation.enforce
+    error_message = "Restores land in Melbourne, in a subscription that refuses network links."
+  }
+  assert {
+    condition = alltrue([for t in ["Microsoft.Network/virtualNetworks/virtualNetworkPeerings", "Microsoft.Network/virtualNetworkGateways", "Microsoft.Network/connections"] :
+    contains(jsondecode(azurerm_policy_definition.recovery_isolation.policy_rule).if.in, t)])
+    error_message = "sec-recovery can't peer, add gateways or connect to the bank's networks."
+  }
+  assert {
+    condition     = azurerm_pim_eligible_role_assignment.recovery["restore_into"].principal_id == var.recovery_group_id && endswith(azurerm_pim_eligible_role_assignment.recovery["restore_from"].role_definition_id, "00c29273-979b-4161-815c-10b084fb9324")
+    error_message = "Only the recovery group, through PIM, can restore from the central vault into sec-recovery."
   }
 }

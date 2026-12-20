@@ -79,6 +79,12 @@ variable "enforce_app_code_tag" {
   default     = false
 }
 
+variable "recovery_group" {
+  description = "Group eligible through PAM to restore into and work in sec-recovery during an incident."
+  type        = string
+  default     = "cld-recovery@bank.example.com"
+}
+
 variable "backup_admin_group" {
   description = "The only people who can restore from, change or remove backups in the central vault."
   type        = string
