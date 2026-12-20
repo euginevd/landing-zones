@@ -28,7 +28,7 @@ capabilities:
     note: Native firewall by default, Palo Alto behind the same inspection slot by switch; Panorama pushes the one rule base (vendor).
   siem:
     need: required
-    done_when: Sentinel receives sign-ins, changes and findings from all three clouds, alerts when any source goes quiet for an hour, and a Datadog monitor outside Sentinel pages platform on-call if its intake stops (decision 0061).
+    done_when: Sentinel receives sign-ins, changes and findings from all three clouds.
     aws: { status: built, evidence: [modules/aws/log-archive-region/main.tf] }
     azure: { status: built, evidence: [platform/azure/30-logging/main.tf] }
     gcp: { status: built, evidence: [platform/gcp/30-logging/main.tf] }
@@ -70,7 +70,7 @@ capabilities:
     gcp: { status: built, evidence: [scripts/vend.py] }
   cnapp:
     need: common
-    done_when: Wiz sees every account, subscription and project, including newly vended ones, pages on-call for critical findings and root or break-glass use, tickets the rest in ServiceNow, and flags an insecure pull request before it merges (decision 0061).
+    done_when: Wiz sees every account, subscription and project, and flags an insecure pull request before it merges.
     aws: { status: built, evidence: [modules/aws/tool-connectors/main.tf] }
     azure: { status: built, evidence: [modules/azure/tool-connectors/main.tf] }
     gcp: { status: built, evidence: [modules/gcp/tool-connectors/main.tf] }

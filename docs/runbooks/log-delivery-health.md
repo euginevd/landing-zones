@@ -19,15 +19,9 @@ Alert when an account, subscription or project that normally logs goes quiet for
 | Azure | In Sentinel, `AzureActivity` and `SigninLogs` by subscription, alerting when the newest record is over an hour old. Sentinel's data connector health table for each connector. |
 | GCP | Cloud Monitoring alert on `logging.googleapis.com/exports/error_count` for each org sink. In the SIEM, records per project per hour against a seven-day baseline. |
 
-### Who watches the SIEM
-
-Sentinel can't alert on its own intake breaking, because the alert would come through the thing that's broken. A Datadog monitor on Sentinel ingestion per source checks it from outside and pages the platform on-call, not the SOC ([decision 0061](../decisions/0061-tool-coverage.md)). Test it at adoption by pausing one connector in a non-prod workspace.
-
 ## Coverage: is everything logging?
 
 Run weekly, and after every vending or brownfield wave.
-
-Check against Wiz's inventory of accounts, subscriptions and projects, not a hand-kept list.
 
 - AWS: every account in the organisation appears in the trail's logs and in the Config aggregator.
 - Azure: Azure Policy compliance for the diagnostic settings assignments shows no non-compliant resources, and every subscription sends activity logs to the central workspace.

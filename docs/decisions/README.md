@@ -73,7 +73,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0058 | [Tool connectors](0058-connectors.md) | One connector catalogue | accepted | all | security engineering |
 | 0059 | [Apply the approved plan](0059-apply.md) | Apply the plan that was approved | accepted | all | platform team |
 | 0060 | [App codes and tags](0060-appcode.md) | Four-letter app codes, six mandatory tags, a short request form | accepted | all | platform team |
-| 0061 | [Covered by enterprise tools](0061-tool-coverage.md) | Asset inventory, finding paging, session recording and quiet-source alerts come from the bank's tools | accepted | all | security engineering |
+| 0061 | [PAM session recording](0061-session-recording.md) | BeyondTrust records admin sessions in every cloud | accepted | all | security engineering |
 | aws/0001 | [Base](aws/0001-base.md) | Control Tower 4.0 | accepted | aws | platform team |
 | aws/0002 | [Vending (first version)](aws/0002-vending-aft.md) | Patterned on AFT | superseded | aws | platform team |
 | aws/0003 | [Org structure](aws/0003-org.md) | Security, Infrastructure, Workloads and more | accepted | aws | platform team |
