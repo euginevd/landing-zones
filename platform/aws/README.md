@@ -19,7 +19,7 @@ Each layer reads the ones below it from remote state and never writes to them ([
 ## Low-level design
 
 <p align="center">
-  <img src="../../docs/images/network.svg" alt="Network in AWS, Azure and Google Cloud, private by default: ingress and egress through each cloud's edge, inspection in every cloud, hubs in Sydney and Melbourne with failover, prod and nonprod networks, hybrid links, links between clouds, the address plan, trust zones, DNS and private endpoints" width="100%">
+  <img src="../../docs/images/network.svg" alt="Network in AWS, Azure and Google Cloud, private by default: ingress and egress through each cloud's edge, inspection in every cloud, hubs in Sydney and Melbourne with failover, prod and nonprod workload networks, hybrid links, links between clouds, the address plan, trust zones, DNS and private endpoints" width="100%">
 </p>
 
 <p align="center">

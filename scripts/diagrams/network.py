@@ -147,7 +147,6 @@ lx=W-M-860; ly=78
 leg=[('Ingress',TEAL,None,False),('Egress',EG,None,False),('Hybrid',TEAL,'7 5',True),('Between clouds',EG,'1 5',True)]
 for lab,c,d,b in leg:
     seg(f'M{lx+(8 if b else 0)} {ly-5} H{lx+44}',c,d,b,sw=3 if d=='1 5' else 2.4); text(lx+56,ly,lab,15,500,SUB); lx+=56+len(lab)*8.4+28
-rect(lx,ly-21,170,30,TINT,TEAL,15,None,1.6); text(lx+85,ly-1,'Inspection point',14,600,TEAL,'middle')
 
 LPW=252; RPW=272; X0=M+LPW+24; X1=W-M-RPW-24; G=24; colw=(X1-X0-2*G)/3
 def cx(c): return X0+c*(colw+G)
@@ -155,15 +154,18 @@ half=(colw-12)/2
 
 # users and the internet
 yA=136; hA=64
-rect(M,yA,LPW,hA,'#fff',BOR,8,None,1.3); nic('users',M+16,yA+19,26); text(M+54,yA+30,'Users',18,700); text(M+54,yA+51,'Customers, partners, staff',14.5,500,SUB)
 rx=W-M-RPW
-rect(rx,yA,RPW,hA,'#fff',BOR,8,None,1.3); nic('globe',rx+16,yA+19,26); text(rx+54,yA+30,'Internet',18,700); text(rx+54,yA+51,'Approved destinations only',14.5,500,SUB)
+rect(M,yA,W-2*M,hA,'#fff',BOR,8,None,1.3); nic('users',M+16,yA+19,26); text(M+54,yA+30,'Users',18,700); text(M+54,yA+51,'Customers, partners, staff',14.5,500,SUB)
+nic('globe',rx+16,yA+19,26); text(rx+54,yA+30,'Internet',18,700); text(rx+54,yA+51,'Approved destinations only',14.5,500,SUB)
 
 # internet edge, per cloud: ingress and egress
 yE=262; hE=112
 ub=yA+hA/2-0; ib=yA+hA/2+16
+def xin(c): return cx(c)+pad+(colw-2*pad-14)*0.22-12   # ingress lane, left of the egress lane
+def xout(c): return xin(c)+24
+pad=14
 for c in range(3):
-    x=cx(c); seg([(M+LPW+2,yA+22),(x+44,yA+22),(x+44,yE-4)])
+    seg(f'M{xin(c)} {yA+hA+2} V{yE-4}')
 ing=[[('aws-waf','CloudFront\nand WAF')],[('azure-front-door','Front Door\nand WAF')],[('gcp-load-balancing','Load\nBalancer'),('gcp-cloud-armor','Cloud\nArmor')]]
 egr=[[('aws-vpc','NAT gateway')],[('azure-virtual-wan','Secured hub')],[('gcp-cloud-nat','Cloud NAT')]]
 for c in range(3):
@@ -171,7 +173,7 @@ for c in range(3):
     box(x+half+12,yE,half,hE+18,'EGRESS',None,False,egr[c],39)
 # egress up to the internet
 for c in range(3):
-    ex=cx(c)+colw-44; seg([(ex,yE-2),(ex,yA+hA/2+14),(rx-4,yA+hA/2+14)],EG)
+    ex=cx(c)+colw-22; seg(f'M{ex} {yE-2} V{yA+hA+5}',EG)
 
 # landing zone columns
 yC=yE+hE+18+40; pad=14
@@ -182,14 +184,14 @@ for c,(h_,n,f,st) in enumerate(clouds):
     x=cx(c); rect(x+7,yC-7,colw,yCend-yC,f,st,8,None,1.2); rect(x,yC,colw,yCend-yC,f,st,8,None,1.6)
     tw=len(n)*12.6+44; sx=x+colw/2-tw/2
     img(h_,sx,yC+10,34); text(sx+44,yC+35,n,24,700)
-    m=x+colw/2; chip(m-160,yC+52,'Sydney',w=82,fill='#fff',stroke=TBOR,col=TEAL); chip(m+4,yC+52,'Melbourne',w=104,fill='#fff',stroke=TBOR,col=TEAL)
-    o.append(f'<line x1="{m-72}" y1="{yC+65}" x2="{m-4}" y2="{yC+64}" stroke="{INK}" stroke-width="1.6" marker-start="url(#ahsi)" marker-end="url(#ahi)"/>'); text(m-38,yC+58,'failover',14,600,SUB,'middle')
+    # chips sit between the ingress/egress lanes on the left and the egress riser on the right
+    sx0=xout(c)+10; chip(sx0,yC+54,'Sydney',w=72,fill='#fff',stroke=TBOR,col=TEAL); chip(sx0+120,yC+54,'Melbourne',w=98,fill='#fff',stroke=TBOR,col=TEAL)
+    o.append(f'<line x1="{sx0+77}" y1="{yC+67}" x2="{sx0+115}" y2="{yC+67}" stroke="{INK}" stroke-width="1.6" marker-start="url(#ahsi)" marker-end="url(#ahi)"/>')
 # private origins: ingress down into the landing zone; inspection up to egress
 for c in range(3):
     x=cx(c)
-    seg([(x+44,yE+hE+20),(x+44,yC-14),(x-12,yC-14),(x-12,yB+hB/2),(x+pad-4,yB+hB/2)])
-    seg(f'M{x+colw-44} {yH-2} V{yE+hE+22}',EG)
-    tag(x+52,yE+hE+26,'private origins, edge only',anchor='start',mono=False,size=12.5,fill=PAPER)
+    seg(f'M{xin(c)} {yE+hE+20} V{yH-4}')
+    seg(f'M{x+colw-22} {yH-2} V{yE+hE+22}',EG)
 insp=[[('aws-network-firewall','Network Firewall')],[('azure-firewall','Azure Firewall,\nin the secured hub')],[('gcp-ngfw','Cloud NGFW\nEnterprise')]]
 hub=[[('aws-cloud-wan','Cloud WAN')],[('azure-virtual-wan','Virtual WAN'),('azure-avnm','Network\nManager')],[('gcp-ncc','Network\nConnectivity Center'),('gcp-vpc','Shared VPCs')]]
 hubn=['4 segments','routing intent','mesh']
@@ -200,17 +202,18 @@ for c in range(3):
     box(x,yH,w,hI,'INSPECTION','or Palo Alto',True,insp[c])
     box(x,yHub,w,hHub,'HUB',hubn[c],False,hub[c])
     bw=(w-14)*0.44; hw=w-14-bw; hx=x+bw+14+hw/2
-    box(x,yB,bw,hB,'TEAM NETWORKS',None,False,team[c],39)
+    box(x,yB,bw,hB,'WORKLOADS',None,False,team[c],39)
     box(x+bw+14,yB,hw,hB,'HYBRID LINK',None,False,hyb[c],39)
-    seg(f'M{x+bw/2} {yHub-2} V{yH+hI+5}',EG)
-    seg(f'M{x+bw/2} {yB-2} V{yHub+hHub+5}',EG)
+    seg(f'M{xin(c)} {yH+hI+2} V{yHub-4}'); seg(f'M{xin(c)} {yHub+hHub+2} V{yB-4}')
+    seg(f'M{xout(c)} {yHub-2} V{yH+hI+5}',EG)
+    seg(f'M{xout(c)} {yB-2} V{yHub+hHub+5}',EG)
     seg(f'M{hx} {yHub-5} V{yH+hI+5}',TEAL,'7 5',True)
     seg(f'M{hx} {yB-5} V{yHub+hHub+5}',TEAL,'7 5',True)
 
 lanes=[(yE,hE+18,'1','Internet edge',['Controlled ingress','and egress, per cloud'],['WAF','DDoS','NAT']),
- (yH,hI,'2','Inspection',['Egress, hybrid and','cross-zone traffic'],['IDS/IPS','TLS','URL']),
- (yHub,hHub,'3','Hub',['One per region: Sydney,','Melbourne, Singapore'],['3 regions','segments']),
- (yB,hB,'4','Team networks',['Private, built at vending,','beside the hybrid links'],['private','/22'])]
+ (yH,hI,'2','Inspection',['All traffic in and out:','hybrid and cross-zone'],['IDS/IPS','TLS','URL']),
+ (yHub,hHub,'3','Hub',['One per region: Sydney,','Melbourne, Singapore'],['segments']),
+ (yB,hB,'4','Workloads',['Private spokes, built at','vending, one per environment'],['private'])]
 for y,h,n,t,ls,chips in lanes:
     hl=(t=='Inspection')
     rect(M,y,LPW,h,TINT,TEAL if hl else TBOR,8,None,1.8 if hl else 1.2)
@@ -222,8 +225,12 @@ for y,h,n,t,ls,chips in lanes:
 # bank data centres and the hybrid bus
 yBus=yCend+44
 yBk=yCend+6; hBk=146
-card(M,yBk,LPW,hBk,'data-centre','Bank data centres',['10.0.0.0/12, 10.16.0.0/12,','172.16.0.0/12, kept as is.','MACsec on supported links,','VPN as backup'])
-seg(f'M{M+LPW+2} {yBus} H{cx(2)+pad+(colw-2*pad-14)*0.72+14}',TEAL,'7 5',head=False)
+card(M,yBk,LPW,hBk,'data-centre','Bank data centres',['10.0.0.0/12, 10.16.0.0/12,','172.16.0.0/12, kept as is.','MACsec on supported links.'])
+d=f'M{M+LPW+2} {yBus}'
+for c in range(2):
+    xc=cx(c)+colw-7; d+=f' H{xc-8} A8 8 0 0 1 {xc+8} {yBus}'
+d+=f' H{cx(2)+pad+(colw-2*pad-14)*0.72+14}'
+seg(d,TEAL,'7 5',head=False)
 for c in range(3):
     x=cx(c)+pad; bw=(colw-2*pad-14)*0.44; hw=colw-2*pad-14-bw; hx=x+bw+14+hw/2
     seg([(hx,yBus-4),(hx,yB+hB+4)],TEAL,'7 5',True)
@@ -245,7 +252,7 @@ for k,(a,b2,t) in enumerate(pairs):
 # right panel: address plan, trust zones, DNS
 ry=yE; rh=310
 rect(rx,ry,RPW,rh,'#fff',BOR,8,None,1.3); nic('ruler',rx+16,ry+16,26); text(rx+54,ry+37,'Address plan',18,700)
-plan=[('/11','per cloud'),('/13','per region'),('/15','per environment'),('/22','per team network')]
+plan=[('/11','per cloud'),('/13','per region'),('/15','per environment'),('/22','per workload network')]
 for j,(a,b) in enumerate(plan):
     yy=ry+62+j*34; chip(rx+16,yy,a,w=52,fill=TINT,stroke=TBOR,col=TEAL); text(rx+80,yy+17,b,15,500)
 blocks=[('aws','10.64.0.0/11'),('azure','10.96.0.0/11'),('google-cloud','10.128.0.0/11')]
@@ -261,14 +268,14 @@ dl=['One bank.internal namespace.','Resolvers forward between','clouds and on-pr
 for j,l in enumerate(dl): text(rx+16,ry3+66+j*20,l,15,500,SUB if j>1 else INK)
 ry4=ry3+rh3+16; rh4=118
 rect(rx,ry4,RPW,rh4,'#fff',BOR,8,None,1.3); nic('plug',rx+16,ry4+16,26); text(rx+54,ry4+37,'Private endpoints',18,700)
-for j,l in enumerate(['Cloud services through private','endpoints. Nothing public','without a WAF.']): text(rx+16,ry4+66+j*20,l,15,500,SUB if j else INK)
+for j,l in enumerate(['Origins and cloud services','stay private. Public apps only','through WAF-protected edges.']): text(rx+16,ry4+66+j*20,l,15,500,SUB if j else INK)
 ry5=ry4+rh4+16; rh5=yX+hX-ry5
-rect(rx,ry5,RPW,rh5,'#fff',BOR,8,None,1.3); nic('clock',rx+16,ry5+16,26); text(rx+54,ry5+37,'Region failover',18,700)
-for j,l in enumerate(['Sydney and Melbourne run','the same design. Singapore','holds no Australian data.']): text(rx+16,ry5+66+j*20,l,15,500,SUB if j else INK)
+rect(rx,ry5,RPW,rh5,'#fff',BOR,8,None,1.3); nic('clock',rx+16,ry5+16,26); text(rx+54,ry5+37,'Regions',18,700)
+for j,l in enumerate(['Failover set up per workload.','Singapore holds no','Australian customer data.']): text(rx+16,ry5+66+j*20,l,15,500,SUB if j else INK)
 
 H=yX+hX+64
 text(W-M,H-20,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
-svg=wrap(W,H,'Multi-cloud landing zones: network','Users reach each cloud through its own edge: CloudFront, Front Door or the global load balancer, each with a WAF, to private origins. Egress leaves through each cloud\'s inspection: AWS Network Firewall, Azure Firewall Premium or Cloud NGFW Enterprise, or Palo Alto. Each cloud has a hub per region (Cloud WAN, Virtual WAN, Network Connectivity Center), private team networks of a /22, and hybrid links from the bank\'s data centres (Direct Connect, ExpressRoute Direct, Interconnect, with VPN backup). Private links join the clouds. Sydney and Melbourne run the same design with failover. One address plan, trust zones, one DNS namespace and private endpoints apply everywhere.')
+svg=wrap(W,H,'Multi-cloud landing zones: network','Users reach each cloud through its own edge: CloudFront, Front Door or the global load balancer, each with a WAF, to private origins. Egress leaves through each cloud\'s inspection: AWS Network Firewall, Azure Firewall Premium or Cloud NGFW Enterprise, or Palo Alto. Each cloud has a hub per region (Cloud WAN, Virtual WAN, Network Connectivity Center), private workload networks of a /22, and hybrid links from the bank\'s data centres (Direct Connect, ExpressRoute Direct, Interconnect, with VPN backup). Private links join the clouds. Sydney and Melbourne run the same design with failover. One address plan, trust zones, one DNS namespace and private endpoints apply everywhere.')
 mk=lambda i,rx_,c,o_: f'<marker id="{i}" viewBox="0 0 10 10" refX="{rx_}" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="{o_}"><path d="M0 0L10 5L0 10z" fill="{c}"/></marker>'
 svg=svg.replace('</marker></defs>','</marker>'+mk('ahs',1,TEAL,'auto-start-reverse')+mk('ahk',9,EG,'auto')+mk('ahsk',1,EG,'auto-start-reverse')+mk('ahi',9,INK,'auto').replace('12" markerHeight="12','9" markerHeight="9')+mk('ahsi',1,INK,'auto-start-reverse').replace('12" markerHeight="12','9" markerHeight="9')+'</defs>',1)
 svg=svg.replace("format('woff2');}</style>","format('woff2');}@font-face{font-family:'Geist';font-weight:500;src:url(data:font/woff2;base64,"+font('Geist-Medium.woff2')+") format('woff2');}@font-face{font-family:'Geist';font-weight:700;src:url(data:font/woff2;base64,"+font('Geist-Bold.woff2')+") format('woff2');}</style>",1)
