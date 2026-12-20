@@ -142,7 +142,7 @@ def card(x,y,w,h,icon,title,lines,ic_img=True,fill='#fff',stroke=BOR):
     for j,l in enumerate(lines): text(x+16,y+68+j*21,l,15,500,SUB)
 
 text(M,70,'Multi-cloud landing zones: network',38,700)
-text(M,104,'Hub and spoke in every cloud: private by default, inspection in each region, and failover from Sydney to Melbourne.',17,500,SUB)
+text(M,104,'Hub and spoke in every cloud, private by default, with inspection in each region. Sydney and Melbourne foundations support workload failover.',17,500,SUB)
 lx=W-M-860; ly=78
 leg=[('Ingress',TEAL,None,False),('Egress',EG,None,False),('Hybrid',TEAL,'7 5',True),('Between clouds',EG,'1 5',True)]
 for lab,c,d,b in leg:
@@ -167,7 +167,7 @@ pad=14
 for c in range(3):
     seg(f'M{xin(c)} {yA+hA+2} V{yE-4}')
 ing=[[('aws-waf','CloudFront\nand WAF')],[('azure-front-door','Front Door\nand WAF')],[('gcp-load-balancing','Load\nBalancer'),('gcp-cloud-armor','Cloud\nArmor')]]
-egr=[[('aws-vpc','NAT gateway')],[('azure-virtual-wan','Secured hub')],[('gcp-cloud-nat','Cloud NAT')]]
+egr=[[('aws-vpc','NAT gateway')],[('azure-firewall','Firewall\npublic IPs')],[('gcp-cloud-nat','Cloud NAT')]]
 for c in range(3):
     x=cx(c); box(x,yE,half,hE+18,'INGRESS',None,False,ing[c],46)
     box(x+half+12,yE,half,hE+18,'EGRESS',None,False,egr[c],46)
@@ -181,16 +181,17 @@ yH=yC+64; hI=134; hHub=134; hB=140; vg=34
 yHub=yH+hI+vg; yB=yHub+hHub+vg; yCend=yB+hB+pad
 clouds=[('aws','AWS','#FFF6E8','#EDC27E'),('azure','Azure','#EDF4FC','#A4C6EA'),('google-cloud','Google Cloud','#EEF7F0','#A9D6B6')]
 for c,(h_,n,f,st) in enumerate(clouds):
-    x=cx(c); rect(x+7,yC-7,colw,yCend-yC,f,st,8,None,1.2); rect(x,yC,colw,yCend-yC,f,st,8,None,1.6)
+    x=cx(c); rect(x,yC,colw,yCend-yC,f,st,8,None,1.6)
     tw=len(n)*12.6+44; sx=x+colw/2-tw/2
     img(h_,sx,yC+10,34); text(sx+44,yC+35,n,24,700)
 # private origins: ingress down into the landing zone; inspection up to egress
 for c in range(3):
     x=cx(c)
-    seg(f'M{xin(c)} {yE+hE+20} V{yH-4}')
+    # ingress: edge straight to private origins in the spokes, not through the firewall
+    seg([(x+7,yE+hE+20),(x+7,yB-17),(x+40,yB-17),(x+40,yB-4)])
     seg(f'M{x+colw-22} {yH-2} V{yE+hE+22}',EG)
 insp=[[('aws-network-firewall','Network Firewall')],[('azure-firewall','Azure Firewall,\nin the secured hub')],[('gcp-ngfw','Cloud NGFW\nEnterprise')]]
-hub=[[('aws-cloud-wan','Cloud WAN')],[('azure-virtual-wan','Virtual WAN'),('azure-avnm','Network\nManager')],[('gcp-ncc','Network\nConnectivity Center'),('gcp-vpc','Shared VPCs')]]
+hub=[[('aws-cloud-wan','Cloud WAN')],[('azure-virtual-wan','Virtual WAN'),('azure-avnm','Network Manager,\npolicy only')],[('gcp-ncc','Network\nConnectivity Center'),('gcp-vpc','Hub VPC')]]
 hubn=['4 segments','routing intent','mesh']
 team=[[('aws-vpc','Prod'),('aws-vpc','Nonprod')],[('azure-vnet','Prod'),('azure-vnet','Nonprod')],[('gcp-vpc','Prod'),('gcp-vpc','Nonprod')]]
 hyb=[[('aws-direct-connect','Direct\nConnect'),('aws-vpn','VPN')],[('azure-expressroute','ExpressRoute\nDirect'),('azure-vpn','VPN')],[('gcp-interconnect','Interconnect'),('gcp-ha-vpn','HA VPN')]]
@@ -201,16 +202,15 @@ for c in range(3):
     bw=(w-14)*0.44; hw=w-14-bw; hx=x+bw+14+hw/2
     box(x,yB,bw,hB,'SPOKES',None,False,team[c],46)
     box(x+bw+14,yB,hw,hB,'HYBRID LINK',None,False,hyb[c],46)
-    seg(f'M{xin(c)} {yH+hI+2} V{yHub-4}'); seg(f'M{xin(c)} {yHub+hHub+2} V{yB-4}')
     seg(f'M{xout(c)} {yHub-2} V{yH+hI+5}',EG)
     seg(f'M{xout(c)} {yB-2} V{yHub+hHub+5}',EG)
     seg(f'M{hx} {yHub-5} V{yH+hI+5}',TEAL,'7 5',True)
     seg(f'M{hx} {yB-5} V{yHub+hHub+5}',TEAL,'7 5',True)
 
 lanes=[(yE,hE+18,'1','Internet edge',['North-south: users in,','approved destinations out'],['WAF','DDoS','NAT']),
- (yH,hI,'2','Inspection',['North-south and east-west:','internet, spokes, on-prem'],['IDS/IPS','TLS','URL']),
+ (yH,hI,'2','Inspection',['Internet egress, and approved','cross-zone, hybrid and','cross-cloud traffic'],['IDS/IPS','TLS','URL']),
  (yHub,hHub,'3','Hub',['Routes spokes, regions and','the bank through inspection'],['segments']),
- (yB,hB,'4','Spokes',['One per environment. Traffic','inside a spoke stays local'],['private'])]
+ (yB,hB,'4','Spokes',['Private workload networks,','segmented by environment'],['private'])]
 for y,h,n,t,ls,chips in lanes:
     hl=(t=='Inspection')
     rect(M,y,LPW,h,TINT,TEAL if hl else TBOR,8,None,1.8 if hl else 1.2)
@@ -222,7 +222,7 @@ for y,h,n,t,ls,chips in lanes:
 yBus=yCend+44
 yBk=yCend+6; hBk=146
 rect(M,yBk,LPW,hBk,TINT,TBOR,8,None,1.2); circ(M+28,yBk+30,'5',16); text(M+54,yBk+39,'On-premises',24,700)
-for j,l in enumerate(['Bank data centres, kept as is:','10.0.0.0/12, 10.16.0.0/12,','172.16.0.0/12. MACsec links.']): text(M+16,yBk+64+j*20,l,14,500,SUB)
+for j,l in enumerate(['Bank data centres, kept as is:','10.0.0.0/12, 10.16.0.0/12,','172.16.0.0/12. MACsec on','dedicated links.']): text(M+16,yBk+64+j*20,l,14,500,SUB)
 d=f'M{M+LPW+2} {yBus}'
 for c in range(2):
     xc=cx(c)+colw-7; d+=f' H{xc-8} A8 8 0 0 1 {xc+8} {yBus}'
@@ -249,7 +249,7 @@ for k,(a,b2,t) in enumerate(pairs):
 # right panel: address plan, trust zones, DNS
 ry=yE; rh=296
 rect(rx,ry,RPW,rh,'#fff',BOR,8,None,1.3); nic('ruler',rx+16,ry+16,26); text(rx+54,ry+37,'Address plan',18,700)
-plan=[('/11','per cloud'),('/13','per region'),('/15','per environment'),('/22','per spoke')]
+plan=[('/11','per cloud'),('/13','per region'),('/15','per environment'),('/22','standard spoke')]
 for j,(a,b) in enumerate(plan):
     yy=ry+62+j*34; chip(rx+16,yy,a,w=52,fill=TINT,stroke=TBOR,col=TEAL); text(rx+80,yy+17,b,15,500)
 blocks=[('aws','10.64.0.0/11'),('azure','10.96.0.0/11'),('google-cloud','10.128.0.0/11')]
@@ -258,14 +258,14 @@ for j,(h_,b) in enumerate(blocks):
 text(rx+16,ry+rh-14,'Plans stop on any overlap.',15,500,SUB)
 ry2=ry+rh+16; rh2=136
 rect(rx,ry2,RPW,rh2,'#fff',BOR,8,None,1.3); nic('shield',rx+16,ry2+16,26); text(rx+54,ry2+37,'Trust zones',18,700)
-for j,l in enumerate(['Prod, nonprod, shared, hybrid.','Prod and nonprod never talk','directly. Approved cross-zone','traffic requires inspection.']): text(rx+16,ry2+66+j*20,l,15,500,SUB if j else INK)
+for j,l in enumerate(['Prod, nonprod, shared, hybrid.','No direct route between prod','and nonprod. Approved cross-','zone traffic is inspected.']): text(rx+16,ry2+66+j*20,l,15,500,SUB if j else INK)
 ry3=ry2+rh2+16; rh3=136
 rect(rx,ry3,RPW,rh3,'#fff',BOR,8,None,1.3); nic('decision',rx+16,ry3+16,26); text(rx+54,ry3+37,'DNS',18,700)
 dl=['One bank.internal namespace.','Resolvers forward between','clouds and on-premises, with','DNS filtering.']
 for j,l in enumerate(dl): text(rx+16,ry3+66+j*20,l,15,500,SUB if j>1 else INK)
 ry4=ry3+rh3+16; rh4=118
 rect(rx,ry4,RPW,rh4,'#fff',BOR,8,None,1.3); nic('plug',rx+16,ry4+16,26); text(rx+54,ry4+37,'Private endpoints',18,700)
-for j,l in enumerate(['Origins and cloud services','stay private. Public apps only','through WAF-protected edges.']): text(rx+16,ry4+66+j*20,l,15,500,SUB if j else INK)
+for j,l in enumerate(['Private origins and service','endpoints where supported.','Public apps only behind a WAF.']): text(rx+16,ry4+66+j*20,l,15,500,SUB if j else INK)
 ry5=ry4+rh4+16; rh5=yX+hX-ry5
 rect(rx,ry5,RPW,rh5,'#fff',BOR,8,None,1.3); nic('clock',rx+16,ry5+16,26); text(rx+54,ry5+37,'Regions',18,700)
 for j,l in enumerate(['Failover set up per workload.','Singapore holds no','Australian customer data.']): text(rx+16,ry5+66+j*20,l,15,500,SUB if j else INK)
