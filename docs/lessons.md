@@ -2,6 +2,10 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first.
 
+## 2026-12-20: README
+
+- Test counts typed into the README by hand fell behind as tests were added (it said 226 runs; there are now 288 run blocks). Counts now come from `scripts/readme-counts.py`, checked in the policy tests.
+
 ## 2026-12-20: agent evaluation
 
 - `aws:ViaAWSService` is only true when a service calls with the caller's own credentials. A service that assumes a role (AgentCore Evaluations, batch inference) calls as that role, from outside any VPC, so an endpoint-only SCP refuses it. Check how each new service calls a model before relying on that condition.

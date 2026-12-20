@@ -77,6 +77,7 @@ done
 python3 scripts/check-capabilities.py >/tmp/caps.log 2>&1 && pass "$(cat /tmp/caps.log)" || { bad "tooling capabilities"; cat /tmp/caps.log; }
 python3 scripts/check-controls.py >/tmp/controls.log 2>&1 && pass "$(cat /tmp/controls.log)" || { bad "control matrix"; cat /tmp/controls.log; }
 python3 scripts/check-trust-boundaries.py >/tmp/trust.log 2>&1 && pass "$(cat /tmp/trust.log)" || { bad "trust boundaries"; cat /tmp/trust.log; }
+python3 scripts/readme-counts.py >/tmp/readme-counts.log 2>&1 && pass "$(cat /tmp/readme-counts.log)" || { bad "README test counts"; cat /tmp/readme-counts.log; }
 wf_ok=1
 wb=tests/policies/workflows/bad
 expect_refused "trust boundary check, injection" 'expands \$\{\{ \}\} directly' python3 scripts/check-trust-boundaries.py $wb/injection.yml || wf_ok=0
