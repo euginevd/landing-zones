@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- Sandbox expiry (#212): `spec.sandboxExpires` is required with `sbx`, vending refuses a past date or one more than 90 days out, and `scripts/check-sandboxes.py` with a daily `sandbox-expiry` workflow (off) warns 14 days ahead and raises the Decommission.
 - Provider contacts on every vended home (#213): AWS security, billing and operations alternate contacts, a Defender for Cloud security contact on each Azure subscription (the SOC stays on it), and GCP Essential Contacts by category. Blueprints take a `contacts` input; tenants pick it up when they are re-pinned.
 - Identity and access diagram (`docs/images/identity.svg`), drawn by `scripts/diagrams/identity.py`: people, pipelines and break-glass across AWS, Azure and Google Cloud side by side. It replaces the three per-cloud identity diagrams.
 - Logging and detection diagram (`docs/images/logging.svg`, drawn by `scripts/diagrams/logging.py`): AWS, Azure and Google Cloud side by side, from collection and locked retention through native detection to Sentinel and the SOC.
