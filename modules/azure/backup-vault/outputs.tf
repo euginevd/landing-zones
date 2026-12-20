@@ -22,6 +22,7 @@ output "protection" {
     cross_region        = azurerm_recovery_services_vault.this.cross_region_restore_enabled && azurerm_data_protection_backup_vault.this.cross_region_restore_enabled
     retention_days      = local.retention
     frequency           = { for k, p in azurerm_backup_policy_vm.tier : k => p.backup[0].frequency }
+    resource_guard      = length(azurerm_recovery_services_vault_resource_guard_association.this) + length(azurerm_data_protection_backup_vault_resource_guard_association.this) == 2
   }
 }
 

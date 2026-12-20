@@ -14,6 +14,7 @@ locals {
     forensics     = "00000000-0000-0000-0000-000000000105"
     ai_platform   = "00000000-0000-0000-0000-000000000106"
     canary_corp   = "00000000-0000-0000-0000-000000000107"
+    recovery      = "00000000-0000-0000-0000-000000000108"
     billing_scope = "/providers/Microsoft.Billing/billingAccounts/0000000/enrollmentAccounts/000000"
   }
 
@@ -25,6 +26,7 @@ locals {
     forensics    = "sec-forensics"
     ai_platform  = "infra-ai-platform"
     canary_corp  = "infra-canary-corp"
+    recovery     = "sec-recovery"
   }
 
   regions = {

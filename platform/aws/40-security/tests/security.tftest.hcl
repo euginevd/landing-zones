@@ -22,8 +22,16 @@ mock_provider "aws" {
   source = "../../../tests/modules/mocks/aws"
 }
 mock_provider "aws" {
+  alias  = "recovery"
+  source = "../../../tests/modules/mocks/aws"
+}
+mock_provider "aws" {
   alias  = "forensics"
   source = "../../../tests/modules/mocks/aws"
+}
+
+variables {
+  mpa_approval_team_arn = "arn:aws:mpa:us-east-1:300000000001:approval-team/lz-backup-recovery"
 }
 
 override_data {
@@ -51,6 +59,7 @@ override_data {
         "infra-shared-services" = "200000000012"
         "infra-ai-platform"     = "200000000013"
         "sec-forensics"         = "200000000005"
+        "sec-recovery"          = "200000000006"
       }
       ou_ids = {
         security          = "ou-abcd-security"
@@ -226,8 +235,8 @@ run "backups_are_copied_and_locked" {
   }
   assert {
     condition = alltrue([for p, plan in jsondecode(aws_organizations_policy.backup.content).plans :
-    length(plan.rules[keys(plan.rules)[0]].copy_actions) == 2])
-    error_message = "Every tier copies to the central vault and to Melbourne."
+    length(plan.rules[keys(plan.rules)[0]].copy_actions) == (p == "lz-tier-critical" ? 3 : 2)])
+    error_message = "Every tier copies to the central vault and to Melbourne, and tier-critical to the air-gapped vault too."
   }
   assert {
     condition     = jsondecode(aws_organizations_policy.backup.content).plans["lz-tier-critical"].selections.tags["tier-critical-by-tag"].tag_key["@@assign"] == "backup"
@@ -237,6 +246,38 @@ run "backups_are_copied_and_locked" {
     condition     = length(aws_kms_replica_key.backup) == 2 && aws_kms_key.backup.multi_region
     error_message = "The backup key must replicate to all three regions."
   }
+}
+
+run "airgap_vault_needs_approval_team" {
+  command = apply
+  assert {
+    condition     = aws_cloudcontrolapi_resource.airgap.region == "ap-southeast-4" && jsondecode(aws_cloudcontrolapi_resource.airgap.desired_state).MaxRetentionDays == 2557
+    error_message = "The air-gapped vault is in Melbourne and keeps seven years."
+  }
+  assert {
+    condition     = jsondecode(aws_cloudcontrolapi_resource.airgap.desired_state).MpaApprovalTeamArn == var.mpa_approval_team_arn
+    error_message = "Recovery from the air-gapped vault needs the multi-party approval team."
+  }
+  assert {
+    condition     = jsondecode(aws_cloudcontrolapi_resource.airgap.desired_state).AccessPolicy.Statement[0].Condition.StringEquals["aws:PrincipalOrgID"] == "o-bank000001"
+    error_message = "Only accounts in the organisation can copy into the air-gapped vault."
+  }
+}
+
+run "airgap_without_team_is_flagged" {
+  command = plan
+  variables {
+    mpa_approval_team_arn = null
+  }
+  expect_failures = [check.airgap_has_approval_team]
+}
+
+run "airgap_team_arn_checked" {
+  command = plan
+  variables {
+    mpa_approval_team_arn = "arn:aws:iam::300000000001:role/not-a-team"
+  }
+  expect_failures = [var.mpa_approval_team_arn]
 }
 
 # Done when (part): an approved model is allowed and a blocked model is refused, by the GR-13 SCP.
@@ -396,5 +437,23 @@ run "break_glass_alarms" {
   assert {
     condition     = one(aws_s3_bucket_server_side_encryption_configuration.forensics.rule).apply_server_side_encryption_by_default[0].sse_algorithm == "aws:kms"
     error_message = "Incident evidence is encrypted with the bank's key (GR-04)."
+  }
+}
+
+# Clean recovery: restores land in an isolated Melbourne account, copied only from the central vault.
+run "clean_recovery_isolated" {
+  command = apply
+  assert {
+    condition     = aws_organizations_policy_attachment.this["lz-scp-recovery-isolation|recovery"].target_id == "200000000006"
+    error_message = "The isolation SCP must sit on sec-recovery."
+  }
+  assert {
+    condition = alltrue([for a in ["ec2:CreateVpcPeeringConnection", "ec2:CreateTransitGatewayVpcAttachment", "networkmanager:CreateVpcAttachment", "ram:AcceptResourceShareInvitation"] :
+    contains(jsondecode(aws_organizations_policy.this["lz-scp-recovery-isolation"].content).Statement[0].Action, a)])
+    error_message = "sec-recovery can't peer, attach to the transit gateway or Cloud WAN, or accept shared networks."
+  }
+  assert {
+    condition     = jsondecode(aws_backup_vault_policy.recovery.policy).Statement[0].Principal.AWS == "arn:aws:iam::200000000003:root" && length(jsondecode(aws_backup_vault_policy.recovery.policy).Statement) == 1
+    error_message = "The recovery vault takes copies from the central vault account only."
   }
 }

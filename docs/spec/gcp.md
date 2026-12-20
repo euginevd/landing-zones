@@ -21,7 +21,7 @@ Layer 10. Google’s blueprint arranges folders by environment, and the bank fol
 | Folder | Holds |
 | --- | --- |
 | Bootstrap | sec-tf-seed: state and pipeline service accounts |
-| Common | sec-log-archive, sec-security-tooling, sec-forensics, infra-identity, infra-ai-platform, infra-shared-services |
+| Common | sec-log-archive, sec-security-tooling, sec-forensics, sec-recovery, infra-identity, infra-ai-platform, infra-shared-services |
 | Network | infra-network: the hub, inspection, interconnects and DNS, plus a Shared VPC host project per environment |
 | Production, Nonproduction, Development | Team projects, by environment (test lives in Nonproduction) |
 | Sandbox | Experiments, no customer data, no route to the corporate network |

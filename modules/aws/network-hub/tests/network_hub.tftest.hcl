@@ -71,6 +71,14 @@ run "endpoint_names_resolve" {
     condition     = aws_route53_zone.endpoint["kms"].name == "kms.ap-southeast-2.amazonaws.com" && aws_route53_record.endpoint["kms"].name == ""
     error_message = "Other services resolve at their own name."
   }
+  assert {
+    condition     = aws_vpc_endpoint.interface["bedrock-agentcore-control"].service_name == "com.amazonaws.ap-southeast-2.bedrock-agentcore-control" && aws_route53_zone.endpoint["bedrock-agentcore-control"].name == "bedrock-agentcore-control.ap-southeast-2.amazonaws.com"
+    error_message = "The AgentCore control plane is reachable privately, so app pipelines can manage Runtime, Gateway and Policy from inside the VPC."
+  }
+  assert {
+    condition     = aws_route53_zone.endpoint["execute-api"].name == "execute-api.ap-southeast-2.amazonaws.com" && aws_route53_record.endpoint["execute-api"].name == "*"
+    error_message = "Private API Gateway APIs resolve as <api-id>.execute-api through the shared endpoint."
+  }
 }
 
 run "paloalto_hub" {
