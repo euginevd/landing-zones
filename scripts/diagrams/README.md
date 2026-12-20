@@ -17,13 +17,9 @@ GitHub serves SVGs opened on their own with a policy that blocks embedded images
 | [vending.svg](../../docs/images/vending.svg) | Multi-cloud account vending | [vending.py](vending.py) |
 | [map.svg](../../docs/images/map.svg) | Repository architecture | [map.py](map.py) |
 | [logging.svg](../../docs/images/logging.svg) | Logging and detection | [logging.py](logging.py) |
-| [aws-network.svg](../../docs/images/aws-network.svg) | AWS network | To be redrawn |
 | [identity.svg](../../docs/images/identity.svg) | Identity and access: people, pipelines, AI agents and break-glass | [identity.py](identity.py) |
-| [azure-network.svg](../../docs/images/azure-network.svg) | Azure network | To be redrawn |
-| [gcp-network.svg](../../docs/images/gcp-network.svg) | Google Cloud network | To be redrawn |
+| [network.svg](../../docs/images/network.svg) | Network, private by default: edge, inspection, hubs and failover in all three clouds | [network.py](network.py) |
 | [social.png](../../docs/images/social.png) | GitHub social preview | By hand |
-
-Images marked "To be redrawn" were made in draw.io and have no editable source in the repo now. Each gets its own script here when it's redrawn. Their old `.drawio` files are in git history if ever needed.
 
 The social preview is uploaded by hand under Settings, Social preview. Keep its content inside GitHub's 80px safe border.
 

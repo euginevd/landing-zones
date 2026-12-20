@@ -121,14 +121,10 @@ Specs: the 60-transitional layer in each cloud and [decision records](decisions/
 
 ## Low-level design, per cloud
 
-For reviewers and SREs: the network (hub and spoke, inspection path, address plan, DNS, private endpoints and hybrid links) and identity and deploy trust (Entra ID to roles, the pipeline's OIDC path, break-glass) for each cloud, drawn from the modules and layers that build them.
+For reviewers and SREs, drawn from the modules and layers that build them.
 
-| Cloud | Network |
-| --- | --- |
-| AWS | [aws-network.svg](images/aws-network.svg) |
-| Azure | [azure-network.svg](images/azure-network.svg) |
-| Google Cloud | [gcp-network.svg](images/gcp-network.svg) |
+The network for all three clouds sits in one image, side by side: [network.svg](images/network.svg).
 
 Identity and access for all three clouds sits in one image, side by side: [identity.svg](images/identity.svg).
 
-Each cloud's [platform README](../platform/) shows its network diagram and the identity image.
+Each cloud's [platform README](../platform/) shows the network and identity images.
