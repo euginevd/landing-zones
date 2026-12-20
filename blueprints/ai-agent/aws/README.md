@@ -16,7 +16,7 @@ On a first apply the pipeline applies `module.account` first (`-target`), becaus
 
 An inference profile on an approved Australian model, short-term memory, a tool gateway, and model invocation logs to Log Archive.
 
-The tool gateway has a Cedar policy engine, `<app>_<env>_<region>_tools_policy`, in `LOG_ONLY` until the tenant sets `gateway_policy_mode = "ENFORCE"`. The team repo writes the policies; the deploy role can't detach, relax or delete the engine or gateway. Transaction Search is on in each region, so agent spans reach `aws/spans` for AgentCore Observability and online evaluation, with `trace_index_percent` of them indexed (1% by default). See decision [aws/0023](../../../docs/decisions/aws/0023-agent-gateway-policy-and-traces.md).
+The tool gateway has a Cedar policy engine, `<app>_<env>_<region>_tools_policy`, enforcing in prod and logging only in dev and test until the tenant sets `gateway_policy_mode = "ENFORCE"`. The team repo writes the policies; the deploy role can't detach, relax or delete the engine or gateway. Transaction Search is on in each region, so agent spans reach `aws/spans` for AgentCore Observability and online evaluation, with `trace_index_percent` of them indexed (1% by default). See decision [aws/0023](../../../docs/decisions/aws/0023-agent-gateway-policy-and-traces.md).
 
 ## App roles
 

@@ -14,7 +14,7 @@ The first team on the ai-agent blueprint (amla) adds AgentCore Policy at its too
 
 The workload part of the AWS ai-agent blueprint, in every region folder:
 
-- Creates a policy engine `<app>_<env>_<region>_tools_policy`, encrypted with the account key, and attaches it to the tools gateway in `LOG_ONLY` (`gateway_policy_mode`). A tenant moves to `ENFORCE` once dev shows no unexpected denials.
+- Creates a policy engine `<app>_<env>_<region>_tools_policy`, encrypted with the account key, and attaches it to the tools gateway. Prod enforces from its first apply; dev and test log denials only until the team has checked them, then a tenant sets `gateway_policy_mode = "ENFORCE"`. The amla team repo refuses to plan prod without an enforcing engine (its decision 0081).
 - Gives the gateway role `GetPolicyEngine`, `AuthorizeAction` and `PartiallyAuthorizeActions` on the account's tools engines and gateways.
 - Denies the deploy role `UpdateGateway`, `DeleteGateway`, `UpdatePolicyEngine` and `DeletePolicyEngine` on them. PowerUserAccess already lets it write policies into the engine and targets onto the gateway, which is all a team repo needs.
 - Turns on Transaction Search: a log resource policy that lets only this account's X-Ray write to `aws/spans` and `/aws/application-signals/data`, the trace segment destination set to CloudWatch Logs, and the `Default` indexing rule at `trace_index_percent` (1% by default, the free share). Every span lands in `aws/spans` whatever the indexed share.
@@ -23,11 +23,11 @@ In `lz-scp-ai`, `GR13BedrockOnlyThroughEndpoints` no longer applies to roles nam
 
 ## Consequences
 
-- Cedar is enforced outside the team's code, in front of any check in its tools Lambda, once a tenant switches to `ENFORCE`. Until then denials are only logged.
+- Cedar is enforced outside the team's code, in front of any check in its tools Lambda, in prod from the start, and in dev and test once a tenant switches. Until then denials there are only logged.
 - Spans carry prompts and answers, so `aws/spans` holds customer data in prod. It stays in the account and region, under the log group's default retention; a retention rule for it is a follow-up.
 - Any role named `<app>-<env>-*-evaluations` can call an approved model without a VPC endpoint. The boundary still caps it to approved models in its own account, and the team owns the role's trust policy, which should name only `bedrock-agentcore.amazonaws.com`. A role-name exemption is weaker than a condition key; AWS offers none that marks a call made by a service with an assumed role.
 - Built-in judges are outside GR-13. From Sydney, AgentCore Evaluations routes them through its Asia Pacific geography (Tokyo, Seoul, Osaka, Mumbai, Hyderabad, Singapore, Sydney, Melbourne). For restricted data that's a data-residency call for the team's model risk owner before prod scores live traffic with them.
-- Rollback: set `gateway_policy_mode` back to `LOG_ONLY`; drop the `ArnNotLike` condition from `lz-scp-ai`. Turning off Transaction Search means setting the destination back to `XRay`.
+- Rollback: pass `gateway_policy_mode = "LOG_ONLY"` for the tenant (vending has no request field for it yet); drop the `ArnNotLike` condition from `lz-scp-ai`. Turning off Transaction Search means setting the destination back to `XRay`.
 
 ## Alternatives
 
