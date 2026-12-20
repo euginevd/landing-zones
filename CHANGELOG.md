@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- Resilience Hub readiness for AWS critical and important workloads (#234, part): the ai-agent blueprint registers a service with the tier's RTO, RPO and backup interval, finding resources by their `app-code` tag. Tenants pick it up when re-pinned.
 - Post-deploy verify (#211): `apply-root.yml` (off) checks each tenant after apply with a refresh-only plan and `scripts/pipeline/verify-tenant.py` (OU or folder, GR-08, deploy trust, budget, tags), and the ServiceNow callback closes the ticket only when every folder verifies.
 - Yearly owner attestation (#214): [attestation standard](docs/standards/attestation.md), `metadata.attestedOn` on requests, and `scripts/check-attestation.py` with a monthly `attestation` workflow (off) listing apps due, overdue, escalated or orphaned.
 - Sandbox expiry (#212): `spec.sandboxExpires` is required with `sbx`, vending refuses a past date or one more than 90 days out, and `scripts/check-sandboxes.py` with a daily `sandbox-expiry` workflow (off) warns 14 days ahead and raises the Decommission.
