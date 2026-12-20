@@ -364,6 +364,8 @@ Tenants call blueprints, blueprints call modules, and nothing calls a tenant.
 
 [aml-agents](https://github.com/euginevd/aml-agents) is the companion secure agentic AI reference implementation, built on this platform: AI agents that gather evidence on anti-money laundering alerts and draft suspicious matter reports on Amazon Bedrock AgentCore, with an analyst making every decision. It runs in the AWS accounts this repo vends for the app code `amla`, and shows what a team does with what it gets here.
 
+How the two fit together end to end, with what each repo owns and how each deploys: the [enterprise view](https://github.com/euginevd/aml-agents/blob/main/docs/images/enterprise.svg).
+
 ---
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
