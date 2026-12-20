@@ -142,7 +142,7 @@ def card(x,y,w,h,icon,title,lines,ic_img=True,fill='#fff',stroke=BOR):
     for j,l in enumerate(lines): text(x+16,y+68+j*21,l,15,500,SUB)
 
 text(M,70,'Multi-cloud landing zones: network',38,700)
-text(M,104,'Private by default: each cloud has its own edge, hub and inspection, in Sydney and Melbourne with failover between them.',17,500,SUB)
+text(M,104,'Hub and spoke in every cloud: private by default, inspection in each region, and failover from Sydney to Melbourne.',17,500,SUB)
 lx=W-M-860; ly=78
 leg=[('Ingress',TEAL,None,False),('Egress',EG,None,False),('Hybrid',TEAL,'7 5',True),('Between clouds',EG,'1 5',True)]
 for lab,c,d,b in leg:
@@ -199,7 +199,7 @@ for c in range(3):
     box(x,yH,w,hI,'INSPECTION',None,True,insp[c])
     box(x,yHub,w,hHub,'HUB',hubn[c],False,hub[c])
     bw=(w-14)*0.44; hw=w-14-bw; hx=x+bw+14+hw/2
-    box(x,yB,bw,hB,'WORKLOADS',None,False,team[c],46)
+    box(x,yB,bw,hB,'SPOKES',None,False,team[c],46)
     box(x+bw+14,yB,hw,hB,'HYBRID LINK',None,False,hyb[c],46)
     seg(f'M{xin(c)} {yH+hI+2} V{yHub-4}'); seg(f'M{xin(c)} {yHub+hHub+2} V{yB-4}')
     seg(f'M{xout(c)} {yHub-2} V{yH+hI+5}',EG)
@@ -207,10 +207,10 @@ for c in range(3):
     seg(f'M{hx} {yHub-5} V{yH+hI+5}',TEAL,'7 5',True)
     seg(f'M{hx} {yB-5} V{yHub+hHub+5}',TEAL,'7 5',True)
 
-lanes=[(yE,hE+18,'1','Internet edge',['Controlled ingress','and egress, per cloud'],['WAF','DDoS','NAT']),
- (yH,hI,'2','Inspection',['All traffic in and out:','hybrid and cross-zone'],['IDS/IPS','TLS','URL']),
- (yHub,hHub,'3','Hub',['One per region: Sydney,','Melbourne, Singapore'],['segments']),
- (yB,hB,'4','Workloads',['Private spokes, built at','vending, one per environment'],['private'])]
+lanes=[(yE,hE+18,'1','Internet edge',['North-south: users in,','approved destinations out'],['WAF','DDoS','NAT']),
+ (yH,hI,'2','Inspection',['North-south and east-west:','internet, spokes, on-prem'],['IDS/IPS','TLS','URL']),
+ (yHub,hHub,'3','Hub',['Routes spokes, regions and','the bank through inspection'],['segments']),
+ (yB,hB,'4','Spokes',['One per environment. Traffic','inside a spoke stays local'],['private'])]
 for y,h,n,t,ls,chips in lanes:
     hl=(t=='Inspection')
     rect(M,y,LPW,h,TINT,TEAL if hl else TBOR,8,None,1.8 if hl else 1.2)
@@ -221,7 +221,8 @@ for y,h,n,t,ls,chips in lanes:
 # bank data centres and the hybrid bus
 yBus=yCend+44
 yBk=yCend+6; hBk=146
-card(M,yBk,LPW,hBk,'data-centre','Bank data centres',['10.0.0.0/12, 10.16.0.0/12,','172.16.0.0/12, kept as is.','MACsec on supported links.'])
+rect(M,yBk,LPW,hBk,TINT,TBOR,8,None,1.2); circ(M+28,yBk+30,'5',16); text(M+54,yBk+39,'On-premises',24,700)
+for j,l in enumerate(['Bank data centres, kept as is:','10.0.0.0/12, 10.16.0.0/12,','172.16.0.0/12. MACsec links.']): text(M+16,yBk+64+j*20,l,14,500,SUB)
 d=f'M{M+LPW+2} {yBus}'
 for c in range(2):
     xc=cx(c)+colw-7; d+=f' H{xc-8} A8 8 0 0 1 {xc+8} {yBus}'
@@ -248,7 +249,7 @@ for k,(a,b2,t) in enumerate(pairs):
 # right panel: address plan, trust zones, DNS
 ry=yE; rh=296
 rect(rx,ry,RPW,rh,'#fff',BOR,8,None,1.3); nic('ruler',rx+16,ry+16,26); text(rx+54,ry+37,'Address plan',18,700)
-plan=[('/11','per cloud'),('/13','per region'),('/15','per environment'),('/22','per workload network')]
+plan=[('/11','per cloud'),('/13','per region'),('/15','per environment'),('/22','per spoke')]
 for j,(a,b) in enumerate(plan):
     yy=ry+62+j*34; chip(rx+16,yy,a,w=52,fill=TINT,stroke=TBOR,col=TEAL); text(rx+80,yy+17,b,15,500)
 blocks=[('aws','10.64.0.0/11'),('azure','10.96.0.0/11'),('google-cloud','10.128.0.0/11')]

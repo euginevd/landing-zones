@@ -79,7 +79,7 @@ Done when: a person can’t change a resource outside Sandbox, and Defender for 
 
 Layer 50, per region. Microsoft offers two topologies; the bank uses Virtual WAN, which Microsoft recommends for several regions with several on-premises sites, and which mirrors Cloud WAN in AWS.
 
-![Network in AWS, Azure and Google Cloud, private by default: ingress and egress through each cloud's edge, inspection in every cloud, hubs in Sydney and Melbourne with failover, prod and nonprod workload networks, hybrid links, links between clouds, the address plan, trust zones, DNS and private endpoints](../images/network.svg)
+![Network in AWS, Azure and Google Cloud, private by default: ingress and egress through each cloud's edge, inspection in every cloud, hubs in Sydney and Melbourne with failover, hub and spoke, prod and nonprod spokes, hybrid links, links between clouds, the address plan, trust zones, DNS and private endpoints](../images/network.svg)
 
 - One Virtual WAN with a secured hub in each region. Routing intent sends private and internet traffic through the hub’s firewall: Azure Firewall Premium by default, or Palo Alto Cloud NGFW, the bank’s choice, running in the hub as a managed service and managed from Panorama.
 - ExpressRoute Direct from Sydney and Melbourne into the hubs, encrypted with MACsec as in AWS, with site-to-site VPN as backup. Links to AWS and GCP follow docs/spec/network.md.
