@@ -2,10 +2,6 @@
 
 The AWS landing zone, built on Control Tower and AWS Organizations, following the AWS Security Reference Architecture. Owned by the platform team and applied in layer order; teams never change it directly.
 
-<p align="center">
-  <img src="../../docs/images/aws-layers.svg" alt="AWS platform layers 00 to 60, each with its main services" width="100%">
-</p>
-
 ## Layers
 
 | Layer | Builds | State |

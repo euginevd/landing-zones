@@ -7,7 +7,8 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
-- Every image now lives in `docs/images/` with short names (`overview.svg`, `vending.svg`, `map.svg`, `social.png`), and what draws them is in `scripts/diagrams/`. The draw.io sources are removed; the remaining draw.io images get a script as each is redrawn.
+- Architecture overview redrawn (`docs/images/overview.svg`, drawn by `scripts/diagrams/overview.py`) in the vending diagram's style: one way in, three cloud-native landing zones, one intent across every cloud, and bank shared services. It fixes Google Cloud identity (Entra sign-in, not Cloud Identity) and no longer lists Entra as a bank service.
+- Every image now lives in `docs/images/` with short names (`overview.svg`, `vending.svg`, `map.svg`, `social.png`), and what draws them is in `scripts/diagrams/`. The draw.io sources and the three per-cloud layer images are removed (the repository map covers layers 00 to 60).
 - Multi-cloud account vending diagram (`docs/images/vending.svg`), drawn by `scripts/diagrams/vending.py`: ServiceNow, GitHub and cloud lanes, the three approval gates, the change record before prod apply, and failure paths. It replaces the draw.io vending diagram.
 - `docs/guides/walkthrough.md`: the repo end to end through one request, with a folder map.
 - AWS ai-agent blueprint: a Cedar policy engine on each tools gateway (enforcing in prod, `LOG_ONLY` elsewhere until a tenant enforces it) and CloudWatch Transaction Search in every region; `lz-scp-ai` lets `*-evaluations` roles reach approved models without a VPC endpoint, for AgentCore Evaluations judges (decision aws/0023).

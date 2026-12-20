@@ -2,8 +2,6 @@
 
 Follows AWS’s multi-account guidance and the AWS Security Reference Architecture (SRA), as current in December 2026. Base: AWS Control Tower landing zone 4.0. Regions: ap-southeast-2 (Sydney, home region), ap-southeast-4 (Melbourne) and ap-southeast-1 (Singapore), all governed by Control Tower.
 
-![AWS platform layers 00 to 60 with their main services](../images/aws-layers.svg)
-
 ## 1. Bootstrap
 
 Layer 00, run once by hand.

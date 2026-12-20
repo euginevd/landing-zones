@@ -2,10 +2,6 @@
 
 The Azure landing zone, built on Azure Landing Zones (ALZ) with Azure Verified Modules. Owned by the platform team and applied in layer order; teams never change it directly.
 
-<p align="center">
-  <img src="../../docs/images/azure-layers.svg" alt="Azure platform layers 00 to 60, each with its main services" width="100%">
-</p>
-
 ## Layers
 
 | Layer | Builds | State |

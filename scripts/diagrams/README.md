@@ -5,24 +5,21 @@ Every image in the repo lives in [`docs/images/`](../../docs/images/), and nothi
 To change a diagram that has a script, edit the script, run it, then make the SVG render on GitHub:
 
 ```sh
-python3 scripts/diagrams/vending.py
-scripts/diagrams/svg-for-github.py docs/images/vending.svg
+python3 scripts/diagrams/overview.py
+scripts/diagrams/svg-for-github.py docs/images/overview.svg
 ```
 
 GitHub serves SVGs opened on their own with a policy that blocks embedded images and fonts, so `svg-for-github.py` inlines each icon and adds system font fallbacks. It's safe to run more than once.
 
 | Image | What it shows | Drawn by |
 | --- | --- | --- |
-| [overview.svg](../../docs/images/overview.svg) | End-to-end architecture | To be redrawn |
+| [overview.svg](../../docs/images/overview.svg) | End-to-end architecture | [overview.py](overview.py) |
 | [vending.svg](../../docs/images/vending.svg) | Multi-cloud account vending | [vending.py](vending.py) |
 | [map.svg](../../docs/images/map.svg) | Repository architecture | [map.py](map.py) |
-| [aws-layers.svg](../../docs/images/aws-layers.svg) | AWS platform layers | To be redrawn |
 | [aws-network.svg](../../docs/images/aws-network.svg) | AWS network | To be redrawn |
 | [aws-identity.svg](../../docs/images/aws-identity.svg) | AWS identity and deploy trust | To be redrawn |
-| [azure-layers.svg](../../docs/images/azure-layers.svg) | Azure platform layers | To be redrawn |
 | [azure-network.svg](../../docs/images/azure-network.svg) | Azure network | To be redrawn |
 | [azure-identity.svg](../../docs/images/azure-identity.svg) | Azure identity and deploy trust | To be redrawn |
-| [gcp-layers.svg](../../docs/images/gcp-layers.svg) | Google Cloud platform layers | To be redrawn |
 | [gcp-network.svg](../../docs/images/gcp-network.svg) | Google Cloud network | To be redrawn |
 | [gcp-identity.svg](../../docs/images/gcp-identity.svg) | Google Cloud identity and deploy trust | To be redrawn |
 | [social.png](../../docs/images/social.png) | GitHub social preview | By hand |

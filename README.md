@@ -51,7 +51,7 @@ python3 scripts/vend.py place requests/teams/amla.yaml   # see where a sample te
 ## Architecture overview
 
 <p align="center">
-  <img src="docs/images/overview.svg" alt="End-to-end architecture: a team request and policy check, the control plane with vending, blueprints and the keyless pipeline deploying into each of AWS, Azure and Google Cloud landing zones with their governance, identity, network, security, workload and AI services, and the shared on-premises, identity, security operations and enterprise tools underneath" width="100%">
+  <img src="docs/images/overview.svg" alt="Architecture overview in four sections. One way in: a ServiceNow or GitHub request, validated and placed, approved, then deployed by the pipeline through OIDC. Three cloud-native landing zones, AWS, Azure and Google Cloud, each with its own services for organisation and guardrails, identity, hub network, logging and keys, the vended workload, and AI and agents. One intent across every cloud: 14 guardrails mapped to APRA, ISM, Essential Eight and CIS, shared Entra identity, and customer data kept in Australia. Bank shared services, connected but not deployed: hybrid links, security operations and platform tools" width="100%">
 </p>
 
 Each cloud gets its own native landing zone, not a lowest-common-denominator abstraction. What stays the same is the intent, the guardrails, the naming and tagging, and the way teams ask for a home. More diagrams, from the enterprise view to brownfield migration and a network and identity low-level design per cloud, are in [docs/architecture.md](docs/architecture.md).
