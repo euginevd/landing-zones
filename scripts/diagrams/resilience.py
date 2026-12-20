@@ -150,10 +150,10 @@ for c,(t,tg,a,b,rto,rpo,bk,dr) in enumerate(TI):
         pass
 
 # 2-3 cloud columns
-y2=y+H1+14; H2=300; H3=270
+yH=y+H1+14; y2=yH+64; H2=256; H3=226
 yc=y2
 hy=y2+14
-lanecard(y2,H2,'2',['Fail over'],['Primary and','recovery regions,','both in Australia'],['→ network image','for routing'],('a','Region lost'))
+lanecard(y2,H2,'2',['Fail over'],['Primary and','recovery regions'],['→ network image','for routing'],('a','Region lost'))
 y3=y2+H2+14
 lanecard(y3,H3+58,'3',['Back up'],['Immutable copies','in Melbourne'],None,('c','Locked vaults'))
 CL=[('aws','AWS','ap-southeast-2','ap-southeast-4','#FFF6E8','#EDC27E'),('azure','Azure','Australia East','Australia Southeast','#EDF4FC','#A4C6EA'),('google-cloud','Google Cloud','australia-southeast1','australia-southeast2','#EEF7F0','#A9D6B6')]
@@ -180,23 +180,21 @@ for c,(lg,n,r1,r2,cf,cs) in enumerate(CL):
     x=colx(c)
     # failover card with region strip
     cy=y2+14; ch=H2-28
+    rect(x,yH,CW,52,cf,cs,8,None,1.6); img(lg,x+16,yH+8,36); text(x+62,yH+34,n,22,700)
     rect(x,cy,CW,ch,cf,cs,8,None,1.6)
-    img(lg,x+16,cy+12,34); text(x+60,cy+36,n,20,700)
     rw=(CW-32-56)/2
     for k,(lab,rg) in enumerate([('Primary: Sydney',r1),('Recovery: Melbourne',r2)]):
         bx=x+16+k*(rw+56)
-        rect(bx,cy+56,rw,50,'#fff',TEAL if k else BOR,8,None,1.6 if k else 1.2)
-        text(bx+12,cy+78,lab,16,700); text(bx+12,cy+97,rg,14,400,SUB,mono=True)
-    line(x+16+rw+6,cy+81,x+16+rw+50,cy+81)
-    for j,(k,ic,a,b) in enumerate(FO[c]): row(x+18,cy+122+j*48,k,ic,a,b)
+        rect(bx,cy+14,rw,50,'#fff',TEAL if k else BOR,8,None,1.6 if k else 1.2)
+        text(bx+12,cy+36,lab,16,700); text(bx+12,cy+55,rg,14,400,SUB,mono=True)
+    line(x+16+rw+6,cy+39,x+16+rw+50,cy+39)
+    for j,(k,ic,a,b) in enumerate(FO[c]): row(x+18,cy+80+j*48,k,ic,a,b)
     # backup card
     cy=y3+14; ch=H3-28
     rect(x,cy,CW,ch,cf,cs,8,None,1.6)
-    img(lg,x+16,cy+12,34); text(x+60,cy+36,n,20,700)
-    o.append(f'<line x1="{x+16}" y1="{cy+56}" x2="{x+CW-16}" y2="{cy+56}" stroke="#00000014"/>')
-    for j,(k,ic,a,b) in enumerate(BK[c]): row(x+18,cy+70+j*56,k,ic,a,b)
+    for j,(k,ic,a,b) in enumerate(BK[c]): row(x+18,cy+16+j*58,k,ic,a,b)
     # local to central copy, dashed, in the gutter of rows 1 to 2
-    line(x+32,cy+102,x+32,cy+126,dash='7 5')
+    line(x+32,cy+50,x+32,cy+72,dash='7 5')
 # shared strip under the backup cards
 sy=y3+H3-6; sw_=W-M-14-X0
 rect(X0,sy,sw_,48,'#fff',TBOR,8,None,1.3)
