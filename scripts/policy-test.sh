@@ -114,6 +114,7 @@ if [ ${#reqs[@]} -gt 0 ]; then
     done
     [ $v_ok -eq 1 ] && pass "vending refuses misnamed, duplicate, unexplained and ruled-out placements, and networks it can't build"
     python3 tests/scripts/test_vend.py >/tmp/test-vend.log 2>&1 && pass "vending encodes unsafe values and refuses malformed requests" || { bad "vending regression tests"; cat /tmp/test-vend.log; }
+    python3 tests/scripts/test_sandboxes.py >/tmp/test-sbx.log 2>&1 && pass "sandboxes need an expiry, past dates are refused, expired ones are decommissioned" || { bad "sandbox expiry tests"; cat /tmp/test-sbx.log; }
   fi
 fi
 

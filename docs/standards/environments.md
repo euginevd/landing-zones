@@ -14,6 +14,8 @@
 ## Enforcement
 
 - The request schema allows only these environment codes, and placement keeps Sandbox off the hub.
+- A request with `sbx` must carry `spec.sandboxExpires`, at most 90 days ahead. Vending refuses a past date or one further out; renewal is a Modify request with a new date.
+- `scripts/check-sandboxes.py` lists sandboxes due within 14 days and past their date. The daily `sandbox-expiry` workflow (off until switched on) warns the team, then opens a pull request that adds `sbx` to the request's `decommission` block. The budget stays hard throughout.
 - Guardrails apply by OU, management group or folder per environment.
 - The prod reviewer is a GitHub environment rule ([GitHub standard](github.md)).
 

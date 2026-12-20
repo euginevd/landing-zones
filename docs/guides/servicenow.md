@@ -35,6 +35,7 @@ One catalog item per request type: "Request a cloud account" (Create), "Change a
 | App code | `spec.app` | Pick from the CMDB, searchable by code or name: typing "aml" finds `amla`. Four lowercase letters, unique and never reused. It names the account (`amla-prod`), the team repo and the `app-code` tag |
 | Workload type | `spec.workloadType` | Drop-down: ai-agent, data-platform, web-app. Picks the blueprint |
 | Environments | `spec.environments` | Tick boxes: sbx, dev, test, prod |
+| Sandbox expiry | `spec.sandboxExpires` | Shown when sbx is ticked. Date, defaults to 90 days from today and can't be later. Quote it in YAML (`'2027-03-20'`) |
 | Monthly budget (AUD) | `spec.budgetMonthlyAud` | One box per environment ticked. AWS budgets are in USD, so vending converts at one fixed rate (`AUD_TO_USD` in `scripts/vend.py`) |
 
 ### Shown only when relevant
