@@ -35,6 +35,7 @@ One catalog item per request type: "Request a cloud account" (Create), "Change a
 | App code | `spec.app` | Pick from the CMDB, searchable by code or name: typing "aml" finds `amla`. Four lowercase letters, unique and never reused. It names the account (`amla-prod`), the team repo and the `app-code` tag |
 | Workload type | `spec.workloadType` | Drop-down: ai-agent, data-platform, web-app. Picks the blueprint |
 | Environments | `spec.environments` | Tick boxes: sbx, dev, test, prod |
+| Sandbox expiry | `spec.sandboxExpires` | Shown when sbx is ticked. Date, defaults to 90 days from today and can't be later. Quote it in YAML (`'2027-03-20'`) |
 | Monthly budget (AUD) | `spec.budgetMonthlyAud` | One box per environment ticked. AWS budgets are in USD, so vending converts at one fixed rate (`AUD_TO_USD` in `scripts/vend.py`) |
 
 ### Shown only when relevant
@@ -59,6 +60,7 @@ One catalog item per request type: "Request a cloud account" (Create), "Change a
 | Holds Australian customer data | `spec.customerData` |
 | Criticality | `spec.criticality` |
 | Team mailbox, budget alert contacts | `spec.contacts.team`, `.budget` (team mailboxes, never a personal email) |
+| Provider notice contacts and phone | `spec.contacts.security`, `.operations`, `.billing`, `.phone`. Optional: security and operations default to the team mailbox, billing to the last budget mailbox, phone to the cloud service desk. Vending sets them as AWS alternate contacts, the Defender for Cloud security contact and GCP Essential Contacts |
 | Owning team (group ID, for example `amla-owners`) | `spec.owner`, the `owner` tag |
 | App owner, who approves | `metadata.approvedBy` |
 | Material service provider, exit plan | `spec.materialProvider`, `spec.exitPlan` (CPS 230: an exit plan is required for critical workloads on a material provider) |
@@ -67,7 +69,7 @@ If the record is missing a value, the form shows that field as editable and flag
 
 ### Set by the platform, never on the form
 
-`apiVersion: v1`, `kind`, `metadata.ticket` (the requested item number), `metadata.requestedBy` (the requester's ServiceNow user ID) and `metadata.history`. The flow never fills in `placement`; the platform team does that in review. [requests/teams/doca.yaml](../../requests/teams/doca.yaml) shows a finished file.
+`apiVersion: v1`, `kind`, `metadata.ticket` (the requested item number), `metadata.requestedBy` (the requester's ServiceNow user ID), `metadata.history` and `metadata.attestedOn` (today on a new request, then each time the app owner completes the yearly [attestation](../standards/attestation.md) task). The flow never fills in `placement`; the platform team does that in review. [requests/teams/doca.yaml](../../requests/teams/doca.yaml) shows a finished file.
 
 When the schema changes, bump `apiVersion` and update the form in the same release, so old requests stay valid.
 

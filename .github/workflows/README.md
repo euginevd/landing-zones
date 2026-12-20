@@ -13,6 +13,8 @@ All built and switched off (`.disabled`) until the owner says so; see [docs/runb
 | `infracost` | pull request | Cost difference as a comment |
 | `plan` | pull request | Plans every root the change touches in layer order (`scripts/pipeline/roots.py`), OPA guardrails and Checkov on the plan, provenance attested |
 | `apply`, `apply-root` | merge to main | Same roots one at a time: plan, wait for approval in the cloud's prod environment, then apply that exact plan. New AWS and Azure tenants get their account first |
+| `attestation` | monthly | One open issue listing apps due, overdue, escalated or orphaned for owner attestation (`scripts/check-attestation.py`) |
+| `sandbox-expiry` | daily | Opens an issue 14 days before a sandbox expires, and a pull request that decommissions it once expired (`scripts/check-sandboxes.py`) |
 | `sbom` | merge to main | SPDX SBOM of the repo, attested |
 
 Required checks are listed in `scripts/github/required-checks.json`.

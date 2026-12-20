@@ -5,6 +5,7 @@ metadata:
   ticket: RITM0012345
   requestedBy: amla-product-owner
   approvedBy: cc-4521-owner
+  attestedOn: '2026-12-19'
 spec:
   app: amla
   appName: AML agents
