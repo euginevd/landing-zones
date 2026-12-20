@@ -166,8 +166,8 @@ def xout(c): return xin(c)+24
 pad=14
 for c in range(3):
     seg(f'M{xin(c)} {yA+hA+2} V{yE-4}')
-ing=[[('aws-waf','CloudFront\nand WAF')],[('azure-front-door','Front Door\nand WAF')],[('gcp-load-balancing','Load\nBalancer'),('gcp-cloud-armor','Cloud\nArmor')]]
-egr=[[('aws-vpc','NAT gateway')],[('azure-firewall','Firewall\npublic IPs')],[('gcp-cloud-nat','Cloud NAT')]]
+ing=[[('aws-waf','CloudFront and WAF')],[('azure-front-door','Front Door and WAF')],[('gcp-cloud-armor','Cloud Armor')]]
+egr=[[('aws-vpc','NAT gateway')],[('azure-firewall','Firewall public IPs')],[('gcp-cloud-nat','Cloud NAT')]]
 for c in range(3):
     x=cx(c); box(x,yE,half,hE+18,'INGRESS',None,False,ing[c],46)
     box(x+half+12,yE,half,hE+18,'EGRESS',None,False,egr[c],46)
@@ -190,11 +190,11 @@ for c in range(3):
     # ingress: edge straight to private origins in the spokes, not through the firewall
     seg([(x+7,yE+hE+20),(x+7,yB-17),(x+40,yB-17),(x+40,yB-4)])
     seg(f'M{x+colw-22} {yH-2} V{yE+hE+22}',EG)
-insp=[[('aws-network-firewall','Network Firewall')],[('azure-firewall','Azure Firewall,\nin the secured hub')],[('gcp-ngfw','Cloud NGFW\nEnterprise')]]
-hub=[[('aws-cloud-wan','Cloud WAN')],[('azure-virtual-wan','Virtual WAN'),('azure-avnm','Network Manager,\npolicy only')],[('gcp-ncc','Network\nConnectivity Center'),('gcp-vpc','Hub VPC')]]
+insp=[[('aws-network-firewall','Network Firewall')],[('azure-firewall','Azure Firewall Premium')],[('gcp-ngfw','Cloud NGFW Enterprise')]]
+hub=[[('aws-cloud-wan','Cloud WAN')],[('azure-virtual-wan','Virtual WAN')],[('gcp-ncc','Network Connectivity Center')]]
 hubn=['4 segments','routing intent','mesh']
 team=[[('aws-vpc','Prod'),('aws-vpc','Nonprod')],[('azure-vnet','Prod'),('azure-vnet','Nonprod')],[('gcp-vpc','Prod'),('gcp-vpc','Nonprod')]]
-hyb=[[('aws-direct-connect','Direct\nConnect'),('aws-vpn','VPN')],[('azure-expressroute','ExpressRoute\nDirect'),('azure-vpn','VPN')],[('gcp-interconnect','Interconnect'),('gcp-ha-vpn','HA VPN')]]
+hyb=[[('aws-direct-connect','Direct Connect')],[('azure-expressroute','ExpressRoute Direct')],[('gcp-interconnect','Interconnect')]]
 for c in range(3):
     x=cx(c)+pad; w=colw-2*pad
     box(x,yH,w,hI,'INSPECTION',None,True,insp[c])
@@ -222,7 +222,7 @@ for y,h,n,t,ls,chips in lanes:
 yBus=yCend+44
 yBk=yCend+6; hBk=146
 rect(M,yBk,LPW,hBk,TINT,TBOR,8,None,1.2); circ(M+28,yBk+30,'5',16); text(M+54,yBk+39,'On-premises',24,700)
-for j,l in enumerate(['Bank data centres, kept as is:','10.0.0.0/12, 10.16.0.0/12,','172.16.0.0/12. MACsec on','dedicated links.']): text(M+16,yBk+64+j*20,l,14,500,SUB)
+for j,l in enumerate(['Bank data centres, kept as is:','10.0.0.0/12, 10.16.0.0/12,','172.16.0.0/12. MACsec on','dedicated links, VPN backup.']): text(M+16,yBk+64+j*20,l,14,500,SUB)
 d=f'M{M+LPW+2} {yBus}'
 for c in range(2):
     xc=cx(c)+colw-7; d+=f' H{xc-8} A8 8 0 0 1 {xc+8} {yBus}'
@@ -251,7 +251,7 @@ ry=yE; rh=296
 rect(rx,ry,RPW,rh,'#fff',BOR,8,None,1.3); nic('ruler',rx+16,ry+16,26); text(rx+54,ry+37,'Address plan',18,700)
 plan=[('/11','per cloud'),('/13','per region'),('/15','per environment'),('/22','standard spoke')]
 for j,(a,b) in enumerate(plan):
-    yy=ry+62+j*34; chip(rx+16,yy,a,w=52,fill=TINT,stroke=TBOR,col=TEAL); text(rx+80,yy+17,b,15,500)
+    yy=ry+62+j*34; text(rx+16,yy+17,a,15,500,TEAL,mono=True); text(rx+64,yy+17,b,15,500)
 blocks=[('aws','10.64.0.0/11'),('azure','10.96.0.0/11'),('google-cloud','10.128.0.0/11')]
 for j,(h_,b) in enumerate(blocks):
     yy=ry+214+j*22; img(h_,rx+16,yy-14,18); text(rx+44,yy,b,14,400,INK,mono=True)
@@ -268,7 +268,7 @@ rect(rx,ry4,RPW,rh4,'#fff',BOR,8,None,1.3); nic('plug',rx+16,ry4+16,26); text(rx
 for j,l in enumerate(['Private origins and service','endpoints where supported.','Public apps only behind a WAF.']): text(rx+16,ry4+66+j*20,l,15,500,SUB if j else INK)
 ry5=ry4+rh4+16; rh5=yX+hX-ry5
 rect(rx,ry5,RPW,rh5,'#fff',BOR,8,None,1.3); nic('clock',rx+16,ry5+16,26); text(rx+54,ry5+37,'Regions',18,700)
-for j,l in enumerate(['Failover set up per workload.','Singapore holds no','Australian customer data.']): text(rx+16,ry5+66+j*20,l,15,500,SUB if j else INK)
+for j,l in enumerate(['Failover per workload: see','the resilience image. Singapore','has no Australian customer data.']): text(rx+16,ry5+66+j*20,l,15,500,SUB if j else INK)
 
 H=yX+hX+64
 text(W-M,H-20,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
