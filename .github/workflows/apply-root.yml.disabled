@@ -217,3 +217,24 @@ jobs:
       # Terraform refuses a plan that no longer matches the state.
       - name: apply
         run: terraform -chdir="$ROOT" apply -lock-timeout=10m tfplan
+      # A tenant is handed over only once it verifies: no drift from the cloud, then the checks in verify-tenant.py.
+      - name: verify
+        if: startsWith(inputs.root, 'tenants/')
+        run: |
+          set +e
+          terraform -chdir="$ROOT" plan -refresh-only -detailed-exitcode -lock-timeout=10m -no-color > "$RUNNER_TEMP/drift.txt"; drift=$?
+          terraform -chdir="$ROOT" show -json > "$RUNNER_TEMP/state.json"
+          pip install -q -r scripts/pipeline/requirements.txt
+          python3 scripts/pipeline/verify-tenant.py "$ROOT" "$RUNNER_TEMP/state.json" > "$RUNNER_TEMP/verify.md"; checks=$?
+          [ "$drift" -eq 0 ] && echo "| No drift after apply | pass | refresh-only plan is empty |" >> "$RUNNER_TEMP/verify.md" \
+            || echo "| No drift after apply | FAIL | refresh-only plan exit $drift |" >> "$RUNNER_TEMP/verify.md"
+          cat "$RUNNER_TEMP/verify.md" >> "$GITHUB_STEP_SUMMARY"
+          [ "$drift" -eq 0 ] && [ "$checks" -eq 0 ]
+      - name: Keep the verify result for the ticket callback
+        if: always() && startsWith(inputs.root, 'tenants/')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verify-${{ github.run_attempt }}-${{ hashFiles(format('{0}/main.tf', inputs.root)) }}
+          path: ${{ runner.temp }}/verify.md
+          if-no-files-found: ignore
+          retention-days: 30
