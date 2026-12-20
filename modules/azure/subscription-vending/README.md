@@ -6,6 +6,7 @@ One team subscription from a request file (docs/spec/azure.md section 9), built 
 - A VNet with its range from the AVNM IPAM pool for the environment, connected to the regional hub with routing intent, so internet, on-premises and spoke-to-spoke traffic goes through the hub firewall. Private endpoint traffic inside the VNet and the provider's own traffic don't (docs/spec/network.md section 4).
 - A deploy identity per team that trusts only the team repo's GitHub environments, with Contributor and a conditioned RBAC admin role that can grant only listed data roles to service principals.
 - Reader for the team's Entra group, and a monthly budget with alerts at 80% and 100% actual and 100% forecast.
+- Defender for Cloud security contact: the team's security and operations mailboxes plus the SOC, for Medium alerts and up and Critical attack paths.
 
 Decommissioning runs in steps from one field, `decommission = "YYYY-MM-DD"`: the subscription moves to Decommissioned, its VNet leaves the hub, and every role assignment but the platform's goes (steps 1 and 2). Logs stay where they are (step 3). After `hold_days` (30) the next pipeline run cancels it (step 4); Azure deletes it about 90 days later. ServiceNow and the request archive are step 5, in the pipeline.
 
@@ -16,6 +17,7 @@ Decommissioning runs in steps from one field, `decommission = "YYYY-MM-DD"`: the
 | --- | --- | --- | --- | --- |
 | `billing_scope` | Billing scope (enrollment or MCA invoice section) for new subscriptions. | `string` | n/a | yes |
 | `budget` | Monthly budget in the billing currency, with alert contacts. | `object(…)` | n/a | yes |
+| `contacts` | Team mailboxes for Defender for Cloud security and operations notices, and a phone number. Billing notices go through the budget. | `object(…)` | n/a | yes |
 | `github` | Team repo (owner/name) and the GitHub environments its deploy identity trusts. | `object(…)` | n/a | yes |
 | `location` | Primary region. | `string` | n/a | yes |
 | `management_groups` | Management group IDs (names): corp, online and decommissioned. | `object(…)` | n/a | yes |

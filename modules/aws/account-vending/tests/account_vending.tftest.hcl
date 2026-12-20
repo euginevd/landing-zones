@@ -10,6 +10,12 @@ variables {
   monthly_budget_usd       = 15000
   budget_emails            = ["amla@bank.example.com"]
   data_residency_policy_id = "p-gr08mock"
+  contacts = {
+    security   = "amla@bank.example.com"
+    billing    = "cc-4521-owner@bank.example.com"
+    operations = "amla@bank.example.com"
+    phone      = "+61 2 5550 1234"
+  }
   tags = {
     app-code            = "amla", environment = "prod", owner = "amla-owners", cost-centre = "cc-4521"
     data-classification = "restricted", criticality = "critical", repo = "amla", commit = "abc123"
@@ -35,6 +41,14 @@ run "create" {
     condition     = toset([for n in aws_budgets_budget.this.notification : n.threshold]) == toset([80, 100])
     error_message = "Budget alerts at 80% and 100%."
   }
+  assert {
+    condition     = toset(keys(aws_account_alternate_contact.this)) == toset(["SECURITY", "BILLING", "OPERATIONS"])
+    error_message = "All three alternate contacts are set."
+  }
+  assert {
+    condition     = aws_account_alternate_contact.this["BILLING"].email_address == "cc-4521-owner@bank.example.com" && aws_account_alternate_contact.this["SECURITY"].name == "amla-owners"
+    error_message = "Contacts come from the request and are named after the owning team."
+  }
 }
 
 run "decommission" {
@@ -54,4 +68,12 @@ run "bad_tier" {
     backup_tier = "gold"
   }
   expect_failures = [var.backup_tier]
+}
+
+run "bad_contact" {
+  command = plan
+  variables {
+    contacts = { security = "not-an-email", billing = "b@bank.example.com", operations = "o@bank.example.com", phone = "5550 1234" }
+  }
+  expect_failures = [var.contacts]
 }

@@ -89,6 +89,20 @@ variable "budget" {
   })
 }
 
+variable "contacts" {
+  description = "Team mailboxes for Google's security, technical and billing notices (Essential Contacts). phone is unused here."
+  type = object({
+    security   = string
+    billing    = string
+    operations = string
+    phone      = string
+  })
+  validation {
+    condition     = alltrue([for e in [var.contacts.security, var.contacts.billing, var.contacts.operations] : can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", e))])
+    error_message = "Each contact must be an email address."
+  }
+}
+
 variable "decommission" {
   description = "Date (YYYY-MM-DD) decommissioning starts, or null."
   type        = string

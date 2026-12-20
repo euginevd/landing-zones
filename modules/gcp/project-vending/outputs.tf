@@ -41,3 +41,8 @@ output "project_number" {
   description = "Project number, or null once deleted."
   value       = local.delete_now ? null : module.project[0].project_number
 }
+
+output "essential_contacts" {
+  description = "Essential Contacts by mailbox and notification category."
+  value       = local.essential_contacts
+}
