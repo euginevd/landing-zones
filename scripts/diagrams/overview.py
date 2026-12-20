@@ -94,141 +94,146 @@ def head(x,y,n,label,sub,size=23):
     text(x+42+len(label)*size*0.56+18,y,sub,16,500,SUB)
 
 # ---- the diagram ----
-def ctext(x,y,s,size=14.5,w=500,fill=INK):
+def ctext(x,y,s,size=16,w=500,fill=INK):
     for j,l in enumerate(s.split('\n')): text(x,y+j*(size+3),l,size,w,fill,'middle')
+def dash(x1,y1,x2,y2):
+    o.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{MUTE}" stroke-width="2" stroke-dasharray="6 6"/>')
+def warnless_gate(x,y,w,label): gate(x,y,w,label)
 
 text(M,70,'Enterprise multi-cloud landing zones',38,700)
-text(M,104,'One way in, three cloud-native landing zones, one set of guardrails across AWS, Azure and Google Cloud.',17,500,SUB)
-lx=W-M-610; ly=78
-line(lx,ly-5,lx+46,ly-5); text(lx+58,ly,'Deploys through OIDC',15,500,SUB)
-shield(lx+246,ly-17,22); text(lx+274,ly,'Applies to every cloud',15,600,TEAL)
-line(lx+470,ly-5,lx+516,ly-5,dash='6 6',head=False,c=MUTE); text(lx+528,ly,'Connected',15,500,SUB)
+text(M,104,'A governed delivery pipeline, three cloud-native landing zones and one set of guardrails across AWS, Azure and Google Cloud.',17,500,SUB)
+lx=W-M-640; ly=78
+line(lx,ly-5,lx+46,ly-5); text(lx+58,ly,'Keyless deployment (OIDC)',15,500,SUB)
+gx=lx+268; rect(gx,ly-21,150,30,TINT,TEAL,15,None,1.4); shield(gx+8,ly-17,20); text(gx+34,ly-1,'Approval gate',14,600,TEAL)
+dash(lx+452,ly-5,lx+498,ly-5); text(lx+510,ly,'Connected',15,500,SUB)
 
-# 1 One way in
-y1=136; h1=176
+# 1 Governed delivery pipeline
+y1=136; h1=214
 rect(M,y1,W-2*M,h1,LANE,LANE,10)
-head(M+20,y1+40,'1','One way in','every change is a reviewed pull request, applied by the pipeline (the vending diagram has the full flow)')
-steps=[(['servicenow','github'],None,'Request','ServiceNow or GitHub','One YAML file per app'),
-(['opa'],None,'Validate & place','Schema, OPA placement,','guardrail and cost checks'),
-([],'gate','Approve','Business, platform and','production approval'),
-(['github-actions'],None,'Deploy','Pipeline plans and applies','OIDC, no stored cloud keys')]
-g1=56; cw1=(W-2*M-40-3*g1)/4; cy1=y1+60; ch1=96
-for i,(ics,nk,t,a,b) in enumerate(steps):
+head(M+20,y1+40,'1','Governed delivery pipeline','every change is a reviewed pull request, applied by the pipeline (the vending diagram has the full flow)')
+steps=[(['servicenow','github'],'Request','A ServiceNow ticket or a pull','request: one YAML file per app','Business approval'),
+(['opa'],'Validate & place','Schema, OPA placement,','guardrail and cost checks',None),
+(['github'],'Review & merge','Platform team confirms the','cloud and merges the PR','Platform approval'),
+(['github-actions'],'Deploy','Plans, waits for approval, then','applies with no stored keys','Production approval')]
+g1=56; cw1=(W-2*M-40-3*g1)/4; cy1=y1+60; ch1=136
+for i,(ics,t,a,b,gt) in enumerate(steps):
     x=M+20+i*(cw1+g1); hl=(i==3)
     rect(x,cy1,cw1,ch1,'#fff',TEAL if hl else BOR,8,None,2.2 if hl else 1.3)
     ix=x+16
-    for h in ics: img(h,ix,cy1+16,30); ix+=36
-    if nk: shield(ix,cy1+15,30); ix+=36
-    text(ix+4,cy1+38,t,19,700)
-    text(x+16,cy1+66,a,16,500); text(x+16,cy1+86,b,16,500,SUB)
+    for h in ics: img(h,ix,cy1+14,30); ix+=36
+    text(ix+4,cy1+36,t,19,700)
+    text(x+16,cy1+64,a,16,500); text(x+16,cy1+84,b,16,500,SUB)
+    if gt: gate(x+14,cy1+ch1-44,len(gt)*8.4+50,gt)
     if i<3: line(x+cw1+4,cy1+ch1/2,x+cw1+g1-6,cy1+ch1/2)
 dx=M+20+3*(cw1+g1)+cw1/2
 
-# 2 Three landing zones
-y2=y1+h1+70; lw=196
-px=M+20; colw=(W-2*M-40-lw)/3; top=y2+150
+# 2 Cloud landing zones
+y2=y1+h1+76; lw=200
+px=M+20; colw=(W-2*M-40-lw)/3; top=y2+164
 rows=[('Organisation','and guardrails',[
   [('aws-organizations','Organizations'),('aws-control-tower','Control Tower'),('aws-scp','SCPs, RCPs')],
   [('azure-management-groups','Mgmt groups'),('azure-policy','Azure Policy')],
   [('gcp-project','Folders'),('gcp-security','Org Policy,\nIAM deny')]]),
  ('Identity','and access',[
-  [('aws-iam-identity-center','Identity Center')],
-  [('azure-pim','PIM'),('azure-managed-identity','Managed IDs')],
-  [('gcp-security','Entra sign-in,\nPAM')]]),
+  [('entra-id','Entra\nfederation'),('aws-iam-identity-center','Identity Center')],
+  [('entra-id','Entra ID'),('azure-pim','PIM'),('azure-managed-identity','Managed IDs')],
+  [('entra-id','Entra\nfederation'),('gcp-security','PAM')]]),
  ('Hub','network',[
   [('aws-cloud-wan','Cloud WAN'),('aws-network-firewall','Network\nFirewall')],
   [('azure-virtual-wan','Virtual WAN'),('azure-firewall','Azure Firewall')],
   [('gcp-vpc','Shared VPC'),('gcp-ngfw','Cloud NGFW')]]),
- ('Logging,','detection, keys',[
+ ('Security &','observability',[
   [('aws-cloudtrail','CloudTrail'),('aws-guardduty','GuardDuty'),('aws-security-hub','Security Hub'),('aws-kms','KMS')],
   [('azure-log-analytics','Log Analytics'),('azure-defender','Defender'),('azure-key-vault','Key Vault')],
   [('gcp-log-sinks','Log sinks'),('gcp-scc','SCC'),('gcp-kms','Cloud KMS')]]),
- ('Vended','workload',[
+ ('Workload','landing zone',[
   [('aws-account','Account'),('aws-vpc','VPC'),('aws-backup','Backup')],
   [('azure-subscription','Subscription'),('azure-vnet','VNet'),('azure-backup','Backup')],
-  [('gcp-project','Project'),('gcp-vpc','VPC subnet')]]),
- ('AI','and agents',[
+  [('gcp-project','Project'),('gcp-vpc','VPC subnet'),('gcp-project','Backup and DR')]]),
+ ('AI & agent','workloads',[
   [('aws-bedrock','Bedrock'),('aws-agentcore','AgentCore')],
   [('azure-foundry','Foundry Agents'),('azure-api-management','API Mgmt')],
   [('gcp-agent-runtime','Agent Runtime'),('gcp-apigee','Apigee')]]),
 ]
-rowh=100; h2=150+len(rows)*rowh+34
+rowh=114; h2=164+len(rows)*rowh+30
 rect(M,y2,W-2*M,h2,'#fff',TEAL,10,None,2.4)
-head(M+20,y2+40,'2','Three cloud-native landing zones','platform/   each cloud uses its own services, not a lowest common denominator',25)
+head(M+20,y2+40,'2','Cloud landing zones','platform/   each cloud uses its own native services',25)
 clouds=[('aws','AWS','Control Tower, SRA','#FFF6E8','#EDC27E'),('azure','Azure','Azure Landing Zones','#EDF4FC','#A4C6EA'),('google-cloud','Google Cloud','Enterprise foundations','#EEF7F0','#A9D6B6')]
 py=y2+62; chh=h2-82
 for c,(h,n,s,f,st) in enumerate(clouds):
     cx=px+lw+c*colw
-    rect(cx+5,py,colw-10,chh,f,st,8,None,1.4)
-    img(h,cx+22,py+18,34); text(cx+66,py+42,n,19,700); text(cx+colw-22,py+42,s,14,500,SUB,'end')
-    o.append(f'<line x1="{cx+22}" y1="{py+70}" x2="{cx+colw-22}" y2="{py+70}" stroke="#00000018"/>')
+    rect(cx+5,py,colw-10,chh,f,st,8,None,1.6)
+    img(h,cx+22,py+16,44); text(cx+78,py+48,n,24,700); text(cx+colw-22,py+46,s,15,500,SUB,'end')
+    o.append(f'<line x1="{cx+22}" y1="{py+80}" x2="{cx+colw-22}" y2="{py+80}" stroke="#0000001F"/>')
+ai=len(rows)-1
 for r,(a,b,cells) in enumerate(rows):
     ry=top+r*rowh
     if r>0:
-        o.append(f'<line x1="{px}" y1="{ry-6}" x2="{px+lw-16}" y2="{ry-6}" stroke="{RULE}"/>')
+        d=' stroke-dasharray="5 5"' if r==ai else ''
+        o.append(f'<line x1="{px}" y1="{ry-8}" x2="{px+lw-16}" y2="{ry-8}" stroke="{RULE}"{d}/>')
         for c in range(3):
-            cx=px+lw+c*colw; o.append(f'<line x1="{cx+22}" y1="{ry-6}" x2="{cx+colw-22}" y2="{ry-6}" stroke="#00000014"/>')
-    text(px+4,ry+36,a,17,600); text(px+4,ry+58,b,16,500,SUB)
+            cx=px+lw+c*colw; o.append(f'<line x1="{cx+22}" y1="{ry-8}" x2="{cx+colw-22}" y2="{ry-8}" stroke="{"#00000040" if r==ai else "#00000014"}"{d}/>')
+    text(px+4,ry+38,a,19,600); text(px+4,ry+62,b,17,500,SUB)
+    if r==ai: chip(px+4,ry+74,'Optional blueprint',fill=TINT,stroke=TBOR,col=TEAL,mono=False,size=13)
     for c,items in enumerate(cells):
         cx=px+lw+c*colw; cell=(colw-40)/4
         for k,(h,t) in enumerate(items):
             mx=cx+20+cell*k+cell/2
-            img(h,mx-19,ry+6,38); ctext(mx,ry+66,t,14.5)
-# OIDC deploy from step 1 into each cloud
+            img(h,mx-22,ry+4,44); ctext(mx,ry+72,t,16)
+# keyless deployment from the pipeline into each cloud
 busy=y1+h1+30
 line(dx,cy1+ch1+2,dx,busy,head=False)
 xs=[px+lw+c*colw+colw/2 for c in range(3)]
-pth(f'M{xs[0]} {busy} L{dx} {busy}',head=False); line(min(xs),busy,max(xs),busy,head=False)
+line(min(xs),busy,dx,busy,head=False)
 for xx in xs:
     line(xx,busy,xx,y2-4)
-    tag(xx+10,busy+6,'OIDC deploy',anchor='start')
+    tag(xx+10,busy+6,'Keyless deployment (OIDC)',anchor='start',mono=False,size=13)
 o.append(f'<circle cx="{dx}" cy="{busy}" r="5" fill="{TEAL}"/>')
 
-# 3 One intent across every cloud
-y3=y2+h2+64; h3=214
-rect(M,y3,W-2*M,h3,TINT,TEAL,10,None,1.6)
-head(M+20,y3+40,'3','One intent across every cloud','written once, enforced with each cloud\'s native controls')
+# 3 Enterprise shared services
+y3=y2+h2+64; h3=208
+rect(M,y3,W-2*M,h3,LANE,MUTE,10,'6 6',1.3)
+head(M+20,y3+40,'3','Enterprise shared services','run by the enterprise and connected to every cloud, not deployed here')
 for xx in xs:
-    line(xx,y3-4,xx,y2+h2+6,dash='1.5 6',sw=3.2)
-    o[-1]=o[-1].replace('stroke-linecap="butt"','stroke-linecap="round"')
-cy3=y3+60; ch3=134; g3=16; cws=[640,(W-2*M-40-640-2*g3)*0.58,0]; cws[2]=W-2*M-40-cws[0]-cws[1]-2*g3
-x=M+20; rect(x,cy3,cws[0],ch3,'#fff',TBOR,8,None,1.3)
-shield(x+16,cy3+16,32); text(x+60,cy3+40,'14 guardrails, GR-01 to GR-14',19,700); text(x+cws[0]-16,cy3+40,'policies/',16,600,TEAL,'end',mono=True)
-text(x+16,cy3+72,'SCPs and RCPs, Azure Policy, Org Policy and IAM deny,',16,500)
-text(x+16,cy3+94,'checked again on every plan by OPA and Checkov',16,500,SUB)
-fx=x+16
-for s in ['CPS 234','CPS 230','ISM','Essential Eight','CIS']: fx+=chip(fx,cy3+104,s,fill=TINT,stroke=TBOR,col=TEAL)+8
-x+=cws[0]+g3; rect(x,cy3,cws[1],ch3,'#fff',TBOR,8,None,1.3)
-img('entra-id',x+16,cy3+14,34); text(x+60,cy3+40,'Shared identity',19,700); text(x+cws[1]-16,cy3+40,'platform/shared/entra',16,600,TEAL,'end',mono=True)
-text(x+16,cy3+72,'One Entra ID tenant signs people in to all three',16,500)
-text(x+16,cy3+94,'clouds, with admin access through PIM.',16,500)
-x+=cws[1]+g3; rect(x,cy3,cws[2],ch3,'#fff',TBOR,8,None,1.3)
-nic('map',x+16,cy3+18,28); text(x+56,cy3+40,'Data in Australia',19,700)
-text(x+16,cy3+72,'Customer data in Sydney',16,500); text(x+16,cy3+94,'and Melbourne. Singapore',16,500); text(x+16,cy3+116,'holds none (GR-01, GR-08).',16,500,SUB)
-
-# 4 Bank shared services
-y4=y3+h3+28; h4=196
-rect(M,y4,W-2*M,h4,LANE,MUTE,10,'6 6',1.3)
-head(M+20,y4+40,'4','Bank shared services','run by the bank and connected with a read-only identity per tool per cloud, not deployed here')
-groups=[('Hybrid links',[('aws-direct-connect','Direct Connect'),('azure-expressroute','ExpressRoute'),('gcp-interconnect','Interconnect')],[]),
-('Security operations',[('azure-sentinel','Sentinel SIEM')],['Wiz','Cortex XDR','Qualys']),
-('Platform tools',[('datadog','Datadog'),('vault','Vault'),('jfrog','Artifactory')],['Venafi'])]
+    dash(xx,y2+h2+4,xx,y3-2); tag(xx+10,y2+h2+20,'connected',anchor='start',mono=False,size=13,fill=PAPER)
+groups=[('HYBRID LINKS','to on-premises',[('aws-direct-connect','Direct Connect'),('azure-expressroute','ExpressRoute'),('gcp-interconnect','Interconnect')],[]),
+('SECURITY OPERATIONS','read-only identity per tool',[('azure-sentinel','Sentinel SIEM')],['Wiz','Cortex XDR','Qualys']),
+('PLATFORM TOOLS','monitoring, secrets, packages',[('datadog','Datadog'),('vault','Vault'),('jfrog','Artifactory')],['Venafi'])]
 gw=[(W-2*M-40-32)*f for f in (0.3,0.34,0.36)]
-x=M+20; cy4=y4+60
-for i,(t,ics,chips) in enumerate(groups):
-    w=gw[i]; rect(x,cy4,w,116,'#fff',BOR,8,None,1.3); text(x+16,cy4+26,t,13,600,SUB,mono=True,ls='0.5')
+x=M+20; cy3=y3+60
+for i,(t,sub,ics,chips) in enumerate(groups):
+    w=gw[i]; rect(x,cy3,w,128,'#fff',BOR,8,None,1.3); text(x+16,cy3+26,t,13,600,SUB,mono=True,ls='0.5'); text(x+w-16,cy3+26,sub,14,500,SUB,'end')
     n=len(ics)+(1 if chips else 0); cell=(w-24)/max(n,1)
     for k,(h,lab) in enumerate(ics):
-        mx=x+12+cell*k+cell/2; img(h,mx-17,cy4+40,34); ctext(mx,cy4+96,lab,14.5)
+        mx=x+12+cell*k+cell/2; img(h,mx-20,cy3+42,40); ctext(mx,cy3+106,lab,16)
     if chips:
-        cx0=x+12+cell*len(ics)+8
-        for j,s in enumerate(chips): chip(cx0,cy4+38+j*26,s,w=cell-24,mono=False,size=14)
+        cx0=x+12+cell*len(ics)+6; ch=len(chips)
+        for j,s in enumerate(chips): chip(cx0,cy3+48+j*28+(14 if ch==1 else 0),s,w=cell-18,mono=False,size=14.5)
     x+=w+16
+
+# 4 Common governance & security
+y4=y3+h3+28; h4=222
+rect(M,y4,W-2*M,h4,TINT,TEAL,10,None,1.6)
+head(M+20,y4+40,'4','Common governance & security','written once, enforced with each cloud\'s native controls, applied to every cloud')
+cy4=y4+60; ch4=142; g4=16; cws=[660,(W-2*M-40-660-2*g4)*0.55,0]; cws[2]=W-2*M-40-cws[0]-cws[1]-2*g4
+x=M+20; rect(x,cy4,cws[0],ch4,'#fff',TBOR,8,None,1.3)
+shield(x+16,cy4+16,32); text(x+60,cy4+40,'14 guardrails, GR-01 to GR-14',19,700); text(x+cws[0]-16,cy4+40,'policies/',16,600,TEAL,'end',mono=True)
+text(x+16,cy4+72,'SCPs and RCPs, Azure Policy, Org Policy and IAM deny,',16,500)
+text(x+16,cy4+94,'checked again on every plan by OPA and Checkov',16,500,SUB)
+text(x+16,cy4+124,'Control mappings',14,600,SUB); fx=x+142
+for s in ['CPS 234','CPS 230','ISM','Essential Eight','CIS']: fx+=chip(fx,cy4+107,s,fill=TINT,stroke=TBOR,col=TEAL)+8
+x+=cws[0]+g4; rect(x,cy4,cws[1],ch4,'#fff',TBOR,8,None,1.3)
+img('entra-id',x+16,cy4+14,34); text(x+60,cy4+40,'Shared identity',19,700); text(x+cws[1]-16,cy4+40,'platform/shared/entra',16,600,TEAL,'end',mono=True)
+text(x+16,cy4+72,'One Entra ID tenant, federated to all three',16,500)
+text(x+16,cy4+94,'clouds, with admin access through PIM.',16,500)
+x+=cws[1]+g4; rect(x,cy4,cws[2],ch4,'#fff',TBOR,8,None,1.3)
+nic('map',x+16,cy4+18,28); text(x+56,cy4+40,'Data residency',19,700)
+text(x+16,cy4+72,'Australian customer data stays',16,500); text(x+16,cy4+94,'in Sydney and Melbourne.',16,500); text(x+16,cy4+116,'Singapore holds none (GR-01, GR-08).',16,500,SUB)
 
 H=y4+h4+46
 text(M,H-18,'Reference architecture',14,500,SUB)
 text(W-M,H-18,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
-svg=wrap(W,H,'Enterprise multi-cloud landing zones','Architecture overview. 1 One way in: a request from ServiceNow or GitHub, validated and placed by schema and OPA checks, approved, then deployed by the pipeline through OIDC with no stored cloud keys. 2 Three cloud-native landing zones, AWS, Azure and Google Cloud, each with organisation and guardrails, identity, hub network, logging and keys, the vended workload, and AI and agent services. 3 One intent across every cloud: 14 guardrails mapped to APRA CPS 234 and CPS 230, the ISM, Essential Eight and CIS; shared Entra identity with PIM; customer data kept in Australia. 4 Bank shared services, connected but not deployed: hybrid links, security operations and platform tools.')
+svg=wrap(W,H,'Enterprise multi-cloud landing zones','Architecture overview. 1 Governed delivery pipeline: a ServiceNow or GitHub request with business approval, validated and placed by schema and OPA checks, reviewed and merged with platform approval, then deployed by the pipeline after production approval, keyless through OIDC. 2 Cloud landing zones on AWS, Azure and Google Cloud, each with its own native services for organisation and guardrails, identity and access with Entra federation, hub network, security and observability, the workload landing zone, and optional AI and agent workloads. 3 Enterprise shared services, connected to every cloud but not deployed here: hybrid links, security operations and platform tools. 4 Common governance and security: 14 guardrails with control mappings to APRA CPS 234 and CPS 230, the ISM, Essential Eight and CIS; shared Entra identity; Australian customer data kept in Australia.')
 svg=svg.replace("format('woff2');}</style>","format('woff2');}@font-face{font-family:'Geist';font-weight:500;src:url(data:font/woff2;base64,"+font('Geist-Medium.woff2')+") format('woff2');}@font-face{font-family:'Geist';font-weight:700;src:url(data:font/woff2;base64,"+font('Geist-Bold.woff2')+") format('woff2');}</style>",1)
 out=sys.argv[1] if len(sys.argv)>1 else str(HERE.parents[1]/'docs/images/overview.svg')
 open(out,'w').write(svg)
