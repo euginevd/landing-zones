@@ -169,7 +169,9 @@ TB=[cx_(2)+46,cx_(3)+cw/2,cx_(4)+cw/2]
 y3=y=y2+h2+56; ph=688
 rect(M,y,W-2*M,ph,'#fff',TEAL,10,None,2.4)
 head(M+20,y+40,'3','Multi-cloud platform foundation','platform/   common foundation, cloud-native implementation')
-for k,h in enumerate(['aws','azure','google-cloud']): img(h,W-M-20-(3-k)*46,y+16,34)
+xx=W-M-20
+for h,pt in reversed([('aws','platform/aws/'),('azure','platform/azure/'),('google-cloud','platform/gcp/')]):
+    w_=len(pt)*8.6; text(xx,y+46,pt,14,600,TEAL,'end',mono=True); img(h,xx-w_-36,y+24,28); xx-=w_+60
 px=M+20; pw=350; py=y+62; pH=ph-82
 # policies panel
 rect(px,py,pw,pH,TINT,TEAL,8,None,1.6)
@@ -200,10 +202,8 @@ def band(yy,h,icon,name,desc,tags,fill='#fff',stroke=BOR,sw=1.3,img_=None,w=None
 top=py
 ww=mw*0.6
 band(top,60,'layers','Workload landing zones','New tenants, vended per region (section 2)',['tenants/'],TINT,TEAL,2,w=ww,dx=300)
-band(top,60,'plug','Brownfield intake','',['60-transitional/'],'#fff',BOR,1.3,w=mw-ww-12,x=mx+ww+12,dx=250)
-text(mx,top+82,'Tenants consume platform outputs without modifying the platform.',14,600,TEAL)
-lw_=ltag(mx+mw-380,top+64,'00')
-text(mx+mw-380+lw_+8,top+82,'deployment layer, applied in number order',14,500,SUB)
+band(top,60,'plug','Brownfield onboarding','',['60-transitional/'],'#fff',BOR,1.3,w=mw-ww-12,x=mx+ww+12,dx=250)
+text(mx,top+82,'Numbered platform layers deploy in sequence; tenants consume platform outputs without modifying the platform.',14,600,TEAL)
 areas=[
 ('term',None,'Platform automation','IaC, pipelines, vending and policy as code',['00-bootstrap/']),
 ('folder',None,'Organisation','Hierarchy, environments, preventive guardrails',['10-org/','40-security/']),
