@@ -63,11 +63,11 @@ def wrap(W,H,title,desc):
 W=1800; M=40
 text(M,70,'Multi-cloud landing zones: identity and access',38,700)
 text(M,104,'Secure by design: phishing-resistant sign-in, no standing admin, keyless pipelines and an identity for every AI agent. No long-lived cloud credentials.',17,500,SUB)
-lx=1020; ly0=50
+lx=990; ly0=50
 gate(lx,ly0,120,'Control')
 alert(lx+134,ly0,150,'Alert on use')
-o.append(f'<line x1="{lx+302}" y1="{ly0+16}" x2="{lx+352}" y2="{ly0+16}" stroke="{TEAL}" stroke-width="4" marker-end="url(#ah)"/>'); text(lx+360,ly0+21,'Authentication & federation',14,500,SUB)
-o.append(f'<line x1="{lx+564}" y1="{ly0+16}" x2="{lx+614}" y2="{ly0+16}" stroke="{TEAL}" stroke-width="2.6" stroke-dasharray="8 6" marker-end="url(#ah)"/>'); text(lx+622,ly0+21,'Emergency',14,500,SUB)
+o.append(f'<line x1="{lx+302}" y1="{ly0+16}" x2="{lx+352}" y2="{ly0+16}" stroke="{TEAL}" stroke-width="4" marker-end="url(#ah)"/>'); text(lx+360,ly0+21,'Authentication and federation',14,500,SUB)
+o.append(f'<line x1="{lx+594}" y1="{ly0+16}" x2="{lx+644}" y2="{ly0+16}" stroke="{TEAL}" stroke-width="2.6" stroke-dasharray="8 6" marker-end="url(#ah)"/>'); text(lx+652,ly0+21,'Emergency',14,500,SUB)
 
 LW=172; X0=M+LW+12; SHW=330; RG=64; GAP=18
 CX0=X0+SHW+RG; CW=(W-M-CX0-2*GAP)/3
@@ -86,8 +86,8 @@ def lane(ly,lh,name,sub,ic,kind='i',amber=False):
     rect(M+10,ly+10,LW-10,lh-20,'#FBF6EC' if amber else TINT,'#EAD3A8' if amber else '#B9D6D8',8)
     if kind=='i': img(ic,M+26,ly+26,48)
     else: nic(ic,M+26,ly+26,48)
-    text(M+26,ly+106,name,22,700)
-    for j,l in enumerate(sub): text(M+26,ly+132+j*21,l,15,500,SUB)
+    text(M+26,ly+108,name,24,700)
+    for j,l in enumerate(sub): text(M+26,ly+134+j*20,l,14,500,SUB)
 def card(x,y,w,h,title,ic=None,n=None,dash=None,ts=18):
     rect(x,y,w,h,'#fff',BOR,8,dash,1.3)
     tx=x+16
@@ -98,12 +98,12 @@ def card(x,y,w,h,title,ic=None,n=None,dash=None,ts=18):
 def row(x,y,kind,h,a,b):
     if kind=='i': img(h,x,y+2,26)
     else: nic(h,x+1,y+3,24)
-    text(x+38,y+15,a,15,600); text(x+38,y+35,b,14,500,SUB)
+    text(x+38,y+15,a,16,600); text(x+38,y+35,b,14,500,SUB)
 def fan(ly,sy,dash=None,label=''):
     """From the shared card's right edge, up to a rail, then down into each cloud card."""
     gx=X0+SHW+RG/2; ry=ly+30; ex=colx(2)+CW/2; sw=SW if not dash else 2.6
     pathT(f'M{X0+SHW} {sy} H{gx} V{ry} H{ex}',dash,sw,False)
-    if label: text(gx+14,ry-8,label,13,600,TEAL,mono=True)
+    if label: text(gx+14,ry-8,label,14,600,TEAL,mono=True)
     for c in range(3):
         cx=colx(c)+CW/2
         o.append(f'<line x1="{cx}" y1="{ry}" x2="{cx}" y2="{ly+58-6}" stroke="{TEAL}" stroke-width="{sw}"{" stroke-dasharray=%s" % chr(34)+dash+chr(34) if dash else ""} marker-end="url(#ah)"/>')
@@ -113,23 +113,23 @@ def block(ly,lh,shared,clouds,dash=None,label=''):
     t,ic,n,lines,pills=shared
     card(X0,sy,SHW,sh,t,n=n)
     (nic(ic,X0+SHW-44,sy+16,28) if ic in P else img(ic,X0+SHW-44,sy+16,28))
-    for j,l in enumerate(lines): text(X0+16,sy+84+j*24,l,15,500)
+    for j,l in enumerate(lines): text(X0+16,sy+84+j*24,l,16,500)
     for k,(kind,lab) in enumerate(pills):
         py=sy+sh-46-(len(pills)-1-k)*40
         (gate if kind=='g' else alert)(X0+12,py,SHW-24,lab)
     ch=lh-72; cy=ly+58
     for c,cl in enumerate(clouds):
         t,ic,rows,(kind,lab)=cl[:4]
-        x=colx(c); card(x,cy,CW,ch,t,ic,dash=None,ts=17.5)
+        x=colx(c); card(x,cy,CW,ch,t,ic,dash=None,ts=18)
         if len(cl)>4:
-            cwid=len(cl[4])*7.4+22; rect(x+CW-16-cwid,cy+17,cwid,26,TINT,'#B9D6D8',13); text(x+CW-16-cwid/2,cy+35,cl[4],13,600,TEAL,'middle')
+            cwid=len(cl[4])*8+22; rect(x+CW-16-cwid,cy+17,cwid,26,TINT,'#B9D6D8',13); text(x+CW-16-cwid/2,cy+35,cl[4],14,600,TEAL,'middle')
         for j,r in enumerate(rows): row(x+16,cy+68+j*46,*r)
         (gate if kind=='g' else alert)(x+12,cy+ch-46,CW-24,lab)
     fan(ly,sy+sh/2,dash,label)
 
 # 1 people
 Y1=208; L1=330
-lane(Y1,L1,'People',['Teams have','read-only access.','Infrastructure','changes use','approved pipelines','(GR-05)'],'entra-id')
+lane(Y1,L1,'People',['Teams read only;','pipelines make','changes (GR-05)'],'entra-id')
 block(Y1,L1,('Entra ID','entra-id','1',['One identity provider.','SailPoint governs eligibility','for each cld-* group; Entra','PIM manages activation.'],[('g','Phishing-resistant MFA'),('g','PIM: ticket and approval'),('g','No standing admin: 4 hours max')]),[
  ('IAM Identity Center','aws-iam-identity-center',[('i','entra-id','Federated with Entra','SAML sign-in, SCIM sync'),('i','aws-iam-role','Permission sets','Sessions of 4 or 8 hours'),('n','eye','Teams','lz-readonly on their account')],('g','SCP restricts unauthorised changes'),'2 regions'),
  ('Azure roles','azure-management-groups',[('i','entra-id','Native sign-in','Entra ID is Azure\'s own'),('i','azure-pim','Platform roles','Held only while PIM is active'),('n','eye','Teams','Reader on their subscription')],('g','Reader only, PIM alerts'),'Global'),
@@ -145,7 +145,7 @@ block(Y2,L2,('GitHub Actions','github-actions','2',['The platform repo, or a','t
 ],label='GitHub OIDC')
 # 3 AI agents
 YA=Y2+L2+12; LA=290
-lane(YA,LA,'AI agents',['Every agent','has its own','identity'],'bot','n')
+lane(YA,LA,'AI agents',['Every agent has','its own identity'],'bot','n')
 block(YA,LA,('One identity per agent','bot','3',['Each AI agent gets its','own workload identity,','with no keys or secrets,','owned by a named team.'],[('g','No shared or human identities')]),[
  ('IAM for agents','aws-iam-role',[('i','aws-iam-role','Agent roles','Made by the team repo'),('n','lock','Permissions boundary','No IAM, approved models only')],('g','Boundary on every app role')),
  ('Entra Agent ID','entra-id',[('n','check','One blueprint per app','An Agent ID per agent'),('i','azure-managed-identity','Trusts the runtime','Managed identity, no secrets')],('g','Owners group sponsors each agent')),
