@@ -117,6 +117,7 @@ if [ ${#reqs[@]} -gt 0 ]; then
     python3 tests/scripts/test_verify.py >/tmp/test-verify.log 2>&1 && pass "tenant verify passes good states and fails broken ones" || { bad "tenant verify tests"; cat /tmp/test-verify.log; }
     python3 tests/scripts/test_attestation.py >/tmp/test-att.log 2>&1 && pass "attestation is due yearly, escalates, and flags orphaned apps" || { bad "attestation tests"; cat /tmp/test-att.log; }
     python3 tests/scripts/test_vend.py >/tmp/test-vend.log 2>&1 && pass "vending encodes unsafe values and refuses malformed requests" || { bad "vending regression tests"; cat /tmp/test-vend.log; }
+    python3 tests/scripts/test_retire.py >/tmp/test-retire.log 2>&1 && pass "closed environments leave the repo and a retired app is archived and reported to the CMDB" || { bad "retire tests"; cat /tmp/test-retire.log; }
     python3 tests/scripts/test_sandboxes.py >/tmp/test-sbx.log 2>&1 && pass "sandboxes need an expiry, past dates are refused, expired ones are decommissioned" || { bad "sandbox expiry tests"; cat /tmp/test-sbx.log; }
   fi
 fi

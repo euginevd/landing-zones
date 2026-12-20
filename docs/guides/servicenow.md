@@ -21,6 +21,7 @@ The whole round trip, as the target state:
 | 5. Review and merge | Platform team | Works today (the main ruleset is on) |
 | 6. Apply | `apply.yml`: account, team repo, deploy identity, access, budgets | Built, switched off. Needs the vending GitHub App and cloud credentials |
 | 7. Callback | Pipeline to ServiceNow, closes the ticket | Not built |
+| 8. Retire | `retire.yml`: closing apply after the hold, then the CMDB callback (`scripts/pipeline/cmdb.py`) | Built, switched off. Needs the retire endpoint below |
 
 The end-to-end flow and who does what is in [docs/spec/delivery.md](../spec/delivery.md).
 
@@ -108,6 +109,8 @@ After apply, the pipeline tells ServiceNow what was built and closes the ticket.
 3. Add a final step to `apply.yml` that reads `metadata.ticket` from the merged request file and calls the endpoint once every tenant folder for that app has applied **and verified** (the `verify` step in `apply-root.yml`, below). It posts each folder's verify table to the ticket. On any failure it posts the failed check instead, so the ticket stays open with a reason.
 
 The verify step runs after each tenant apply: a refresh-only plan must show no drift, then `scripts/pipeline/verify-tenant.py` checks the state for the account, subscription or project in its environment's OU, management group or folder; GR-08 attached where the data needs it; a deploy identity that trusts only the team repo's environment; a budget; and the six mandatory tags matching the request.
+
+When a decommission closes, the daily `retire.yml` runs the closing apply for each folder past its `closeAfter`. Once they all succeed, `scripts/pipeline/cmdb.py` calls a second scripted REST endpoint with the app code, the closed environments, the ticket and whether the whole app is gone. The endpoint records the closed environments on the business application and, when every environment is gone, sets it to Retired and closes the Close a cloud account ticket. Give it its own OAuth client (`SN_RETIRE_TOKEN`) and set its path in `SN_RETIRE_PATH`. Only then does the workflow open a pull request that removes the closed tenant folders and moves a retired app's request to `requests/archive/`.
 
 Production changes raise a standard change in ServiceNow before they apply ([delivery spec](../spec/delivery.md#issues)). Set up a "Landing zone apply" standard change template and an OAuth client limited to the Change Management API (`sn_chg_rest`). The `change` job in `apply-root.yml` raises the change from the plan with the pull request, requested item and run link, waits up to an hour for it to reach Scheduled, and only then lets the prod environment approval and the apply go ahead. A refused or cancelled change stops the apply. Afterwards the change closes as successful or unsuccessful.
 

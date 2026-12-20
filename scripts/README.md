@@ -12,6 +12,8 @@
 | `check-exceptions.py` | Every exception has an owner, approvers and an expiry date that hasn't passed (`policies/exceptions/`) |
 | `pipeline/change.py` | ServiceNow standard change for a production apply: raise it from the plan, wait until authorised, close it |
 | `pipeline/verify-tenant.py` | After a tenant apply: checks the state (with a drift-free refresh) for OU or folder, guardrails, deploy trust, budget and tags |
+| `retire.py` | Environments whose decommission `closeAfter` has passed; `--archive`, after the closing apply, removes their tenant folders and trims the request or moves it to `requests/archive/` |
+| `pipeline/cmdb.py` | CMDB callback after a close: tells ServiceNow which environments are gone and retires the app when all are |
 | `check-sandboxes.py` | Sandboxes due to expire within 14 days or past their date; `--raise` adds them to the request's decommission block |
 | `pipeline/plan-policy.sh` | Fails a plan that breaks an OPA guardrail; prints warnings |
 | `pipeline/roots.py` | Terraform roots a change touches, in apply order, as a workflow matrix |

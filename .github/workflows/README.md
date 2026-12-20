@@ -15,6 +15,7 @@ All built and switched off (`.disabled`) until the owner says so; see [docs/runb
 | `apply`, `apply-root` | merge to main | Same roots one at a time: plan, a ServiceNow standard change authorised for production roots, approval in the cloud's prod environment, then apply that exact plan. New AWS and Azure tenants get their account first |
 | `attestation` | monthly | One open issue listing apps due, overdue, escalated or orphaned for owner attestation (`scripts/check-attestation.py`) |
 | `sandbox-expiry` | daily | Opens an issue 14 days before a sandbox expires, and a pull request that decommissions it once expired (`scripts/check-sandboxes.py`) |
+| `retire` | daily | Once a decommission's `closeAfter` passes: the closing apply for each folder, the CMDB callback (`scripts/pipeline/cmdb.py`), then a pull request that removes the closed tenant folders (`scripts/retire.py`) |
 | `sbom` | merge to main | SPDX SBOM of the repo, attested |
 
 Required checks are listed in `scripts/github/required-checks.json`.
