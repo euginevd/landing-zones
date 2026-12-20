@@ -252,9 +252,9 @@ run "gateway_policy_engine" {
   assert {
     condition = (
       aws_bedrockagentcore_gateway.this.policy_engine_configuration[0].arn == aws_bedrockagentcore_policy_engine.tools.policy_engine_arn &&
-      aws_bedrockagentcore_gateway.this.policy_engine_configuration[0].mode == "LOG_ONLY"
+      aws_bedrockagentcore_gateway.this.policy_engine_configuration[0].mode == "ENFORCE"
     )
-    error_message = "The gateway uses the engine, logging only until dev shows no unexpected denials."
+    error_message = "The prod gateway uses the engine and refuses calls its policies don't permit."
   }
   assert {
     condition = (
@@ -273,14 +273,28 @@ run "gateway_policy_engine" {
   }
 }
 
-run "gateway_policy_enforced" {
+run "gateway_policy_logs_outside_prod" {
   command = plan
   variables {
+    account_name = "amla-dev"
+    environment  = "dev"
+  }
+  assert {
+    condition     = aws_bedrockagentcore_gateway.this.policy_engine_configuration[0].mode == "LOG_ONLY"
+    error_message = "Dev and test log denials until the team has checked them."
+  }
+}
+
+run "gateway_policy_mode_override" {
+  command = plan
+  variables {
+    account_name        = "amla-dev"
+    environment         = "dev"
     gateway_policy_mode = "ENFORCE"
   }
   assert {
     condition     = aws_bedrockagentcore_gateway.this.policy_engine_configuration[0].mode == "ENFORCE"
-    error_message = "ENFORCE refuses tool calls the Cedar policies don't permit."
+    error_message = "A tenant can enforce outside prod once dev shows no unexpected denials."
   }
 }
 

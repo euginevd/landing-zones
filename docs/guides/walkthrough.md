@@ -142,7 +142,7 @@ The blueprint is split into parts so each part runs with one set of credentials.
 | `access` | infra-identity | Read-only permission set for the team in IAM Identity Center |
 | `workload` | The team's new account | State bucket, OIDC plan and deploy roles trusting only the team repo, KMS key, backup vault, a permissions boundary for roles the team makes, the team repo and its GitHub environment, the AI pieces, and the private VPC |
 
-The AI pieces are a Bedrock inference profile on an approved Australian model, AgentCore memory, a tool gateway with a Cedar policy engine (in `LOG_ONLY` until the tenant sets `gateway_policy_mode = "ENFORCE"`), and model logs to Log Archive. The VPC comes from [modules/aws/team-vpc](../../modules/aws/team-vpc/): a /22 from IPAM, no internet or NAT gateway, attached to Cloud WAN.
+The AI pieces are a Bedrock inference profile on an approved Australian model, AgentCore memory, a tool gateway with a Cedar policy engine (enforcing in prod and `LOG_ONLY` in dev and test, from #204; tenants get this once they're re-pinned past it), and model logs to Log Archive. The VPC comes from [modules/aws/team-vpc](../../modules/aws/team-vpc/): a /22 from IPAM, no internet or NAT gateway, attached to Cloud WAN.
 
 ### Azure (frda)
 
@@ -196,7 +196,7 @@ Exceptions are files in [policies/exceptions/](../../policies/exceptions/README.
 | GitHub environments with required reviewers | Scripted, not applied | `scripts/github/apply-environments.sh` |
 | ServiceNow form, flow and callback | Not built | [Connecting ServiceNow](servicenow.md) |
 | App-code format check in the clouds | Built, `enforce_app_code_tag = false` in each `40-security` | Set it to `true` |
-| AWS tool gateway policy | `LOG_ONLY` | `gateway_policy_mode = "ENFORCE"` on the tenant |
+| AWS tool gateway policy in dev and test | `LOG_ONLY` (prod enforces) | `gateway_policy_mode = "ENFORCE"` on the tenant |
 | Any live cloud | Never deployed; every test runs against mocked providers | [Production guide](production.md) |
 
 Already on: secret scanning, push protection and the main branch ruleset, in a single-maintainer form.

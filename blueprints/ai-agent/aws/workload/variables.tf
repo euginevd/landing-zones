@@ -84,11 +84,11 @@ variable "model_profile" {
 }
 
 variable "gateway_policy_mode" {
-  description = "How the gateway's policy engine acts on a denied tool call: LOG_ONLY records it, ENFORCE refuses it."
+  description = "How the gateway's policy engine acts on a denied tool call: LOG_ONLY records it, ENFORCE refuses it. Null means ENFORCE in prod and LOG_ONLY elsewhere."
   type        = string
-  default     = "LOG_ONLY"
+  default     = null
   validation {
-    condition     = contains(["LOG_ONLY", "ENFORCE"], var.gateway_policy_mode)
+    condition     = var.gateway_policy_mode == null || contains(["LOG_ONLY", "ENFORCE"], coalesce(var.gateway_policy_mode, "x"))
     error_message = "gateway_policy_mode is LOG_ONLY or ENFORCE."
   }
 }
