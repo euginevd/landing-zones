@@ -2,7 +2,7 @@
 
 How a "Request a cloud account" form in ServiceNow becomes a pull request here, and how the ticket closes itself when the account exists. The repo side is built; the ServiceNow side is a design for the bank's ServiceNow team to build. Nothing here is switched on.
 
-ServiceNow is the bank’s service management platform ([decision 0065](../decisions/0065-itsm.md)). For this repo it is optional: Anyone can raise the same request by hand as a pull request with a file in `requests/teams/`, and that's how the repo works today.
+ServiceNow is the bank’s service management platform ([decision 0065](../decisions/0065-itsm.md)). For this repo it is optional: anyone can raise the same request by hand as a pull request with a file in `requests/teams/`, and that's how the repo works today.
 
 The whole round trip, as the target state:
 
