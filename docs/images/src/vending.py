@@ -155,7 +155,7 @@ dx=colx(0); dw=2*CW+GAP; dh=178
 rect(dx,GH+14,dw,dh,'#fff',BOR,8,'7 5',1.3)
 img('github',dx+16,GH+28,26); text(dx+52,GH+48,'Direct GitHub request',18,700)
 o.append(f'<line x1="{dx+16}" y1="{GH+68}" x2="{dx+dw-16}" y2="{GH+68}" stroke="{RULE}"/>')
-for j,l in enumerate(['Engineers and migration waves raise the same','request file as a pull request, with the app','owner\'s approval recorded in it. Same','validation and approval gates.']): text(dx+16,GH+94+j*23,l,15,500)
+for j,l in enumerate(['Engineers and migration waves raise the','request file as a pull request. It still carries','a ServiceNow ticket and the app owner\'s','approval, and goes through the same gates.']): text(dx+16,GH+94+j*23,l,15,500)
 card(2,GH,'3','Pull request',['Branch request/<ticket>','adds the request file','under requests/teams/.','PR linked to the ticket'])
 img('github',colx(2)+CW-42,GH+30,26)
 x,y=card(3,GH,'4','Validate & place',[],[('f','Fails: merge blocked')])
