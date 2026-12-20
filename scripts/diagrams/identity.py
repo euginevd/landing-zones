@@ -28,6 +28,7 @@ P={
 'eye':'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 'key':'<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2.5 2.5"/>',
 'check':'<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
+'bot':'<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M9 4h6M2 14h2M20 14h2"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/>',
 'lock':'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
 }
 def nic(k,x,y,s=26,c=TEAL):
@@ -61,7 +62,7 @@ def wrap(W,H,title,desc):
 # ---- the diagram ----
 W=1800; M=40
 text(M,70,'Multi-cloud landing zones: identity and access',38,700)
-text(M,104,'How people, pipelines and break-glass accounts get into AWS, Azure and Google Cloud. No long-lived cloud deployment credentials.',17,500,SUB)
+text(M,104,'Secure by design: phishing-resistant sign-in, no standing admin, keyless pipelines and an identity for every AI agent. No long-lived cloud credentials.',17,500,SUB)
 lx=1020; ly0=50
 gate(lx,ly0,120,'Control')
 alert(lx+134,ly0,150,'Alert on use')
@@ -117,8 +118,11 @@ def block(ly,lh,shared,clouds,dash=None,label=''):
         py=sy+sh-46-(len(pills)-1-k)*40
         (gate if kind=='g' else alert)(X0+12,py,SHW-24,lab)
     ch=lh-72; cy=ly+58
-    for c,(t,ic,rows,(kind,lab)) in enumerate(clouds):
+    for c,cl in enumerate(clouds):
+        t,ic,rows,(kind,lab)=cl[:4]
         x=colx(c); card(x,cy,CW,ch,t,ic,dash=None,ts=17.5)
+        if len(cl)>4:
+            cwid=len(cl[4])*7.4+22; rect(x+CW-16-cwid,cy+17,cwid,26,TINT,'#B9D6D8',13); text(x+CW-16-cwid/2,cy+35,cl[4],13,600,TEAL,'middle')
         for j,r in enumerate(rows): row(x+16,cy+68+j*46,*r)
         (gate if kind=='g' else alert)(x+12,cy+ch-46,CW-24,lab)
     fan(ly,sy+sh/2,dash,label)
@@ -126,10 +130,10 @@ def block(ly,lh,shared,clouds,dash=None,label=''):
 # 1 people
 Y1=208; L1=330
 lane(Y1,L1,'People',['Teams have','read-only access.','Infrastructure','changes use','approved pipelines','(GR-05)'],'entra-id')
-block(Y1,L1,('Entra ID','entra-id','1',['The bank\'s one identity','provider. SailPoint governs','who is eligible for each','cld-* group; Entra PIM','manages activation.'],[('g','PIM: MFA, ticket, approval'),('g','PIM activation: 4 hours max')]),[
- ('IAM Identity Center','aws-iam-identity-center',[('i','entra-id','Federated with Entra','SAML sign-in, SCIM sync'),('i','aws-iam-role','Permission sets','Sessions of 4 or 8 hours'),('n','eye','Teams','lz-readonly on their account')],('g','SCP restricts unauthorised changes')),
- ('Azure roles','azure-management-groups',[('i','entra-id','Native sign-in','Entra ID is Azure\'s own'),('i','azure-pim','Platform roles','Held only while PIM is active'),('n','eye','Teams','Reader on their subscription')],('g','Reader only, PIM alerts')),
- ('Cloud Identity','gcp-identity',[('i','entra-id','Federated with Entra','SAML sign-in, SCIM sync'),('i','gcp-security','Privileged Access Manager','Admin roles just in time'),('n','eye','Teams','Viewer on their project')],('g','IAM deny policy blocks writes')),
+block(Y1,L1,('Entra ID','entra-id','1',['One identity provider.','SailPoint governs eligibility','for each cld-* group; Entra','PIM manages activation.'],[('g','Phishing-resistant MFA'),('g','PIM: ticket and approval'),('g','No standing admin: 4 hours max')]),[
+ ('IAM Identity Center','aws-iam-identity-center',[('i','entra-id','Federated with Entra','SAML sign-in, SCIM sync'),('i','aws-iam-role','Permission sets','Sessions of 4 or 8 hours'),('n','eye','Teams','lz-readonly on their account')],('g','SCP restricts unauthorised changes'),'2 regions'),
+ ('Azure roles','azure-management-groups',[('i','entra-id','Native sign-in','Entra ID is Azure\'s own'),('i','azure-pim','Platform roles','Held only while PIM is active'),('n','eye','Teams','Reader on their subscription')],('g','Reader only, PIM alerts'),'Global'),
+ ('Cloud Identity','gcp-identity',[('i','entra-id','Federated with Entra','SAML sign-in, SCIM sync'),('i','gcp-security','Privileged Access Manager','Admin roles just in time'),('n','eye','Teams','Viewer on their project')],('g','IAM deny policy blocks writes'),'Global'),
 ],label='Entra federation / native sign-in')
 # 2 pipelines
 Y2=Y1+L1+12; L2=330
@@ -139,15 +143,23 @@ block(Y2,L2,('GitHub Actions','github-actions','2',['The platform repo, or a','t
  ('Managed identities','azure-managed-identity',[('i','azure-managed-identity','id-lz-plan','Reader, pull requests'),('i','azure-managed-identity','id-lz-deploy','Owner, azure-prod only'),('n','check','Federated credentials','One exact subject, no wildcards')],('g','No new client secrets')),
  ('Workload Identity pool','gcp-security',[('i','gcp-identity','sa-lz-plan','Org read, pull requests'),('i','gcp-identity','sa-lz-deploy','gcp-prod only'),('n','check','Exact repo and environment','Pool open to bank owners only')],('g','Key creation disabled')),
 ],label='GitHub OIDC')
-# 3 break-glass
-Y3=Y2+L2+12; L3=290
+# 3 AI agents
+YA=Y2+L2+12; LA=290
+lane(YA,LA,'AI agents',['Every agent','has its own','identity'],'bot','n')
+block(YA,LA,('One identity per agent','bot','3',['Each AI agent gets its','own workload identity,','with no keys or secrets,','owned by a named team.'],[('g','No shared or human identities')]),[
+ ('IAM for agents','aws-iam-role',[('i','aws-iam-role','Agent roles','Made by the team repo'),('n','lock','Permissions boundary','No IAM, approved models only')],('g','Boundary on every app role')),
+ ('Entra Agent ID','entra-id',[('n','check','One blueprint per app','An Agent ID per agent'),('i','azure-managed-identity','Trusts the runtime','Managed identity, no secrets')],('g','Owners group sponsors each agent')),
+ ('Agent Identity','gcp-identity',[('n','bot','Agents on Agent Runtime','Each with its own identity'),('n','check','Behind Agent Gateway','Models via the platform gateway')],('g','No service account keys')),
+],label='Workload identity')
+# 4 break-glass
+Y3=YA+LA+12; L3=290
 lane(Y3,L3,'Break-glass',['When Entra or','federation is down'],'key','n',True)
-block(Y3,L3,('Vault and safe','lock','3',['Two accounts per cloud,','outside Entra. Passwords','in BeyondTrust, hardware','keys in a safe.'],[('g','Tested every quarter')]),[
+block(Y3,L3,('Vault and safe','lock','4',['Two accounts per cloud,','outside Entra. Passwords','in BeyondTrust, hardware','keys in a safe.'],[('g','Tested every quarter')]),[
  ('Two IAM users','aws-iam',[('n','lock','Management account','MFA, no access keys'),('i','aws-iam-role','lz-break-glass role','Every account, by StackSet')],('a','Alert SecOps on emergency account use')),
  ('Two Global Admins','azure-user',[('i','entra-id','Cloud-only accounts','On the onmicrosoft.com domain'),('i','azure-conditional-access','Excluded from policies','that could block emergency access')],('a','Alert SecOps on emergency account use')),
  ('Two super admins','gcp-identity',[('n','lock','In Cloud Identity','Not federated, hardware keys'),('i','gcp-monitoring','Log-based metric','Matches their sign-ins')],('a','Alert SecOps on emergency account use')),
 ],dash='8 6',label='Independent emergency access')
 H=Y3+L3+48
 text(W-M,H-16,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
-svg=wrap(W,H,'Multi-cloud landing zones: identity and access','Identity and access across AWS, Azure and Google Cloud. People sign in through Entra ID with PIM for Groups (MFA, ticket, approval, four hours at most): IAM Identity Center permission sets in AWS, Azure roles held while PIM is active, Cloud Identity with Privileged Access Manager in Google Cloud; teams get read-only access and only the pipeline writes. Pipelines sign in keylessly with a GitHub OIDC token: IAM roles lz-plan and lz-deploy, managed identities id-lz-plan and id-lz-deploy, and service accounts sa-lz-plan and sa-lz-deploy through Workload Identity Federation. Break-glass: two accounts per cloud outside Entra, passwords in BeyondTrust and hardware keys in a safe, and any use alerts the security team.')
+svg=wrap(W,H,'Multi-cloud landing zones: identity and access','Identity and access across AWS, Azure and Google Cloud. People sign in through Entra ID with PIM for Groups (MFA, ticket, approval, four hours at most): IAM Identity Center permission sets in AWS, Azure roles held while PIM is active, Cloud Identity with Privileged Access Manager in Google Cloud; teams get read-only access and only the pipeline writes. Pipelines sign in keylessly with a GitHub OIDC token: IAM roles lz-plan and lz-deploy, managed identities id-lz-plan and id-lz-deploy, and service accounts sa-lz-plan and sa-lz-deploy through Workload Identity Federation. AI agents: one workload identity per agent, IAM roles inside a permissions boundary, Microsoft Entra Agent ID, and Google Cloud Agent Identity. Break-glass: two accounts per cloud outside Entra, passwords in BeyondTrust and hardware keys in a safe, and any use alerts the security team.')
 pathlib.Path(sys.argv[1] if len(sys.argv)>1 else HERE.parents[1]/'docs/images/identity.svg').write_text(svg)
