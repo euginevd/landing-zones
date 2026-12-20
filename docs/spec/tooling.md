@@ -15,14 +15,13 @@ Each capability is rated by need, and the table runs from required to optional. 
 | SIEM | Required | Microsoft Sentinel | Security Lake with OpenSearch | Microsoft Sentinel | Google Security Operations | Wazuh |
 | EDR | Required | Palo Alto Cortex XDR | GuardDuty runtime monitoring | Defender for Servers | Security Command Center threat detection | Wazuh |
 | Vulnerabilities | Required | Qualys | Amazon Inspector | Defender Vulnerability Management | VM Manager vulnerability reports | OpenVAS |
-| PAM | Required | BeyondTrust | Session Manager with Identity Center | Entra PIM and Azure Bastion | Privileged Access Manager and IAP | Teleport Community |
+| PAM | Required | CyberArk | Session Manager with Identity Center | Entra PIM and Azure Bastion | Privileged Access Manager and IAP | Teleport Community |
 | Keys | Required | Thales HSMs | CloudHSM | Azure Managed HSM | Cloud HSM | None; HSMs are hardware |
 | Backup | Required | Commvault | AWS Backup | Azure Backup | Backup and DR Service | Velero for Kubernetes |
 | Intake | Common | ServiceNow | Service Catalog | None | None | Pull requests raised by hand |
 | CNAPP | Common | Wiz | Security Hub | Defender for Cloud | Security Command Center | Prowler |
-| Private access | Common | Palo Alto Prisma Access | AWS Verified Access | Entra Private Access | Identity-Aware Proxy | OpenZiti |
 | Governance | Common | SailPoint | IAM Access Analyzer | Entra ID Governance | IAM Recommender | midPoint |
-| Secrets | Common | HashiCorp Vault | Secrets Manager | Key Vault | Secret Manager | OpenBao |
+| Secrets | Common | CyberArk | Secrets Manager | Key Vault | Secret Manager | OpenBao |
 | Certificates | Common | Venafi | ACM and Private CA | Key Vault certificates | Certificate Manager and CA Service | cert-manager |
 | Crypto readiness | Common | Venafi and CipherTrust inventory | KMS and ACM post-quantum TLS | Key Vault and Managed HSM | Cloud KMS post-quantum keys | Open Quantum Safe |
 | AI agent inventory | Common | Wiz and ServiceNow | AgentCore Agent Registry | Entra Agent ID | Gemini Enterprise Agent Platform | None |
@@ -76,7 +75,7 @@ Security works in three layers. The native services in each cloud are the sensor
 | Sensitive data | Macie | Defender for Storage sensitive data discovery | Sensitive Data Protection | Wiz DSPM |
 | Access analysis | IAM Access Analyzer | Defender for Cloud permissions management, Entra ID Governance | IAM Recommender and Policy Analyzer | Wiz, SailPoint |
 | Investigation | Detective | Sentinel and Defender XDR | Google Security Operations | Sentinel |
-| Server management | Systems Manager | Update Manager and Azure Arc | VM Manager | Qualys, BeyondTrust |
+| Server management | Systems Manager | Update Manager and Azure Arc | VM Manager | Qualys, CyberArk |
 | Logs out to the SIEM | Security Lake | Log Analytics | Log sinks | Sentinel |
 | Compliance evidence | AWS Assurance, Audit Manager | Defender for Cloud regulatory compliance | Security Command Center compliance | Wiz frameworks |
 
@@ -147,9 +146,8 @@ Done when: every agent in every cloud appears in one inventory with an owner, an
 
 *Privileged access management (PAM) controls, vaults and records admin access.*
 
-- BeyondTrust vaults the break-glass credentials for each cloud, brokers admin access to servers and records every privileged session.
+- CyberArk vaults the break-glass credentials for each cloud, brokers admin access to servers and records every privileged session (decision 0061).
 - Entra PIM still handles just-in-time admin roles in the clouds (see docs/spec/identity.md).
-- CyberArk is the alternative if the bank already runs it.
 
 Need: required. Fallback: Entra PIM, with Session Manager, Azure Bastion and IAP for server access, and break-glass keys in a sealed safe.
 
@@ -166,25 +164,13 @@ Done when: the first quarterly review runs across every team group.
 
 ### 4.3 Secrets
 
-- HashiCorp Vault Enterprise holds app secrets and issues short-lived credentials for databases and services, across all three clouds and on-premises. Enterprise adds replication to Melbourne, HSM-backed keys and a namespace per team.
-- Pipelines and workloads sign in to Vault with their own identity (OIDC or cloud roles), never a stored token.
-- Cloud-native secret stores are used only where a managed service needs one. OpenBao is the open-source fallback.
+- CyberArk holds, rotates and audits app secrets across all three clouds and on-premises, with a safe per team (decision 0062).
+- Secrets Hub syncs each secret into the cloud's own store (Secrets Manager, Key Vault, Secret Manager), so apps read it the native way.
+- Pipelines and workloads outside a cloud sign in to CyberArk with their own identity (OIDC or cloud roles), never a stored token. OpenBao is the open-source fallback.
 
 Need: common. Fallback: each cloud’s secret manager, or OpenBao.
 
-Done when: no app reads a secret from code, config or a variable, only from Vault.
-
-### 4.4 Private access
-
-*Zero trust network access (ZTNA) lets a person reach one private app after checking who they are and their device, instead of putting them on the network through a VPN.*
-
-- Palo Alto Prisma Access gives staff and contractors access to private apps in all three clouds and on-premises, app by app, with Entra ID sign-in and a device check.
-- No app is reachable by being on the network alone, and admin access to servers still goes through BeyondTrust.
-- It runs on the same Palo Alto platform and rule base as the firewalls.
-
-Need: common, and replacing VPNs at most banks. Fallback: Entra Private Access, AWS Verified Access and Identity-Aware Proxy.
-
-Done when: a staff member reaches a private app in each cloud without a VPN, and a non-compliant device is refused.
+Done when: no app reads a secret from code, config or a variable, only from a store CyberArk manages.
 
 ## 5. Data
 

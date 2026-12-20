@@ -9,7 +9,7 @@ Microsoft Entra ID is the single identity provider. The full design is in docs/s
 | Pipelines | Write in one account | OIDC from one repo to one deploy role, managed identity or service account |
 | AI agents | Their own identity | An IAM role and AgentCore workload identity per agent, made by the team repo inside the vended boundary; Entra Agent ID; Agent Identity |
 | App roles (AWS) | What the app's services need, inside the account's boundary | The team repo, through `modules/aws/app-role` |
-| Break-glass | Emergency admin | Two accounts per cloud, outside Entra, vaulted in BeyondTrust, alarmed |
+| Break-glass | Emergency admin | Two accounts per cloud, outside Entra, vaulted in CyberArk, alarmed |
 
 Rules:
 

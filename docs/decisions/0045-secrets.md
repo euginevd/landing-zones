@@ -1,5 +1,7 @@
 # 0045. Secrets
 
+> Superseded by [0062](0062-secrets.md).
+
 ## Context
 
 Secrets are spread across clouds and on-premises, and stored credentials leak.

@@ -55,9 +55,9 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0040 | [SIEM](0040-siem.md) | Microsoft Sentinel | accepted | all | security engineering |
 | 0041 | [EDR](0041-edr.md) | Palo Alto Cortex XDR | accepted | all | security engineering |
 | 0042 | [Vulnerabilities](0042-vulnerabilities.md) | Qualys | accepted | all | security engineering |
-| 0043 | [PAM](0043-pam.md) | BeyondTrust | accepted | all | security engineering |
+| 0043 | [PAM](0043-pam.md) | BeyondTrust | superseded by 0061 | all | security engineering |
 | 0044 | [Identity governance](0044-iga.md) | SailPoint | accepted | all | identity team |
-| 0045 | [Secrets](0045-secrets.md) | HashiCorp Vault Enterprise | accepted | all | security engineering |
+| 0045 | [Secrets](0045-secrets.md) | HashiCorp Vault Enterprise | superseded by 0062 | all | security engineering |
 | 0046 | [Keys](0046-hsm.md) | Thales Luna and CipherTrust | accepted | all | security engineering |
 | 0047 | [Certificates](0047-certificates.md) | Venafi | accepted | all | security engineering |
 | 0048 | [Backup](0048-backup.md) | Commvault | accepted | all | platform team |
@@ -67,12 +67,17 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0052 | [Coding agents](0052-coding-agents.md) | Copilot, and Claude Code via Bedrock | accepted | all | security engineering |
 | 0053 | [Observability](0053-observability.md) | Datadog | accepted | all | platform team |
 | 0054 | [Cost](0054-finops.md) | Apptio Cloudability | accepted | all | finops |
-| 0055 | [Private access](0055-zero-trust.md) | Prisma Access, no VPN | accepted | all | security engineering |
+| 0055 | [Private access](0055-zero-trust.md) | Prisma Access, no VPN | withdrawn | all | security engineering |
 | 0056 | [AI agent inventory](0056-agent-inventory.md) | ServiceNow, fed by each cloud | accepted | all | security engineering |
 | 0057 | [Crypto readiness](0057-post-quantum.md) | Inventory, hybrid PQC, dated plan | accepted | all | security engineering |
 | 0058 | [Tool connectors](0058-connectors.md) | One connector catalogue | accepted | all | security engineering |
 | 0059 | [Apply the approved plan](0059-apply.md) | Apply the plan that was approved | accepted | all | platform team |
 | 0060 | [App codes and tags](0060-appcode.md) | Four-letter app codes, six mandatory tags, a short request form | accepted | all | platform team |
+| 0061 | [PAM](0061-pam.md) | CyberArk | accepted | all | security engineering |
+| 0062 | [Secrets](0062-secrets.md) | CyberArk, synced into each cloud's store | accepted | all | security engineering |
+| 0063 | [WAF and DDoS](0063-waf-ddos.md) | Cloudflare in front of all three clouds | accepted | all | network team |
+| 0064 | [Data loss prevention](0064-dlp.md) | Microsoft Purview | accepted | all | security engineering |
+| 0065 | [ITSM](0065-itsm.md) | ServiceNow for service management, CMDB and risk | accepted | all | security engineering |
 | 0066 | [Log retention](0066-log-retention.md) | Seven years locked in the archives, one year searchable | accepted | all | security engineering |
 | aws/0001 | [Base](aws/0001-base.md) | Control Tower 4.0 | accepted | aws | platform team |
 | aws/0002 | [Vending (first version)](aws/0002-vending-aft.md) | Patterned on AFT | superseded | aws | platform team |
