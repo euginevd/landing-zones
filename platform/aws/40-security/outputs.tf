@@ -30,3 +30,8 @@ output "agent_registry_arn" {
   description = "Agent Registry in infra-ai-platform: the fleet view of every agent."
   value       = aws_agentregistry_registry.agents.registry_arn
 }
+
+output "airgap_vault" {
+  description = "Air-gapped vault in Melbourne for tier-critical copies."
+  value       = { name = local.airgap_vault, region = local.airgap_region, mpa = var.mpa_approval_team_arn != null }
+}

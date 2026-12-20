@@ -26,6 +26,10 @@ mock_provider "aws" {
   source = "../../../tests/modules/mocks/aws"
 }
 
+variables {
+  mpa_approval_team_arn = "arn:aws:mpa:us-east-1:300000000001:approval-team/lz-backup-recovery"
+}
+
 override_data {
   target = data.terraform_remote_state.bootstrap
   values = {
@@ -226,8 +230,8 @@ run "backups_are_copied_and_locked" {
   }
   assert {
     condition = alltrue([for p, plan in jsondecode(aws_organizations_policy.backup.content).plans :
-    length(plan.rules[keys(plan.rules)[0]].copy_actions) == 2])
-    error_message = "Every tier copies to the central vault and to Melbourne."
+    length(plan.rules[keys(plan.rules)[0]].copy_actions) == (p == "lz-tier-critical" ? 3 : 2)])
+    error_message = "Every tier copies to the central vault and to Melbourne, and tier-critical to the air-gapped vault too."
   }
   assert {
     condition     = jsondecode(aws_organizations_policy.backup.content).plans["lz-tier-critical"].selections.tags["tier-critical-by-tag"].tag_key["@@assign"] == "backup"
@@ -237,6 +241,38 @@ run "backups_are_copied_and_locked" {
     condition     = length(aws_kms_replica_key.backup) == 2 && aws_kms_key.backup.multi_region
     error_message = "The backup key must replicate to all three regions."
   }
+}
+
+run "airgap_vault_needs_approval_team" {
+  command = apply
+  assert {
+    condition     = aws_cloudcontrolapi_resource.airgap.region == "ap-southeast-4" && jsondecode(aws_cloudcontrolapi_resource.airgap.desired_state).MaxRetentionDays == 2557
+    error_message = "The air-gapped vault is in Melbourne and keeps seven years."
+  }
+  assert {
+    condition     = jsondecode(aws_cloudcontrolapi_resource.airgap.desired_state).MpaApprovalTeamArn == var.mpa_approval_team_arn
+    error_message = "Recovery from the air-gapped vault needs the multi-party approval team."
+  }
+  assert {
+    condition     = jsondecode(aws_cloudcontrolapi_resource.airgap.desired_state).AccessPolicy.Statement[0].Condition.StringEquals["aws:PrincipalOrgID"] == "o-bank000001"
+    error_message = "Only accounts in the organisation can copy into the air-gapped vault."
+  }
+}
+
+run "airgap_without_team_is_flagged" {
+  command = plan
+  variables {
+    mpa_approval_team_arn = null
+  }
+  expect_failures = [check.airgap_has_approval_team]
+}
+
+run "airgap_team_arn_checked" {
+  command = plan
+  variables {
+    mpa_approval_team_arn = "arn:aws:iam::300000000001:role/not-a-team"
+  }
+  expect_failures = [var.mpa_approval_team_arn]
 }
 
 # Done when (part): an approved model is allowed and a blocked model is refused, by the GR-13 SCP.

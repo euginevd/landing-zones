@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- Backup vaults a single admin can't weaken (#232): an AWS logically air-gapped vault in Melbourne for tier-critical copies with a multi-party approval team, an Azure Resource Guard in the security subscription over both central vaults, and a Google Cloud IAM deny policy so only backup admins restore from or change the central vault.
 - Post-deploy verify (#211): `apply-root.yml` (off) checks each tenant after apply with a refresh-only plan and `scripts/pipeline/verify-tenant.py` (OU or folder, GR-08, deploy trust, budget, tags), and the ServiceNow callback closes the ticket only when every folder verifies.
 - Yearly owner attestation (#214): [attestation standard](docs/standards/attestation.md), `metadata.attestedOn` on requests, and `scripts/check-attestation.py` with a monthly `attestation` workflow (off) listing apps due, overdue, escalated or orphaned.
 - Sandbox expiry (#212): `spec.sandboxExpires` is required with `sbx`, vending refuses a past date or one more than 90 days out, and `scripts/check-sandboxes.py` with a daily `sandbox-expiry` workflow (off) warns 14 days ahead and raises the Decommission.
@@ -48,6 +49,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - The ServiceNow form is short: app code, workload type, environments and budgets, with the rest read from the CMDB record. `x-source` in the request schema says who fills each field.
 
 ### Fixed
+- Policy tests: the sandbox network fixture carries `sandboxExpires` and is checked on a fixed date, so it passes the schema again after #212.
 - `docs/spec/delivery.md`: six required tags, not eight, and the app owner approves requests, matching the tagging standard and the ServiceNow guide.
 - Vending escapes request values in generated Terraform and rejects malformed request files.
 - The AWS region guardrail allows the global RAM calls the Cloud WAN share needs.
