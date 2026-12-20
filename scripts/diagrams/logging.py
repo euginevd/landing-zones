@@ -98,11 +98,10 @@ def row(x,y,kind,h,a,b):
 
 # header
 text(M,70,'Multi-cloud landing zones: logging and detection',38,700)
-lx=1166; ly0=50
+lx=1284; ly0=50
 control(lx,ly0,120,'Control')
-alert(lx+134,ly0,104,'Alert')
-o.append(f'<line x1="{lx+256}" y1="{ly0+16}" x2="{lx+306}" y2="{ly0+16}" stroke="{TEAL}" stroke-width="4.8" marker-end="url(#ah)"/>'); text(lx+314,ly0+21,'Logs',14,500,SUB)
-o.append(f'<line x1="{lx+372}" y1="{ly0+16}" x2="{lx+422}" y2="{ly0+16}" stroke="{TEAL}" stroke-width="3.2" stroke-dasharray="8 6" marker-end="url(#ah)"/>'); text(lx+430,ly0+21,'Findings',14,500,SUB)
+o.append(f'<line x1="{lx+138}" y1="{ly0+16}" x2="{lx+188}" y2="{ly0+16}" stroke="{TEAL}" stroke-width="4.8" marker-end="url(#ah)"/>'); text(lx+196,ly0+21,'Logs',14,500,SUB)
+o.append(f'<line x1="{lx+254}" y1="{ly0+16}" x2="{lx+304}" y2="{ly0+16}" stroke="{TEAL}" stroke-width="3.2" stroke-dasharray="8 6" marker-end="url(#ah)"/>'); text(lx+312,ly0+21,'Findings',14,500,SUB)
 text(M,104,'How security logs are collected, retained, correlated and acted on, in AWS, Azure and Google Cloud.',17,500,SUB)
 
 LW=172; X0=M+LW+12; GAP=24; CW=(W-M-X0-2*GAP)/3; GUT=46; CC=CW-GUT
@@ -194,7 +193,7 @@ alert(sx+sw_-392,SY+14,376,'Emergency access in any cloud: alert SecOps')
 o.append(f'<line x1="{sx+16}" y1="{SY+56}" x2="{sx+sw_-16}" y2="{SY+56}" stroke="{RULE}"/>')
 IN=[('aws-s3','From AWS: Sentinel AWS S3 connector',[('l','Logs: CloudTrail and VPC flow from the archive'),('f','Findings: GuardDuty, read the same way'),('n','SQS notices; OIDC role trusts Sentinel, no stored keys')]),
     ('azure-log-analytics','From Azure: native and connector',[('l','Logs: diagnostic settings write to the workspace'),('f','Findings: Defender XDR connector and export'),('n','Entra ID logs land in the Sentinel workspace')]),
-    ('gcp-pubsub','From Google Cloud: GCP connector',[('l','Logs: organisation sink to a Pub/Sub topic'),('f','Findings: SCC notifications to a Pub/Sub topic'),('n','Pulls with Entra workload identity, no stored keys')])]
+    ('gcp-pubsub','From Google Cloud: Google Cloud connector',[('l','Logs: organisation sink to a Pub/Sub topic'),('f','Findings: SCC notifications to a Pub/Sub topic'),('n','Pulls with Entra workload identity, no stored keys')])]
 for c,(ic,a,lines) in enumerate(IN):
     bx=colx(c); bw=CW-(16 if c==2 else 0)
     rect(bx+12,SY+70,bw-24,132,'#F6F8F7',RULE,8)

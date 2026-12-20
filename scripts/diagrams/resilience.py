@@ -161,9 +161,9 @@ FO=[[('i','aws-arc','Traffic switch','ARC Region switch plan, started by the tea
      ('i2',('aws-aurora','aws-dynamodb'),'Data replication','Aurora global database, DynamoDB global tables'),
      ('i','aws-resilience-hub','Readiness checks','Resilience Hub checks each app against its tier')],
     [('i','azure-front-door','Traffic switch','Front Door origins moved to the recovery region'),
-     ('i2',('azure-cosmos-db','azure-sql'),'Data replication','Cosmos DB and SQL failover groups'),
+     ('i2',('azure-cosmos-db','azure-sql'),'Data replication','Cosmos DB and Azure SQL failover groups'),
      ('n','pulse','Readiness checks','Resiliency in Azure: apps, backups and recovery')],
-    [('i','gcp-load-balancing','Traffic switch','Global load balancer moved to Melbourne backends'),
+    [('i','gcp-load-balancing','Traffic switch','Application Load Balancer moved to Melbourne'),
      ('i2',('gcp-cloud-sql','gcp-spanner'),'Data replication','Cloud SQL and Spanner replicas, promoted'),
      ('n','pulse','Readiness checks','Backup and DR shows each workload\'s protection')]]
 BK=[[('i','aws-backup','Backup policy','AWS Backup organisation policy, applied by tag'),
@@ -199,7 +199,7 @@ for c,(lg,n,r1,r2,cf,cs) in enumerate(CL):
 sy=y3+H3-6; sw_=W-M-14-X0
 rect(X0,sy,sw_,48,'#fff',TBOR,8,None,1.3)
 nic('server',X0+16,sy+12,24); text(X0+52,sy+30,'Cross-cloud backup',16,700); text(X0+218,sy+30,'Commvault: one immutable copy for servers and databases, clouds and on-premises',14,500,SUB)
-nic('key',X0+sw_/2+130,sy+12,24); text(X0+sw_/2+166,sy+30,'Backup keys',16,700); text(X0+sw_/2+278,sy+30,'Multi-region keys, readable in Melbourne',14,500,SUB)
+nic('key',X0+sw_/2+130,sy+12,24); text(X0+sw_/2+166,sy+30,'Backup keys',16,700); text(X0+sw_/2+278,sy+30,'Keys usable in Melbourne, multi-region where supported',14,500,SUB)
 
 # 4 Recover clean
 y4=y3+H3+58+14; H4=262
@@ -240,7 +240,7 @@ for i,(p,t,ls) in enumerate(CP):
 
 H=y5+H5+52
 text(W-M,H-18,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
-svg=wrap(W,H,'Multi-cloud landing zones: resilience','Resilience in AWS, Azure and Google Cloud, side by side. 1 Tiers: critical runs active-active in Sydney and Melbourne with a 15 minute RTO and 5 minute RPO; important runs warm standby in Melbourne with 4 hours and 1 hour; standard restores from immutable backups with 24 hours and 24 hours. 2 Fail over from Sydney to Melbourne: ARC Region switch, Aurora and DynamoDB global data, and Resilience Hub on AWS; Front Door, Cosmos DB and SQL failover groups, and Resiliency in Azure; the global load balancer, Cloud SQL and Spanner replicas, and the Backup and DR console on Google Cloud. 3 Back up: backup policies by tag or label, locked central vaults copied to Melbourne, a logically air-gapped vault with multi-party approval on AWS, multi-user authorisation on Azure, and an organisation-restricted vault with enforced retention on Google Cloud, plus Commvault and multi-region keys. 4 Recover clean after ransomware: isolate, restore into a clean recovery environment in Melbourne, scan, then cut over. 5 Prove against APRA CPS 230: critical operations, tolerance levels, the testing program, service provider disruption, and notifying APRA within 24 hours.')
+svg=wrap(W,H,'Multi-cloud landing zones: resilience','Resilience in AWS, Azure and Google Cloud, side by side. 1 Tiers: critical runs active-active in Sydney and Melbourne with a 15 minute RTO and 5 minute RPO; important runs warm standby in Melbourne with 4 hours and 1 hour; standard restores from immutable backups with 24 hours and 24 hours. 2 Fail over from Sydney to Melbourne: ARC Region switch, Aurora and DynamoDB global data, and Resilience Hub on AWS; Front Door, Cosmos DB and SQL failover groups, and Resiliency in Azure; the Application Load Balancer, Cloud SQL and Spanner replicas, and the Backup and DR console on Google Cloud. 3 Back up: backup policies by tag or label, locked central vaults copied to Melbourne, a logically air-gapped vault with multi-party approval on AWS, multi-user authorisation on Azure, and an organisation-restricted vault with enforced retention on Google Cloud, plus Commvault and keys usable in Melbourne. 4 Recover clean after ransomware: isolate, restore into a clean recovery environment in Melbourne, scan, then cut over. 5 Prove against APRA CPS 230: critical operations, tolerance levels, the testing program, service provider disruption, and notifying APRA within 24 hours.')
 svg=svg.replace('markerWidth="17" markerHeight="17"','markerWidth="12" markerHeight="12"',1)
 svg=svg.replace("format('woff2');}</style>","format('woff2');}@font-face{font-family:'Geist';font-weight:500;src:url(data:font/woff2;base64,"+font('Geist-Medium.woff2')+") format('woff2');}@font-face{font-family:'Geist';font-weight:700;src:url(data:font/woff2;base64,"+font('Geist-Bold.woff2')+") format('woff2');}</style>",1)
 pathlib.Path(sys.argv[1] if len(sys.argv)>1 else HERE.parents[1]/'docs/images/resilience.svg').write_text(svg)
