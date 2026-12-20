@@ -147,7 +147,7 @@ Done when: every agent in every cloud appears in one inventory with an owner, an
 
 *Privileged access management (PAM) controls, vaults and records admin access.*
 
-- CyberArk vaults the break-glass credentials for each cloud, brokers admin access to servers and records every privileged session (decision 0043).
+- CyberArk vaults the break-glass credentials for each cloud, brokers admin access to servers and records every privileged session (decision 0061).
 - Entra PIM still handles just-in-time admin roles in the clouds (see docs/spec/identity.md).
 
 Need: required. Fallback: Entra PIM, with Session Manager, Azure Bastion and IAP for server access, and break-glass keys in a sealed safe.
