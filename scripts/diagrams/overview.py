@@ -154,11 +154,11 @@ rows=[('Hierarchy','and guardrails',[
   [('azure-foundry','AI Foundry'),('azure-api-management','API Management')],
   [('gcp-vertex-ai','Vertex AI'),('gcp-apigee','Apigee')]]),
 ]
-rowh=104; hdr=96; top=y2+62+hdr; h2=62+hdr+len(rows)*rowh+24
+rowh=104; hdr=96; top=y2+62+hdr; chh=hdr+len(rows)*rowh+4; h2=62+chh+20+110
 rect(M,y2,W-2*M,h2,'#fff',TEAL,10,None,2.4)
 head(M+20,y2+40,'2','Cloud landing zones','platform/   the same building blocks in each cloud, on its own native services, in two Australian regions')
 clouds=[('aws','AWS','Control Tower, SRA','#FFF6E8','#EDC27E'),('azure','Azure','Azure Landing Zones','#EDF4FC','#A4C6EA'),('google-cloud','Google Cloud','Enterprise foundations','#EEF7F0','#A9D6B6')]
-py=y2+62; chh=h2-82
+py=y2+62
 for c,(h,n,s,f,st) in enumerate(clouds):
     cx=px+lw+c*colw
     rect(cx+5,py,colw-10,chh,f,st,10,None,1.6)
@@ -183,6 +183,16 @@ for r,(a,b,cells) in enumerate(rows):
         for k,(h,t) in enumerate(items):
             mx=cx+24+cell*k+cell/2
             img(h,mx-22,ry+8,44); text(mx,ry+76,t,16,500,INK,'middle')
+# one identity foundation for every cloud
+ey=py+chh+30; eh=78
+for c in range(3):
+    cx=px+lw+c*colw+colw/2; line(cx,ey-2,cx,py+chh+6)
+rect(px+lw+5,ey,3*colw-10,eh,TINT,TEAL,10,None,2.2)
+img('entra-id',px+lw+26,ey+18,42)
+text(px+lw+84,ey+34,'Shared identity foundation',18,700); text(px+lw+84+262,ey+34,'platform/shared/entra',14,600,TEAL,mono=True)
+text(px+lw+84,ey+58,'One Entra ID tenant signs people in to every cloud: phishing-resistant MFA, admin only through PIM, groups governed by SailPoint.',16,500)
+text(px+4,ey+34,'One identity',19,700); text(px+4,ey+58,'for every cloud',16,500,SUB)
+
 # keyless deployment, shown once
 line(dx,y1+h1,dx,y2-4)
 _t='Keyless deploy (OIDC)'; tag(dx-14-(len(_t)*7.8+18),y1+h1+16,_t,anchor='start',mono=False,size=14)
