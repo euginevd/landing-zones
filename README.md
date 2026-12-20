@@ -48,8 +48,6 @@ The full set is in the [architecture vision](docs/intent.md).
 
 Each cloud has the same seven layers, applied in number order, each in its own Terraform state. A layer reads the outputs of the layers before it and never writes to them. [Decision 0007](docs/decisions/0007-layers.md) has the reasoning.
 
-<!-- Image to come: docs/images/layers.svg, the seven layers across AWS, Azure and Google Cloud -->
-
 | Layer | What it builds |
 | --- | --- |
 | `00-bootstrap` | State storage, pipeline identities and OIDC trust. Run once by hand |
@@ -91,8 +89,6 @@ python3 scripts/vend.py place requests/teams/amla.yaml   # see where a sample te
 ```
 
 ## Security guardrails
-
-<!-- Image to come: docs/images/guardrails.svg, one guardrail intent to each cloud's native control to the policy test that proves it -->
 
 Fourteen guardrails, `GR-01` to `GR-14`, are written once in [docs/standards/guardrails.md](docs/standards/guardrails.md), which also shows where each one stops: what the cloud refuses, what only the pipeline catches, and what is detective only.
 
