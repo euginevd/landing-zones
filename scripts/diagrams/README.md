@@ -79,6 +79,10 @@ Every image follows one spec, so the set reads as one piece of work. Check a new
 12. Arrows never cross. Feed several columns from one shared bar with short straight arrows, not long buses. Where a crossing can't be avoided, the line hops over.
 13. Keep conditions in the wording: "where supported", "supported dedicated links", "approved WAF endpoints".
 14. No decoration that needs explaining: no legend keys for a single box style, no offset shadow layers.
+15. RTO, RPO and retention are bank-defined targets. Label them so, never as CPS 230 thresholds.
+16. A recovery point under a day comes from replication, not from backups alone. Say which.
+17. Failover routes traffic to healthy recovery capacity. Nothing is "moved".
+18. CPS 230 wording is "operational tolerance levels" for critical operations.
 
 **Canvas and colour.** 1800px wide, height as the content needs. Off-white paper (#F6F7F5), white cards with a light rule (#DDE3E0), ink text (#111716), teal (#0B6B74) as the only accent, amber only for failure paths and alerts. No gradients, no navy, no background pattern.
 
