@@ -34,6 +34,22 @@ BLUEPRINT_VERSIONS = {
     ("ai-agent", "azure"): "b89adb2fdf6ceb678ba134919fe1264a44ef7052",  # Defender CSPM on each vended subscription (#240)
     ("ai-agent", "gcp"): "db1778b67cd7213dcef06f6c519f9bd80096b091",  # provider security, billing and operations contacts (#228)
 }
+# Pins from before the account-level parts moved to blueprints/base/ (#215); their tenants still call them from the type's folder.
+PRE_BASE = {"aa1a12472341368c0a823b8bb56f78df018a1d93", "b89adb2fdf6ceb678ba134919fe1264a44ef7052", "db1778b67cd7213dcef06f6c519f9bd80096b091"}
+# Private DNS zones each Azure workload type's private endpoints use, for the generated tenant tests.
+AZURE_TYPE_ZONES = {
+    "data-platform": ["privatelink.dfs.core.windows.net", "privatelink.blob.core.windows.net", "privatelink.vaultcore.azure.net"],
+    "web-app": ["privatelink.azurewebsites.net"],
+}
+# Extra GCP APIs each workload type needs on top of the project part's base list.
+GCP_TYPE_APIS = {"data-platform": ["bigquery.googleapis.com"]}
+
+
+def base_source(workload, cloud, ref):
+    """Where the account-level parts live at this pin: the shared base, or the type's own folder before it existed."""
+    return f"{SOURCE}/{workload}/{cloud}" if ref in PRE_BASE else f"{SOURCE}/base/{cloud}"
+
+
 # AWS Budgets work in US dollars only; requests are in AUD. One fixed rate, reviewed each quarter by FinOps.
 AUD_TO_USD = 0.65
 GCP_DEFAULT_MODELS = ["publishers/google/models/gemini-3.5-flash"]
@@ -203,6 +219,7 @@ def aws_files(req, request_path, env, region, primary, env_regions):
     app = spec["app"]
     ref = BLUEPRINT_VERSIONS[(spec["workloadType"], "aws")]
     src = f"{SOURCE}/{spec['workloadType']}/aws"
+    base = base_source(spec["workloadType"], "aws", ref)
     account_name = f"{app}-{env}"
     repo = app
     owns_repo = primary and env == spec["environments"][0]
@@ -269,7 +286,7 @@ variable "home_region" {
         account_role = "module.account.execution_role_arn"
         main = hdr + platform_state + f"""
 module "account" {{
-  source             = "{src}/account?ref={ref}"
+  source             = "{base}/account?ref={ref}"
   app                = "{app}"
   owner              = {hcl(spec['owner'])}
   environment        = "{env}"
@@ -285,7 +302,7 @@ module "account" {{
 }}
 
 module "access" {{
-  source = "{src}/access?ref={ref}"
+  source = "{base}/access?ref={ref}"
   providers = {{
     aws = aws.identity
   }}
@@ -402,6 +419,7 @@ provider "github" {{
 }}
 """
     mocks = "../../../../../tests/modules/mocks"  # from tenants/<app>/<cloud>/<env>/<region>/tests
+    wb = "module.workload" if ref in PRE_BASE else "module.workload.module.base"
     identity_mock = f"""mock_provider "aws" {{
   alias  = "identity"
   source = "{mocks}/aws"
@@ -428,7 +446,7 @@ mock_provider "azuread" {{
 mock_provider "github" {{}}
 {org_override}
 override_data {{
-  target = module.workload.data.terraform_remote_state.bootstrap
+  target = {wb}.data.terraform_remote_state.bootstrap
   values = {{
     outputs = {{ core_account_ids = {{ "sec-log-archive" = "200000000001" }} }}
   }}
@@ -438,7 +456,7 @@ override_data {{
         segment = "prod" if env == "prod" else "nonprod"
         test += f"""
 override_data {{
-  target = module.workload.data.terraform_remote_state.network[0]
+  target = {wb}.data.terraform_remote_state.network[0]
   values = {{
     outputs = {{
       core = {{
@@ -496,6 +514,27 @@ override_data {
   }
 }
 """
+        boundary_assert = """  assert {
+    condition     = module.workload.permissions_boundary_arn != null && contains(module.workload.repo.variables, "PERMISSIONS_BOUNDARY_ARN")
+    error_message = "The team repo gets the vended boundary it makes its roles inside (decision aws/0021)."
+  }
+"""
+        ai_run = f"""# Done when (step 11): the account calls an approved model privately; a blocked model is refused by lz-scp-ai (40-security test).
+run "ai_{env}_{region}" {{
+  command = apply
+
+  assert {{
+    condition     = module.workload.inference_profile_arn != null
+    error_message = "The account must have its own profile on an approved model."
+  }}
+{boundary_assert}}}
+"""
+        boundary_run = f"""# The team repo makes its roles inside the vended boundary (decision aws/0021).
+run "boundary_{env}_{region}" {{
+  command = apply
+
+{boundary_assert}}}
+"""
         ou = {"prod": "ou-abcd-prod0001", "sbx": "ou-abcd-sand0001"}.get(env, "ou-abcd-nonp0001")
         test += f"""
 # Done when: one request file produces an enrolled account and a repo the team can deploy from.
@@ -526,20 +565,7 @@ run "dr_{env}_{region}" {{
   }}
 }}
 
-# Done when (step 11): the account calls an approved model privately; a blocked model is refused by lz-scp-ai (40-security test).
-run "ai_{env}_{region}" {{
-  command = apply
-
-  assert {{
-    condition     = module.workload.inference_profile_arn != null
-    error_message = "The account must have its own profile on an approved model."
-  }}
-  assert {{
-    condition     = module.workload.permissions_boundary_arn != null && contains(module.workload.repo.variables, "PERMISSIONS_BOUNDARY_ARN")
-    error_message = "The team repo gets the vended boundary it makes its roles inside (decision aws/0021)."
-  }}
-}}
-"""
+{ai_run if spec["workloadType"] == "ai-agent" else boundary_run}"""
     else:
         test += f"""
 override_data {{
@@ -602,6 +628,8 @@ def common(req, request_path, env, cloud):
     return {
         "spec": spec, "app": app, "repo": repo, "envs": envs, "hdr": HEADER.format(request=request_path),
         "src": f"{SOURCE}/{spec['workloadType']}/{cloud}", "ref": BLUEPRINT_VERSIONS[(spec["workloadType"], cloud)],
+        "base": base_source(spec["workloadType"], cloud, BLUEPRINT_VERSIONS[(spec["workloadType"], cloud)]),
+        "ai": spec["workloadType"] == "ai-agent",
         "tv": "\n".join(f'    {k:<12} = {hcl(v)}' for k, v in template_values.items()),
         "labels": "{ " + ", ".join(f'"{k}" = {hcl(v)}' for k, v in labels.items()) + " }",
         "decommission": decommission_line(req, env),
@@ -633,8 +661,9 @@ def azure_files(req, request_path, env, region, env_regions):
         "azapi": ("Azure/azapi", "2.14.0"), "azuread": ("hashicorp/azuread", "3.10.0"), "azurerm": ("hashicorp/azurerm", "5.16.0"),
         "msgraph": ("microsoft/msgraph", "0.6.0"), "github": ("integrations/github", "6.13.0"),
     }, "azurerm")
+    agents_line = ("  agents           = " + ("null" if not agents else "{ runtime_identity_id = module.subscription.agents.runtime_identity_id, gateway_client_id = module.subscription.agents.gateway_client_id }") + "\n") if c["ai"] else ""
     main = hdr + f"""module "subscription" {{
-  source         = "{src}/subscription?ref={ref}"
+  source         = "{c['base']}/subscription?ref={ref}"
   app            = {hcl(c['app'])}
   owner          = {hcl(spec['owner'])}
   environment    = "{env}"
@@ -665,8 +694,7 @@ module "workload" {{
   owns_repo        = {str(env == c['envs'][0]).lower()}
   team_slug        = {hcl(c['repo'])}
   environments     = {hcl(c['envs'])}
-  agents           = {"null" if not agents else "{ runtime_identity_id = module.subscription.agents.runtime_identity_id, gateway_client_id = module.subscription.agents.gateway_client_id }"}
-  template_values = {{
+{agents_line}  template_values = {{
 {c['tv']}
   }}
 }}
@@ -777,6 +805,19 @@ override_data {{
   }} }}
 }}
 """
+    if spec["workloadType"] in AZURE_TYPE_ZONES:
+        zones = json.dumps(AZURE_TYPE_ZONES[spec["workloadType"]])
+        test += f"""
+override_data {{
+  target = module.workload.module.base.data.azurerm_virtual_network.team[0]
+  values = {{ name = "vnet-{c['repo']}-{env}", address_space = ["10.96.8.0/22"] }}
+}}
+
+override_data {{
+  target = module.workload.module.base.data.terraform_remote_state.network[0]
+  values = {{ outputs = {{ core = {{ private_dns_zone_ids = {{ for z in {zones} : z => "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-dns-syd/providers/Microsoft.Network/privateDnsZones/${{z}}" }} }} }} }}
+}}
+"""
     test += f"""
 # Done when: one request file produces a subscription and a repo the team can deploy from.
 run "vends_{env}_{region}" {{
@@ -805,8 +846,14 @@ def gcp_files(req, request_path, env, region, env_regions):
     }, "gcs")
     agents_hcl = "null" if not agents else (
         "{ image = \"australia-southeast1-docker.pkg.dev/%s/agents/%s:initial\", models = %s }" % (project_id, c["app"], json.dumps(GCP_DEFAULT_MODELS)))
+    gcp_type_lines = {
+        "ai-agent": f"  agents                     = {agents_hcl}\n",
+        "web-app": "  subnet                     = try(module.project.subnet.id, null)\n",
+    }.get(spec["workloadType"], "")
+    extra_apis = GCP_TYPE_APIS.get(spec["workloadType"])
+    apis_line = f"  extra_apis     = {hcl(extra_apis)}\n" if extra_apis else ""
     main = hdr + f"""module "project" {{
-  source         = "{src}/project?ref={ref}"
+  source         = "{c['base']}/project?ref={ref}"
   app            = {hcl(c['app'])}
   owner          = {hcl(spec['owner'])}
   environment    = "{env}"
@@ -818,7 +865,7 @@ def gcp_files(req, request_path, env, region, env_regions):
   monthly_budget = {hcl(spec['budgetMonthlyAud'].get(env, 0))} # AUD
   budget_emails  = {hcl(spec['contacts']['budget'])}
   contacts       = {hcl_contacts(spec)}
-{c['decommission']}  commit         = var.commit
+{apis_line}{c['decommission']}  commit         = var.commit
 }}
 
 module "workload" {{
@@ -834,8 +881,7 @@ module "workload" {{
   owns_repo                  = {str(env == c['envs'][0]).lower()}
   team_slug                  = {hcl(c['repo'])}
   environments               = {hcl(c['envs'])}
-  agents                     = {agents_hcl}
-  template_values = {{
+{gcp_type_lines}  template_values = {{
 {c['tv']}
   }}
 }}

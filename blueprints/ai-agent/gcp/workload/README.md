@@ -20,7 +20,7 @@ The blueprint overview is in [../README.md](../README.md).
 | `team_slug` | GitHub team given write access. | `string` | n/a | yes |
 | `workload_identity_provider` | Full name of the GitHub workload identity provider. | `string` | n/a | yes |
 | `agents` | Agent container image and the approved models it calls; null for no agents. | `object(…)` | `null` | no |
-| `backup_protected` | Instances to enrol in backup: name => instance ID and tier. | `map(…)` | `{}` | no |
+| `backup_protected` | Instances to enrol in backup: name => instance ID and tier. | `map(object(…))` | `{}` | no |
 | `regions` | Every region the app runs in, primary first: Sydney, then Melbourne for recovery. | `list(string)` | `["sydney"]` | no |
 | `template_values` | Values for templates/team-repo. | `map(string)` | `{}` | no |
 

@@ -1,6 +1,8 @@
 # ai-agent / gcp
 
 Blueprint for an AI agent workload on Google Cloud, in two parts so each runs with one set of credentials:
+The `project` part and the common workload pieces (state, backup, DR, repo) come from the shared base in [`blueprints/base/gcp`](../../base/README.md), which every workload type uses. The workload part here adds only the AI pieces.
+
 
 | Part | Runs as | What it builds |
 | --- | --- | --- |

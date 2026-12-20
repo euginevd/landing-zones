@@ -1,0 +1,36 @@
+# web-app/gcp/workload
+
+Web app blueprint, workload part: the shared base plus the GCP pieces listed in the blueprint overview.
+
+The blueprint overview is in [../../README.md](../../README.md).
+
+<!-- BEGIN_TF_DOCS -->
+## Inputs
+
+| Name | Description | Type | Default | Required |
+| --- | --- | --- | --- | --- |
+| `app` | App code. | `string` | n/a | yes |
+| `deploy_service_account` | Email of the team's deploy service account. | `string` | n/a | yes |
+| `environment` | sbx, dev, test or prod. | `string` | n/a | yes |
+| `environments` | All of the app's environments, for the repo's workflow. | `list(string)` | n/a | yes |
+| `labels` | Labels from the project part. | `map(string)` | n/a | yes |
+| `owns_repo` | True for the one tenant folder that creates the repo. | `bool` | n/a | yes |
+| `project_id` | The team's project, from the project part. | `string` | n/a | yes |
+| `region` | Region folder. | `string` | n/a | yes |
+| `team_slug` | GitHub team given write access. | `string` | n/a | yes |
+| `workload_identity_provider` | Full name of the GitHub workload identity provider. | `string` | n/a | yes |
+| `backup_protected` | Instances to enrol in backup: name => instance ID and tier. | `map(object(…))` | `{}` | no |
+| `regions` | Every region the app runs in, primary first: Sydney, then Melbourne for recovery. | `list(string)` | `["sydney"]` | no |
+| `subnet` | Team subnet in the Shared VPC (from the project part), for Direct VPC egress. Null sends nothing out. | `string` | `null` | no |
+| `template_values` | Values for templates/team-repo. | `map(string)` | `{}` | no |
+
+## Outputs
+
+| Name | Description |
+| --- | --- |
+| `backup` | Team backup vault, plans and enrolled resources. |
+| `dr` | DR pattern and targets for this workload's tier. |
+| `repo` | Team repo and the Actions variables for this environment. |
+| `state_backend` | The team's own state bucket. |
+| `web` | The service and how it is reached. |
+<!-- END_TF_DOCS -->

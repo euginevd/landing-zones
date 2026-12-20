@@ -92,11 +92,3 @@ run "critical_workload_dr" {
     error_message = "Critical RPO is five minutes, and backups can be restored in Melbourne."
   }
 }
-
-run "critical_single_region_refused" {
-  command = plan
-  variables {
-    regions = ["sydney"]
-  }
-  expect_failures = [terraform_data.dr_guard]
-}

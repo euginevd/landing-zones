@@ -71,7 +71,7 @@ resource "azurerm_subnet" "pe" {
 resource "azurerm_user_assigned_identity" "cmk" {
   count               = local.ai ? 1 : 0
   name                = "id-${module.naming.prefix}-cmk"
-  resource_group_name = azurerm_resource_group.platform.name
+  resource_group_name = local.platform_rg.name
   location            = local.location
   tags                = var.tags
 }
@@ -79,7 +79,7 @@ resource "azurerm_user_assigned_identity" "cmk" {
 resource "azurerm_key_vault" "ai" {
   count                         = local.ai ? 1 : 0
   name                          = substr("kv-${local.ai_name}ai", 0, 24)
-  resource_group_name           = azurerm_resource_group.platform.name
+  resource_group_name           = local.platform_rg.name
   location                      = local.location
   tenant_id                     = module.config.tenant_id
   sku_name                      = "premium"
@@ -122,7 +122,7 @@ resource "azurerm_cognitive_account" "foundry" {
   count                              = local.ai ? 1 : 0
   name                               = "ais-${module.naming.prefix}"
   custom_subdomain_name              = "bank-${module.naming.prefix}"
-  resource_group_name                = azurerm_resource_group.platform.name
+  resource_group_name                = local.platform_rg.name
   location                           = local.location
   kind                               = "AIServices"
   sku_name                           = "S0"
@@ -166,7 +166,7 @@ resource "azurerm_cognitive_account_project" "agents" {
 resource "azurerm_storage_account" "agents" {
   count                           = local.ai ? 1 : 0
   name                            = substr("st${local.ai_name}ag", 0, 24)
-  resource_group_name             = azurerm_resource_group.platform.name
+  resource_group_name             = local.platform_rg.name
   location                        = local.location
   account_tier                    = "Standard"
   account_replication_type        = "ZRS"
@@ -193,7 +193,7 @@ resource "azurerm_storage_account" "agents" {
 resource "azurerm_search_service" "agents" {
   count                                    = local.ai ? 1 : 0
   name                                     = "srch-${module.naming.prefix}"
-  resource_group_name                      = azurerm_resource_group.platform.name
+  resource_group_name                      = local.platform_rg.name
   location                                 = local.location
   sku                                      = "standard"
   local_authentication_enabled             = false
@@ -205,7 +205,7 @@ resource "azurerm_search_service" "agents" {
 resource "azurerm_cosmosdb_account" "agents" {
   count                         = local.ai ? 1 : 0
   name                          = "cosmos-${module.naming.prefix}"
-  resource_group_name           = azurerm_resource_group.platform.name
+  resource_group_name           = local.platform_rg.name
   location                      = local.location
   offer_type                    = "Standard"
   local_authentication_enabled  = false
@@ -241,7 +241,7 @@ resource "azurerm_cosmosdb_account" "agents" {
 resource "azurerm_private_endpoint" "ai" {
   for_each            = local.ai_endpoints
   name                = "pe-${module.naming.prefix}-${each.key}"
-  resource_group_name = azurerm_resource_group.platform.name
+  resource_group_name = local.platform_rg.name
   location            = local.location
   subnet_id           = azurerm_subnet.pe[0].id
   private_service_connection {

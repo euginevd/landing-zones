@@ -1,6 +1,8 @@
 # ai-agent / aws
 
 Blueprint for an AI agent workload on AWS, in three parts so each runs with one set of credentials:
+The `account` and `access` parts and the common workload pieces (state, backup, DR, repo, network and boundary) come from the shared base in [`blueprints/base/aws`](../../base/README.md), which every workload type uses. The workload part here adds only the AI pieces.
+
 
 | Part | Runs in | What it builds |
 | --- | --- | --- |

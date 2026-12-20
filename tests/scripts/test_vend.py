@@ -119,6 +119,42 @@ class Decommission(unittest.TestCase):
             self.assertIsNone(vend.dependants_error(yaml.safe_load(f.read_text()), str(f)), "a dependant being retired too doesn't block")
 
 
+class WorkloadTypes(unittest.TestCase):
+    """Every type vends in every cloud once pinned: account-level parts from the base, the workload from the type."""
+
+    def setUp(self):
+        self.saved = dict(vend.BLUEPRINT_VERSIONS)
+        for t in ("ai-agent", "data-platform", "web-app"):
+            for c in ("aws", "azure", "gcp"):
+                vend.BLUEPRINT_VERSIONS[(t, c)] = "f" * 40
+
+    def tearDown(self):
+        vend.BLUEPRINT_VERSIONS.clear()
+        vend.BLUEPRINT_VERSIONS.update(self.saved)
+
+    def test_types_use_the_shared_base(self):
+        req = yaml.safe_load((ROOT / "requests/teams/doca.yaml").read_text())
+        for t in ("data-platform", "web-app"):
+            for cloud, part in (("aws", "account"), ("azure", "subscription"), ("gcp", "project")):
+                with self.subTest(type=t, cloud=cloud):
+                    r = copy.deepcopy(req)
+                    r["spec"]["workloadType"] = t
+                    r["spec"].pop("agents", None)
+                    main = next(f for f, c in vend.tenant_files(r, "requests/teams/doca.yaml", cloud) if "/prod/" in str(f))
+                    files = dict(vend.tenant_files(r, "requests/teams/doca.yaml", cloud))[main]
+                    self.assertIn(f"blueprints/base/{cloud}/{part}?ref=", files["main.tf"])
+                    self.assertIn(f"blueprints/{t}/{cloud}/workload?ref=", files["main.tf"])
+                    self.assertNotIn("agents ", files["main.tf"].split('module "workload"')[1])
+                    for name in ("main.tf",):
+                        out = subprocess.run(["terraform", "fmt", "-check", "-"], input=files[name], capture_output=True, text=True)
+                        self.assertEqual(out.returncode, 0, name + out.stdout)
+
+    def test_old_pins_keep_the_old_paths(self):
+        for ref in vend.PRE_BASE:
+            self.assertEqual(vend.base_source("ai-agent", "aws", ref), f"{vend.SOURCE}/ai-agent/aws")
+        self.assertEqual(vend.base_source("ai-agent", "aws", "f" * 40), f"{vend.SOURCE}/base/aws")
+
+
 def cli(*args):
     return subprocess.run([sys.executable, str(ROOT / "scripts/vend.py"), *args], cwd=ROOT, capture_output=True, text=True, timeout=300)
 

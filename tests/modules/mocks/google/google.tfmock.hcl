@@ -168,3 +168,16 @@ mock_resource "google_network_connectivity_internal_range" {
     id = "projects/bank-mock/locations/global/internalRanges/ir-mock"
   }
 }
+
+mock_data "google_bigquery_default_service_account" {
+  defaults = {
+    email  = "bq-100000000101@bigquery-encryption.iam.gserviceaccount.com"
+    member = "serviceAccount:bq-100000000101@bigquery-encryption.iam.gserviceaccount.com"
+  }
+}
+
+mock_resource "google_bigquery_dataset" {
+  defaults = {
+    id = "projects/bank-mock/datasets/mock"
+  }
+}
