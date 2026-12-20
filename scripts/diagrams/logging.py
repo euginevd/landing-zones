@@ -111,7 +111,7 @@ def colx(c): return X0+c*(CW+GAP)
 HY=128
 # lanes
 CH=262; LH=CH+28; L1=HY+52
-lanes=[('1','Collect',['From every account,','subscription and','project']),
+lanes=[('1','Collect',['Every account,','subscription and','project.','Protected against','unauthorised','changes']),
        ('2',['Retain and','protect'],['Central, encrypted,','seven years by','bank policy']),
        ('3','Detect',['Native services,','on from day one']),
        ('4','Correlate',['One SIEM,','detection as','code']),
@@ -146,13 +146,13 @@ def card(x,y,w,title,rows,pill=None,chip=None,h=CH,hl=False):
 
 C1=[('Every account',None,[('i','aws-cloudtrail','Organisation CloudTrail','Management events and configured data events'),
                           ('i','aws-config','AWS Config','Centralised configuration and compliance visibility'),
-                          ('i','aws-vpc-flow-logs','Network and service logs','VPC flow, DNS, S3 data, EKS audit, WAF')],('c','GR-06: SCP blocks unauthorised log changes')),
+                          ('i','aws-vpc-flow-logs','Network and service logs','VPC flow, DNS, S3 data, EKS audit, WAF')],('c','GR-06: SCP protects log settings')),
     ('Every subscription',None,[('i','azure-monitor','Resource diagnostic settings','With Azure Monitor Agent where applicable, by policy'),
                                ('i','azure-log-analytics','Activity logs','Subscription diagnostic setting, from day one'),
-                               ('i','entra-id','Entra ID diagnostic setting','Tenant level: sign-ins, audit, Graph activity')],('c','GR-06: policy denies deleting log settings')),
+                               ('i','entra-id','Entra ID diagnostic setting','Tenant level: sign-ins, audit, Graph activity')],('c','GR-06: Azure Policy protects log settings')),
     ('Every project',None,[('i','gcp-logging','Organisation log sinks','Audit, VPC flow, DNS and firewall logs'),
                           ('n','spec','Data Access audit logs','Explicitly enabled for services with customer data'),
-                          ('n','check','Cloud Identity sign-ins','Caught by the same sinks')],('c','GR-06: IAM deny blocks unauthorised sink changes'))]
+                          ('n','check','Cloud Identity sign-ins','Caught by the same sinks')],('c','GR-06: IAM deny protects log sinks'))]
 C2=[('sec-log-archive account',None,[('i','aws-s3','Archive bucket per region','Sydney, Melbourne and Singapore'),
                                      ('i','aws-security-lake','Amazon Security Lake','OCSF store for Wiz and investigation'),
                                      ('i','aws-kms','KMS key per region','Encrypts the buckets and the lake')],('c','Object Lock in compliance mode')),
@@ -167,7 +167,7 @@ C3=[('sec-security-tooling account',None,[('i','aws-guardduty','GuardDuty','Requ
                                      ('i','aws-inspector','Inspector, Macie, Detective','Vulnerabilities, sensitive data, investigation')],None),
     ('Every subscription',None,[('i','azure-defender','Defender for Cloud','Plans switched on by ALZ policy'),
                                ('n','check','Regulatory compliance','Security benchmark and regulatory control assessments'),
-                               ('n','bot','Defender for AI services','Threat protection for Foundry workloads')],None),
+                               ('n','bot','Defender for AI services','Threat protection for Microsoft Foundry')],None),
     ('Organisation',None,[('i','gcp-scc','Security Command Center','Enterprise tier, sees every project'),
                           ('n','check','Posture and threat findings','CIS benchmark and threat detection'),
                           ('n','bot','SCC AI Protection','Threat findings for AI agents and models')],None)]
@@ -192,9 +192,9 @@ img('azure-sentinel',sx+16,SY+14,30); text(sx+56,SY+36,'SIEM: Microsoft Sentinel
 text(sx+300,SY+36,'law-lz-sentinel-syd, for all three clouds and on-premises',15,500,SUB)
 alert(sx+sw_-392,SY+14,376,'Emergency access in any cloud: alert SecOps')
 o.append(f'<line x1="{sx+16}" y1="{SY+56}" x2="{sx+sw_-16}" y2="{SY+56}" stroke="{RULE}"/>')
-IN=[('aws-s3','From AWS: Sentinel AWS S3 connector',[('l','Logs: CloudTrail and VPC flow from the archive'),('f','Findings: GuardDuty, read the same way'),('n','SQS notices; OIDC role trusts Sentinel, no keys')]),
+IN=[('aws-s3','From AWS: Sentinel AWS S3 connector',[('l','Logs: CloudTrail and VPC flow from the archive'),('f','Findings: GuardDuty, read the same way'),('n','SQS notices; OIDC role, no long-lived credentials')]),
     ('azure-log-analytics','From Azure: native and connector',[('l','Logs: diagnostic settings write to the workspace'),('f','Findings: Defender XDR connector and export'),('n','Entra ID logs land in the Sentinel workspace')]),
-    ('gcp-pubsub','From Google Cloud: GCP connector',[('l','Logs: organisation sink to a Pub/Sub topic'),('f','Findings: SCC notifications to a Pub/Sub topic'),('n','Pulls with Entra workload identity, no keys')])]
+    ('gcp-pubsub','From Google Cloud: GCP connector',[('l','Logs: organisation sink to a Pub/Sub topic'),('f','Findings: SCC notifications to a Pub/Sub topic'),('n','Entra workload identity, no long-lived credentials')])]
 for c,(ic,a,lines) in enumerate(IN):
     bx=colx(c); bw=CW-(16 if c==2 else 0)
     rect(bx+12,SY+70,bw-24,132,'#F6F8F7',RULE,8)
@@ -235,6 +235,6 @@ pathT(f'M{lx2} {RY+14} V{SY+sh+6}',sw=3.2)
 text(lx2+10,RY+4,'new rules',14,600,TEAL,mono=True)
 H=RY+LHS[4]+48
 text(W-M,H-16,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
-svg=wrap(W,H,'Multi-cloud landing zones: logging and detection','Logging and detection in AWS, Azure and Google Cloud, side by side. Collect: organisation CloudTrail and Config, diagnostic settings by policy, and organisation log sinks, with GR-06 restricting unauthorised changes to logging. Retain and protect: a locked archive in each cloud with customer-managed keys, kept seven years by bank policy. Detect: GuardDuty and Security Hub, Defender for Cloud, and Security Command Center, with emergency access alerts to SecOps. Correlate: Microsoft Sentinel takes logs and findings from AWS through its AWS S3 connector, from Azure through diagnostic settings and the Defender XDR connector, and from Google Cloud through Pub/Sub with Entra workload identity. Detection rules are code, tested in CI, with ingestion health rules. Respond: SOC triage, signed immutable evidence with chain of custody, and lessons that become new detections.')
+svg=wrap(W,H,'Multi-cloud landing zones: logging and detection','Logging and detection in AWS, Azure and Google Cloud, side by side. Collect: organisation CloudTrail and Config, diagnostic settings by policy, and organisation log sinks, with GR-06 protecting logging against unauthorised changes. Retain and protect: a locked archive in each cloud with customer-managed keys, kept seven years by bank policy. Detect: GuardDuty and Security Hub, Defender for Cloud, and Security Command Center, with emergency access alerts to SecOps. Correlate: Microsoft Sentinel takes logs and findings from AWS through its AWS S3 connector, from Azure through diagnostic settings and the Defender XDR connector, and from Google Cloud through Pub/Sub with Entra workload identity and no long-lived credentials. Detection rules are code, tested in CI, with ingestion health rules. Respond: SOC triage, signed immutable evidence with chain of custody, and lessons that become new detections.')
 svg=svg.replace("format('woff2');}</style>","format('woff2');}@font-face{font-family:'Geist';font-weight:500;src:url(data:font/woff2;base64,"+font('Geist-Medium.woff2')+") format('woff2');}@font-face{font-family:'Geist';font-weight:700;src:url(data:font/woff2;base64,"+font('Geist-Bold.woff2')+") format('woff2');}</style>",1)
 pathlib.Path(sys.argv[1] if len(sys.argv)>1 else HERE.parents[1]/'docs/images/logging.svg').write_text(svg)
