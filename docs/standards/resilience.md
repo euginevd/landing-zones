@@ -1,6 +1,8 @@
 # Resilience standard
 
-The RTO and RPO below are targets. A workload has demonstrated them only once its DR test has hit them, and the test record is the evidence, not this table.
+![Multi-cloud landing zones: resilience](../images/resilience.svg)
+
+The RTO, RPO and retention below are bank-defined targets, not CPS 230 thresholds. CPS 230 asks the bank to set operational tolerance levels for its critical operations and test against them; these tiers are how the landing zone meets those levels. A workload has demonstrated a tier only once its DR test has hit it, and the test record is the evidence, not this table.
 
 | Tier | Criticality tag | Pattern | RTO | RPO | DR test |
 | --- | --- | --- | --- | --- | --- |
@@ -8,7 +10,10 @@ The RTO and RPO below are targets. A workload has demonstrated them only once it
 | 2 | `important` | Warm standby in Melbourne, two availability zones | 4 hours | 1 hour | Yearly |
 | 3 | `standard` | Restore from immutable backups held in Melbourne | 24 hours | 24 hours | Yearly |
 
-- Every workload spans at least two availability zones; critical ones span three.
+- Every workload spans at least two availability zones where the service supports it; critical ones span three.
+- A recovery point under a day comes from replication. Backups alone can't meet the critical or important RPO.
+- Failover routes traffic to healthy capacity in the recovery region. Nothing is moved.
+- After ransomware or a destructive event, recover through a clean recovery environment ([clean recovery](../runbooks/clean-recovery.md)), not straight back into production.
 - Recovery stays in Australia for any `confidential` or `restricted` data.
 - Each tier's DR test is recorded as evidence for APRA CPS 230.
 

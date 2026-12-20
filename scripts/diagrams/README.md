@@ -26,90 +26,56 @@ The social preview is uploaded by hand under Settings, Social preview. Keep its 
 
 ## Style
 
-Every image follows one spec, so the set reads as one piece of work. Check a new or changed image against it before it goes in.
+Every image follows this spec, so the set reads as one piece of work. Check a new or changed image against it before it goes in. When a review teaches something that applies to every image, add it here as one rule, in the group it belongs to, and don't repeat it.
 
-**As built.** Draw everything as if it's already built. No "target state", "planned", "proposed" or built-versus-not markers on any image. Gaps between the images and the code go to GitHub issues, not onto the images.
+### What to draw
 
-**Content rules.** From the overview reviews; they apply to every image.
+1. **As built.** Draw everything as if it's already built. No "target state", "planned", "proposed" or built-versus-not markers. Gaps between an image and the code go to GitHub issues, not onto the image.
+2. **Checked.** Check every box against the repo, the specs and each vendor's own docs before it goes in.
+3. **One job per image.** Point to the image that covers a topic ("→ network image") instead of repeating it.
+4. **Once, not three times.** When the clouds share a structure or a fact, draw it once: as capability rows with the cloud logos in the header, or as one line under the cloud cards. Keep per-cloud columns only for what really differs.
+5. **Even rows.** The same number of items per cloud, one-line labels, plain text lines rather than rows of small chips.
+6. **Category first.** Lead with the category and show the tool as the example ("SIEM: Sentinel"). Put a small tool name beside any logo a reader may not know.
+7. **Real paths.** Draw traffic only through the controls it really passes: public edge traffic goes to private origins, not through the central firewall, unless the design routes it there. Keep management and policy services (Network Manager, IPAM) off the traffic path.
+8. **Approvals where they happen.** Show each approval at its step ("Prod approval, after change authorisation"; "Plan, approve and apply").
+9. **Keep things apart that are apart.** New vending and brownfield onboarding are separate. Numbered deployment layers get solid teal folder tags, other folders outlined tags, so capability rows never read as a deployment order.
+10. **Say what flows between layers** in one plain line ("tenants consume platform outputs without modifying the platform").
 
-1. Lead with the category and show the tool as the example ("SIEM: Sentinel").
-2. Put a small tool name beside or under any logo a reader may not know.
-3. Show shared things once, not in every cloud.
-4. Keep rows even: the same number of items per cloud, one-line labels.
-5. Use plain text lines, not rows of small chips.
-6. Check every box against the repo before it goes in.
-7. Point to the image that covers a topic ("→ network image") instead of repeating it.
-8. Use official icons, and teal outline icons where none exist.
+### Wording
 
-**Wording rules.** Only fact fixes, terminology and real readability gains, never a layout redesign for wording alone.
+1. Plain Australian English. Write "and", never "&".
+2. Use each vendor's current, full product names in its own column: "Microsoft Foundry", "Microsoft Defender for AI Services", "Workload Identity Federation pool", "Application Load Balancer" (not "ALB" in Google Cloud). Azure and Entra ID log settings are "diagnostic settings".
+3. Keep conditions and avoid absolutes: "where supported", "supported dedicated links", "approved WAF endpoints", "applicable" rather than "every" unless a check really runs on everything, "protected against unauthorised changes" rather than "can't be turned off". Deny controls "restrict", they don't "block".
+4. Identity: AWS and Google Cloud sign-in is "Entra ID federation"; name both halves ("SAML federation, SCIM provisioning"). Privileged access is "through PIM, with independent emergency access", and standing access is "No standing admin, except emergency accounts". Emergency accounts are named as such ("Emergency Global Administrators"), with hardware security keys, "independent of federation and the primary vault". Azure's still live in Entra ID, so never "outside Entra".
+5. Credentials: "no long-lived deployment credentials", not "no keys". Name how a tool authenticates ("Federated IAM role for Sentinel ingestion", "Pulls using workload identity federation").
+6. Networks: "workload network", never "team network". Regions are "primary and recovery regions"; don't imply native region pairing or automatic failover.
+7. Resilience: RTO, RPO and retention are bank-defined targets, never CPS 230 thresholds. A recovery point under a day comes from replication, not backups alone. Failover routes traffic to healthy recovery capacity; nothing is "moved". CPS 230 wording is "operational tolerance levels".
+8. Compliance and data: control mappings say "Mapped to ..." and "Not certified". Post-quantum is "readiness", "where supported". Data residency says "Australian customer data" ("Singapore holds no Australian customer data").
+9. Evidence integrity is a "Signed evidence manifest": SHA-256 hashes in a digitally signed manifest, not a "signed hash".
 
-1. Use current product names: "Microsoft Foundry", not "Azure AI Foundry".
-2. AWS and Google Cloud sign-in is "Entra ID federation", not "Entra SSO".
-3. Say "primary and recovery regions". Don't imply native region pairing or automatic failover.
-4. Make the production approval explicit, for example "Plan, approve and apply".
-5. Say "no long-lived deployment credentials", not "no keys".
-6. Say "protected against unauthorised changes", not absolutes like "can't be turned off".
-7. Post-quantum is "readiness" and "where supported", never full coverage.
-8. Control mappings say "Mapped to ..." and "Not certified".
-9. Service labels under icons use weight 600.
-10. Privileged access is "through PIM, with independent emergency access".
-11. Name emergency accounts as emergency accounts ("Emergency Global Administrators"), held with hardware security keys and "independent of federation and the primary vault". Azure's still live in Entra ID, so never say "outside Entra".
-12. Deny controls "restrict", they don't "block": "SCP restricts access key creation", "IAM deny restricts unauthorised changes".
-13. Standing access is "No standing admin, except emergency accounts".
-14. Use full product names, such as "Workload Identity Federation pool", and name both halves of federation: "SAML federation, SCIM provisioning".
-15. If a pill's wording won't fit on one line, wrap it onto two. Don't cut the agreed wording or shrink the type.
-16. Data residency says "Australian customer data": "Singapore holds no Australian customer data", never just "no customer data".
-17. Evidence integrity is a "Signed evidence manifest": SHA-256 hashes recorded in a manifest that is digitally signed. Don't say "signed hash".
-18. Name how a tool authenticates, not who trusts whom: "Federated IAM role for Sentinel ingestion", "Pulls using workload identity federation".
-19. Microsoft security products take the full name ("Microsoft Defender for AI Services"), and Azure and Entra ID log settings are plural ("diagnostic settings").
+### Visual system
 
-**Layout lessons.** From the vending and repository map reviews.
-
-1. When all three clouds share a structure, draw it once as capability rows and put the cloud logos in the header. Keep per-cloud columns only for what really differs.
-2. Say a shared fact once, under the cloud cards, not on each card ("Each deploy identity: OIDC trust scoped to the approved repo and deployment context").
-3. Keep new vending and brownfield onboarding apart. Existing estates are never drawn as new tenants.
-4. Name what flows between layers in one plain line ("tenants consume platform outputs without modifying the platform").
-5. Folder tags: numbered deployment layers are solid teal, other folders outlined, so capability rows never read as a deployment order.
-6. Show every approval at the step where it happens ("Prod approval, after change authorisation").
-7. Prefer "applicable" to "every" unless the check really runs on everything.
-8. If a title doesn't fit at 18px, widen its column or cut words. Never shrink the type.
-9. Use each vendor's own product names in its column. No shorthand borrowed from another cloud ("Application Load Balancer" in Google Cloud, not "ALB").
-10. Draw traffic only through the controls it really passes. Public edge traffic goes to private origins, not through the central firewall, unless the design routes it there.
-11. Draw management and policy services (Network Manager, IPAM) apart from the traffic path, or leave them out.
-12. Arrows never cross. Feed several columns from one shared bar with short straight arrows, not long buses. Where a crossing can't be avoided, the line hops over.
-13. Keep conditions in the wording: "where supported", "supported dedicated links", "approved WAF endpoints".
-14. No decoration that needs explaining: no legend keys for a single box style, no offset shadow layers.
-15. RTO, RPO and retention are bank-defined targets. Label them so, never as CPS 230 thresholds.
-16. A recovery point under a day comes from replication, not from backups alone. Say which.
-17. Failover routes traffic to healthy recovery capacity. Nothing is "moved".
-18. CPS 230 wording is "operational tolerance levels" for critical operations.
-
-**Canvas and colour.** 1800px wide, height as the content needs. Off-white paper (#F6F7F5), white cards with a light rule (#DDE3E0), ink text (#111716), teal (#0B6B74) as the only accent, amber only for failure paths and alerts. No gradients, no navy, no background pattern.
+**Canvas and colour.** 1800px wide, height as the content needs. Off-white paper (#F6F7F5), white cards with a light rule (#DDE3E0), ink text (#111716), teal (#0B6B74) as the only accent, amber only for failure paths and alerts. No gradients, navy, background patterns, shadow layers, or legend keys for a single box style.
 
 **Title.** "Multi-cloud landing zones: <topic>" at 38px bold, top left, with a one-line subtitle under it. The legend sits top right, on the title line.
 
-**Type scale.** Geist for text, Geist Mono for paths and small labels. Nothing under 14px.
+**Type.** Geist for text, Geist Mono for paths and small labels. Nothing under 14px. If text doesn't fit, cut words, wrap a pill onto two lines or widen the column; never shrink the type or cut agreed wording.
 
 | Use | Size |
 | --- | --- |
 | Title | 38 |
 | Section or lane name | 24 |
-| Card heading | 18 |
+| Card heading, subtitle | 18 |
 | Body | 16 |
-| Subtitle | 18 |
 | Sub-lines, chips, pills, arrow labels | 14 |
 
-Keep text short. If a card overflows at these sizes, cut words, don't shrink the type. Write "and", never "&".
+Service labels under icons use weight 600.
 
-**Words.** Say "workload network" (or "workload networks"), never "team network". A team owns a workload; the network belongs to the workload.
+**Clouds.** Each cloud is a tinted column with its logo and name as the header: AWS #FFF6E8 / #EDC27E, Azure #EDF4FC / #A4C6EA, Google Cloud #EEF7F0 / #A9D6B6. Always AWS, Azure, Google Cloud, left to right.
 
-**Clouds.** When an image compares clouds, each cloud is a tinted column with its logo and name as the header: AWS #FFF6E8 / #EDC27E, Azure #EDF4FC / #A4C6EA, Google Cloud #EEF7F0 / #A9D6B6. Clouds always run AWS, Azure, Google Cloud, left to right.
+**Lanes and steps.** Each row of a lane-based image starts with a lane card (#EEF5F5, rule #B9D6D8) holding the lane's icon or number, its name at 24px and a two or three line sub-line. Numbered teal circles with white numbers mark steps or sections, in reading order.
 
-**Lanes.** Each row of a lane-based image starts with a lane card on the left: a tinted card (#EEF5F5, rule #B9D6D8) with the lane's icon or number, its name at 24px and a two or three line sub-line.
-
-**Steps and sections.** Numbered teal circles (white number) mark steps or sections, in reading order.
-
-**Arrows.** One system for every image: 2.4px strokes, round caps and joins, bends rounded at radius 10, and a 12px filled arrowhead in the line's colour. Use `seg()` and `rp()` from [network.py](network.py).
+**Arrows.** 2.4px strokes, round caps and joins, bends rounded at radius 10, a 12px filled arrowhead in the line's colour. Use `seg()` and `rp()` from [network.py](network.py). Arrows never cross: feed several columns from one shared bar with short straight arrows; where a crossing can't be avoided, the line hops over. Labels are Geist Mono 14px teal, beside the line, never on it.
 
 | Line | Style | Means |
 | --- | --- | --- |
@@ -119,11 +85,9 @@ Keep text short. If a card overflows at these sizes, cut words, don't shrink the
 | Solid slate (#3F4A47) | One head | Egress to the internet |
 | Dotted slate, "1 5" at 3px | Both heads | Between clouds |
 
-Arrow labels are Geist Mono 14px teal, beside the line, never on it.
-
 **Pills.** Teal pill with a shield for a control or approval gate; amber pill with a warning or bell for a failure path or alert.
 
-**Icons.** Official vendor icons, 26 to 28px in cards and 36 to 48px in headers. Outline icons are teal at the same sizes.
+**Icons.** Official vendor icons, teal outline icons where none exist. 26 to 28px in cards, 36 to 48px in headers.
 
 **Footer.** No footer label. Only the repo link, `github.com/euginevd/landing-zones`, in Geist Mono 14px teal, bottom right.
 

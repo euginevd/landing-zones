@@ -130,8 +130,8 @@ def colx(c): return X0+c*(CW+GAP)
 # 1 Recovery tiers
 y=132; H1=300
 lanecard(y,H1,'1','Tiers',['Bank-defined','targets, not','CPS 230','thresholds'])
-TI=[('Critical','critical','Active-active in Sydney and Melbourne','Multi-zone deployment where supported','15 min','5 min','Continuous replication, plus hourly backups kept 7 years','DR test twice a year'),
-    ('Important','important','Warm standby in Melbourne','Multi-zone where supported, scaled up to fail over','4 h','1 h','Replication to Melbourne, plus daily backups kept 1 year','DR test every year'),
+TI=[('Critical','critical','Active-active in Sydney and Melbourne','Multi-zone deployment where supported','15 min','5 min','Continuous replication, hourly backups, monthly kept 7 years','DR test twice a year'),
+    ('Important','important','Warm standby in Melbourne','Multi-zone where supported, scaled up to fail over','4 h','1 h','Replication, daily backups kept 1 year, monthly 7 years','DR test every year'),
     ('Standard','standard','Restore from immutable backups','Rebuilt in Melbourne from the central copy','24 h','24 h','Daily backups, central copy kept 90 days','DR test every year')]
 for c,(t,tg,a,b,rto,rpo,bk,dr) in enumerate(TI):
     x=colx(c); cy=y+14; ch=H1-28
