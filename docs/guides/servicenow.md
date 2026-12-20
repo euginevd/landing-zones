@@ -94,7 +94,7 @@ After apply, the pipeline tells ServiceNow what was built and closes the ticket.
 2. Give the pipeline an OAuth client for that endpoint only, stored as a GitHub environment secret on the prod environment.
 3. Add a final step to `apply.yml` that reads `metadata.ticket` from the merged request file and calls the endpoint once every tenant folder for that app has applied. On failure, it posts the failed step instead, so the ticket stays open with a reason.
 
-Production changes also raise a standard change in ServiceNow, linked to the pull request ([delivery spec](../spec/delivery.md#issues)).
+Production changes raise a standard change in ServiceNow before they apply ([delivery spec](../spec/delivery.md#issues)). Set up a "Landing zone apply" standard change template and an OAuth client limited to the Change Management API (`sn_chg_rest`). The `change` job in `apply-root.yml` raises the change from the plan with the pull request, requested item and run link, waits up to an hour for it to reach Scheduled, and only then lets the prod environment approval and the apply go ahead. A refused or cancelled change stops the apply. Afterwards the change closes as successful or unsuccessful.
 
 ## 5. Switching it on
 

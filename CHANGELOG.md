@@ -25,6 +25,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - Per-cloud platform READMEs with layer, network and identity diagrams, and a guide for connecting ServiceNow.
 
 ### Changed
+- Production applies wait for an authorised ServiceNow standard change (#210): `apply-root.yml` (off) raises it from the plan with the PR and requested item, waits for Scheduled before the prod approval, and closes it with the result (`scripts/pipeline/change.py`).
 - AWS tenants pin the ai-agent blueprint at bde4634 (#204): their gateways get a policy engine, enforcing in prod and logging only in dev and test, and Transaction Search is on. Their deploy roles carry `lz-role-prefix` and they no longer pass an agents list.
 - The AWS ai-agent blueprint no longer creates agent roles or AgentCore workload identities; team repos create them inside the boundary (decision aws/0021).
 - AGENTS.md is now the SRE team's operating manual: change classes, SDLC gates, commands and a review checklist.
