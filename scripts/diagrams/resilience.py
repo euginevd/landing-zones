@@ -104,13 +104,16 @@ def row(x,y,kind,h,a,b):
         img(h[0],x-6,y-2,24); img(h[1],x+10,y+12,24)
     else: nic(h,x+2,y+4,24)
     text(x+42,y+16,a,16,600); text(x+42,y+37,b,14,500,SUB)
-def lanecard(y,h,n,t,sub):
+def lanecard(y,h,n,t,sub,ptr=None,pill=None):
     rect(M,y,W-2*M,h,LANE,LANE,10)
     rect(M+10,y+10,LW-10,h-20,TINT,TBOR,8)
     circ(M+41,y+41,n)
     tl=[t] if isinstance(t,str) else t
     for j,l in enumerate(tl): text(M+26,y+92+j*28,l,24,700)
     for j,l in enumerate(sub): text(M+26,y+120+(len(tl)-1)*28+j*20,l,14,500,SUB)
+    ny=y+120+(len(tl)-1)*28+len(sub)*20+10
+    for j,l in enumerate(ptr or []): text(M+26,ny+j*20,l,14,600,TEAL)
+    if pill: (alert if pill[0]=='a' else control)(M+18,y+h-60,LW-26,pill[1])
 
 # header and legend
 text(M,70,'Multi-cloud landing zones: resilience',38,700)
@@ -147,31 +150,31 @@ for c,(t,tg,a,b,rto,rpo,bk,dr) in enumerate(TI):
         pass
 
 # 2-3 cloud columns
-y2=y+H1+14; H2=352; H3=330
+y2=y+H1+14; H2=300; H3=270
 yc=y2
 hy=y2+14
-lanecard(y2,H2,'2',['Fail over'],['Sydney to','Melbourne, the','in-country','recovery region'])
+lanecard(y2,H2,'2',['Fail over'],['Sydney to','Melbourne, the','in-country','recovery region'],['→ network image','for routing'],('a','Region lost'))
 y3=y2+H2+14
-lanecard(y3,H3+58,'3',['Back up'],['Immutable copies','in Melbourne that','nobody can delete','early'])
+lanecard(y3,H3+58,'3',['Back up'],['Immutable copies','in Melbourne'],None,('c','Locked vaults'))
 CL=[('aws','AWS','ap-southeast-2','ap-southeast-4','#FFF6E8','#EDC27E'),('azure','Azure','Australia East','Australia Southeast','#EDF4FC','#A4C6EA'),('google-cloud','Google Cloud','australia-southeast1','australia-southeast2','#EEF7F0','#A9D6B6')]
-FO=[[('i','aws-arc','ARC Region switch','One plan shifts traffic and runs the steps'),
-     ('i2',('aws-aurora','aws-dynamodb'),'Aurora and DynamoDB global','Data kept in step in Melbourne'),
-     ('i','aws-resilience-hub','Resilience Hub','Checks each app against its tier')],
-    [('i','azure-front-door','Front Door','Takes Australia East out of the origin group'),
-     ('i2',('azure-cosmos-db','azure-sql'),'Cosmos DB and SQL failover groups','Data kept in step in Australia Southeast'),
-     ('i','azure-backup','Resiliency in Azure','Posture across apps, backups and recovery')],
-    [('i','gcp-load-balancing','Global load balancer','Drains the Sydney backend on failover'),
-     ('i2',('gcp-cloud-sql','gcp-spanner'),'Cloud SQL and Spanner replicas','Melbourne replicas promoted'),
-     ('i','gcp-generic','Backup and DR console','Shows each workload\'s protection')]]
-BK=[[('i','aws-backup','Org backup policy, by tag','To the account\'s local vault, then central'),
-     ('n','lock','Central vault, Vault Lock','Compliance mode, copied to Melbourne'),
-     ('n','iso','Logically air-gapped vault','Multi-party approval to recover access')],
-    [('i','azure-backup','Azure Backup, by policy','Team vaults by tier, plus a central vault'),
-     ('i','azure-recovery-vault','Immutable vault, locked','Soft delete always on, cross-region restore'),
-     ('n','users','Multi-user authorisation','Resource Guard: a second person approves')],
-    [('i','gcp-generic','Backup plans, by label','Attached by each resource\'s backup tier'),
-     ('n','lock','Backup vault in Melbourne','Enforced retention, nobody can delete'),
-     ('n','iso','Restricted to the organisation','Project lien stops the vault\'s project going')]]
+FO=[[('i','aws-arc','Traffic switch','ARC Region switch runs every recovery step'),
+     ('i2',('aws-aurora','aws-dynamodb'),'Data replication','Aurora global database, DynamoDB global tables'),
+     ('i','aws-resilience-hub','Readiness checks','Resilience Hub checks each app against its tier')],
+    [('i','azure-front-door','Traffic switch','Front Door drops Australia East from the origins'),
+     ('i2',('azure-cosmos-db','azure-sql'),'Data replication','Cosmos DB and SQL failover groups'),
+     ('n','pulse','Readiness checks','Resiliency in Azure: apps, backups and recovery')],
+    [('i','gcp-load-balancing','Traffic switch','Global load balancer drains the Sydney backend'),
+     ('i2',('gcp-cloud-sql','gcp-spanner'),'Data replication','Cloud SQL and Spanner replicas, promoted'),
+     ('n','pulse','Readiness checks','Backup and DR shows each workload\'s protection')]]
+BK=[[('i','aws-backup','Backup policy','AWS Backup organisation policy, applied by tag'),
+     ('n','lock','Locked vault','Vault Lock in compliance mode, copied to Melbourne'),
+     ('n','iso','Tamper protection','Logically air-gapped vault, multi-party approval')],
+    [('i','azure-backup','Backup policy','Azure Backup, applied by Azure Policy per tier'),
+     ('i','azure-recovery-vault','Locked vault','Immutable vault, copied to Australia Southeast'),
+     ('n','users','Tamper protection','Multi-user authorisation with Resource Guard')],
+    [('i','gcp-generic','Backup policy','Backup and DR plans, applied by label per tier'),
+     ('n','lock','Locked vault','Backup vault in Melbourne, enforced retention'),
+     ('n','iso','Tamper protection','Organisation-only access and a project lien')]]
 PB=['Vault Lock: no early deletes, root included','Locked immutability: no early deletes','Enforced retention, locked from its start date']
 for c,(lg,n,r1,r2,cf,cs) in enumerate(CL):
     x=colx(c)
@@ -186,26 +189,24 @@ for c,(lg,n,r1,r2,cf,cs) in enumerate(CL):
         text(bx+12,cy+78,lab,16,700); text(bx+12,cy+97,rg,14,400,SUB,mono=True)
     line(x+16+rw+6,cy+81,x+16+rw+50,cy+81)
     for j,(k,ic,a,b) in enumerate(FO[c]): row(x+18,cy+122+j*48,k,ic,a,b)
-    alert(x+12,cy+ch-44,CW-24,'Region lost: critical and important tiers fail over')
     # backup card
     cy=y3+14; ch=H3-28
     rect(x,cy,CW,ch,cf,cs,8,None,1.6)
     img(lg,x+16,cy+12,34); text(x+60,cy+36,n,20,700)
     o.append(f'<line x1="{x+16}" y1="{cy+56}" x2="{x+CW-16}" y2="{cy+56}" stroke="#00000014"/>')
     for j,(k,ic,a,b) in enumerate(BK[c]): row(x+18,cy+70+j*56,k,ic,a,b)
-    control(x+12,cy+ch-44,CW-24,PB[c])
     # local to central copy, dashed, in the gutter of rows 1 to 2
     line(x+32,cy+102,x+32,cy+126,dash='7 5')
 # shared strip under the backup cards
 sy=y3+H3-6; sw_=W-M-14-X0
 rect(X0,sy,sw_,48,'#fff',TBOR,8,None,1.3)
-nic('server',X0+16,sy+12,24); text(X0+52,sy+30,'Commvault',16,700); text(X0+150,sy+30,'one immutable copy for servers and databases across clouds and on-premises',14,500,SUB)
-nic('key',X0+sw_/2+130,sy+12,24); text(X0+sw_/2+166,sy+30,'Multi-region keys',16,700); text(X0+sw_/2+320,sy+30,'backups still readable in Melbourne',14,500,SUB)
+nic('server',X0+16,sy+12,24); text(X0+52,sy+30,'Cross-cloud backup',16,700); text(X0+218,sy+30,'Commvault: one immutable copy for servers and databases, clouds and on-premises',14,500,SUB)
+nic('key',X0+sw_/2+130,sy+12,24); text(X0+sw_/2+166,sy+30,'Backup keys',16,700); text(X0+sw_/2+278,sy+30,'Multi-region keys, readable in Melbourne',14,500,SUB)
 
 # 4 Recover clean
-y4=y3+H3+58+14; H4=232
-lanecard(y4,H4,'4',['Recover','clean'],['After ransomware','or a destructive','event'])
-ST=[('Isolate','n','swap',['Stop the damage spreading','Break-glass if sign-in is hit','Never restore in place']),
+y4=y3+H3+58+14; H4=262
+lanecard(y4,H4,'4',['Recover','clean'],['After ransomware','or a destructive','event'],['→ logging image','for triage'])
+ST=[('Isolate','n','swap',['Stop the damage spreading','Contain the affected account','Never restore in place']),
     ('Restore','n','iso',['Into a clean recovery account,','subscription or project in Melbourne','From the immutable copy']),
     ('Scan','n','search',['Malware and integrity checks','Restore point picked from','before the event']),
     ('Cut over','n','check',['Traffic moves only once clean','Measured RTO and RPO','recorded as evidence'])]
