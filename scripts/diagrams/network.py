@@ -133,7 +133,7 @@ def box(x,y,w,h,label,note=None,hl=False,items=(),isz=52):
     if note: tag(x+w-12-(len(note)*8.6+20),y+8,note,anchor='start')
     n=len(items); cell=(w-16)/max(n,1)
     for k,(h_,t) in enumerate(items):
-        mx=x+8+cell*k+cell/2; img(h_,mx-isz/2,y+38,isz); ctext(mx,y+38+isz+20,t,14.5 if cell>120 else 13)
+        mx=x+8+cell*k+cell/2; img(h_,mx-isz/2,y+38,isz); ctext(mx,y+38+isz+20,t,14.5 if cell>120 else 13,600)
 def card(x,y,w,h,icon,title,lines,ic_img=True,fill='#fff',stroke=BOR):
     rect(x,y,w,h,fill,stroke,8,None,1.3)
     if ic_img: img(icon,x+16,y+15,30)
@@ -142,7 +142,7 @@ def card(x,y,w,h,icon,title,lines,ic_img=True,fill='#fff',stroke=BOR):
     for j,l in enumerate(lines): text(x+16,y+68+j*21,l,15,500,SUB)
 
 text(M,70,'Multi-cloud landing zones: network',38,700)
-text(M,104,'Hub and spoke in every cloud, private by default, with inspection in each region. Sydney and Melbourne foundations support workload failover.',17,500,SUB)
+text(M,104,'Hub and spoke in every cloud, private by default, with inspection in each region. Sydney primary and Melbourne recovery regions.',18,500,SUB)
 lx=W-M-860; ly=78
 leg=[('Ingress',TEAL,None,False),('Egress',EG,None,False),('Hybrid',TEAL,'7 5',True),('Between clouds',EG,'1 5',True)]
 for lab,c,d,b in leg:
@@ -249,7 +249,7 @@ for k,(a,b2,t) in enumerate(pairs):
 # right panel: address plan, trust zones, DNS
 ry=yE; rh=296
 rect(rx,ry,RPW,rh,'#fff',BOR,8,None,1.3); nic('ruler',rx+16,ry+16,26); text(rx+54,ry+37,'Address plan',18,700)
-plan=[('/11','per cloud'),('/13','per region'),('/15','per environment'),('/22','standard spoke')]
+plan=[('/11','per cloud'),('/13','per region'),('/15','per environment'),('/22','per workload network')]
 for j,(a,b) in enumerate(plan):
     yy=ry+62+j*34; text(rx+16,yy+17,a,15,500,TEAL,mono=True); text(rx+64,yy+17,b,15,500)
 blocks=[('aws','10.64.0.0/11'),('azure','10.96.0.0/11'),('google-cloud','10.128.0.0/11')]
@@ -268,7 +268,7 @@ rect(rx,ry4,RPW,rh4,'#fff',BOR,8,None,1.3); nic('plug',rx+16,ry4+16,26); text(rx
 for j,l in enumerate(['Private origins and service','endpoints where supported.','Public apps only behind a WAF.']): text(rx+16,ry4+66+j*20,l,15,500,SUB if j else INK)
 ry5=ry4+rh4+16; rh5=yX+hX-ry5
 rect(rx,ry5,RPW,rh5,'#fff',BOR,8,None,1.3); nic('clock',rx+16,ry5+16,26); text(rx+54,ry5+37,'Regions',18,700)
-for j,l in enumerate(['Failover per workload: see','the resilience image. Singapore','has no Australian customer data.']): text(rx+16,ry5+66+j*20,l,15,500,SUB if j else INK)
+for j,l in enumerate(['Recovery per workload: see','the resilience image. Singapore','has no Australian customer data.']): text(rx+16,ry5+66+j*20,l,15,500,SUB if j else INK)
 
 H=yX+hX+64
 text(W-M,H-20,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)

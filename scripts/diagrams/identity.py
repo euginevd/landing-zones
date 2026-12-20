@@ -146,7 +146,7 @@ block(Y2,L2,('CI/CD: GitHub Actions','github-actions','2',['The platform repo, o
 # 3 AI agents
 YA=Y2+L2+12; LA=290
 lane(YA,LA,'AI agents',['Every agent has','its own identity'],'bot','n')
-block(YA,LA,('Agent identity','bot','3',['Each AI agent gets its','own workload identity,','with no keys or secrets,','owned by a named team.'],[('g','No shared or human identities')]),[
+block(YA,LA,('Agent identity','bot','3',['Each AI agent gets its','own workload identity,','no long-lived credentials,','owned by a named team.'],[('g','No shared or human identities')]),[
  ('IAM for agents','aws-iam-role',[('i','aws-iam-role','Agent roles','Made by the team repo'),('n','lock','Permissions boundary','No IAM, approved models only')],('g','Boundary on every app role')),
  ('Entra Agent ID','entra-id',[('n','check','One blueprint per app','An Agent ID per agent'),('i','azure-managed-identity','Trusts the runtime','Managed identity, no secrets')],('g','Owners group sponsors each agent')),
  ('Agent Identity','gcp-identity',[('n','bot','Agents on Agent Runtime','Each with its own identity'),('n','check','Behind Agent Gateway','Models via the platform gateway')],('g','No service account keys')),
