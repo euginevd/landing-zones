@@ -35,6 +35,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - Per-cloud platform READMEs with layer, network and identity diagrams, and a guide for connecting ServiceNow.
 
 ### Changed
+- README wording for an enterprise platform repository: the overview image leads, keyless claims are scoped to cloud sign-in, vending steps say what's built, switched off or only designed, and the deployment limits sit in one section. The About text and social preview match.
 - AWS tenants re-pinned to `aa1a124`: Resilience Hub readiness, the Claude 5.5 model IDs and the new decommission steps reach `amla`.
 - Control matrix checked against the December 2026 ISM (#227): every mapped ID is still current, and GR-05 adds the CI/CD identity controls ISM-2212, 2225 and 2227, GR-09 adds ISM-2228 and GR-13 adds ISM-2169 (AWS AI opt-out policy).
 - GR-10 to GR-14 are in place from day one (#226): Azure assigns GR-10, GR-11 and GR-14 to the bank in DoNotEnforce (new `live-audit` stage) and enforced on the canary, Google Cloud runs GR-10 and GR-11 as a dry run at the organisation and enforced on Policy Staging, and GR-13 is marked day one. Promotion to deny is a stage change with the guardrail owner's approval.
