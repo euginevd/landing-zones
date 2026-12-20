@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- `docs/guides/walkthrough.md`: the repo end to end through one request, with a folder map.
 - AWS ai-agent blueprint: a Cedar policy engine on each tools gateway (`LOG_ONLY` until a tenant enforces it) and CloudWatch Transaction Search in every region; `lz-scp-ai` lets `*-evaluations` roles reach approved models without a VPC endpoint, for AgentCore Evaluations judges (decision aws/0023).
 - `lz-scp-pipeline-only` also holds team roles to their deploy role's `lz-role-prefix` tag and refuses admin managed policies outside the identity admins (decision aws/0022).
 - `modules/aws/app-role` and a vended permissions boundary per AWS account (`PERMISSIONS_BOUNDARY_ARN`): team repos make their own roles, named `<app>-<env>-*` and always inside the boundary. The deploy role, `lz-scp-pipeline-only` (GR-05) and Checkov `CKV_LZ_5` enforce it (decision aws/0021).

@@ -29,6 +29,7 @@ A bank in three clouds needs the same answers in each: where data may live, who 
 
 | You are | Read first |
 | --- | --- |
+| New to the repo | The [walkthrough](docs/guides/walkthrough.md): one request end to end, with a folder map |
 | An architect | The [architecture vision](docs/intent.md), then the [decision records](docs/decisions/README.md) |
 | An SRE or platform engineer | [AGENTS.md](AGENTS.md), the [runbooks](docs/runbooks/README.md) and the [delivery spec](docs/spec/delivery.md) |
 | In security, risk or audit | The [guardrails](docs/standards/guardrails.md), the [control matrix](docs/standards/control-matrix.md) and the [trust boundaries](docs/standards/trust-boundaries.md) |
