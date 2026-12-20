@@ -1,11 +1,12 @@
 # Images
 
-The README diagrams are draw.io files, except the vending workflow, which is drawn by [src/vending.py](src/vending.py) from the icons and fonts in [src/](src/): edit the script, run `python3 docs/images/src/vending.py`, then the same `svg-for-github.py` step. Open the `.drawio` file in [draw.io](https://www.drawio.com/) (desktop, web or the VS Code extension), edit it, then export it over the `.svg` beside it: File, Export as, SVG, with "Include a copy of my diagram" off and a 40px border. Then run `scripts/docs/svg-for-github.py docs/images/*.svg`. GitHub serves SVGs opened on their own with a policy that blocks embedded images and fonts, so the script inlines each icon and adds system font fallbacks.
+The README diagrams are draw.io files, except the vending workflow and the repository map, which are drawn by [src/vending.py](src/vending.py) and [src/repo-map.py](src/repo-map.py) from the icons and fonts in [src/](src/): edit the script, run it with `python3`, then the same `svg-for-github.py` step. Open the `.drawio` file in [draw.io](https://www.drawio.com/) (desktop, web or the VS Code extension), edit it, then export it over the `.svg` beside it: File, Export as, SVG, with "Include a copy of my diagram" off and a 40px border. Then run `scripts/docs/svg-for-github.py docs/images/*.svg`. GitHub serves SVGs opened on their own with a policy that blocks embedded images and fonts, so the script inlines each icon and adds system font fallbacks.
 
 | Diagram | Source | Export |
 | --- | --- | --- |
 | End-to-end architecture | [architecture.drawio](architecture.drawio) | [architecture.svg](architecture.svg) |
 | Multi-cloud account vending | [src/vending.py](src/vending.py) | [vending.svg](vending.svg) |
+| Repository architecture | [src/repo-map.py](src/repo-map.py) | [repo-map.svg](repo-map.svg) |
 | AWS platform layers | [aws-layers.drawio](aws-layers.drawio) | [aws-layers.svg](aws-layers.svg) |
 | Azure platform layers | [azure-layers.drawio](azure-layers.drawio) | [azure-layers.svg](azure-layers.svg) |
 | Google Cloud platform layers | [gcp-layers.drawio](gcp-layers.drawio) | [gcp-layers.svg](gcp-layers.svg) |
@@ -20,4 +21,4 @@ The diagrams follow one design system: an off-white paper background (#F6F7F5), 
 
 The social preview is in [`../assets/`](../assets/) and is uploaded by hand under Settings, Social preview. Keep its content inside GitHub's 80px safe border.
 
-Icons come from the official AWS Architecture Icons, the Azure icon set shipped with draw.io, and the Google Cloud icons shipped with draw.io. AWS, Microsoft Azure and Google Cloud names and logos are trademarks of Amazon.com, Inc., Microsoft Corporation and Google LLC, used only to identify each platform and its services.
+Icons come from the official AWS Architecture Icons, the Azure icon set shipped with draw.io, and the Google Cloud icons shipped with draw.io. AWS, Microsoft Azure and Google Cloud names and logos are trademarks of Amazon.com, Inc., Microsoft Corporation and Google LLC, used only to identify each platform and its services. ServiceNow, GitHub, HashiCorp Terraform, Python, Open Policy Agent, Microsoft Sentinel, Datadog, JFrog and Venafi names and logos belong to their owners and are used only to identify those tools.
