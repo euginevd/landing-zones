@@ -36,7 +36,7 @@ End to end for a Create request, from a product owner asking to a team building 
 | 4 | Pipeline | Checks the file against the schema, runs the placement policy and comments the recommended cloud and the Terraform plan | Pull request comment |
 | 5 | Platform team | Reviews the recommendation, keeps or overrides the cloud, approves and merges | Merged request file |
 | 6 | Pipeline | Generates the tenant folder from the chosen blueprint and applies it | tenants/app/cloud/env/, the new account, subscription or GCP project, the team’s GitHub repo and roles (see Vending) |
-| 7 | Pipeline | Calls back to ServiceNow with the account ID and access group, and closes the ticket | Updated, closed ticket |
+| 7 | Pipeline | Verifies each tenant folder (no drift, right OU or folder, guardrails, deploy trust, budget, tags), posts the result to the ticket, and closes it only when every folder applied and verified. A failed check leaves it open with the reason | Verify report, updated or closed ticket |
 | 8 | Product owner’s team | Gets read-only console access through single sign-on, and builds the workload through pull requests in its own vended repo | Workload code in the team’s repo |
 
 Modify follows the same path with an edit to the existing request file. Decommission edits it to mark the account for closure. Until the workflows are switched on, the platform team runs steps 4, 6 and 7 by hand.

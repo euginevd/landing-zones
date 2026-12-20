@@ -92,7 +92,9 @@ After apply, the pipeline tells ServiceNow what was built and closes the ticket.
 
 1. Create a scripted REST endpoint in ServiceNow that accepts the ticket number, status, cloud, account or subscription or project ID, team repo URL and access group, and closes the requested item when status is success.
 2. Give the pipeline an OAuth client for that endpoint only, stored as a GitHub environment secret on the prod environment.
-3. Add a final step to `apply.yml` that reads `metadata.ticket` from the merged request file and calls the endpoint once every tenant folder for that app has applied. On failure, it posts the failed step instead, so the ticket stays open with a reason.
+3. Add a final step to `apply.yml` that reads `metadata.ticket` from the merged request file and calls the endpoint once every tenant folder for that app has applied **and verified** (the `verify` step in `apply-root.yml`, below). It posts each folder's verify table to the ticket. On any failure it posts the failed check instead, so the ticket stays open with a reason.
+
+The verify step runs after each tenant apply: a refresh-only plan must show no drift, then `scripts/pipeline/verify-tenant.py` checks the state for the account, subscription or project in its environment's OU, management group or folder; GR-08 attached where the data needs it; a deploy identity that trusts only the team repo's environment; a budget; and the six mandatory tags matching the request.
 
 Production changes also raise a standard change in ServiceNow, linked to the pull request ([delivery spec](../spec/delivery.md#issues)).
 
