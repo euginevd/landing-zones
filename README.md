@@ -12,7 +12,8 @@ A reference architecture for AWS, Azure and Google Cloud landing zones, written 
 [![google](https://img.shields.io/badge/google-8.12.0-4285F4?logo=googlecloud&logoColor=white)](docs/compatibility.md)
 [![Offline tests](https://img.shields.io/badge/offline%20tests-86%20folders%2C%20226%20runs-2EA44F)](#engineering-assurance)
 [![Deployment ready](https://img.shields.io/badge/deployment-ready-0B6B74)](docs/guides/production.md)
-[![Licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+[![Runs locally](https://img.shields.io/badge/runs%20locally-no%20cloud%20account%20needed-0B6B74)](#quick-start)
+[![Licence](https://img.shields.io/badge/licence-MIT-0B6B74)](LICENSE)
 
 [Architecture](#architecture-overview) · [Guardrails](#security-guardrails) · [Identity and network](#identity-and-network) · [AI security](#ai-agent-security) · [Detection](#logging-and-detection) · [Resilience](#resilience) · [Vending](#workload-vending) · [Assurance](#engineering-assurance)
 
@@ -105,6 +106,20 @@ Fourteen guardrails, `GR-01` to `GR-14`, are written once in [docs/standards/gua
 | Network | GR-02 no direct internet | |
 
 New guardrails start in a policy staging area in audit mode, and each enforcement mechanism has its own rollback. The [control matrix](docs/standards/control-matrix.md) maps every guardrail to APRA CPS 234 and CPS 230, the ISM, the Essential Eight, ASD's AI guidance, CIS and the Privacy Act, as a starting point for a bank's own assessment, not as evidence of compliance.
+
+### Threats and controls
+
+Each threat is stopped by a control outside the team's reach, and each control has a test. The [trust boundaries](docs/standards/trust-boundaries.md) page has the full list and the risk left over.
+
+| Threat | Control | Tested by |
+| --- | --- | --- |
+| A team deploys public storage or into an unapproved region | GR-01 and GR-03 as SCPs, Azure Policy and Organization Policy, plus OPA and Checkov on every plan | Insecure sample plans in [`tests/policies/insecure`](tests/policies/insecure), refused in all three clouds |
+| A pull request deploys before review | Deploy identities trust only `main` or a GitHub environment, never `pull_request` or wildcards | `modules/aws/github-oidc-roles`, `modules/gcp/github-wif` and Azure subscription vending tests |
+| A deploy identity widens its own access | An SCP stops anyone but the platform role, vending and break-glass changing pipeline roles or OIDC trust | `deploy_roles_cannot_change_their_own_trust` in AWS `40-security` |
+| A workflow input injects shell, or untrusted code gets secrets | Inputs reach scripts only through `env`; no `pull_request_target` or `workflow_run` | [`scripts/check-trust-boundaries.py`](scripts/check-trust-boundaries.py) and its bad samples |
+| One team reaches another team's cloud or state | Each deploy identity writes only its own account, subscription or project, and its own state | Blueprint and tenant tests |
+| An agent calls a model outside the approved list | GR-13 in each cloud, and the AI gateway exposes only approved models | `40-security` tests in all three clouds, and the GCP gateway tests |
+| An exposed brownfield account joins the main estate | It stays in Transitional, in audit mode, until it passes the guardrails | `unready_account_cannot_move` and `exposed_or_overlapping_account_cannot_move` in each `60-transitional` |
 
 ## Identity and network
 
@@ -227,7 +242,13 @@ scripts/check.sh --changed        # only the folders a change affects, and their
 scripts/tflint.sh                 # tflint everywhere
 ```
 
-Some of what the offline tests show: a deliberately insecure change is refused by policy, a model outside the approved list is refused in every cloud, a critical prod app in one region fails the plan, a brownfield account can't leave Transitional until it passes the guardrails, and an unapproved GCP service is refused at vending.
+Three kinds of evidence, kept apart so none is mistaken for another:
+
+| Kind | What it shows | Status |
+| --- | --- | --- |
+| Terraform tests on mocked providers | Each layer, module, blueprint and tenant builds what it should, and the [threat controls](#threats-and-controls) are configured | 86 folders, 226 runs, pass |
+| Policy tests on sample plans and requests | OPA and Checkov refuse insecure plans, placement and vending follow the rules, tenants match their requests, and every guardrail maps to a control | Pass |
+| Tests in a live cloud | The clouds honour the controls at runtime: the sandbox rollout, DR tests and the phase-two tools | Not yet run. The [production guide](docs/guides/production.md) sets them out |
 
 > [!IMPORTANT]
 > This code has not been deployed to a live cloud. Offline validation shows the code is consistent and that policy refuses what it should, but it does not establish runtime control effectiveness or production readiness. The [production guide](docs/guides/production.md) covers what to replace, test and prove before real use.
