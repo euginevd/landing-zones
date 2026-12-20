@@ -41,6 +41,19 @@ Every image follows one spec, so the set reads as one piece of work. Check a new
 7. Point to the image that covers a topic ("→ network image") instead of repeating it.
 8. Use official icons, and teal outline icons where none exist.
 
+**Wording rules.** Only fact fixes, terminology and real readability gains, never a layout redesign for wording alone.
+
+1. Use current product names: "Microsoft Foundry", not "Azure AI Foundry".
+2. AWS and Google Cloud sign-in is "Entra ID federation", not "Entra SSO".
+3. Say "primary and recovery regions". Don't imply native region pairing or automatic failover.
+4. Make the production approval explicit, for example "Plan, approve and apply".
+5. Say "no long-lived deployment credentials", not "no keys".
+6. Say "protected against unauthorised changes", not absolutes like "can't be turned off".
+7. Post-quantum is "readiness" and "where supported", never full coverage.
+8. Control mappings say "Mapped to ..." and "Not certified".
+9. Service labels under icons use weight 600.
+10. Privileged access is "through PIM, with independent emergency access".
+
 **Canvas and colour.** 1800px wide, height as the content needs. Off-white paper (#F6F7F5), white cards with a light rule (#DDE3E0), ink text (#111716), teal (#0B6B74) as the only accent, amber only for failure paths and alerts. No gradients, no navy, no background pattern.
 
 **Title.** "Multi-cloud landing zones: <topic>" at 38px bold, top left, with a one-line subtitle under it. The legend sits top right, on the title line.
