@@ -148,7 +148,7 @@ gate(crx+12,y+CH-46,crw-24,'Change authorised')
 xs,ys=card(2,SN,'','GitHub integration',['ServiceNow\'s GitHub','spoke, a GitHub App','on this repo only.','Opens PRs, never merges'])
 xa,ya=card(3,SN,'','One audit trail',['The ticket holds the PR,','placement, plan, change','and result. The PR is','the engineering record'])
 nic('book',xa+CW-42,ya+16,24)
-card(6,SN,'8','Close request',['Cloud ID, team repo and','access group recorded.','Closes after successful','deployment and','verification'],[('f','Failed: stays open')])
+card(6,SN,'8','Close request',['Cloud ID, team repo and','access group recorded.','Closes after successful','deployment and','verification'],[('f','Not verified: open')])
 # GitHub
 dx=colx(0); dw=2*CW+GAP; dh=178
 rect(dx,GH+14,dw,dh,'#fff',BOR,8,'7 5',1.3)
