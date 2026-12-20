@@ -30,6 +30,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - Per-cloud platform READMEs with layer, network and identity diagrams, and a guide for connecting ServiceNow.
 
 ### Changed
+- Control matrix checked against the December 2026 ISM (#227): every mapped ID is still current, and GR-05 adds the CI/CD identity controls ISM-2212, 2225 and 2227, GR-09 adds ISM-2228 and GR-13 adds ISM-2169 (AWS AI opt-out policy).
 - Azure tenants re-pinned to `b89adb2`, so each vended subscription gets Defender CSPM in code (#240).
 - Azure `id-lz-deploy` no longer holds Owner (#220): Contributor, Resource Policy Contributor, a role-definition writer and a conditioned RBAC Administrator that can grant only allow-listed roles to service principals and groups. Defender CSPM moves from the ALZ policy (which needs Owner) to code on every platform and vended subscription, and the platform admin Owner grant moves to 00-bootstrap (decision azure/0020).
 - Production applies wait for an authorised ServiceNow standard change (#210): `apply-root.yml` (off) raises it from the plan with the PR and requested item, waits for Scheduled before the prod approval, and closes it with the result (`scripts/pipeline/change.py`).
