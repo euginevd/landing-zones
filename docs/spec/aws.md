@@ -132,7 +132,7 @@ Layer 50, per region.
 
 Hub and spoke: infra-network is the hub for every route in, out and across. Team VPCs are spokes that attach to Cloud WAN.
 
-![Network in AWS, Azure and Google Cloud, private by default: ingress and egress through each cloud's edge, inspection in every cloud, hubs in Sydney and Melbourne with failover, prod and nonprod networks, hybrid links, links between clouds, the address plan, trust zones, DNS and private endpoints](../images/network.svg)
+![Network in AWS, Azure and Google Cloud, private by default: ingress and egress through each cloud's edge, inspection in every cloud, hubs in Sydney and Melbourne with failover, hub and spoke, prod and nonprod spokes, hybrid links, links between clouds, the address plan, trust zones, DNS and private endpoints](../images/network.svg)
 
 ### 6.1 Core
 
