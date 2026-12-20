@@ -8,7 +8,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 
 ### Added
 - Decision 0061, PAM session recording: BeyondTrust records every admin server session in every cloud and keeps it seven years. Cloud-native recording isn't built; the `pam` capability check covers it at adoption.
-- Decisions 0039 and 0040 now say Wiz owns the cloud asset inventory, and Sentinel handles monitoring and notification of critical findings and break-glass use.
+- Decisions 0039 and 0040 now say Wiz owns the cloud asset inventory, and Sentinel handles monitoring and notification of critical findings, break-glass use and log sources that stop arriving.
 - Retirement after the hold (#209): the daily `retire` workflow (off) runs the closing apply once `closeAfter` passes, calls the CMDB with `scripts/pipeline/cmdb.py`, then opens a pull request from `scripts/retire.py` that removes the closed tenant folders and trims the request, or moves a retired app's request to `requests/archive/`.
 - `data-platform` and `web-app` blueprints for AWS, Azure and GCP (#215), on a shared `blueprints/base` that now holds the account-level parts and the common workload pieces. The ai-agent workload parts call the base, with `moved` blocks so re-pinned tenants keep their state. Both types are pinned to the #259 merge, with sample requests `rska` (data-platform, GCP) and `brpt` (web-app, AWS) and their tenants.
 - Social preview (`docs/images/social.png`) drawn by `scripts/diagrams/social.py`, from one template shared with aml-agents.
