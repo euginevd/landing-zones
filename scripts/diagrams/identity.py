@@ -102,7 +102,7 @@ def fan(ly,sy,dash=None,label=''):
     """From the shared card's right edge, up to a rail, then down into each cloud card."""
     gx=X0+SHW+RG/2; ry=ly+30; ex=colx(2)+CW/2; sw=SW if not dash else 2.6
     pathT(f'M{X0+SHW} {sy} H{gx} V{ry} H{ex}',dash,sw,False)
-    if label: text(gx+14,ry-8,label,12.5,600,TEAL,mono=True)
+    if label: text(gx+14,ry-8,label,13,600,TEAL,mono=True)
     for c in range(3):
         cx=colx(c)+CW/2
         o.append(f'<line x1="{cx}" y1="{ry}" x2="{cx}" y2="{ly+58-6}" stroke="{TEAL}" stroke-width="{sw}"{" stroke-dasharray=%s" % chr(34)+dash+chr(34) if dash else ""} marker-end="url(#ah)"/>')
@@ -147,9 +147,6 @@ block(Y3,L3,('Vault and safe','lock','3',['Two accounts per cloud,','outside Ent
  ('Two Global Admins','azure-user',[('i','entra-id','Cloud-only accounts','On the onmicrosoft.com domain'),('i','azure-conditional-access','Excluded from policies','that could block emergency access')],('a','Alert SecOps on emergency account use')),
  ('Two super admins','gcp-identity',[('n','lock','In Cloud Identity','Not federated, hardware keys'),('i','gcp-monitoring','Log-based metric','Matches their sign-ins')],('a','Alert SecOps on emergency account use')),
 ],dash='8 6',label='Independent emergency access')
-# footer
-H=Y3+L3+48
-text(M,H-16,'Reference architecture',14,500,SUB)
-text(W-M,H-16,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
+H=Y3+L3+M
 svg=wrap(W,H,'Multi-cloud landing zones: identity and access','Identity and access across AWS, Azure and Google Cloud. People sign in through Entra ID with PIM for Groups (MFA, ticket, approval, four hours at most): IAM Identity Center permission sets in AWS, Azure roles held while PIM is active, Cloud Identity with Privileged Access Manager in Google Cloud; teams get read-only access and only the pipeline writes. Pipelines sign in keylessly with a GitHub OIDC token: IAM roles lz-plan and lz-deploy, managed identities id-lz-plan and id-lz-deploy, and service accounts sa-lz-plan and sa-lz-deploy through Workload Identity Federation. Break-glass: two accounts per cloud outside Entra, passwords in BeyondTrust and hardware keys in a safe, and any use alerts the security team.')
 pathlib.Path(sys.argv[1] if len(sys.argv)>1 else HERE.parents[1]/'docs/images/identity.svg').write_text(svg)
