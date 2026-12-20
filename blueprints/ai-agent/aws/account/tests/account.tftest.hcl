@@ -33,6 +33,7 @@ variables {
   ticket             = "RITM0012345"
   monthly_budget_usd = 10000
   budget_emails      = ["amla@bank.example.com"]
+  contacts           = { security = "amla@bank.example.com", billing = "amla@bank.example.com", operations = "amla@bank.example.com", phone = "+61 2 5550 1234" }
 }
 
 run "prod_account" {

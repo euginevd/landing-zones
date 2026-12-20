@@ -54,6 +54,7 @@ module "account" {
   backup_tier              = "tier-${var.criticality}"
   monthly_budget_usd       = var.monthly_budget_usd
   budget_emails            = var.budget_emails
+  contacts                 = var.contacts
   data_residency_policy_id = local.restricted ? local.security.policy_ids["lz-scp-data-residency"] : null
   decommission             = var.decommission
 }

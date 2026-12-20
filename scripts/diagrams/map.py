@@ -41,6 +41,11 @@ P={
 'bot':'<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M9 4h6M2 14h2M20 14h2"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/>',
 'folder':'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
 'opa':'<path d="M12 3 3 8v8l9 5 9-5V8z"/><path d="M12 8v8M8.5 10l3.5 2 3.5-2"/>',
+'key':'<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14 9l2 2"/>',
+'pulse':'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+'refresh':'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+'globe':'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
+'layers':'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/>',
 'check':'<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
 }
 def nic(k,x,y,s=26,c=TEAL):
@@ -58,7 +63,7 @@ def wrap(W,H,title,desc):
     return f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img">
 <title>{e(title)}</title>
 <desc>{e(desc)}</desc>
-<defs><style>{fonts}</style><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="17" markerHeight="17" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="{TEAL}"/></marker></defs>
+<defs><style>{fonts}</style><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="{TEAL}"/></marker></defs>
 <rect width="{W}" height="{H}" fill="{PAPER}"/>
 {''.join(o)}
 </svg>'''
@@ -71,11 +76,20 @@ def chip(x,y,s,w=None,fill='#fff',stroke=RULE,col=INK,mono=True,size=12.5):
 
 # ---- the diagram ----
 BOR='#BFCAC6'; SUB='#3F4A47'; TINT='#EEF5F5'; TBOR='#B9D6D8'; LANE='#ECF0EE'
-W=1800; M=40; SW=2.6
+W=1800; M=40; SW=2.4
 def line(x1,y1,x2,y2,dash=None,head=True,sw=SW,c=TEAL):
     ds=f' stroke-dasharray="{dash}"' if dash else ''; cap='round' if dash else 'butt'
     mk=' marker-end="url(#ah)"' if head else ''
     o.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{c}" stroke-width="{sw}" stroke-linecap="{cap}"{ds}{mk}/>')
+def rp(pts,rad=10):
+    d=f'M{pts[0][0]} {pts[0][1]}'
+    for i in range(1,len(pts)-1):
+        (x0,y0),(x1,y1),(x2,y2)=pts[i-1],pts[i],pts[i+1]
+        def toward(a,b,k):
+            dx=b[0]-a[0]; dy=b[1]-a[1]; L=max(abs(dx),abs(dy)) or 1; k=min(k,L/2); return (a[0]+dx/L*k,a[1]+dy/L*k)
+        p1=toward((x1,y1),(x0,y0),rad); p2=toward((x1,y1),(x2,y2),rad)
+        d+=f' L{p1[0]} {p1[1]} Q{x1} {y1} {p2[0]} {p2[1]}'
+    return d+f' L{pts[-1][0]} {pts[-1][1]}'
 def pth(d,dash=None,head=True,sw=SW,c=TEAL):
     ds=f' stroke-dasharray="{dash}"' if dash else ''; cap='round' if dash else 'butt'
     mk=' marker-end="url(#ah)"' if head else ''
@@ -86,33 +100,33 @@ def shield(x,y,s=18,c=TEAL,fill=TINT):
     sc=s/24; o.append(f'<g transform="translate({x},{y}) scale({sc})" fill="{fill}" stroke="{c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z"/><path d="m9 12 2 2 4-4" fill="none"/></g>')
 def gate(x,y,w,label):
     rect(x,y,w,32,TINT,TEAL,16,None,1.6); shield(x+9,y+6,20); text(x+36,y+21,label,14,600,TEAL)
-def tag(x,y,s,anchor='middle',mono=True,size=12.5,fill='#fff'):
-    w=len(s)*(7.7 if mono else 7.2)+18; x0=x-w/2 if anchor=='middle' else x
-    rect(x0,y,w,24,fill,TBOR,12); text(x0+w/2,y+16.5,s,size,600,TEAL,'middle',mono=mono); return w
-def head(x,y,n,label,sub,size=23):
+def tag(x,y,s,anchor='middle',mono=True,size=14,fill='#fff'):
+    w=len(s)*(8.6 if mono else 7.9)+20; x0=x-w/2 if anchor=='middle' else (x-w if anchor=='end_' else x)
+    rect(x0,y,w,26,fill,TBOR,13); text(x0+w/2,y+18,s,size,600,TEAL,'middle',mono=mono); return w
+def head(x,y,n,label,sub,size=24):
     circ(x+16,y-7,n); text(x+42,y,label,size,700)
     text(x+42+len(label)*size*0.56+18,y,sub,16,500,SUB)
 GEO=[]
 
 # header
 text(M,70,'Multi-cloud landing zones: repository architecture',38,700)
-text(M,104,'Repository structure, platform foundations and engineering controls across AWS, Azure and Google Cloud.',17,500,SUB)
+text(M,104,'Repository structure, platform foundations and engineering controls across AWS, Azure and Google Cloud.',18,500,SUB)
 
 lx=W-M-560; ly=78
-lx-=60; line(lx,ly-5,lx+46,ly-5,dash='1.5 6',sw=3.2); o[-1]=o[-1].replace('stroke-linecap="butt"','stroke-linecap="round"'); shield(lx+56,ly-17,22); text(lx+84,ly,'Policy check',15,600,TEAL); lx+=60
-line(lx+150,ly-5,lx+196,ly-5); text(lx+208,ly,'Uses or calls',15,500,SUB)
-o.append(f'<circle cx="{lx+352}" cy="{ly-5}" r="5" fill="{TEAL}"/>'); line(lx+352,ly-5,lx+398,ly-5); text(lx+410,ly,'Platform outputs',15,500,SUB)
+lx-=60; line(lx,ly-5,lx+46,ly-5,dash='1 5',sw=3); o[-1]=o[-1].replace('stroke-linecap="butt"','stroke-linecap="round"'); shield(lx+56,ly-17,22); text(lx+84,ly,'Policy check',14,600,TEAL); lx+=60
+line(lx+150,ly-5,lx+196,ly-5); text(lx+208,ly,'Uses or calls',14,500,SUB)
+o.append(f'<circle cx="{lx+352}" cy="{ly-5}" r="5" fill="{TEAL}"/>'); line(lx+352,ly-5,lx+398,ly-5); text(lx+410,ly,'Platform outputs',14,500,SUB)
 # 01 Architecture & design (medium)
 y=136
 rect(M,y,W-2*M,138,LANE,LANE,10)
-head(M+20,y+40,'1','Architecture & design','docs/   the intent every folder below implements')
+head(M+20,y+40,'1','Architecture and design','docs/   the intent every folder below implements')
 items=[('compass','intent.md','Architecture vision'),('spec','spec/','Cloud and delivery specs'),
 ('decision','decisions/','Why each choice, per cloud'),('ruler','standards/','Naming, tagging, controls'),
 ('book','runbooks/','Deploy, DR, AI kill switch'),('map','guides/','Walkthrough, production')]
 cw=(W-2*M-40-5*14)/6
 for i,(k,a,b) in enumerate(items):
     x=M+20+i*(cw+14); rect(x,y+58,cw,64,'#fff',BOR,8,None,1.3)
-    nic(k,x+14,y+78,26); text(x+52,y+84,a,17,600,mono=True); text(x+52,y+106,b,16.5,500,SUB)
+    nic(k,x+14,y+78,26); text(x+52,y+84,a,17,600,mono=True); text(x+52,y+107,b,16,500,SUB)
 
 # 02 Tenant vending (high)
 y2=y=298; h2=414
@@ -124,25 +138,25 @@ def vcard(i,ics,title,path,hl=False):
     x=cx_(i); rect(x,cy,cw,ch,'#fff',TEAL if hl else BOR,8,None,2.2 if hl else 1.3)
     ix=x+16
     for h in ics: img(h,ix,cy+16,32); ix+=38
-    text(ix+4,cy+40,title,19,700)
+    text(ix+4,cy+40,title,18,700)
     text(x+16,cy+74,path,16,600,TEAL,mono=True)
     o.append(f'<line x1="{x+16}" y1="{cy+90}" x2="{x+cw-16}" y2="{cy+90}" stroke="{RULE}"/>')
     return x
 def body(x,lines,first=2):
-    for j,l in enumerate(lines): text(x+16,cy+118+j*25,l,16.5,500,INK if j<first else SUB)
+    for j,l in enumerate(lines): text(x+16,cy+118+j*25,l,16,500,INK if j<first else SUB)
 x=vcard(0,['servicenow','github'],'Team requests','requests/')
 body(x,['From a ServiceNow form','or a GitHub pull request','teams/, migrations/','schemas/, placement/'])
 x=vcard(1,['python','opa'],'Vending script','scripts/vend.py')
 body(x,['Validates each request','against the schema','Evaluates OPA','placement policy','Generates tenant folders'],2)
 x=vcard(2,['aws','azure','google-cloud'],'Tenants','tenants/',hl=True)
-text(x+16,cy+118,'One folder per app, cloud,',16.5,500); text(x+16,cy+143,'environment and region',16.5,500)
+text(x+16,cy+118,'One folder per app, cloud,',16,500); text(x+16,cy+143,'environment and region',16,500)
 for j,(nm,c) in enumerate([('amla/','AWS'),('frda/','Azure'),('doca/','Google Cloud')]):
-    yy=cy+170+j*25; text(x+16,yy,nm,16.5,600,mono=True); text(x+80,yy,c,16.5,500,SUB)
+    yy=cy+170+j*25; text(x+16,yy,nm,16,600,mono=True); text(x+80,yy,c,16,500,SUB)
 gate(x+12,cy+ch-46,cw-24,'Reviewed pull request')
 x=vcard(3,['terraform'],'Blueprints','blueprints/ai-agent/')
-body(x,['AWS: account, workload','Azure: subscription','GCP: project, workload','One pattern, three clouds'])
+body(x,['AWS: account, workload','Azure: subscription','GCP: project, workload','Reusable Terraform blueprints','across three clouds'])
 x=vcard(4,['terraform'],'Modules','modules/')
-body(x,['Building blocks per cloud','aws/ azure/ gcp/ shared/','Each with its own tests'],1)
+body(x,['Terraform building blocks','aws/ azure/ gcp/ shared/','Each with its own tests'],1)
 my=cy+ch/2
 for i,lab in enumerate(['input','writes','calls','calls']):
     line(cx_(i)+cw+4,my,cx_(i+1)-6,my)
@@ -154,77 +168,72 @@ TB=[cx_(2)+46,cx_(3)+cw/2,cx_(4)+cw/2]
 # 03 Multi-cloud platform foundation (highest)
 y3=y=y2+h2+56; ph=688
 rect(M,y,W-2*M,ph,'#fff',TEAL,10,None,2.4)
-head(M+20,y+40,'3','Multi-cloud platform foundation','platform/   seven layers per cloud, applied in number order, each its own state',25)
+head(M+20,y+40,'3','Multi-cloud platform foundation','platform/   common foundation, cloud-native implementation')
+xx=W-M-20
+for h,pt in reversed([('aws','platform/aws/'),('azure','platform/azure/'),('google-cloud','platform/gcp/')]):
+    w_=len(pt)*8.6; text(xx,y+46,pt,14,600,TEAL,'end',mono=True); img(h,xx-w_-36,y+24,28); xx-=w_+60
 px=M+20; pw=350; py=y+62; pH=ph-82
 # policies panel
 rect(px,py,pw,pH,TINT,TEAL,8,None,1.6)
-shield(px+16,py+16,30); text(px+56,py+40,'policies/',19,700,TEAL,mono=True)
-text(px+16,py+70,'Common control objectives,',16.5,600,INK); text(px+16,py+90,'cloud-native enforcement',16.5,600,INK)
+shield(px+16,py+16,30); text(px+56,py+40,'policies/',18,700,TEAL,mono=True)
+text(px+16,py+70,'Common control objectives,',16,600,INK); text(px+16,py+90,'cloud-native enforcement',16,600,INK)
 text(px+16,py+112,'Applies to platform and tenants',14,500,SUB)
 o.append(f'<line x1="{px+16}" y1="{py+128}" x2="{px+pw-16}" y2="{py+128}" stroke="{TBOR}"/>')
-pol=[('shield','guardrails/','14 guardrails, GR-01 to GR-14'),('opa','opa/','Guardrail checks on every plan'),
+pol=[('shield','guardrails/','14 guardrails, GR-01 to GR-14'),('opa','opa/','Guardrail checks on applicable plans'),
 ('check','checkov/','Custom IaC rules'),('scale','controls/','APRA, ISM, Essential Eight'),
 ('clock','exceptions/','Owner and expiry, in Git'),('plug','tooling/','Read-only hooks for bank tools'),
 ('archive','backup/','Backup tiers'),('tag','tagging/','Six required tags')]
 for j,(k,a,b) in enumerate(pol):
-    yy=py+146+j*56; nic(k,px+16,yy,24); text(px+52,yy+11,a,16,600,mono=True); text(px+52,yy+32,b,16.5,500,SUB)
+    yy=py+146+j*56; nic(k,px+16,yy,24); text(px+52,yy+11,a,16,600,mono=True); text(px+52,yy+32,b,16,500,SUB)
 ty=py+146+5*56
-for k,h in enumerate(['azure-sentinel','datadog','venafi','jfrog']): img(h,px+pw-14-(4-k)*26,ty-6,22)
-# matrix
-mx=px+pw+40; mw=W-M-20-mx; lw=218; colw=(mw-lw)/3; rowh=54; top=py+66
-bx=mx-14; line(bx,top+8,bx,top+7*rowh-8,head=False,dash='1.5 6',sw=3.2)
-for r in range(7): line(bx,top+r*rowh+rowh/2,mx-4,top+r*rowh+rowh/2,dash='1.5 6',sw=3.2)
-line(px+pw+4,top+3.5*rowh,bx,top+3.5*rowh,head=False,dash='1.5 6',sw=3.2)
-text(bx-6,top-14,'all layers',13,600,TEAL)
-clouds=[('aws','AWS','Control Tower, SRA','#FFF6E8','#EDC27E'),('azure','Azure','Azure Landing Zones','#EDF4FC','#A4C6EA'),('google-cloud','Google Cloud','Enterprise foundations','#EEF7F0','#A9D6B6')]
-chh=66+7*rowh+8
-for c,(h,n,s,f,st) in enumerate(clouds):
-    cx=mx+lw+c*colw
-    rect(cx+5,py,colw-10,chh,f,st,8,None,1.4)
-    img(h,cx+20,py+16,34); text(cx+64,py+40,n,18,700); text(cx+colw-20,py+40,s,13.5,500,SUB,'end')
-rows=[
-('00-bootstrap','State and pipeline trust',[('aws-s3','State bucket, OIDC roles'),('azure-storage','State storage, OIDC identities'),('gcp-seed-project','Seed project, state, WIF')]),
-('10-org','Hierarchy',[('aws-organizations','Organizations, OUs'),('azure-management-groups','Management groups'),('gcp-project','Folders by environment')]),
-('20-identity','Access through Entra ID',[('aws-iam-identity-center','Identity Center, break-glass'),('azure-pim','PIM, Conditional Access'),('gcp-project','Entra sign-in, PAM')]),
-('30-logging','Central, locked logs',[('aws-security-lake','Log archive, Security Lake'),('azure-sentinel','Log Analytics, Sentinel'),('gcp-logging','Org log sinks, locked bucket')]),
-('40-security','Guardrails and detection',[('aws-organizational-unit','SCPs, RCPs, GuardDuty'),('azure-security','ALZ policy, Defender, HSM'),('gcp-security','Org Policy, IAM deny, SCC')]),
-('50-network','Hub, inspection, hybrid',[('aws-cloud-wan','Cloud WAN, Network Firewall'),('azure-virtual-wan','Virtual WAN, Firewall'),('gcp-vpc','Shared VPC, Cloud NGFW')]),
-('60-transitional','Brownfield intake',[('aws-account','Existing accounts, audit mode'),('azure-subscription','Existing subscriptions'),('gcp-project','Existing projects, dry run')]),
+# target foundation: one stack, the same in every cloud, each band tagged with the folders that build it
+mx=px+pw+40; mw=W-M-20-mx
+def ltag(x,y,t):
+    w_=len(t)*8.6+20; rect(x,y,w_,26,TEAL,TEAL,13); text(x+w_/2,y+18,t,14,600,'#fff','middle',mono=True); return w_
+def band(yy,h,icon,name,desc,tags,fill='#fff',stroke=BOR,sw=1.3,img_=None,w=None,x=None,dx=340):
+    mx_,mw_=(x if x is not None else mx),(w or mw)
+    rect(mx_,yy,mw_,h,fill,stroke,8,None,sw)
+    if img_: img(img_,mx_+16,yy+h/2-13,26)
+    else: nic(icon,mx_+17,yy+h/2-12,24)
+    text(mx_+56,yy+h/2+6,name,18,700); text(mx_+dx,yy+h/2+6,desc,16,500,SUB)
+    tx_=mx_+mw_-14
+    for t in reversed(tags):
+        w_=len(t)*8.6+20; ltag(tx_-w_,yy+h/2-13,t) if t[:2].isdigit() else tag(tx_-w_,yy+h/2-13,t,anchor='start'); tx_-=w_+8
+top=py
+ww=mw*0.6
+band(top,60,'layers','Workload landing zones','New tenants, vended per region (section 2)',['tenants/'],TINT,TEAL,2,w=ww,dx=300)
+band(top,60,'plug','Brownfield onboarding','',['60-transitional/'],'#fff',BOR,1.3,w=mw-ww-12,x=mx+ww+12,dx=250)
+text(mx,top+82,'Numbered platform layers deploy in sequence; tenants consume platform outputs without modifying the platform.',14,600,TEAL)
+areas=[
+('term',None,'Platform automation','IaC, pipelines, vending and policy as code',['00-bootstrap/']),
+('folder',None,'Organisation','Hierarchy, environments, preventive guardrails',['10-org/','40-security/']),
+(None,'entra-id','Identity and access','Entra ID federation, PIM, workload identity, emergency access',['20-identity/','shared/entra/']),
+('pulse',None,'Security operations','Central logs, SIEM, posture, detection as code',['30-logging/','40-security/']),
+('decision',None,'Connectivity','Hub per region, inspection, hybrid and cross-cloud links, DNS',['50-network/']),
+('key',None,'Data protection','Customer-managed keys, HSM, post-quantum readiness',['30-logging/','40-security/']),
+('refresh',None,'Resilience','Primary and recovery regions, backup tiers',['policies/backup/']),
+('tag',None,'Cost and governance','Tags, budgets, control mapping, exceptions',['policies/']),
 ]
-perreg={('30-logging',0),('50-network',0),('50-network',1),('50-network',2)}
-for r,(ln,ls,cells) in enumerate(rows):
-    ry=top+r*rowh
-    if r>0:
-        o.append(f'<line x1="{mx}" y1="{ry}" x2="{mx+lw-8}" y2="{ry}" stroke="{RULE}"/>')
-        for c in range(3):
-            cx=mx+lw+c*colw; o.append(f'<line x1="{cx+18}" y1="{ry}" x2="{cx+colw-18}" y2="{ry}" stroke="#00000014"/>')
-    text(mx+4,ry+23,ln,16,600,TEAL,mono=True); text(mx+4,ry+44,ls,16.5,500,SUB)
-    for c,(h,t) in enumerate(cells):
-        cx=mx+lw+c*colw
-        img(h,cx+20,ry+11,32); text(cx+62,ry+(27 if (ln,c) in perreg else 33),t,16.5,500)
-        if (ln,c) in perreg: text(cx+62,ry+45,'per region',12,400,SUB,mono=True)
-# shared entra: one identity foundation for all three clouds
-ey=py+chh+34; eh=72
-for c in range(3):
-    cx=mx+lw+c*colw+colw/2; line(cx,ey-4,cx,py+chh+6)
-rect(mx+lw+5,ey,3*colw-10,eh,TINT,TEAL,8,None,2.2)
-img('entra-id',mx+lw+22,ey+18,36)
-text(mx+lw+72,ey+30,'Shared identity foundation',17,700); text(mx+lw+72+246,ey+30,'platform/shared/entra',16,600,TEAL,mono=True)
-text(mx+lw+72,ey+54,'Serves all three clouds: five platform groups in Entra ID with PIM, and a keyless pipeline identity for group management.',16.5,500,INK)
-text(mx+4,ey+30,'Identity for',16.5,600,SUB); text(mx+4,ey+52,'every cloud',16.5,600,SUB)
-text(mx+4,ey+eh+34,'Regions: Sydney, Melbourne, Singapore. Tenants read platform outputs and never change them.',16.5,500,SUB)
-
+y0=top+96; bh=50; g=5
+for i,(ic,im,n,d,t) in enumerate(areas): band(y0+i*(bh+g),bh,ic,n,d,t,img_=im)
+yr=y0+len(areas)*(bh+g)+11
+rect(mx,yr,mw,54,'#F6F8F7',RULE,8)
+nic('globe',mx+17,yr+15,24); text(mx+56,yr+33,'Regions',18,700)
+for k,(r_,sub) in enumerate([('Sydney','primary'),('Melbourne','recovery'),('Singapore','no Australian customer data')]):
+    xx=mx+340+k*270; text(xx,yr+33,r_,16,600); text(xx+(len(r_)*9+8),yr+33,sub,16,500,SUB)
+# policies apply to every band
+line(px+pw+4,y0+4*(bh+g)-g/2,mx-6,y0+4*(bh+g)-g/2,dash='1 5',sw=3)
 # platform -> tenants connector (gap between 02 and 03)
 tx=cx_(2)+cw-54
 # policies -> platform and tenants: from policies panel up into the vending row
 pxm=px+70
-pth(f'M{pxm} {y3} L{pxm} {by} L{TB[2]} {by}',head=False,dash='1.5 6',sw=3.2)
-for xx in TB: line(xx,by,xx,cy+ch+6,dash='1.5 6',sw=3.2)
-shield(pxm+14,by+6,20); text(pxm+40,by+22,'policies/ checks every tenant plan too',14,600,TEAL)
+pth(rp([(pxm,y3),(pxm,by),(TB[2],by)]),head=False,dash='1 5',sw=3)
+for xx in TB: line(xx,by,xx,cy+ch+6,dash='1 5',sw=3)
+shield(pxm+14,by+6,20); text(pxm+40,by+22,'Policy checks on applicable tenant plans',14,600,TEAL)
 # bridge where the platform arrow crosses the policy line
 line(tx,by-9,tx,by+9,head=False,sw=12,c=LANE)
 line(tx,y3-2,tx,cy+ch+6)
-tag(tx+12,y3-40,'platform outputs',anchor='start',mono=False,size=13)
+tag(tx+12,y3-41,'platform outputs',anchor='start')
 rect(tx-8,y3-4,16,8,'#fff','none',0)
 o.append(f'<circle cx="{tx}" cy="{y3}" r="5" fill="{TEAL}"/>')
 o.append(f'<circle cx="{pxm}" cy="{y3}" r="5" fill="{TEAL}"/>')
@@ -232,13 +241,13 @@ o.append(f'<circle cx="{pxm}" cy="{y3}" r="5" fill="{TEAL}"/>')
 # 04 Engineering assurance & delivery (medium)
 y4=y=y3+ph+24; h4=262
 rect(M,y,W-2*M,h4,LANE,LANE,10)
-head(M+20,y+40,'4','Engineering assurance & delivery','validation, policy checks, planning and controlled deployment')
+head(M+20,y+40,'4','Engineering assurance and delivery','validation, policy checks, planning and controlled deployment')
 rect(M+20,y+58,W-2*M-40,34,TINT,TBOR,17)
-shield(M+32,y+64,22); text(M+62,y+80,'Applies across the whole repository: every pull request to platform/, tenants/, blueprints/, modules/ and policies/',14.5,600,TEAL)
+shield(M+32,y+64,22); text(M+62,y+80,'Applies across the whole repository: every pull request to platform/, tenants/, blueprints/, modules/ and policies/',14,600,TEAL)
 bc=[
  ('tests/',[('n','flask')],['Mocked providers','Secure and insecure fixtures','Tests for the scripts']),
  ('scripts/',[('n','term')],['check.sh: fmt, validate, test','policy-test.sh: OPA, Checkov','tflint, pipeline, GitHub setup']),
- ('.github/workflows/',[('i','github-actions')],['Plan and apply, in layer order','Policy, security and cost checks','Keyless cloud auth via OIDC']),
+ ('.github/workflows/',[('i','github-actions')],['GitHub Actions, layer order','Policy, security and cost checks','Keyless cloud authentication via OIDC']),
  ('templates/team-repo/',[('i','github')],['Starter repo per vended team','Keyless deploy workflow','Evals for agent workloads']),
  ('agents/ + AGENTS.md',[('n','bot')],['Rules for AI coding agents','Skills: vend, guardrail, build','A review prompt']),
 ]
@@ -249,10 +258,10 @@ for i,(t,ics,lines) in enumerate(bc):
     for kind,h in ics:
         if kind=='i': img(h,x+cw4-44,cy4+10,28)
         else: nic(h,x+cw4-44,cy4+11,26)
-    for j,l in enumerate(lines): text(x+16,cy4+62+j*25,l,16.5,500,INK if j==0 else SUB)
+    for j,l in enumerate(lines): text(x+16,cy4+62+j*25,l,16,500,INK if j==0 else SUB)
 H=y4+h4+46
 text(W-M,H-18,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
-svg=wrap(W,H,'Multi-cloud landing zones: repository architecture','Repository architecture. 1 Architecture and design: docs. 2 Tenant vending: requests, read by scripts/vend.py, which writes tenants, which call blueprints, which call modules. 3 Multi-cloud platform foundation: policies applying to platform and tenants, platform layers 00 to 60 in AWS, Azure and Google Cloud, and the shared Entra identity foundation; tenants consume platform outputs. 4 Engineering assurance and delivery: tests, scripts, workflows, team repo template and agent rules, applied across the repository.')
+svg=wrap(W,H,'Multi-cloud landing zones: repository architecture','Repository architecture. 1 Architecture and design: docs. 2 Tenant vending: requests, read by scripts/vend.py, which writes tenants, which call blueprints, which call modules. 3 Multi-cloud platform foundation: policies applying to platform and tenants, eight foundation areas, the same in AWS, Azure and Google Cloud, each tagged with its folders; tenants consume platform outputs. 4 Engineering assurance and delivery: tests, scripts, workflows, team repo template and agent rules, applied across the repository.')
 svg=svg.replace("format('woff2');}</style>","format('woff2');}@font-face{font-family:'Geist';font-weight:500;src:url(data:font/woff2;base64,"+font('Geist-Medium.woff2')+") format('woff2');}@font-face{font-family:'Geist';font-weight:700;src:url(data:font/woff2;base64,"+font('Geist-Bold.woff2')+") format('woff2');}</style>",1)
 out=sys.argv[1] if len(sys.argv)>1 else str(HERE.parents[1]/'docs/images/map.svg')
 open(out,'w').write(svg)

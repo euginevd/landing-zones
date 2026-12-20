@@ -8,9 +8,11 @@ This file keeps the current and previous year. Older years move to `docs/changel
 
 ### Added
 - Yearly owner attestation (#214): [attestation standard](docs/standards/attestation.md), `metadata.attestedOn` on requests, and `scripts/check-attestation.py` with a monthly `attestation` workflow (off) listing apps due, overdue, escalated or orphaned.
+- Provider contacts on every vended home (#213): AWS security, billing and operations alternate contacts, a Defender for Cloud security contact on each Azure subscription (the SOC stays on it), and GCP Essential Contacts by category. Blueprints take a `contacts` input; tenants pick it up when they are re-pinned.
 - Identity and access diagram (`docs/images/identity.svg`), drawn by `scripts/diagrams/identity.py`: people, pipelines and break-glass across AWS, Azure and Google Cloud side by side. It replaces the three per-cloud identity diagrams.
 - Logging and detection diagram (`docs/images/logging.svg`, drawn by `scripts/diagrams/logging.py`): AWS, Azure and Google Cloud side by side, from collection and locked retention through native detection to Sentinel and the SOC.
 - Architecture overview redrawn (`docs/images/overview.svg`, drawn by `scripts/diagrams/overview.py`) in the vending diagram's style: one way in, three cloud-native landing zones, one intent across every cloud, and bank shared services. It fixes Google Cloud identity (Entra sign-in, not Cloud Identity) and no longer lists Entra as a bank service.
+- Network diagram (`docs/images/network.svg`, drawn by `scripts/diagrams/network.py`): AWS, Azure and Google Cloud side by side, with ingress and egress through each cloud's own edge, inspection in every cloud, hubs in Sydney and Melbourne with failover, prod and nonprod networks, hybrid links from the bank, links between clouds, the address plan, trust zones, DNS and private endpoints. It replaces the three per-cloud network images.
 - Every image now lives in `docs/images/` with short names (`overview.svg`, `vending.svg`, `map.svg`, `social.png`), and what draws them is in `scripts/diagrams/`. The draw.io sources and the three per-cloud layer images are removed (the repository map covers layers 00 to 60).
 - Multi-cloud account vending diagram (`docs/images/vending.svg`), drawn by `scripts/diagrams/vending.py`: ServiceNow, GitHub and cloud lanes, the three approval gates, the change record before prod apply, and failure paths. It replaces the draw.io vending diagram.
 - `docs/guides/walkthrough.md`: the repo end to end through one request, with a folder map.
@@ -26,6 +28,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - Per-cloud platform READMEs with layer, network and identity diagrams, and a guide for connecting ServiceNow.
 
 ### Changed
+- Diagram style spec deduped into one set of rules in `scripts/diagrams/README.md`, and AGENTS.md rule 27 makes every diagram change follow it (#230). Resilience standard and image now agree with the backup standard, and a clean recovery runbook is added.
 - AWS tenants pin the ai-agent blueprint at bde4634 (#204): their gateways get a policy engine, enforcing in prod and logging only in dev and test, and Transaction Search is on. Their deploy roles carry `lz-role-prefix` and they no longer pass an agents list.
 - The AWS ai-agent blueprint no longer creates agent roles or AgentCore workload identities; team repos create them inside the boundary (decision aws/0021).
 - AGENTS.md is now the SRE team's operating manual: change classes, SDLC gates, commands and a review checklist.

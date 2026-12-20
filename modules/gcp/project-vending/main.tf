@@ -1,6 +1,14 @@
 # Project vending (docs/spec/gcp.md section 9) on Google's project factory module.
 
 locals {
+  # One entry per mailbox; a mailbox that fills several roles gets all their categories.
+  essential_contacts = { for email, cats in {
+    for c in concat([
+      { email = var.contacts.security, cats = ["SECURITY", "LEGAL"] },
+      { email = var.contacts.operations, cats = ["TECHNICAL", "TECHNICAL_INCIDENTS", "SUSPENSION"] },
+      ], [for e in distinct(concat([var.contacts.billing], var.budget.contacts)) : { email = e, cats = ["BILLING"] }]
+    ) : c.email => c.cats...
+  } : email => sort(distinct(flatten(cats))) }
   decommissioning = var.decommission != null
   delete_after    = local.decommissioning ? timeadd("${var.decommission}T00:00:00Z", "${var.hold_days * 24}h") : null
   delete_now      = local.decommissioning ? timecmp(plantimestamp(), local.delete_after) >= 0 : false
@@ -68,7 +76,7 @@ module "project" {
   budget_amount               = var.budget.amount
   budget_alert_spent_percents = [0.8, 1.0]
   budget_alert_spend_basis    = "CURRENT_SPEND"
-  essential_contacts          = { for c in var.budget.contacts : c => ["BILLING", "TECHNICAL", "SECURITY"] }
+  essential_contacts          = local.essential_contacts
   language_tag                = "en-AU"
 }
 

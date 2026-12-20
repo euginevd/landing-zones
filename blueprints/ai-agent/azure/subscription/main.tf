@@ -62,6 +62,7 @@ module "subscription" {
   team_group_object_id = module.groups.groups["readonly"].object_id
   github               = { owner = var.github_owner, repository = module.naming.repo, environments = [var.environment] }
   budget               = { amount = var.monthly_budget, contacts = var.budget_emails }
+  contacts             = var.contacts
   decommission         = var.decommission
   tags                 = merge(module.tags.tags, { "backup-tier" = "tier-${var.criticality}" })
 }
