@@ -39,3 +39,33 @@ run "central_vault" {
     error_message = "The central vault keeps critical backups for seven years."
   }
 }
+
+run "central_vault_guarded" {
+  command = apply
+  variables {
+    central           = true
+    resource_guard_id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-resource-guard-syd/providers/Microsoft.DataProtection/resourceGuards/rg-lz-central-syd"
+  }
+  assert {
+    condition     = output.protection.resource_guard
+    error_message = "Both central vaults are tied to the Resource Guard, so weakening them needs a second person."
+  }
+  assert {
+    condition     = azurerm_recovery_services_vault_resource_guard_association.this[0].resource_guard_id == var.resource_guard_id
+    error_message = "The Recovery Services vault uses the guard from the other subscription."
+  }
+}
+
+run "team_vault_unguarded" {
+  command = apply
+  assert {
+    condition     = !output.protection.resource_guard
+    error_message = "Team vaults take no guard unless one is passed."
+  }
+}
+
+run "guard_id_checked" {
+  command = plan
+  variables { resource_guard_id = "/subscriptions/x/resourceGroups/rg/providers/Microsoft.Storage/storageAccounts/sa" }
+  expect_failures = [var.resource_guard_id]
+}

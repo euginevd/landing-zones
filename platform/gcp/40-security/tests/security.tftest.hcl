@@ -68,6 +68,12 @@ run "security" {
     error_message = "Platform backups go to the central vault in Melbourne, by tier."
   }
   assert {
+    condition = (contains(google_iam_deny_policy.backup_vault.rules[0].deny_rule[0].denied_permissions, "backupdr.googleapis.com/bvbackups.restore")
+      && contains(google_iam_deny_policy.backup_vault.rules[0].deny_rule[0].exception_principals, "principalSet://goog/group/cld-backup-admins@bank.example.com")
+    && length(google_iam_deny_policy.backup_vault.rules[0].deny_rule[0].exception_principals) == 2 + length(data.terraform_remote_state.identity.outputs.break_glass_accounts))
+    error_message = "Only the backup admin group, the deploy service account and break-glass can restore from or weaken the central vault."
+  }
+  assert {
     condition     = alltrue([for k, gr in output.custom_constraints : startswith(gr, "GR-")])
     error_message = "Every custom constraint carries its GR ID."
   }

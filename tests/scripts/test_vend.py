@@ -69,6 +69,56 @@ class Requests(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stderr)
 
 
+def decommissioned(app, envs, close_after="2027-03-31"):
+    req = yaml.safe_load((ROOT / f"requests/teams/{app}.yaml").read_text())
+    req["kind"] = "Decommission"
+    req["decommission"] = {"environments": envs, "closeAfter": close_after, "reason": "Replaced by the new platform",
+                           "finalBackup": "RITM0012999 final snapshot"}
+    return req
+
+
+class Decommission(unittest.TestCase):
+    """A Decommission request reaches every cloud's modules, and can't strand a dependant."""
+
+    def test_each_cloud_gets_the_start_date(self):
+        for app, cloud in (("amla", "aws"), ("frda", "azure"), ("doca", "gcp")):
+            with self.subTest(cloud=cloud):
+                files = {str(f): c["main.tf"] for f, c in vend.tenant_files(decommissioned(app, ["prod"]), f"requests/teams/{app}.yaml", cloud)}
+                prod = [m for f, m in files.items() if "/prod/" in f]
+                dev = [m for f, m in files.items() if "/dev/" in f]
+                self.assertTrue(prod and dev)
+                self.assertTrue(all('"2027-03-01"' in m for m in prod), "start = closeAfter less the 30-day hold")
+                self.assertTrue(all("decommission" not in m for m in dev), "environments that stay are untouched")
+                for m in prod:
+                    out = subprocess.run(["terraform", "fmt", "-check", "-"], input=m, capture_output=True, text=True)
+                    self.assertEqual(out.returncode, 0, out.stdout)
+                if cloud == "aws":
+                    self.assertIn("decommission   = true", prod[0], "AWS removes the team's console access")
+
+    def test_request_needs_reason_and_final_backup(self):
+        for field in ("reason", "finalBackup"):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as d:
+                req = decommissioned("amla", ["prod"])
+                del req["decommission"][field]
+                f = pathlib.Path(d) / "amla.yaml"
+                f.write_text(yaml.safe_dump(req, sort_keys=False))
+                self.assertFalse(vend.validate(str(f)))
+
+    def test_live_dependant_blocks_full_decommission(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = pathlib.Path(d) / "amla.yaml"
+            f.write_text(yaml.safe_dump(decommissioned("amla", ["dev", "test", "prod"]), sort_keys=False))
+            user = yaml.safe_load((ROOT / "requests/teams/frda.yaml").read_text())
+            user["spec"]["dependsOn"].append({"system": "amla", "cloud": "aws", "volume": "low"})
+            (pathlib.Path(d) / "frda.yaml").write_text(yaml.safe_dump(user, sort_keys=False))
+            self.assertIn("frda", vend.dependants_error(yaml.safe_load(f.read_text()), str(f)))
+            self.assertFalse(vend.validate(str(f)))
+            partial = decommissioned("amla", ["prod"])
+            self.assertIsNone(vend.dependants_error(partial, str(f)), "retiring one environment leaves the app in service")
+            (pathlib.Path(d) / "frda.yaml").write_text(yaml.safe_dump(decommissioned("frda", ["dev", "prod"]), sort_keys=False))
+            self.assertIsNone(vend.dependants_error(yaml.safe_load(f.read_text()), str(f)), "a dependant being retired too doesn't block")
+
+
 def cli(*args):
     return subprocess.run([sys.executable, str(ROOT / "scripts/vend.py"), *args], cwd=ROOT, capture_output=True, text=True, timeout=300)
 

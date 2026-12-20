@@ -113,6 +113,10 @@ run "guardrails" {
     condition     = output.central_backup.rsv_immutability == "Locked" && output.central_backup.retention_days["tier-critical"] == 2557
     error_message = "Central backup vault must be locked with seven-year critical retention."
   }
+  assert {
+    condition     = output.central_backup.resource_guard && azurerm_data_protection_resource_guard.central.resource_group_name == "rg-lz-resource-guard-syd"
+    error_message = "The central vaults need the Resource Guard in the security subscription (multi-user authorisation)."
+  }
 
   # GR-09: no new client secrets, and no keys on AI services.
   assert {

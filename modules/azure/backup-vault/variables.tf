@@ -40,3 +40,13 @@ variable "subscription_id" {
   type        = string
   default     = null
 }
+
+variable "resource_guard_id" {
+  description = "Resource Guard in another subscription; its approvers must agree before soft delete, immutability or retention is weakened. Null for none."
+  type        = string
+  default     = null
+  validation {
+    condition     = var.resource_guard_id == null || can(regex("^/subscriptions/[0-9a-f-]{36}/resourceGroups/[^/]+/providers/Microsoft.DataProtection/resourceGuards/[^/]+$", var.resource_guard_id))
+    error_message = "resource_guard_id must be a Microsoft.DataProtection/resourceGuards resource ID."
+  }
+}

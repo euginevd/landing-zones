@@ -7,7 +7,7 @@ One team project from a request (docs/spec/gcp.md section 9), on Google's projec
 - A deploy service account that trusts only the team repo's environment through Workload Identity Federation. It can manage the project but grant only approved roles, and joins `cld-pipelines` so GR-05 lets it write.
 - Viewer for the team's Entra group.
 
-Decommissioning, from the `decommission` date: the project moves to Decommissioned, leaves the Shared VPC, people and the deploy SA lose access, and the lien comes off. After `hold_days` the plan deletes the project; Google keeps it recoverable for 30 more days.
+Decommissioning, from the `decommission` date: the project moves to Decommissioned, leaves the Shared VPC, people and the deploy SA lose access, and the lien comes off. After `hold_days` the plan deletes the project and its subnet and internal range, which returns the block to the environment range; Google keeps the project recoverable for 30 more days.
 
 <!-- BEGIN_TF_DOCS -->
 ## Inputs

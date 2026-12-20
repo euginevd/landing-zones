@@ -17,6 +17,7 @@ spec:
   regions:
     primary: sydney
   environments: [sbx]
+  sandboxExpires: '2027-01-30'
   budgetMonthlyAud:
     sbx: 500
   contacts:

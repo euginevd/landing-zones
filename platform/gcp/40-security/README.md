@@ -8,7 +8,7 @@ Guardrails, security services, backup, operations and bank controls. Spec: docs/
 | --- | --- |
 | `guardrails.tf` | One Organization Policy per constraint from [policies/guardrails/gcp](../../../policies/guardrails/gcp), managed constraints first, then custom constraints tagged with their GR ID. Secure by default comes from the `BASE` set: OS Login, Shielded VMs, no serial port, only the bank's Cloud Identity customer in IAM |
 | `deny.tf` | GR-05: an IAM deny policy on every folder but Sandbox, so only the deploy service accounts (platform, and team ones in `cld-pipelines`) and break-glass change resources |
-| `backup.tf` | The central Backup and DR vault in Melbourne for platform projects, with a plan per tier |
+| `backup.tf` | The central Backup and DR vault in Melbourne for platform projects, with a plan per tier, and an IAM deny policy so only `backup_admin_group`, the deploy service account and break-glass can restore from it or weaken it |
 | `perimeter.tf` | The `lz_customer_data` VPC Service Controls perimeter around infra-ai-platform; vending adds confidential and restricted projects (decision gcp/0010) |
 | `operations.tf` | Ops Agent and OS inventory on every server, one metrics scope, platform alerts to email and Datadog, budgets per cost centre and a billing view by cost centre, CA Service under the bank's offline root, Certificate Manager, and a read-only Venafi identity |
 | `bank_controls.tf` | Autokey CMEK for team folders, Cloud EKM to the bank's Thales CipherTrust Manager for restricted data, and the locked seven-year evidence bucket in sec-forensics |

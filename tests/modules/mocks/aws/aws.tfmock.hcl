@@ -259,3 +259,15 @@ mock_resource "aws_bedrockagentcore_policy_engine" {
     policy_engine_id  = "mock_syd_tools_policy-abcde12345"
   }
 }
+
+mock_resource "aws_resiliencehubv2_policy" {
+  defaults = {
+    arn = "arn:aws:resiliencehub:ap-southeast-2:111111111111:policy/mock"
+  }
+}
+
+mock_resource "aws_resiliencehubv2_service" {
+  defaults = {
+    arn = "arn:aws:resiliencehub:ap-southeast-2:111111111111:service/mock"
+  }
+}
