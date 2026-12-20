@@ -24,12 +24,13 @@ output "vnet_id" {
 }
 
 output "lifecycle" {
-  description = "Decommission state: hub connection, people's access, cancel date and whether cancel runs now."
+  description = "Decommission state: hub connection, people's access, cancel date, whether cancel runs now and whether the VNet stays."
   value = {
     hub_connected = !local.decommissioning
     team_access   = keys(local.team_roles)
     cancel_after  = local.cancel_after
     cancelled     = local.cancel_now
+    vnet_kept     = !local.cancel_now
   }
 }
 

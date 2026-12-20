@@ -38,6 +38,7 @@ BLUEPRINT_VERSIONS = {
 AUD_TO_USD = 0.65
 GCP_DEFAULT_MODELS = ["publishers/google/models/gemini-3.5-flash"]
 
+HOLD_DAYS = 30  # docs/spec: retired accounts sit in Suspended/Decommissioned this long before closing
 SANDBOX_DAYS = 90  # docs/standards/environments.md: sandboxes expire after 90 days unless renewed
 SERVICE_DESK_PHONE = "+61 2 5550 0100"  # fictional (ACMA drama range); the cloud service desk, used when a request gives no phone
 
@@ -116,6 +117,25 @@ def hcl(value):
     raise TypeError(f"no HCL encoding for {type(value).__name__}")
 
 
+def dependants_error(doc, path):
+    """Why a full decommission can't go ahead while another request still depends on this app, or None."""
+    retiring = set(doc.get("decommission", {}).get("environments", []))
+    if not doc.get("decommission") or not retiring >= set(doc["spec"]["environments"]):
+        return None
+    app = doc["spec"]["app"]
+    users = []
+    for other in sorted(pathlib.Path(path).resolve().parent.glob("*.yaml")):
+        if other.resolve() == pathlib.Path(path).resolve():
+            continue
+        req = yaml.safe_load(other.read_text(encoding="utf-8")) or {}
+        spec = req.get("spec", {})
+        if set(req.get("decommission", {}).get("environments", [])) >= set(spec.get("environments", [])) and req.get("decommission"):
+            continue
+        if any(d.get("system") == app for d in spec.get("dependsOn", [])):
+            users.append(spec.get("app", other.stem))
+    return f"decommission: {', '.join(users)} still list {app} in spec/dependsOn; retire or repoint them first" if users else None
+
+
 def validate(path):
     doc, err = load_request(path)
     if err:
@@ -132,6 +152,9 @@ def validate(path):
         print(f"{path}: file must be named after spec/app ({doc['spec']['app']}.yaml), so one app has one request", file=sys.stderr)
         return False
     if "wave" not in doc and (err := sandbox_error(doc)):
+        print(f"{path}: {err}", file=sys.stderr)
+        return False
+    if "wave" not in doc and (err := dependants_error(doc, path)):
         print(f"{path}: {err}", file=sys.stderr)
         return False
     workload = doc.get("spec", {}).get("workloadType")
@@ -258,8 +281,7 @@ module "account" {{
   monthly_budget_usd = {round(spec['budgetMonthlyAud'].get(env, 0) * AUD_TO_USD)} # {hcl(spec['budgetMonthlyAud'].get(env, 0))} AUD at {AUD_TO_USD}
   budget_emails      = {hcl(spec['contacts']['budget'])}
   contacts           = {hcl_contacts(spec)}
-  decommission       = {str(env in req.get('decommission', {}).get('environments', [])).lower()}
-  commit             = var.commit
+{decommission_line(req, env, 18)}  commit             = var.commit
 }}
 
 module "access" {{
@@ -269,7 +291,7 @@ module "access" {{
   }}
   account_id     = module.account.account_id
   readonly_group = module.account.readonly_group
-}}
+{decommission_line(req, env, 14, "true")}}}
 """
         tags = "module.account.tags"
     else:
@@ -310,7 +332,7 @@ module "workload" {{
   tags              = {tags}
   backup_tier       = "tier-{spec['criticality']}"
   team_slug         = "{repo}"
-{network}  template_values = {{
+{decommission_line(req, env, 17)}{network}  template_values = {{
 {tv}
   }}
 }}
@@ -548,6 +570,22 @@ run "regional_{env}_{region}" {{
     }
 
 
+def decommission_start(req, env):
+    """Date decommissioning starts, so the hold ends on closeAfter; None when the environment stays."""
+    dec = req.get("decommission") or {}
+    if env not in dec.get("environments", []):
+        return None
+    return (datetime.date.fromisoformat(str(dec["closeAfter"])) - datetime.timedelta(days=HOLD_DAYS)).isoformat()
+
+
+def decommission_line(req, env, width=14, value=None):
+    """A module's decommission argument, padded to line up with its block; empty when the environment stays."""
+    start = decommission_start(req, env)
+    if start is None:
+        return ""
+    return f'  {"decommission":<{width}} = {value or hcl(start)}\n'
+
+
 def common(req, request_path, env, cloud):
     spec = req["spec"]
     app = spec["app"]
@@ -566,7 +604,7 @@ def common(req, request_path, env, cloud):
         "src": f"{SOURCE}/{spec['workloadType']}/{cloud}", "ref": BLUEPRINT_VERSIONS[(spec["workloadType"], cloud)],
         "tv": "\n".join(f'    {k:<12} = {hcl(v)}' for k, v in template_values.items()),
         "labels": "{ " + ", ".join(f'"{k}" = {hcl(v)}' for k, v in labels.items()) + " }",
-        "decommission": "null",
+        "decommission": decommission_line(req, env),
         "agents": spec.get("agents", []),
     }
 
@@ -609,7 +647,7 @@ def azure_files(req, request_path, env, region, env_regions):
   budget_emails  = {hcl(spec['contacts']['budget'])}
   contacts       = {hcl_contacts(spec)}
   agents         = {hcl(agents)}
-  commit         = var.commit
+{c['decommission']}  commit         = var.commit
 }}
 
 module "workload" {{
@@ -780,7 +818,7 @@ def gcp_files(req, request_path, env, region, env_regions):
   monthly_budget = {hcl(spec['budgetMonthlyAud'].get(env, 0))} # AUD
   budget_emails  = {hcl(spec['contacts']['budget'])}
   contacts       = {hcl_contacts(spec)}
-  commit         = var.commit
+{c['decommission']}  commit         = var.commit
 }}
 
 module "workload" {{

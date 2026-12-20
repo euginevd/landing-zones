@@ -280,7 +280,7 @@ run "approved_models_only" {
   command = plan
 
   variables {
-    approved = "arn:aws:bedrock:ap-southeast-2:300000000001:inference-profile/au.anthropic.claude-sonnet-5-5-v1:0"
+    approved = "arn:aws:bedrock:ap-southeast-2:300000000001:inference-profile/au.anthropic.claude-sonnet-5-5"
     blocked  = "arn:aws:bedrock:ap-southeast-2::foundation-model/deepseek.r1-v1:0"
   }
 
@@ -309,8 +309,8 @@ run "evaluation_judges" {
   command = plan
 
   variables {
-    judge_profile = "arn:aws:bedrock:ap-southeast-2:300000000001:inference-profile/au.anthropic.claude-opus-5-5-v1:0"
-    judge_models  = ["arn:aws:bedrock:ap-southeast-2::foundation-model/anthropic.claude-opus-5-5-v1:0", "arn:aws:bedrock:ap-southeast-4::foundation-model/anthropic.claude-opus-5-5-v1:0"]
+    judge_profile = "arn:aws:bedrock:ap-southeast-2:300000000001:inference-profile/au.anthropic.claude-opus-5-5"
+    judge_models  = ["arn:aws:bedrock:ap-southeast-2::foundation-model/anthropic.claude-opus-5-5", "arn:aws:bedrock:ap-southeast-4::foundation-model/anthropic.claude-opus-5-5"]
   }
 
   assert {

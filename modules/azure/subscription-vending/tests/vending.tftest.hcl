@@ -101,4 +101,8 @@ run "decommission_cancel" {
     condition     = output.lifecycle.cancelled && length(azapi_resource_action.cancel) == 1
     error_message = "After the 30-day hold, the pipeline cancels the subscription."
   }
+  assert {
+    condition     = !output.lifecycle.vnet_kept
+    error_message = "The VNet is deleted at cancellation, returning its block to the IPAM pool."
+  }
 }

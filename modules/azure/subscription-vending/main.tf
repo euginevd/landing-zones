@@ -48,7 +48,8 @@ module "sub" {
     deploy  = { name = "rg-${var.name}-deploy", location = var.location, tags = var.tags }
   }
 
-  virtual_network_enabled = true
+  # Step 4 also deletes the VNet, which returns its block to the IPAM pool.
+  virtual_network_enabled = !local.cancel_now
   virtual_networks = {
     main = {
       name               = "vnet-${var.name}"

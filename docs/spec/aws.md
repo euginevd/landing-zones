@@ -219,7 +219,7 @@ Built in this repo and run by GitHub Actions from the same ServiceNow requests a
 - The account is enrolled with Control Tower through its API.
 - Vending then adds the deploy role trusting only the team’s repo, the read-only permission set, tags, a budget with alerts at 80% and 100%, backup tags and a KMS key.
 - The team’s repo is created from templates/team-repo/.
-- Modify requests change the account in place. Decommission requests move it to Suspended, keep its logs for the retention period, then close it.
+- Modify requests change the account in place. Decommission runs in the same steps as Azure: the account moves to Suspended; the team's access goes, the pipeline roles lose their policies and the VPC leaves Cloud WAN; logs stay in the log archive; after the 30-day hold the VPC is deleted (its range goes back to IPAM) and the account is closed. `closeAfter` on the request is the close date.
 
 Done when: one request file produces an enrolled account and a repo the team can deploy from.
 
