@@ -22,6 +22,10 @@ mock_provider "aws" {
   source = "../../../tests/modules/mocks/aws"
 }
 mock_provider "aws" {
+  alias  = "recovery"
+  source = "../../../tests/modules/mocks/aws"
+}
+mock_provider "aws" {
   alias  = "forensics"
   source = "../../../tests/modules/mocks/aws"
 }
@@ -51,6 +55,7 @@ override_data {
         "infra-shared-services" = "200000000012"
         "infra-ai-platform"     = "200000000013"
         "sec-forensics"         = "200000000005"
+        "sec-recovery"          = "200000000006"
       }
       ou_ids = {
         security          = "ou-abcd-security"
@@ -396,5 +401,23 @@ run "break_glass_alarms" {
   assert {
     condition     = one(aws_s3_bucket_server_side_encryption_configuration.forensics.rule).apply_server_side_encryption_by_default[0].sse_algorithm == "aws:kms"
     error_message = "Incident evidence is encrypted with the bank's key (GR-04)."
+  }
+}
+
+# Clean recovery: restores land in an isolated Melbourne account, copied only from the central vault.
+run "clean_recovery_isolated" {
+  command = apply
+  assert {
+    condition     = aws_organizations_policy_attachment.this["lz-scp-recovery-isolation|recovery"].target_id == "200000000006"
+    error_message = "The isolation SCP must sit on sec-recovery."
+  }
+  assert {
+    condition = alltrue([for a in ["ec2:CreateVpcPeeringConnection", "ec2:CreateTransitGatewayVpcAttachment", "networkmanager:CreateVpcAttachment", "ram:AcceptResourceShareInvitation"] :
+    contains(jsondecode(aws_organizations_policy.this["lz-scp-recovery-isolation"].content).Statement[0].Action, a)])
+    error_message = "sec-recovery can't peer, attach to the transit gateway or Cloud WAN, or accept shared networks."
+  }
+  assert {
+    condition     = jsondecode(aws_backup_vault_policy.recovery.policy).Statement[0].Principal.AWS == "arn:aws:iam::200000000003:root" && length(jsondecode(aws_backup_vault_policy.recovery.policy).Statement) == 1
+    error_message = "The recovery vault takes copies from the central vault account only."
   }
 }

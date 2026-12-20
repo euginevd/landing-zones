@@ -6,7 +6,7 @@ OUs, platform accounts, delegated administrators and cost tracking. Spec: docs/s
 
 ```
 Root
-├── Security          sec-log-archive, sec-security-tooling, sec-backup-vault, sec-backup-admin, sec-forensics
+├── Security          sec-log-archive, sec-security-tooling, sec-backup-vault, sec-backup-admin, sec-forensics, sec-recovery
 ├── Infrastructure    infra-identity, infra-network, infra-shared-services, infra-ai-platform, infra-observability
 ├── Workloads
 │   ├── Prod

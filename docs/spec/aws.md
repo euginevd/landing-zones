@@ -26,6 +26,7 @@ Layer 10.
 | sec-backup-vault | None | Central backup vault per region with Vault Lock, multi-region KMS key |
 | sec-backup-admin | AWS Backup | Backup Audit Manager reports and backup plans |
 | sec-forensics | None | Isolated VPC, snapshot and evidence copies, investigation tooling |
+| sec-recovery | None | Clean recovery: an empty Melbourne backup vault that takes copies from the central vault only; an SCP stops peering, transit gateway, Cloud WAN, VPN and Direct Connect |
 | infra-identity | IAM Identity Center | Entra ID federation and SCIM sync, permission sets, AWS Managed Microsoft AD with a trust to on-premises AD, shared to team accounts that need domain-joined servers |
 | infra-network | VPC IPAM, Network Manager | Cloud WAN core network, Direct Connect gateway, Interconnect multicloud, inspection VPCs with AWS Network Firewall or Palo Alto Cloud NGFW, CloudFront, endpoints VPCs, Route 53 Resolver endpoints, private hosted zones, DNS Firewall rules shared through RAM |
 | infra-shared-services | Systems Manager | Private CA shared through RAM, golden machine images with the Cortex XDR and Qualys agents baked in, patch baselines, shared CI/CD runners |
@@ -33,7 +34,7 @@ Layer 10.
 | infra-observability | None | CloudWatch cross-account monitoring, dashboards and alarms |
 | Team accounts | None | The workload, Bedrock, local backup vault, deploy role and read-only access; every org-wide service above runs here as a member |
 
-- Security OU: Control Tower’s Log Archive and Audit accounts (named sec-log-archive and sec-security-tooling), plus the two backup accounts and sec-forensics.
+- Security OU: Control Tower’s Log Archive and Audit accounts (named sec-log-archive and sec-security-tooling), plus the two backup accounts, sec-forensics and sec-recovery.
 - Infrastructure OU: network, identity, shared services, observability and AI platform accounts. Network changes are tested on the non-prod Cloud WAN segment first, so there’s no separate non-prod network account.
 - Workloads OU, split into Prod and NonProd child OUs.
 - Sandbox, Policy Staging, Exceptions, Transitional and Suspended OUs.

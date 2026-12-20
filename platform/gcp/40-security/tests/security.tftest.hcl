@@ -133,3 +133,17 @@ run "tool_connectors" {
     error_message = "Every tool connects at the organisation (Datadog and Venafi are in operations.tf), and every server gets the agents."
   }
 }
+
+# Clean recovery: sec-recovery can't join or peer with any network, and access comes through PAM with an approver.
+run "clean_recovery_isolated" {
+  command = plan
+  assert {
+    condition     = length(google_org_policy_policy.recovery_isolation) == 5 && google_org_policy_policy.recovery_isolation["compute.restrictVpcPeering"].parent == "projects/bank-sec-recovery"
+    error_message = "sec-recovery refuses Shared VPC, peering, VPN and Interconnect."
+  }
+  assert {
+    condition = (one(google_privileged_access_manager_entitlement.recovery.eligible_users).principals == toset(["group:cld-recovery@bank.example.com"])
+    && google_privileged_access_manager_entitlement.recovery.privileged_access[0].gcp_iam_access[0].resource == "//cloudresourcemanager.googleapis.com/projects/bank-sec-recovery")
+    error_message = "Only the recovery group, approved through PAM, works in sec-recovery."
+  }
+}

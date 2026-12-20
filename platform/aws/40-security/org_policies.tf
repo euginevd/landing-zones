@@ -127,6 +127,12 @@ locals {
       content     = templatefile("${local.guardrails}/scp-ai-kill-switch.json.tftpl", { exempt_roles = ["arn:aws:iam::*:role/lz-break-glass"] })
       targets     = { for id in var.ai_suspended_accounts : "account-${id}" => id }
     }
+    "lz-scp-recovery-isolation" = {
+      type        = "SERVICE_CONTROL_POLICY"
+      description = "Clean recovery: sec-recovery can't join, peer or share into any other network"
+      content     = templatefile("${local.guardrails}/scp-recovery-isolation.json.tftpl", { exempt_roles = ["arn:aws:iam::*:role/lz-break-glass"] })
+      targets     = { recovery = local.account_ids["sec-recovery"] }
+    }
     "lz-scp-approved-services" = {
       type        = "SERVICE_CONTROL_POLICY"
       description = "GR-10 TLS on load balancers, GR-11 approved services only"

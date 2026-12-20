@@ -151,3 +151,9 @@ variable "enforce_app_code_tag" {
   type        = bool
   default     = false
 }
+
+variable "recovery_group_id" {
+  description = "Group eligible through PIM to restore into sec-recovery during an incident. Fictional."
+  type        = string
+  default     = "00000000-0000-0000-0000-0000000c5c02"
+}

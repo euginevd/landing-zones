@@ -9,8 +9,15 @@
 ## Prerequisites
 
 - The incident is open and the affected account, subscription or project is contained ([incident response](incident-response.md)).
-- An empty recovery account, subscription or project in Melbourne, vended the normal way, with no network path to the affected one.
-- Access to the central backup vault copy in Melbourne, through PIM or break-glass, not through the affected environment's credentials.
+- The clean recovery environment, built empty by the platform's 40-security layer, with no network path to the bank:
+
+  | Cloud | Where restores land | Isolation | Access |
+  | --- | --- | --- | --- |
+  | AWS | `sec-recovery`, vault `lz-recovery` in Melbourne, which takes copies only from the central vault account | SCP `lz-scp-recovery-isolation`: no peering, transit gateway, Cloud WAN, VPN, Direct Connect or shared networks | Break-glass, or a central-vault admin copies the recovery point across |
+  | Azure | `sec-recovery`, `rg-lz-recovery-mel` in Australia Southeast | Policy `lz-recovery-isolation`: no peering, gateways, connections, virtual hubs or private link services | PIM: Backup Operator on the central vault and Contributor on the recovery group, for `recovery_group_id` |
+  | Google Cloud | `sec-recovery`, restored into Melbourne | Org policies on the project: no Shared VPC, peering, VPN or Interconnect | PAM entitlement `lz-clean-recovery` for `cld-recovery`, approved by `cld-pim-approvers` |
+
+- Access to the central backup vault copy in Melbourne, through PIM, PAM or break-glass, not through the affected environment's credentials.
 
 ## Steps
 
