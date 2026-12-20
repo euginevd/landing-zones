@@ -67,7 +67,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0052 | [Coding agents](0052-coding-agents.md) | Copilot, and Claude Code via Bedrock | accepted | all | security engineering |
 | 0053 | [Observability](0053-observability.md) | Datadog | accepted | all | platform team |
 | 0054 | [Cost](0054-finops.md) | Apptio Cloudability | accepted | all | finops |
-| 0055 | [Private access](0055-zero-trust.md) | Prisma Access, no VPN | accepted | all | security engineering |
+| 0055 | [Private access](0055-zero-trust.md) | Prisma Access, no VPN | withdrawn | all | security engineering |
 | 0056 | [AI agent inventory](0056-agent-inventory.md) | ServiceNow, fed by each cloud | accepted | all | security engineering |
 | 0057 | [Crypto readiness](0057-post-quantum.md) | Inventory, hybrid PQC, dated plan | accepted | all | security engineering |
 | 0058 | [Tool connectors](0058-connectors.md) | One connector catalogue | accepted | all | security engineering |
@@ -76,8 +76,8 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0061 | [PAM](0061-pam.md) | CyberArk | accepted | all | security engineering |
 | 0062 | [Secrets](0062-secrets.md) | CyberArk, synced into each cloud's store | accepted | all | security engineering |
 | 0063 | [WAF and DDoS](0063-waf-ddos.md) | Cloudflare in front of all three clouds | accepted | all | network team |
-| 0064 | [Data loss prevention](0064-dlp.md) | Microsoft Purview, Prisma Access for outbound traffic | accepted | all | security engineering |
-| 0065 | [GRC](0065-grc.md) | ServiceNow IRM | accepted | all | security engineering |
+| 0064 | [Data loss prevention](0064-dlp.md) | Microsoft Purview | accepted | all | security engineering |
+| 0065 | [ITSM](0065-itsm.md) | ServiceNow for service management, CMDB and risk | accepted | all | security engineering |
 | aws/0001 | [Base](aws/0001-base.md) | Control Tower 4.0 | accepted | aws | platform team |
 | aws/0002 | [Vending (first version)](aws/0002-vending-aft.md) | Patterned on AFT | superseded | aws | platform team |
 | aws/0003 | [Org structure](aws/0003-org.md) | Security, Infrastructure, Workloads and more | accepted | aws | platform team |

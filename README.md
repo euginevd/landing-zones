@@ -217,7 +217,7 @@ The bank's security and operations tools are not deployed by this repo. It build
 | JFrog Artifactory | Approved packages, images and modules |
 | Venafi | Certificate lifecycle |
 
-[`policies/tooling/capabilities.yaml`](policies/tooling/capabilities.yaml) maps all 24 capabilities in the [tooling spec](docs/spec/tooling.md) to where they're hooked in, and the policy tests check that nothing is missing.
+[`policies/tooling/capabilities.yaml`](policies/tooling/capabilities.yaml) maps all 23 capabilities in the [tooling spec](docs/spec/tooling.md) to where they're hooked in, and the policy tests check that nothing is missing.
 
 ## Repository structure
 

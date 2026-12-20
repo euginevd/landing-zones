@@ -75,12 +75,6 @@ capabilities:
     azure: { status: built, evidence: [modules/azure/tool-connectors/main.tf] }
     gcp: { status: built, evidence: [modules/gcp/tool-connectors/main.tf] }
     note: Wiz CI/CD scanning of pull requests is phase two, once the workflows are on.
-  private-access:
-    need: common
-    done_when: A staff member reaches a private app in each cloud without a VPN, and a non-compliant device is refused.
-    aws: { status: vendor, evidence: [modules/aws/network-hub/hybrid.tf], note: Prisma Access reaches apps over the hybrid links }
-    azure: { status: vendor, evidence: [modules/azure/network-hub] }
-    gcp: { status: vendor, evidence: [modules/gcp/network-region] }
   governance:
     need: common
     done_when: The first quarterly review runs across every team group.

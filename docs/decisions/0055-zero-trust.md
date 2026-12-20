@@ -1,5 +1,7 @@
 # 0055. Private access
 
+> Withdrawn 20 December 2026: staff access to apps is out of landing zone scope.
+
 ## Context
 
 Staff need private apps without a flat VPN into the network.

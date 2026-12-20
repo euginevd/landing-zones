@@ -20,7 +20,6 @@ Each capability is rated by need, and the table runs from required to optional. 
 | Backup | Required | Commvault | AWS Backup | Azure Backup | Backup and DR Service | Velero for Kubernetes |
 | Intake | Common | ServiceNow | Service Catalog | None | None | Pull requests raised by hand |
 | CNAPP | Common | Wiz | Security Hub | Defender for Cloud | Security Command Center | Prowler |
-| Private access | Common | Palo Alto Prisma Access | AWS Verified Access | Entra Private Access | Identity-Aware Proxy | OpenZiti |
 | Governance | Common | SailPoint | IAM Access Analyzer | Entra ID Governance | IAM Recommender | midPoint |
 | Secrets | Common | CyberArk | Secrets Manager | Key Vault | Secret Manager | OpenBao |
 | Certificates | Common | Venafi | ACM and Private CA | Key Vault certificates | Certificate Manager and CA Service | cert-manager |
@@ -172,18 +171,6 @@ Done when: the first quarterly review runs across every team group.
 Need: common. Fallback: each cloud’s secret manager, or OpenBao.
 
 Done when: no app reads a secret from code, config or a variable, only from a store CyberArk manages.
-
-### 4.4 Private access
-
-*Zero trust network access (ZTNA) lets a person reach one private app after checking who they are and their device, instead of putting them on the network through a VPN.*
-
-- Palo Alto Prisma Access gives staff and contractors access to private apps in all three clouds and on-premises, app by app, with Entra ID sign-in and a device check.
-- No app is reachable by being on the network alone, and admin access to servers still goes through CyberArk.
-- It runs on the same Palo Alto platform and rule base as the firewalls.
-
-Need: common, and replacing VPNs at most banks. Fallback: Entra Private Access, AWS Verified Access and Identity-Aware Proxy.
-
-Done when: a staff member reaches a private app in each cloud without a VPN, and a non-compliant device is refused.
 
 ## 5. Data
 
