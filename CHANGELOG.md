@@ -7,6 +7,9 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- Post-deploy verify (#211): `apply-root.yml` (off) checks each tenant after apply with a refresh-only plan and `scripts/pipeline/verify-tenant.py` (OU or folder, GR-08, deploy trust, budget, tags), and the ServiceNow callback closes the ticket only when every folder verifies.
+- Yearly owner attestation (#214): [attestation standard](docs/standards/attestation.md), `metadata.attestedOn` on requests, and `scripts/check-attestation.py` with a monthly `attestation` workflow (off) listing apps due, overdue, escalated or orphaned.
+- Sandbox expiry (#212): `spec.sandboxExpires` is required with `sbx`, vending refuses a past date or one more than 90 days out, and `scripts/check-sandboxes.py` with a daily `sandbox-expiry` workflow (off) warns 14 days ahead and raises the Decommission.
 - Provider contacts on every vended home (#213): AWS security, billing and operations alternate contacts, a Defender for Cloud security contact on each Azure subscription (the SOC stays on it), and GCP Essential Contacts by category. Blueprints take a `contacts` input; tenants pick it up when they are re-pinned.
 - Identity and access diagram (`docs/images/identity.svg`), drawn by `scripts/diagrams/identity.py`: people, pipelines and break-glass across AWS, Azure and Google Cloud side by side. It replaces the three per-cloud identity diagrams.
 - Logging and detection diagram (`docs/images/logging.svg`, drawn by `scripts/diagrams/logging.py`): AWS, Azure and Google Cloud side by side, from collection and locked retention through native detection to Sentinel and the SOC.
@@ -28,6 +31,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 
 ### Changed
 - Production applies wait for an authorised ServiceNow standard change (#210): `apply-root.yml` (off) raises it from the plan with the PR and requested item, waits for Scheduled before the prod approval, and closes it with the result (`scripts/pipeline/change.py`).
+- Tenants pin the ai-agent blueprint at db1778b (#213) in all three clouds and pass `contacts` from the request, so every vended home gets its provider security, billing and operations contacts. `spec.contacts` takes optional `security`, `operations`, `billing` and `phone`.
 - Diagram style spec deduped into one set of rules in `scripts/diagrams/README.md`, and AGENTS.md rule 27 makes every diagram change follow it (#230). Resilience standard and image now agree with the backup standard, and a clean recovery runbook is added.
 - AWS tenants pin the ai-agent blueprint at bde4634 (#204): their gateways get a policy engine, enforcing in prod and logging only in dev and test, and Transaction Search is on. Their deploy roles carry `lz-role-prefix` and they no longer pass an agents list.
 - The AWS ai-agent blueprint no longer creates agent roles or AgentCore workload identities; team repos create them inside the boundary (decision aws/0021).

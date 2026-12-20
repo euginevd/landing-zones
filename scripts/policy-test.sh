@@ -114,7 +114,10 @@ if [ ${#reqs[@]} -gt 0 ]; then
     done
     [ $v_ok -eq 1 ] && pass "vending refuses misnamed, duplicate, unexplained and ruled-out placements, and networks it can't build"
     python3 tests/scripts/test_change.py >/tmp/test-change.log 2>&1 && pass "prod applies wait for an authorised ServiceNow change" || { bad "change gate tests"; cat /tmp/test-change.log; }
+    python3 tests/scripts/test_verify.py >/tmp/test-verify.log 2>&1 && pass "tenant verify passes good states and fails broken ones" || { bad "tenant verify tests"; cat /tmp/test-verify.log; }
+    python3 tests/scripts/test_attestation.py >/tmp/test-att.log 2>&1 && pass "attestation is due yearly, escalates, and flags orphaned apps" || { bad "attestation tests"; cat /tmp/test-att.log; }
     python3 tests/scripts/test_vend.py >/tmp/test-vend.log 2>&1 && pass "vending encodes unsafe values and refuses malformed requests" || { bad "vending regression tests"; cat /tmp/test-vend.log; }
+    python3 tests/scripts/test_sandboxes.py >/tmp/test-sbx.log 2>&1 && pass "sandboxes need an expiry, past dates are refused, expired ones are decommissioned" || { bad "sandbox expiry tests"; cat /tmp/test-sbx.log; }
   fi
 fi
 

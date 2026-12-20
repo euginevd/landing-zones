@@ -56,6 +56,12 @@
           },
           "description": "Earlier tickets, for Modify requests",
           "x-source": "platform"
+        },
+        "attestedOn": {
+          "type": "string",
+          "format": "date",
+          "description": "Last time the app owner confirmed the account is still needed, owned and correctly classified. Due yearly (docs/standards/attestation.md)",
+          "x-source": "platform"
         }
       }
     },
@@ -174,6 +180,12 @@
           },
           "x-source": "requester"
         },
+        "sandboxExpires": {
+          "type": "string",
+          "format": "date",
+          "description": "Last day of the sbx environment, at most 90 days ahead. The form defaults it to 90 days from today; a Modify request renews it. Required when environments includes sbx.",
+          "x-source": "requester"
+        },
         "budgetMonthlyAud": {
           "description": "Monthly budget per environment, in Australian dollars. AWS budgets are in US dollars, so vending converts at AUD_TO_USD in scripts/vend.py",
           "type": "object",
@@ -210,6 +222,26 @@
                 "format": "email"
               },
               "minItems": 1
+            },
+            "security": {
+              "type": "string",
+              "format": "email",
+              "description": "Security notices from the cloud provider (AWS security contact, Defender for Cloud, GCP SECURITY). Defaults to team"
+            },
+            "operations": {
+              "type": "string",
+              "format": "email",
+              "description": "Operations and incident notices (AWS operations contact, GCP TECHNICAL, TECHNICAL_INCIDENTS and SUSPENSION). Defaults to team"
+            },
+            "billing": {
+              "type": "string",
+              "format": "email",
+              "description": "Billing notices (AWS billing contact, GCP BILLING). Defaults to the last budget mailbox, the cost centre owner by convention"
+            },
+            "phone": {
+              "type": "string",
+              "pattern": "^\\+[0-9 ]{8,20}$",
+              "description": "Phone the provider can call, international format. Defaults to the cloud service desk"
             }
           },
           "x-source": "cmdb"
@@ -452,6 +484,36 @@
         "required": [
           "decommission"
         ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "spec": {
+            "properties": {
+              "environments": {
+                "contains": {
+                  "const": "sbx"
+                }
+              }
+            },
+            "required": [
+              "environments"
+            ]
+          }
+        },
+        "required": [
+          "spec"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "required": [
+              "sandboxExpires"
+            ]
+          }
+        }
       }
     }
   ]
