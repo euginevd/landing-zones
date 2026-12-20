@@ -10,8 +10,14 @@ variable "private_endpoints" {
   default = {}
 }
 
+variable "private_network" {
+  description = "True when the type uses the team VNet: reads it and adds the snet-pe subnet."
+  type        = bool
+  default     = false
+}
+
 locals {
-  private = length(var.private_endpoints) > 0
+  private = var.private_network
 }
 
 data "terraform_remote_state" "network" {

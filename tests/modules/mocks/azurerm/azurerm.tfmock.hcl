@@ -425,3 +425,15 @@ mock_resource "azurerm_key_vault_managed_hardware_security_module" {
     hsm_uri = "https://hsm-mock.managedhsm.azure.net/"
   }
 }
+
+mock_resource "azurerm_service_plan" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.Web/serverFarms/asp-mock"
+  }
+}
+
+mock_resource "azurerm_linux_web_app" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.Web/sites/app-mock"
+  }
+}
