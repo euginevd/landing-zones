@@ -100,7 +100,7 @@ def dash(x1,y1,x2,y2):
     o.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{MUTE}" stroke-width="2" stroke-dasharray="6 6"/>')
 def warnless_gate(x,y,w,label): gate(x,y,w,label)
 
-text(M,70,'Enterprise multi-cloud landing zones',38,700)
+text(M,70,'Multi-cloud landing zones: platform overview',38,700)
 text(M,104,'A governed delivery pipeline, three cloud-native landing zones and one set of guardrails across AWS, Azure and Google Cloud.',17,500,SUB)
 lx=W-M-640; ly=78
 line(lx,ly-5,lx+46,ly-5); text(lx+58,ly,'Keyless deployment (OIDC)',15,500,SUB)
@@ -233,7 +233,7 @@ text(x+16,cy4+72,'Australian customer data stays',16,500); text(x+16,cy4+94,'in 
 H=y4+h4+46
 text(M,H-18,'Reference architecture',14,500,SUB)
 text(W-M,H-18,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
-svg=wrap(W,H,'Enterprise multi-cloud landing zones','Architecture overview. 1 Governed delivery pipeline: a ServiceNow or GitHub request with business approval, validated and placed by schema and OPA checks, reviewed and merged with platform approval, then deployed by the pipeline after production approval, keyless through OIDC. 2 Cloud landing zones on AWS, Azure and Google Cloud, each with its own native services for organisation and guardrails, identity and access with Entra federation, hub network, security and observability, the workload landing zone, and optional AI and agent workloads. 3 Enterprise shared services, connected to every cloud but not deployed here: hybrid links, security operations and platform tools. 4 Common governance and security: 14 guardrails with control mappings to APRA CPS 234 and CPS 230, the ISM, Essential Eight and CIS; shared Entra identity; Australian customer data kept in Australia.')
+svg=wrap(W,H,'Multi-cloud landing zones: platform overview','Architecture overview. 1 Governed delivery pipeline: a ServiceNow or GitHub request with business approval, validated and placed by schema and OPA checks, reviewed and merged with platform approval, then deployed by the pipeline after production approval, keyless through OIDC. 2 Cloud landing zones on AWS, Azure and Google Cloud, each with its own native services for organisation and guardrails, identity and access with Entra federation, hub network, security and observability, the workload landing zone, and optional AI and agent workloads. 3 Enterprise shared services, connected to every cloud but not deployed here: hybrid links, security operations and platform tools. 4 Common governance and security: 14 guardrails with control mappings to APRA CPS 234 and CPS 230, the ISM, Essential Eight and CIS; shared Entra identity; Australian customer data kept in Australia.')
 svg=svg.replace("format('woff2');}</style>","format('woff2');}@font-face{font-family:'Geist';font-weight:500;src:url(data:font/woff2;base64,"+font('Geist-Medium.woff2')+") format('woff2');}@font-face{font-family:'Geist';font-weight:700;src:url(data:font/woff2;base64,"+font('Geist-Bold.woff2')+") format('woff2');}</style>",1)
 out=sys.argv[1] if len(sys.argv)>1 else str(HERE.parents[1]/'docs/images/overview.svg')
 open(out,'w').write(svg)
