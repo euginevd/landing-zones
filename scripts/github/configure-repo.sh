@@ -4,7 +4,7 @@
 set -euo pipefail
 REPO=${REPO:-euginevd/landing-zones}
 gh api -X PATCH "repos/$REPO" \
-  -f description="Terraform monorepo for secure-by-default multi-cloud landing zones across AWS, Azure and GCP, deployed by GitHub Actions. Ready for any workload, from web apps to AI agents. An ongoing reference, kept current." \
+  -f description="Enterprise multi-cloud landing zones across AWS, Azure and GCP. Terraform, automated workload vending, cloud-native security guardrails, policy as code and AI-ready foundations." \
   -f visibility=public \
   -F has_wiki=false -F has_projects=false -F has_issues=true \
   -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false \
