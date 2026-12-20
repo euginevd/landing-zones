@@ -12,6 +12,7 @@ Runs inside a newly vended account, through `AWSControlTowerExecution`: a state 
 | `name` | Account name, app-env. | `string` | n/a | yes |
 | `regions` | Regions the account uses: the KMS key is multi-Region with a replica in each extra one. | `list(string)` | n/a | yes |
 | `deploy_policy_arns` | Managed policies for the deploy role; the blueprint narrows this per workload. | `list(string)` | see `variables.tf` | no |
+| `retired` | True strips the pipeline roles of their policies, so the team's repo can no longer change the account. | `bool` | `false` | no |
 
 ## Outputs
 

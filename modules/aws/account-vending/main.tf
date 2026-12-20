@@ -1,27 +1,53 @@
 # Creates the account in a Control Tower registered OU (auto-enrolment), with a budget and its SCPs.
 
+locals {
+  decommissioning = var.decommission != null
+  close_after     = local.decommissioning ? timeadd("${var.decommission}T00:00:00Z", "${var.hold_days * 24}h") : null
+  close_now       = local.decommissioning ? timecmp(plantimestamp(), local.close_after) >= 0 : false
+}
+
+# Step 4 of decommissioning: after the hold, dropping the account closes it. AWS keeps it recoverable for 90 days.
 resource "aws_organizations_account" "this" {
+  count                      = local.close_now ? 0 : 1
   name                       = var.name
   email                      = "aws+${var.name}@${var.email_domain}"
-  parent_id                  = var.decommission ? var.suspended_ou_id : var.ou_id
+  parent_id                  = local.decommissioning ? var.suspended_ou_id : var.ou_id
   role_name                  = "AWSControlTowerExecution"
   iam_user_access_to_billing = "DENY"
-  close_on_deletion          = false
+  close_on_deletion          = local.decommissioning
   tags                       = merge(var.tags, { backup = var.backup_tier })
 
   lifecycle {
-    prevent_destroy = true
-    ignore_changes  = [role_name, iam_user_access_to_billing]
+    ignore_changes = [role_name, iam_user_access_to_billing]
+  }
+}
+
+moved {
+  from = aws_organizations_account.this
+  to   = aws_organizations_account.this[0]
+}
+
+# Keeps the account ID through the closing apply, so the rest of the tenant still plans.
+resource "terraform_data" "account_id" {
+  input = one(aws_organizations_account.this[*].id)
+  lifecycle {
+    ignore_changes = [input]
   }
 }
 
 resource "aws_organizations_policy_attachment" "data_residency" {
-  count     = var.data_residency_policy_id == null ? 0 : 1
+  count     = var.data_residency_policy_id == null || local.close_now ? 0 : 1
   policy_id = var.data_residency_policy_id
-  target_id = aws_organizations_account.this.id
+  target_id = aws_organizations_account.this[0].id
+}
+
+moved {
+  from = aws_budgets_budget.this
+  to   = aws_budgets_budget.this[0]
 }
 
 resource "aws_budgets_budget" "this" {
+  count        = local.close_now ? 0 : 1
   name         = "${var.name}-monthly"
   budget_type  = "COST"
   limit_amount = tostring(var.monthly_budget_usd)
@@ -30,7 +56,7 @@ resource "aws_budgets_budget" "this" {
 
   cost_filter {
     name   = "LinkedAccount"
-    values = [aws_organizations_account.this.id]
+    values = [aws_organizations_account.this[0].id]
   }
 
   dynamic "notification" {
@@ -51,12 +77,12 @@ resource "aws_budgets_budget" "this" {
 
 # Security, billing and operations notices from AWS go to the owning team, not only the root mailbox.
 resource "aws_account_alternate_contact" "this" {
-  for_each = {
+  for_each = local.close_now ? {} : {
     SECURITY   = var.contacts.security
     BILLING    = var.contacts.billing
     OPERATIONS = var.contacts.operations
   }
-  account_id             = aws_organizations_account.this.id
+  account_id             = aws_organizations_account.this[0].id
   alternate_contact_type = each.key
   name                   = var.tags["owner"]
   title                  = "${title(lower(each.key))} contact"

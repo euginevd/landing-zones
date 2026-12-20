@@ -57,16 +57,19 @@ def raise_decommission(path):
     req = yaml.safe_load(text)
     close = (vend.today() + datetime.timedelta(days=HOLD_DAYS)).isoformat()
     old = req.get("decommission") or {"environments": [], "closeAfter": close}
+    reason = old.get("reason") or f"Sandbox expired on {req['spec'].get('sandboxExpires')} and wasn't renewed"
+    backup = old.get("finalBackup") or "none: sandbox data isn't kept"
     envs = sorted(set(old["environments"]) | {"sbx"}, key=["sbx", "dev", "test", "prod"].index)
     close = max(str(old["closeAfter"]), close)
     kind = "Decommission" if set(envs) >= set(req["spec"]["environments"]) else ("Modify" if req["kind"] == "Create" else req["kind"])
     if "decommission" in req:
         header = "".join(line for line in text.splitlines(keepends=True)[:5] if line.startswith("#"))
-        req.update(kind=kind, decommission={"environments": envs, "closeAfter": close})
+        req.update(kind=kind, decommission={"environments": envs, "closeAfter": close, "reason": reason, "finalBackup": backup})
         text = header + yaml.safe_dump(req, sort_keys=False, default_flow_style=None, width=200)
     else:
         text = re.sub(r"^kind: .*$", f"kind: {kind}", text, count=1, flags=re.M)
-        text = text.rstrip("\n") + f"\ndecommission:\n  environments: [{', '.join(envs)}]\n  closeAfter: '{close}'\n"
+        text = text.rstrip("\n") + (f"\ndecommission:\n  environments: [{', '.join(envs)}]\n  closeAfter: '{close}'\n"
+                                     f"  reason: {json.dumps(reason)}\n  finalBackup: {json.dumps(backup)}\n")
     pathlib.Path(path).write_text(text, encoding="utf-8")
 
 

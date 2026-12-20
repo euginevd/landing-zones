@@ -25,3 +25,14 @@ run "readonly" {
     error_message = "The team's group gets read-only."
   }
 }
+
+run "decommission_removes_access" {
+  command = plan
+  variables {
+    decommission = true
+  }
+  assert {
+    condition     = length(output.groups) == 0
+    error_message = "Decommissioning removes the team's access."
+  }
+}

@@ -8,6 +8,12 @@ variable "readonly_group" {
   type        = string
 }
 
+variable "decommission" {
+  description = "True removes the team's access (step 2 of decommissioning)."
+  type        = bool
+  default     = false
+}
+
 variable "state_bucket" {
   description = "Platform state bucket."
   type        = string
