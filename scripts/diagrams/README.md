@@ -47,6 +47,8 @@ Every image follows one spec, so the set reads as one piece of work. Check a new
 
 Keep text short. If a card overflows at these sizes, cut words, don't shrink the type. Write "and", never "&".
 
+**Words.** Say "workload network" (or "workload networks"), never "team network". A team owns a workload; the network belongs to the workload.
+
 **Clouds.** When an image compares clouds, each cloud is a tinted column with its logo and name as the header: AWS #FFF6E8 / #EDC27E, Azure #EDF4FC / #A4C6EA, Google Cloud #EEF7F0 / #A9D6B6. Clouds always run AWS, Azure, Google Cloud, left to right.
 
 **Lanes.** Each row of a lane-based image starts with a lane card on the left: a tinted card (#EEF5F5, rule #B9D6D8) with the lane's icon or number, its name at 24px and a two or three line sub-line.
