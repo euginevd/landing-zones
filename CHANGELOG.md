@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- Retirement after the hold (#209): the daily `retire` workflow (off) runs the closing apply once `closeAfter` passes, calls the CMDB with `scripts/pipeline/cmdb.py`, then opens a pull request from `scripts/retire.py` that removes the closed tenant folders and trims the request, or moves a retired app's request to `requests/archive/`.
 - `data-platform` and `web-app` blueprints for AWS, Azure and GCP (#215), on a shared `blueprints/base` that now holds the account-level parts and the common workload pieces. The ai-agent workload parts call the base, with `moved` blocks so re-pinned tenants keep their state. Both types are pinned to the #259 merge, with sample requests `rska` (data-platform, GCP) and `brpt` (web-app, AWS) and their tenants.
 - Social preview (`docs/images/social.png`) drawn by `scripts/diagrams/social.py`, from one template shared with aml-agents.
 - Clean recovery environments (#233): `sec-recovery` in AWS (Melbourne vault fed only by the central vault, isolation SCP), Azure (Australia Southeast resource group, isolation policy, PIM-only restore roles) and Google Cloud (network org policies on the project, PAM entitlement), with tests. The clean recovery runbook lists them.

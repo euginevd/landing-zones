@@ -1,0 +1,87 @@
+# Daily retirement: once a decommission's closeAfter passes, run the closing apply, tell the CMDB, then open a pull request that removes the closed tenant folders.
+# Built but switched off: rename to retire.yml, after apply.yml and apply-root.yml are on.
+name: retire
+on:
+  schedule:
+    - cron: "0 22 * * *" # 08:00 or 09:00 in Sydney
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: apply
+  cancel-in-progress: false
+jobs:
+  due:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.due.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pip install -q -r scripts/pipeline/requirements.txt
+      - id: due
+        run: |
+          python3 scripts/retire.py --json > "$RUNNER_TEMP/due.json"
+          python3 scripts/retire.py >> "$GITHUB_STEP_SUMMARY"
+          echo "matrix=$(jq -c '{include: [.[] | .cloud as $c | .folders[] | {root: ., cloud: $c}]}' "$RUNNER_TEMP/due.json")" >> "$GITHUB_OUTPUT"
+
+  close:
+    name: close ${{ matrix.root }}
+    needs: due
+    if: fromJSON(needs.due.outputs.matrix).include[0] != null
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: true
+      max-parallel: 1
+      matrix: ${{ fromJSON(needs.due.outputs.matrix) }}
+    uses: ./.github/workflows/apply-root.yml # zizmor: ignore[self-repository] actionlint doesn't know the $/ form yet
+    with:
+      root: ${{ matrix.root }}
+      cloud: ${{ matrix.cloud }}
+
+  # Only after every closing apply succeeded: the CMDB hears first, then the repo forgets the folders.
+  tidy:
+    needs: close
+    runs-on: ubuntu-24.04
+    environment: servicenow
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - run: pip install -q -r scripts/pipeline/requirements.txt
+      - name: Tell the CMDB
+        env:
+          SN_INSTANCE: ${{ vars.SN_INSTANCE }}
+          SN_RETIRE_PATH: ${{ vars.SN_RETIRE_PATH }}
+          SN_TOKEN: ${{ secrets.SN_RETIRE_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 scripts/retire.py --json | jq -c '.[]' | while read -r r; do
+            python3 scripts/pipeline/cmdb.py retire --app "$(jq -r .app <<<"$r")" --environments "$(jq -r '.environments | join(",")' <<<"$r")" \
+              --ticket "$(jq -r '.ticket // ""' <<<"$r")" --run-url "$RUN_URL" $(jq -e .whole <<<"$r" >/dev/null && echo --whole)
+          done
+      - name: Remove closed tenant folders
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/retire.py > "$RUNNER_TEMP/retired.md"
+          python3 scripts/retire.py --archive >/dev/null
+          branch="retire/$(date -u +%F)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -A requests tenants
+          git commit -qm "Remove tenant folders closed after the hold"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+          gh pr create --head "$branch" --title "Remove tenant folders closed after the hold" --body-file "$RUNNER_TEMP/retired.md"
