@@ -112,7 +112,7 @@ HY=128
 CH=262; LH=CH+28; L1=HY+52
 lanes=[('1','Collect',['Every account,','subscription and','project.','Protected against','unauthorised','changes']),
        ('2',['Retain and','protect'],['Central, encrypted,','seven years by','bank policy']),
-       ('3','Detect',['Native services,','on from day one']),
+       ('3','Detect',['Required native','detection services','enabled from','day one']),
        ('4','Correlate',['One SIEM,','detection as','code']),
        ('5','Respond',['Triage, evidence','and lessons, in','a loop'])]
 LHS=[LH,LH,LH-44,326,250]
@@ -148,11 +148,11 @@ C1=[('Every account',None,[('i','aws-cloudtrail','Organisation CloudTrail','Mana
                           ('i','aws-vpc-flow-logs','Network and service logs','VPC flow, DNS, S3 data, EKS audit, WAF')],('c','GR-06: SCP protects log settings')),
     ('Every subscription',None,[('i','azure-monitor','Resource diagnostic settings','With Azure Monitor Agent where applicable, by policy'),
                                ('i','azure-log-analytics','Activity logs','Subscription diagnostic setting, from day one'),
-                               ('i','entra-id','Entra ID diagnostic setting','Tenant level: sign-ins, audit, Graph activity')],('c','GR-06: Azure Policy protects log settings')),
+                               ('i','entra-id','Entra ID diagnostic settings','Tenant level: sign-ins, audit, Graph activity')],('c','GR-06: Azure Policy protects log settings')),
     ('Every project',None,[('i','gcp-logging','Organisation log sinks','Audit, VPC flow, DNS and firewall logs'),
                           ('n','spec','Data Access audit logs','Explicitly enabled for services with customer data'),
                           ('n','check','Cloud Identity sign-ins','Caught by the same sinks')],('c','GR-06: IAM deny protects log sinks'))]
-C2=[('sec-log-archive account',None,[('i','aws-s3','Archive bucket per region','Sydney, Melbourne and Singapore'),
+C2=[('sec-log-archive account',None,[('i','aws-s3','Archive bucket per region','Sydney, Melbourne; Singapore holds no customer data'),
                                      ('i','aws-security-lake','Amazon Security Lake','OCSF store for Wiz and investigation'),
                                      ('i','aws-kms','KMS key per region','Encrypts the buckets and the lake')],('c','Object Lock in compliance mode')),
     ('Two workspaces, one archive',None,[('i','azure-log-analytics','law-lz-ops-syd','Operations, in infra-management, 90 days'),
@@ -166,7 +166,7 @@ C3=[('sec-security-tooling account',None,[('i','aws-guardduty','GuardDuty','Requ
                                      ('i','aws-inspector','Inspector, Macie, Detective','Vulnerabilities, sensitive data, investigation')],None),
     ('Every subscription',None,[('i','azure-defender','Defender for Cloud','Plans switched on by ALZ policy'),
                                ('n','check','Regulatory compliance','Security benchmark and regulatory control assessments'),
-                               ('n','bot','Defender for AI services','Threat protection for Microsoft Foundry')],None),
+                               ('n','bot','Microsoft Defender for AI Services','Threat protection for Microsoft Foundry')],None),
     ('Organisation',None,[('i','gcp-scc','Security Command Center','Enterprise tier, sees every project'),
                           ('n','check','Posture and threat findings','CIS benchmark and threat detection'),
                           ('n','bot','SCC AI Protection','Threat findings for AI agents and models')],None)]
@@ -191,9 +191,9 @@ img('azure-sentinel',sx+16,SY+14,30); text(sx+56,SY+36,'SIEM: Microsoft Sentinel
 text(sx+300,SY+36,'law-lz-sentinel-syd, for all three clouds and on-premises',15,500,SUB)
 alert(sx+sw_-392,SY+14,376,'Emergency access in any cloud: alert SecOps')
 o.append(f'<line x1="{sx+16}" y1="{SY+56}" x2="{sx+sw_-16}" y2="{SY+56}" stroke="{RULE}"/>')
-IN=[('aws-s3','From AWS: Sentinel AWS S3 connector',[('l','Logs: CloudTrail and VPC flow from the archive'),('f','Findings: GuardDuty, read the same way'),('n','SQS notices; OIDC role trusts Sentinel, no stored keys')]),
+IN=[('aws-s3','From AWS: Sentinel AWS S3 connector',[('l','Logs: CloudTrail and VPC flow from the archive'),('f','Findings: GuardDuty export to S3, own SQS queue'),('n','Federated IAM role for Sentinel ingestion, no stored keys')]),
     ('azure-log-analytics','From Azure: native and connector',[('l','Logs: diagnostic settings write to the workspace'),('f','Findings: Defender XDR connector and export'),('n','Entra ID logs land in the Sentinel workspace')]),
-    ('gcp-pubsub','From Google Cloud: Google Cloud connector',[('l','Logs: organisation sink to a Pub/Sub topic'),('f','Findings: SCC notifications to a Pub/Sub topic'),('n','Pulls with Entra workload identity, no stored keys')])]
+    ('gcp-pubsub','From Google Cloud: Google Cloud connector',[('l','Logs: organisation sink to a Pub/Sub topic'),('f','Findings: SCC notifications to a Pub/Sub topic'),('n','Pulls using workload identity federation, no stored keys')])]
 for c,(ic,a,lines) in enumerate(IN):
     bx=colx(c); bw=CW-(16 if c==2 else 0)
     rect(bx+12,SY+70,bw-24,132,'#F6F8F7',RULE,8)
@@ -220,7 +220,7 @@ R=[('SOC triage',[('i','servicenow','ITSM: ServiceNow incident','SecOps paged, s
                   ('i','azure-sentinel','Triage in Sentinel','With each cloud\'s own tools'),
                   ('i','github','Approved containment and recovery','Automation by pull request; emergency access when required')]),
    ('Immutable evidence',[('n','archive','sec-forensics in each cloud','Locked seven years, never analysed in place'),
-                ('n','lock','Signed hash at collection','SHA-256 manifest, signed with a cloud KMS key'),
+                ('n','lock','Signed evidence manifest','SHA-256 hashes, signed with a cloud KMS key'),
                 ('n','search','Chain of custody','Every hand-off logged; verified before analysis')]),
    ('Learn and improve',[('n','book','Post-incident review','Within five working days'),
                        ('n','check','Fixes become issues','Delivered by pull request'),
