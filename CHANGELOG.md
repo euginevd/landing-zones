@@ -28,6 +28,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 
 ### Changed
 - Azure `id-lz-deploy` no longer holds Owner (#220): Contributor, Resource Policy Contributor, a role-definition writer and a conditioned RBAC Administrator that can grant only allow-listed roles to service principals and groups. Defender CSPM moves from the ALZ policy (which needs Owner) to code on every platform and vended subscription, and the platform admin Owner grant moves to 00-bootstrap (decision azure/0020).
+- Diagram style spec deduped into one set of rules in `scripts/diagrams/README.md`, and AGENTS.md rule 27 makes every diagram change follow it (#230). Resilience standard and image now agree with the backup standard, and a clean recovery runbook is added.
 - AWS tenants pin the ai-agent blueprint at bde4634 (#204): their gateways get a policy engine, enforcing in prod and logging only in dev and test, and Transaction Search is on. Their deploy roles carry `lz-role-prefix` and they no longer pass an agents list.
 - The AWS ai-agent blueprint no longer creates agent roles or AgentCore workload identities; team repos create them inside the boundary (decision aws/0021).
 - AGENTS.md is now the SRE team's operating manual: change classes, SDLC gates, commands and a review checklist.
