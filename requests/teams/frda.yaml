@@ -5,6 +5,7 @@ metadata:
   ticket: RITM0012401
   requestedBy: payments-product-owner
   approvedBy: cc-4610-owner
+  attestedOn: '2026-12-19'
 spec:
   app: frda
   appName: Fraud agents

@@ -56,6 +56,12 @@
           },
           "description": "Earlier tickets, for Modify requests",
           "x-source": "platform"
+        },
+        "attestedOn": {
+          "type": "string",
+          "format": "date",
+          "description": "Last time the app owner confirmed the account is still needed, owned and correctly classified. Due yearly (docs/standards/attestation.md)",
+          "x-source": "platform"
         }
       }
     },
