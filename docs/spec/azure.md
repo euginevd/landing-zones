@@ -48,7 +48,7 @@ Layer 20. Entra ID is native here, so most of docs/spec/identity.md applies dire
 - Microsoft Entra Domain Services in infra-identity, only for servers that must join a domain, with a trust to the on-premises AD.
 - Two break-glass accounts, excluded from conditional access, with sign-in alerts to Sentinel.
 
-![Identity and access across AWS, Azure and Google Cloud: people through Entra ID and PIM, pipelines through GitHub OIDC, and break-glass with its alert](../images/identity.svg)
+![Identity and access across AWS, Azure and Google Cloud: phishing-resistant sign-in through Entra ID with no standing admin, keyless pipelines through GitHub OIDC, one identity per AI agent, and break-glass with its alert](../images/identity.svg)
 
 Done when: each group signs in with exactly the access it should have, and admin roles expire on their own.
 

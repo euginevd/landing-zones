@@ -17,7 +17,7 @@ GitHub serves SVGs opened on their own with a policy that blocks embedded images
 | [vending.svg](../../docs/images/vending.svg) | Multi-cloud account vending | [vending.py](vending.py) |
 | [map.svg](../../docs/images/map.svg) | Repository architecture | [map.py](map.py) |
 | [logging.svg](../../docs/images/logging.svg) | Logging and detection | [logging.py](logging.py) |
-| [identity.svg](../../docs/images/identity.svg) | Identity and access, all three clouds | [identity.py](identity.py) |
+| [identity.svg](../../docs/images/identity.svg) | Identity and access: people, pipelines, AI agents and break-glass | [identity.py](identity.py) |
 | [network.svg](../../docs/images/network.svg) | Network, private by default: edge, inspection, hubs and failover in all three clouds | [network.py](network.py) |
 | [social.png](../../docs/images/social.png) | GitHub social preview | By hand |
 
