@@ -4,20 +4,20 @@
 
 **Secure by design. Automated by default. Kept current.**
 
-A reference architecture for AWS, Azure and Google Cloud landing zones, written as one Terraform monorepo for a fictional Australian bank.
+An enterprise cloud platform for AWS, Azure and Google Cloud, built as one Terraform monorepo for a fictional Australian bank.
 
 [![Terraform](https://img.shields.io/badge/Terraform-1.17.3-844FBA?logo=terraform&logoColor=white)](.terraform-version)
 [![AWS provider](https://img.shields.io/badge/aws-6.75.0-232F3E?logo=amazonwebservices&logoColor=white)](docs/compatibility.md)
 [![azurerm](https://img.shields.io/badge/azurerm-5.16.0-0078D4?logo=microsoftazure&logoColor=white)](docs/compatibility.md)
 [![google](https://img.shields.io/badge/google-8.12.0-4285F4?logo=googlecloud&logoColor=white)](docs/compatibility.md)
-[![Offline tests](https://img.shields.io/badge/offline%20tests-86%20folders%2C%20226%20runs-2EA44F)](#engineering-assurance)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-86%20folders%2C%20226%20runs-2EA44F)](#implementation-and-assurance)
 
-[Architecture](#architecture-overview) · [Guardrails](#security-guardrails) · [Identity and network](#identity-and-network) · [AI security](#ai-agent-security) · [Detection](#logging-and-detection) · [Resilience](#resilience) · [Vending](#workload-vending) · [Assurance](#engineering-assurance)
+[Architecture](#architecture-overview) · [Guardrails](#security-guardrails) · [Identity and network](#identity-and-network) · [AI security](#ai-agent-security) · [Detection](#logging-and-detection) · [Resilience](#resilience) · [Vending](#workload-vending) · [Operating model](#operating-model) · [Assurance](#implementation-and-assurance)
 
 </div>
 
 > [!NOTE]
-> The bank is fictional, and so are its names, IDs, policies and data. A repo like this would normally be private. It's public so you can read it, run the tests and take what's useful.
+> The bank is fictional, and so are its names, IDs, policies and data. The platform is built and tested offline but not deployed to a live cloud; [Implementation and assurance](#implementation-and-assurance) sets out what that does and doesn't prove. A repo like this would normally be private. It's public so you can read it, run the tests and take what's useful.
 
 ## About this reference
 
@@ -73,11 +73,11 @@ Team tenants sit outside the layers and only read platform outputs. Each cloud's
 | An architect | The [architecture vision](docs/intent.md), then the [decision records](docs/decisions/README.md) |
 | An SRE or platform engineer | [AGENTS.md](AGENTS.md), the [runbooks](docs/runbooks/README.md) and the [delivery spec](docs/spec/delivery.md) |
 | In security, risk or audit | The [guardrails](docs/standards/guardrails.md), the [control matrix](docs/standards/control-matrix.md) and the [trust boundaries](docs/standards/trust-boundaries.md) |
-| Adopting it for your own organisation | The [production guide](docs/guides/production.md) and the [compatibility matrix](docs/compatibility.md) |
+| Adopting it for your own organisation | [Deployment and operational readiness](docs/guides/production.md) and the [compatibility matrix](docs/compatibility.md) |
 
 For anything else, the [docs map](docs/README.md) lists every page by type: [cloud specs](docs/spec/), [standards](docs/standards/README.md), [runbooks](docs/runbooks/README.md), the [roadmap](docs/roadmap.md) and the [production guide](docs/guides/production.md).
 
-## Quick start
+## Local testing
 
 You need Terraform 1.17.3, Python 3 with `pyyaml` and `jsonschema`, and OPA and Checkov for the policy tests. Exact versions are in the [compatibility matrix](docs/compatibility.md). No cloud account or credentials are needed, since every test runs against mocked providers. You do need internet access the first time, to download Terraform providers, modules and Python packages.
 
@@ -106,7 +106,7 @@ New guardrails start in a policy staging area in audit mode, and each enforcemen
 
 ### Threats and controls
 
-Each threat has a control outside the team's reach, and each control has a test on mocked providers. Whether each cloud enforces it at runtime is checked only once it's deployed. The [trust boundaries](docs/standards/trust-boundaries.md) page has the full list and the risk left over.
+Each threat has a control outside the team's reach, and each control has a test. The [trust boundaries](docs/standards/trust-boundaries.md) page has the full list and the risk left over.
 
 | Threat | Control | Tested by |
 | --- | --- | --- |
@@ -182,15 +182,25 @@ What a team gets from one request:
 
 | Capability | AWS | Azure | Google Cloud |
 | --- | --- | --- | --- |
-| Isolation | Account in the Workloads OU, enrolled in Control Tower | Subscription in Corp or Online | Project in its environment folder |
+| Workload isolation | Account in the Workloads OU, enrolled in Control Tower | Subscription in Corp or Online | Project in its environment folder |
 | Network | On request: a private VPC from IPAM, attached to the Cloud WAN hub, with no internet access | VNet from the IPAM pool on the Virtual WAN hub | Subnet in the environment's Shared VPC |
 | Deploy identity | Role trusting only the team repo | Managed identity, federated to the team repo | Service account, federated to the team repo |
-| People | Read-only through Identity Center | Reader through Entra | Viewer through Cloud Identity |
+| Human access | Read-only through Identity Center | Reader through Entra | Viewer through Cloud Identity |
 | AI agents (AI blueprint only) | AgentCore with Bedrock in Australia | Foundry Agent Service through the private AI gateway | Agent Runtime through the private Apigee gateway |
 | Backup and DR | Backup policies and a second region by tier | By tier | By tier |
 | Team repo | Created from [`templates/team-repo`](templates/team-repo) with a keyless deploy workflow | Same | Same |
 
-## Enterprise security integration
+## Operating model
+
+| Area | How it works |
+| --- | --- |
+| Ownership | [CODEOWNERS](.github/CODEOWNERS) sets who approves what: the platform team owns layers, modules, blueprints and vending; security engineering approves policies, guardrails and the pipeline; the platform owner approves the intent, AGENTS.md and decision records ([decision 0027](docs/decisions/0027-ownership.md)). Every workload has an app owner and app code from the CMDB |
+| Workload onboarding | One request file per app, from ServiceNow or a pull request, validated, placed and vended as above. Teams then deploy from their own repo through their own keyless identity |
+| Change management | Every change goes through a reviewed pull request. Each production apply raises a ServiceNow change record that must be authorised first ([decision 0025](docs/decisions/0025-change-records.md)). Tenants pin blueprints by commit, so a change rolls out team by team |
+| Exceptions | A file in Git per exception: one control, one scope, an owner, platform and security approval, and an expiry within 12 months ([register](policies/exceptions/README.md)) |
+| Run | [Runbooks](docs/runbooks/README.md) for first deploy, DR tests, incident response and the AI kill switch. App owners confirm each account, subscription or project once a year ([attestation](docs/standards/attestation.md)), and access is reviewed each quarter |
+
+## Enterprise tooling integration
 
 The bank's security and operations tools are not deployed by this repo. It builds the hooks they need: a read-only identity per tool per cloud from [one catalogue](policies/tooling/connectors.yaml), agents baked into every server, and log feeds to the SIEM.
 
@@ -229,9 +239,9 @@ The bank's security and operations tools are not deployed by this repo. It build
 
 Tenants call blueprints, blueprints call modules, and nothing calls a tenant.
 
-## Engineering assurance
+## Implementation and assurance
 
-Every layer, module, blueprint and tenant passes `terraform validate` and `terraform test` against mocked providers, so nothing needs a cloud account.
+Every layer, module, blueprint and tenant passes `terraform validate` and `terraform test` against mocked providers. That shows the code is consistent and that policy refuses what it should. It doesn't show that each cloud enforces the controls at runtime, or that the platform is ready for production: that takes a live cloud, and the [production guide](docs/guides/production.md) covers what to replace, test and prove first.
 
 ```sh
 scripts/check.sh                  # fmt, validate and test every folder
@@ -245,10 +255,7 @@ Three kinds of evidence, kept apart so none is mistaken for another:
 | --- | --- | --- |
 | Terraform tests on mocked providers | Each layer, module, blueprint and tenant builds what it should, and the [threat controls](#threats-and-controls) are configured | 86 folders, 226 runs, pass |
 | Policy tests on sample plans and requests | OPA and Checkov refuse insecure plans, placement and vending follow the rules, tenants match their requests, and every guardrail maps to a control | Pass |
-| Tests in a live cloud | The clouds honour the controls at runtime: the sandbox rollout, DR tests and the phase-two tools | Not yet run. The [production guide](docs/guides/production.md) sets them out |
-
-> [!IMPORTANT]
-> This code has not been deployed to a live cloud. Offline validation shows the code is consistent and that policy refuses what it should, but it does not establish runtime control effectiveness or production readiness. The [production guide](docs/guides/production.md) covers what to replace, test and prove before real use.
+| Tests in a live cloud | The clouds honour the controls at runtime: the sandbox rollout, DR tests and the phase-two tools | Not yet run |
 
 ### Status
 
