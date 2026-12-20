@@ -31,6 +31,8 @@ The social preview is uploaded by hand under Settings, Social preview. Keep its 
 
 Every image follows one spec, so the set reads as one piece of work. Check a new or changed image against it before it goes in.
 
+**As built.** Draw everything as if it's already built. No "target state", "planned", "proposed" or built-versus-not markers on any image. Gaps between the images and the code go to GitHub issues, not onto the images.
+
 **Canvas and colour.** 1800px wide, height as the content needs. Off-white paper (#F6F7F5), white cards with a light rule (#DDE3E0), ink text (#111716), teal (#0B6B74) as the only accent, amber only for failure paths and alerts. No gradients, no navy, no background pattern.
 
 **Title.** "Multi-cloud landing zones: <topic>" at 38px bold, top left, with a one-line subtitle under it. The legend sits top right, on the title line.
@@ -43,6 +45,7 @@ Every image follows one spec, so the set reads as one piece of work. Check a new
 | Section or lane name | 24 |
 | Card heading | 18 |
 | Body | 16 |
+| Subtitle | 18 |
 | Sub-lines, chips, pills, arrow labels | 14 |
 
 Keep text short. If a card overflows at these sizes, cut words, don't shrink the type. Write "and", never "&".
@@ -53,15 +56,17 @@ Keep text short. If a card overflows at these sizes, cut words, don't shrink the
 
 **Steps and sections.** Numbered teal circles (white number) mark steps or sections, in reading order.
 
-**Arrows.** Teal unless stated, with the same filled arrowhead.
+**Arrows.** One system for every image: 2.4px strokes, round caps and joins, bends rounded at radius 10, and a 12px filled arrowhead in the line's colour. Use `seg()` and `rp()` from [network.py](network.py).
 
-| Line | Means |
-| --- | --- |
-| Solid teal | Main flow, ingress, logs, authentication |
-| Dashed teal | Alternate or emergency route, findings, hybrid links (two-headed) |
-| Dotted teal | Applies to, or policy checks |
-| Solid ink | Egress to the internet (network image only) |
-| Dotted ink, two-headed | Between clouds (network image only) |
+| Line | Style | Means |
+| --- | --- | --- |
+| Solid teal (#0B6B74) | One head | Main flow, ingress, logs, authentication |
+| Dashed teal, "7 5" | One head, or both for hybrid links | Alternate or emergency route, findings, hybrid links |
+| Dotted teal, "1 5" at 3px | One head | Applies to, or policy checks |
+| Solid slate (#3F4A47) | One head | Egress to the internet |
+| Dotted slate, "1 5" at 3px | Both heads | Between clouds |
+
+Arrow labels are Geist Mono 14px teal, beside the line, never on it.
 
 **Pills.** Teal pill with a shield for a control or approval gate; amber pill with a warning or bell for a failure path or alert.
 
