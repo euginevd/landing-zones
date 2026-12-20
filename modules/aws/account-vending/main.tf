@@ -48,3 +48,18 @@ resource "aws_budgets_budget" "this" {
     }
   }
 }
+
+# Security, billing and operations notices from AWS go to the owning team, not only the root mailbox.
+resource "aws_account_alternate_contact" "this" {
+  for_each = {
+    SECURITY   = var.contacts.security
+    BILLING    = var.contacts.billing
+    OPERATIONS = var.contacts.operations
+  }
+  account_id             = aws_organizations_account.this.id
+  alternate_contact_type = each.key
+  name                   = var.tags["owner"]
+  title                  = "${title(lower(each.key))} contact"
+  email_address          = each.value
+  phone_number           = var.contacts.phone
+}

@@ -70,6 +70,7 @@ module "project" {
   github            = { owner = var.github_owner, repository = module.naming.repo, environment = var.environment, pool = data.terraform_remote_state.bootstrap.outputs.pool_name }
   team_group        = "${module.groups.groups["readonly"].display_name}@${module.config.domain}"
   budget            = { amount = var.monthly_budget, contacts = var.budget_emails }
+  contacts          = var.contacts
   decommission      = var.decommission
   approved_services = local.approved_services
   apis              = distinct(concat(local.base_apis, var.extra_apis))
