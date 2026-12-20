@@ -11,9 +11,6 @@ A reference architecture for AWS, Azure and Google Cloud landing zones, written 
 [![azurerm](https://img.shields.io/badge/azurerm-5.16.0-0078D4?logo=microsoftazure&logoColor=white)](docs/compatibility.md)
 [![google](https://img.shields.io/badge/google-8.12.0-4285F4?logo=googlecloud&logoColor=white)](docs/compatibility.md)
 [![Offline tests](https://img.shields.io/badge/offline%20tests-86%20folders%2C%20226%20runs-2EA44F)](#engineering-assurance)
-[![Deployment ready](https://img.shields.io/badge/deployment-ready-0B6B74)](docs/guides/production.md)
-[![Runs locally](https://img.shields.io/badge/runs%20locally-no%20cloud%20account%20needed-0B6B74)](#quick-start)
-[![Licence](https://img.shields.io/badge/licence-MIT-0B6B74)](LICENSE)
 
 [Architecture](#architecture-overview) · [Guardrails](#security-guardrails) · [Identity and network](#identity-and-network) · [AI security](#ai-agent-security) · [Detection](#logging-and-detection) · [Resilience](#resilience) · [Vending](#workload-vending) · [Assurance](#engineering-assurance)
 
@@ -28,33 +25,10 @@ I design cloud security and landing zones for enterprises. This is how I'd build
 
 A bank in three clouds needs the same answers in each: where data may live, who can change what, how logs are kept, how traffic is inspected, how keys are held, and how a new team gets started without a ticket queue. This repo writes those answers down once, in [one intent](docs/intent.md), three cloud specs and a set of [decision records](docs/decisions/README.md), then implements them with each cloud's native controls. Every provider, module and action is pinned, and the [changelog](CHANGELOG.md) records each update.
 
-## Start here
-
-| You are | Read first |
-| --- | --- |
-| New to the repo | The [walkthrough](docs/guides/walkthrough.md): one request end to end, with a folder map |
-| An architect | The [architecture vision](docs/intent.md), then the [decision records](docs/decisions/README.md) |
-| An SRE or platform engineer | [AGENTS.md](AGENTS.md), the [runbooks](docs/runbooks/README.md) and the [delivery spec](docs/spec/delivery.md) |
-| In security, risk or audit | The [guardrails](docs/standards/guardrails.md), the [control matrix](docs/standards/control-matrix.md) and the [trust boundaries](docs/standards/trust-boundaries.md) |
-| Adopting it for your own organisation | The [production guide](docs/guides/production.md) and the [compatibility matrix](docs/compatibility.md) |
-
-For anything else, the [docs map](docs/README.md) lists every page by type: [cloud specs](docs/spec/), [standards](docs/standards/README.md), [runbooks](docs/runbooks/README.md), the [roadmap](docs/roadmap.md) and the [production guide](docs/guides/production.md).
-
-## Quick start
-
-You need Terraform 1.17.3, Python 3 with `pyyaml` and `jsonschema`, and OPA and Checkov for the policy tests. Exact versions are in the [compatibility matrix](docs/compatibility.md). No cloud account is needed: every test runs against mocked providers.
-
-```sh
-git clone https://github.com/euginevd/landing-zones.git && cd landing-zones
-scripts/check.sh modules/aws/team-vpc                    # fmt, validate and the mocked tests for one module
-scripts/policy-test.sh                                    # OPA, Checkov, schemas, placement, vending, tenant drift, control mapping
-python3 scripts/vend.py place requests/teams/amla.yaml   # see where a sample team lands, and why
-```
-
 ## Architecture overview
 
 <p align="center">
-  <img src="docs/images/overview.svg" alt="Platform overview in four sections. Governed delivery: request, pull request, policy checks, review and merge, then plan and apply, deployed keyless through OIDC. Cloud landing zones in AWS, Azure and Google Cloud, each in a Sydney and Melbourne region pair, with the same building blocks on native services: hierarchy and guardrails, identity and access, connectivity, security, the workload landing zone, and an optional AI and agents blueprint. Secure by design for every cloud: guardrails first, zero trust by default, keyless everywhere, evidence by default, AI agent controls, post-quantum ready encryption, data residency, exceptions in Git and control mappings. Enterprise shared services connected to every cloud: security operations, platform tools and on-premises data centres" width="100%">
+  <img src="docs/images/overview.svg" alt="Platform overview: governed delivery from request to keyless deploy, native landing zones in AWS, Azure and Google Cloud across Sydney and Melbourne, the security controls common to all three, and the enterprise shared services they connect to" width="100%">
 </p>
 
 Each cloud gets its own native landing zone, not a lowest-common-denominator abstraction. More diagrams, from the enterprise view to brownfield migration, are in [docs/architecture.md](docs/architecture.md).
@@ -67,11 +41,11 @@ The full set is in the [architecture vision](docs/intent.md).
 | --- | --- |
 | One intent, native controls | Each requirement is written once and enforced with the cloud's own control: SCPs and RCPs, Azure Policy, Organization Policy and IAM deny |
 | Secure by default | Guardrails apply from the first account, subscription or project. Exceptions are files in Git, with an owner and an expiry |
-| Keyless delivery | Pipelines deploy through OIDC federation. No long-lived cloud keys exist anywhere (GR-09) |
+| Keyless delivery | Pipelines deploy through OIDC federation. The code creates no long-lived cloud keys, and GR-09 is written to block them |
 | Everything through a pull request | Platform, policy and team changes are reviewed in Git. The pipeline is the only writer to production (GR-05, with the gaps listed in the guardrail catalogue) |
 | Small blast radius | Every leaf folder is its own state. Tenants pin blueprints to a commit, so changes roll out team by team |
 | Brownfield is a first-class path | Existing estates land in a Transitional area in audit mode, and can't leave until they pass the guardrails |
-| Australian data stays in Australia | Customer data stays in Sydney and Melbourne. Singapore holds no Australian customer data (GR-01, GR-08) |
+| Australian data stays in Australia | Customer data is placed only in Sydney and Melbourne, and Singapore is kept free of Australian customer data (GR-01, GR-08) |
 
 ### Platform layers
 
@@ -91,6 +65,29 @@ Each cloud has the same seven layers, applied in number order, each in its own T
 
 Team tenants sit outside the layers and only read platform outputs. Each cloud's README has its layer list plus network and identity diagrams: [AWS](platform/aws/README.md), [Azure](platform/azure/README.md), [Google Cloud](platform/gcp/README.md).
 
+## Start here
+
+| You are | Read first |
+| --- | --- |
+| New to the repo | The [walkthrough](docs/guides/walkthrough.md): one request end to end, with a folder map |
+| An architect | The [architecture vision](docs/intent.md), then the [decision records](docs/decisions/README.md) |
+| An SRE or platform engineer | [AGENTS.md](AGENTS.md), the [runbooks](docs/runbooks/README.md) and the [delivery spec](docs/spec/delivery.md) |
+| In security, risk or audit | The [guardrails](docs/standards/guardrails.md), the [control matrix](docs/standards/control-matrix.md) and the [trust boundaries](docs/standards/trust-boundaries.md) |
+| Adopting it for your own organisation | The [production guide](docs/guides/production.md) and the [compatibility matrix](docs/compatibility.md) |
+
+For anything else, the [docs map](docs/README.md) lists every page by type: [cloud specs](docs/spec/), [standards](docs/standards/README.md), [runbooks](docs/runbooks/README.md), the [roadmap](docs/roadmap.md) and the [production guide](docs/guides/production.md).
+
+## Quick start
+
+You need Terraform 1.17.3, Python 3 with `pyyaml` and `jsonschema`, and OPA and Checkov for the policy tests. Exact versions are in the [compatibility matrix](docs/compatibility.md). No cloud account or credentials are needed, since every test runs against mocked providers. You do need internet access the first time, to download Terraform providers, modules and Python packages.
+
+```sh
+git clone https://github.com/euginevd/landing-zones.git && cd landing-zones
+scripts/check.sh modules/aws/team-vpc                    # fmt, validate and the mocked tests for one module
+scripts/policy-test.sh                                    # OPA, Checkov, schemas, placement, vending, tenant drift, control mapping
+python3 scripts/vend.py place requests/teams/amla.yaml   # see where a sample team lands, and why
+```
+
 ## Security guardrails
 
 <!-- Image to come: docs/images/guardrails.svg, one guardrail intent to each cloud's native control to the policy test that proves it -->
@@ -109,7 +106,7 @@ New guardrails start in a policy staging area in audit mode, and each enforcemen
 
 ### Threats and controls
 
-Each threat is stopped by a control outside the team's reach, and each control has a test. The [trust boundaries](docs/standards/trust-boundaries.md) page has the full list and the risk left over.
+Each threat has a control outside the team's reach, and each control has a test on mocked providers. Whether each cloud enforces it at runtime is checked only once it's deployed. The [trust boundaries](docs/standards/trust-boundaries.md) page has the full list and the risk left over.
 
 | Threat | Control | Tested by |
 | --- | --- | --- |
@@ -123,7 +120,7 @@ Each threat is stopped by a control outside the team's reach, and each control h
 
 ## Identity and network
 
-People sign in through Entra ID with phishing-resistant MFA, such as passkeys, and nobody holds standing admin. Pipelines deploy through GitHub OIDC with no stored keys, every AI agent gets its own identity, and break-glass accounts raise an alert when used. Traffic is private by default: hub and spoke in Sydney and Melbourne, inspection in every cloud, private endpoints, and DNS filtering on every network. The [identity](docs/spec/identity.md) and [network](docs/spec/network.md) specs have the detail.
+People sign in through Entra ID with phishing-resistant MFA, such as passkeys, and admin access is just in time through Entra PIM, time-boxed and approved. Pipelines deploy through GitHub OIDC with no stored keys, every AI agent gets its own identity, and break-glass accounts raise an alert when used. Traffic is private by default: hub and spoke in Sydney and Melbourne, inspection in every cloud, private endpoints, and DNS filtering on every network. The [identity](docs/spec/identity.md) and [network](docs/spec/network.md) specs have the detail.
 
 <p align="center">
   <img src="docs/images/identity.svg" alt="Identity and access across AWS, Azure and Google Cloud: phishing-resistant sign-in through Entra ID with no standing admin, keyless pipelines through GitHub OIDC, one identity per AI agent, and break-glass with its alert" width="100%">
@@ -135,7 +132,7 @@ People sign in through Entra ID with phishing-resistant MFA, such as passkeys, a
 
 ## AI agent security
 
-The platform gives agent workloads a controlled place to run. It can't decide what an agent should be allowed to do, so the [AI agent standard](docs/standards/ai-agents.md) splits the work into a contract.
+AI foundations are optional and come only with the `ai-agent` blueprint, the first of the workload blueprints (`web-app` and `data-platform` are planned). For a team that runs agents, the platform gives them a controlled place to run. It can't decide what an agent should be allowed to do, so the [AI agent standard](docs/standards/ai-agents.md) splits the work into a contract.
 
 | Area | Platform provides | App owner is responsible for |
 | --- | --- | --- |
@@ -155,7 +152,7 @@ Content filtering (Bedrock Guardrails, Azure AI Content Safety, Model Armor) run
 Every cloud collects its logs centrally, keeps them locked, raises findings with its own security services, and sends both to Microsoft Sentinel. Detection rules are code with tests, evidence is signed and kept immutable, and every incident's lessons become new detections.
 
 <p align="center">
-  <img src="docs/images/logging.svg" alt="Logging and detection in AWS, Azure and Google Cloud, side by side in five stages. Collect: organisation CloudTrail and AWS Config, Azure resource, activity and Entra ID diagnostic settings by policy, and Google Cloud organisation log sinks and Data Access audit logs, with GR-06 blocking unauthorised changes. Retain and protect: a locked archive in each cloud with customer-managed keys, kept seven years by bank policy. Detect: GuardDuty, Security Hub, Inspector, Macie and Detective; Defender for Cloud and Microsoft Defender for AI Services; Security Command Center and its AI Protection, with emergency access alerts to SecOps. Correlate: Microsoft Sentinel takes logs and findings through its AWS S3 connector, diagnostic settings and the Defender XDR connector, and Pub/Sub with Entra workload identity, and its detection rules are code, tested in CI, with ingestion health rules. Respond: SOC triage, immutable evidence with a signed evidence manifest and chain of custody, and lessons that become new detections" width="100%">
+  <img src="docs/images/logging.svg" alt="Logging and detection in each cloud: collect, retain in a locked archive, detect with native security services, correlate in Microsoft Sentinel, and respond" width="100%">
 </p>
 
 ## Resilience
@@ -163,22 +160,22 @@ Every cloud collects its logs centrally, keeps them locked, raises findings with
 Each workload gets a recovery tier with bank-defined targets. Critical and important tiers rest on replication to Melbourne, every tier keeps locked backups, and failover routes traffic to healthy recovery capacity. The [resilience standard](docs/standards/resilience.md) has the tiers.
 
 <p align="center">
-  <img src="docs/images/resilience.svg" alt="Resilience in AWS, Azure and Google Cloud, side by side. 1 Tiers: bank-defined targets: critical runs active-active in Sydney and Melbourne with a 15 minute RTO and 5 minute RPO; important runs warm standby in Melbourne with 4 hours and 1 hour; standard restores from immutable backups with 24 hours and 24 hours. 2 Fail over from Sydney to Melbourne: ARC Region switch, Aurora and DynamoDB global data, and Resilience Hub on AWS; Front Door, Cosmos DB and SQL failover groups, and Resiliency in Azure; the Application Load Balancer, Cloud SQL and Spanner replicas, and the Backup and DR console on Google Cloud. 3 Back up: backup policies by tag or label, locked central vaults copied to Melbourne, a logically air-gapped vault with multi-party approval on AWS, multi-user authorisation on Azure, and restricted vault access with enforced retention on Google Cloud, plus Commvault and keys usable in Melbourne. 4 Recover clean after ransomware: isolate, restore into a clean recovery environment in Melbourne, scan, then cut over. 5 Prove against APRA CPS 230: critical operations, tolerance levels, the testing program, service provider disruption, and notifying APRA within 24 hours." width="100%">
+  <img src="docs/images/resilience.svg" alt="Resilience in each cloud: recovery tiers, fail-over from Sydney to Melbourne, locked backups, clean recovery after ransomware, and APRA CPS 230 testing" width="100%">
 </p>
 
 ## Workload vending
 
 <p align="center">
-  <img src="docs/images/vending.svg" alt="Multi-cloud account vending in three lanes. ServiceNow: submit request, business approval, the GitHub integration, one audit trail, a change record authorised before every prod apply, and close. GitHub: the pull request (or a direct GitHub request), validate and place with schema, OPA placement and plan checks, platform approval and merge, provision with plan, prod approval and apply, then verify and hand over. Cloud: one AWS account, Azure subscription or Google Cloud project on the landing zone foundation" width="100%">
+  <img src="docs/images/vending.svg" alt="Workload vending in three lanes: request and approval in ServiceNow, pull request, checks, approval and apply in GitHub, and one account, subscription or project in the chosen cloud" width="100%">
 </p>
 
-1. **Submit.** A team asks for a new cloud environment in ServiceNow. The app code pulls the owner, cost centre, data class and criticality from the CMDB.
-2. **Approve.** The app owner approves, with security and risk added when the data class or criticality needs it. A rejected request never reaches GitHub.
+1. **Submit.** A team asks for a new cloud environment in ServiceNow (designed, not built: see the [ServiceNow guide](docs/guides/servicenow.md); today the request is a pull request raised by hand). The app code pulls the owner, cost centre, data class and criticality from the CMDB.
+2. **Approve.** The app owner approves in ServiceNow (designed, not built), with security and risk added when the data class or criticality needs it. A rejected request never reaches GitHub.
 3. **Pull request.** ServiceNow's GitHub integration, a GitHub App on this repo only, adds the request file under [`requests/teams/`](requests/teams/) on its own branch and links the PR to the ticket. Engineers and migration waves can raise the same file directly, through the same gates.
 4. **Validate and place.** The JSON schema checks the request, the [placement policy](requests/placement/placement.rego) (OPA) recommends a cloud and names any sign-offs, and the plan is checked by OPA guardrails, Checkov and a cost estimate.
 5. **Review and merge.** The platform team confirms the cloud, and [`scripts/vend.py`](scripts/vend.py) writes the tenant folders, each calling a blueprint pinned to a commit.
-6. **Provision.** The pipeline plans each tenant folder, raises a change record, waits for production approval, then applies that plan through the cloud's OIDC deploy identity.
-7. **Verify and hand over.** Deployment, guardrails and access are checked, and the result goes back to the ticket.
+6. **Provision.** The apply workflow is built but switched off. Once on, it plans each tenant folder, raises a change record, waits for production approval, then applies that plan through the cloud's OIDC deploy identity.
+7. **Verify and hand over.** Deployment, guardrails and access are checked. Sending the result back to the ticket is designed, not built.
 8. **Close.** The ticket records the cloud ID, team repo and access group, and closes only after deployment and verification succeed.
 
 What a team gets from one request:
@@ -189,7 +186,7 @@ What a team gets from one request:
 | Network | On request: a private VPC from IPAM, attached to the Cloud WAN hub, with no internet access | VNet from the IPAM pool on the Virtual WAN hub | Subnet in the environment's Shared VPC |
 | Deploy identity | Role trusting only the team repo | Managed identity, federated to the team repo | Service account, federated to the team repo |
 | People | Read-only through Identity Center | Reader through Entra | Viewer through Cloud Identity |
-| AI agents | AgentCore with Bedrock in Australia | Foundry Agent Service through the private AI gateway | Agent Runtime through the private Apigee gateway |
+| AI agents (AI blueprint only) | AgentCore with Bedrock in Australia | Foundry Agent Service through the private AI gateway | Agent Runtime through the private Apigee gateway |
 | Backup and DR | Backup policies and a second region by tier | By tier | By tier |
 | Team repo | Created from [`templates/team-repo`](templates/team-repo) with a keyless deploy workflow | Same | Same |
 
@@ -213,7 +210,7 @@ The bank's security and operations tools are not deployed by this repo. It build
 ## Repository structure
 
 <p align="center">
-  <img src="docs/images/map.svg" alt="Repository architecture in four sections. Architecture and design: the docs folders. Tenant vending: team requests from ServiceNow or GitHub are input to scripts/vend.py, which writes the tenant folders after a reviewed pull request; tenants call blueprints, which call modules. Multi-cloud platform foundation: policies apply to every area; new workload landing zones and brownfield onboarding are built on eight foundation areas that are the same in every cloud (platform automation, organisation, identity and access, security operations, connectivity, data protection, resilience, and cost and governance), each tagged with the folders that build it, across Sydney, Melbourne and Singapore. Engineering assurance and delivery: tests, scripts, workflows, the team repo template and agent rules apply across the repository" width="100%">
+  <img src="docs/images/map.svg" alt="Repository map: docs, tenant vending, the platform foundation and its policies, and the tests, scripts and workflows that check them" width="100%">
 </p>
 
 | Folder | What it holds |
@@ -264,7 +261,7 @@ Three kinds of evidence, kept apart so none is mistaken for another:
 
 ## Companion project
 
-[aml-agents](https://github.com/euginevd/aml-agents) is a workload built on this platform: AI agents that gather evidence on anti-money laundering alerts and draft suspicious matter reports on Amazon Bedrock AgentCore, with an analyst making every decision. It runs in the AWS accounts this repo vends for the app code `amla`, and shows what a team does with what it gets here.
+[aml-agents](https://github.com/euginevd/aml-agents) is the companion secure agentic AI reference implementation, built on this platform: AI agents that gather evidence on anti-money laundering alerts and draft suspicious matter reports on Amazon Bedrock AgentCore, with an analyst making every decision. It runs in the AWS accounts this repo vends for the app code `amla`, and shows what a team does with what it gets here.
 
 ---
 
