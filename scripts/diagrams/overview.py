@@ -136,7 +136,7 @@ rows=[('Hierarchy','and guardrails',[
  ('Identity','and access',[
   [('entra-id','Entra ID federation'),('aws-iam-identity-center','Identity Center'),('aws-iam','IAM roles')],
   [('entra-id','Entra ID'),('azure-pim','PIM'),('azure-managed-identity','Managed identity')],
-  [('entra-id','Entra ID federation'),('gcp-iam','PAM'),('gcp-workload-identity','Workload identity')]]),
+  [('entra-id','Entra ID federation'),('gcp-iam','PAM'),('gcp-workload-identity','Workload Identity\nFederation')]]),
  ('Connectivity','hub and spoke',[
   [('aws-cloud-wan','Cloud WAN'),('aws-network-firewall','Network Firewall'),('aws-direct-connect','Direct Connect')],
   [('azure-virtual-wan','Virtual WAN'),('azure-firewall','Azure Firewall'),('azure-expressroute','ExpressRoute')],
@@ -154,7 +154,7 @@ rows=[('Hierarchy','and guardrails',[
   [('azure-foundry','Microsoft Foundry'),('azure-api-management','API Management')],
   [('gcp-vertex-ai','Vertex AI'),('gcp-apigee','Apigee')]]),
 ]
-rowh=104; hdr=96; top=y2+62+hdr; chh=hdr+len(rows)*rowh+4; h2=62+chh+20+110
+rowh=112; hdr=96; top=y2+62+hdr; chh=hdr+len(rows)*rowh+4; h2=62+chh+20+110
 rect(M,y2,W-2*M,h2,'#fff',TEAL,10,None,2.4)
 head(M+20,y2+40,'2','Cloud landing zones','platform/   the same building blocks in each cloud, on its own native services, in two Australian regions')
 clouds=[('aws','AWS','Control Tower, SRA','#FFF6E8','#EDC27E'),('azure','Azure','Azure Landing Zones','#EDF4FC','#A4C6EA'),('google-cloud','Google Cloud','Enterprise foundations','#EEF7F0','#A9D6B6')]
@@ -182,7 +182,8 @@ for r,(a,b,cells) in enumerate(rows):
         cx=px+lw+c*colw; cell=(colw-48)/3
         for k,(h,t) in enumerate(items):
             mx=cx+24+cell*k+cell/2
-            img(h,mx-22,ry+8,44); text(mx,ry+76,t,16,600,INK,'middle')
+            img(h,mx-22,ry+8,44)
+            for q,tl in enumerate(t.split('\n')): text(mx,ry+76+q*19,tl,16,600,INK,'middle')
 # one identity foundation for every cloud
 ey=py+chh+30; eh=78
 for c in range(3):
