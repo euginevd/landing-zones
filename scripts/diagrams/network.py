@@ -159,14 +159,14 @@ rect(M,yA,W-2*M,hA,'#fff',BOR,8,None,1.3); nic('users',M+16,yA+19,26); text(M+54
 nic('globe',rx+16,yA+19,26); text(rx+54,yA+30,'Internet',18,700); text(rx+54,yA+51,'Approved destinations only',14.5,500,SUB)
 
 # internet edge, per cloud: ingress and egress
-yE=262; hE=112
+yE=262; hE=126
 ub=yA+hA/2-0; ib=yA+hA/2+16
 def xin(c): return cx(c)+pad+(colw-2*pad-14)*0.22-12   # ingress lane, left of the egress lane
 def xout(c): return xin(c)+24
 pad=14
 for c in range(3):
     seg(f'M{xin(c)} {yA+hA+2} V{yE-4}')
-ing=[[('aws-waf','CloudFront and WAF')],[('azure-front-door','Front Door and WAF')],[('gcp-load-balancing','ALB and Cloud Armor')]]
+ing=[[('aws-waf','CloudFront and WAF')],[('azure-front-door','Front Door and WAF')],[('gcp-load-balancing','Application Load\nBalancer and\nCloud Armor')]]
 egr=[[('aws-vpc','NAT gateway')],[('azure-firewall','Firewall public IPs')],[('gcp-cloud-nat','Cloud NAT')]]
 for c in range(3):
     x=cx(c); box(x,yE,half,hE+18,'INGRESS',None,False,ing[c],46)
@@ -209,7 +209,7 @@ for c in range(3):
     seg(f'M{hx} {yB-5} V{yHub+hHub+5}',TEAL,'7 5',True)
 
 lanes=[(yE,hE+18,'1','Internet edge',['North-south: users in,','approved destinations out'],['WAF','DDoS','NAT']),
- (yH,hI,'2','Inspection',['Internet egress, and approved','cross-zone, hybrid and','cross-cloud traffic'],['IDS/IPS','TLS','URL']),
+ (yH,hI,'2','Inspection',['Internet egress and approved','cross-zone, hybrid and','cross-cloud traffic'],['IDS/IPS','TLS','URL']),
  (yHub,hHub,'3','Hub',['Routes spokes, regions and','the bank through inspection'],['segments']),
  (yB,hB,'4','Spokes',['Private workload networks,','segmented by environment'],['private'])]
 for y,h,n,t,ls,chips in lanes:
