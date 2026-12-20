@@ -11,7 +11,7 @@ A reference architecture for AWS, Azure and Google Cloud landing zones, written 
 [![azurerm](https://img.shields.io/badge/azurerm-5.16.0-0078D4?logo=microsoftazure&logoColor=white)](docs/compatibility.md)
 [![google](https://img.shields.io/badge/google-8.12.0-4285F4?logo=googlecloud&logoColor=white)](docs/compatibility.md)
 [![Offline tests](https://img.shields.io/badge/offline%20tests-86%20folders%2C%20226%20runs-2EA44F)](#engineering-assurance)
-[![Deployed](https://img.shields.io/badge/deployed-no-lightgrey)](#status)
+[![Deployment ready](https://img.shields.io/badge/deployment-ready-0B6B74)](docs/guides/production.md)
 [![Licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 [Architecture](#architecture-overview) · [Vending](#workload-vending) · [Guardrails](#security-guardrails) · [AI workloads](#ai-and-agentic-workloads) · [Assurance](#engineering-assurance) · [Status](#status) · [Production guide](docs/guides/production.md)
