@@ -57,7 +57,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0042 | [Vulnerabilities](0042-vulnerabilities.md) | Qualys | accepted | all | security engineering |
 | 0043 | [PAM](0043-pam.md) | BeyondTrust | superseded by 0061 | all | security engineering |
 | 0044 | [Identity governance](0044-iga.md) | SailPoint | accepted | all | identity team |
-| 0045 | [Secrets](0045-secrets.md) | HashiCorp Vault Enterprise | accepted | all | security engineering |
+| 0045 | [Secrets](0045-secrets.md) | HashiCorp Vault Enterprise | superseded by 0062 | all | security engineering |
 | 0046 | [Keys](0046-hsm.md) | Thales Luna and CipherTrust | accepted | all | security engineering |
 | 0047 | [Certificates](0047-certificates.md) | Venafi | accepted | all | security engineering |
 | 0048 | [Backup](0048-backup.md) | Commvault | accepted | all | platform team |
@@ -74,6 +74,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0059 | [Apply the approved plan](0059-apply.md) | Apply the plan that was approved | accepted | all | platform team |
 | 0060 | [App codes and tags](0060-appcode.md) | Four-letter app codes, six mandatory tags, a short request form | accepted | all | platform team |
 | 0061 | [PAM](0061-pam.md) | CyberArk | accepted | all | security engineering |
+| 0062 | [Secrets](0062-secrets.md) | CyberArk, synced into each cloud's store | accepted | all | security engineering |
 | aws/0001 | [Base](aws/0001-base.md) | Control Tower 4.0 | accepted | aws | platform team |
 | aws/0002 | [Vending (first version)](aws/0002-vending-aft.md) | Patterned on AFT | superseded | aws | platform team |
 | aws/0003 | [Org structure](aws/0003-org.md) | Security, Infrastructure, Workloads and more | accepted | aws | platform team |

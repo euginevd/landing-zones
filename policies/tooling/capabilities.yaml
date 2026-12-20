@@ -90,7 +90,7 @@ capabilities:
     note: SailPoint governs the Entra groups every cloud maps to; the review itself runs in SailPoint.
   secrets:
     need: common
-    done_when: No app reads a secret from code, config or a variable, only from Vault.
+    done_when: No app reads a secret from code, config or a variable, only from a store CyberArk manages (decision 0062).
     aws: { status: built, evidence: [modules/aws/tool-connectors/main.tf] }
     azure: { status: built, evidence: [modules/azure/tool-connectors/main.tf] }
     gcp: { status: built, evidence: [modules/gcp/tool-connectors/main.tf] }

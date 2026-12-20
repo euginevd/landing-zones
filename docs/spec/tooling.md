@@ -22,7 +22,7 @@ Each capability is rated by need, and the table runs from required to optional. 
 | CNAPP | Common | Wiz | Security Hub | Defender for Cloud | Security Command Center | Prowler |
 | Private access | Common | Palo Alto Prisma Access | AWS Verified Access | Entra Private Access | Identity-Aware Proxy | OpenZiti |
 | Governance | Common | SailPoint | IAM Access Analyzer | Entra ID Governance | IAM Recommender | midPoint |
-| Secrets | Common | HashiCorp Vault | Secrets Manager | Key Vault | Secret Manager | OpenBao |
+| Secrets | Common | CyberArk | Secrets Manager | Key Vault | Secret Manager | OpenBao |
 | Certificates | Common | Venafi | ACM and Private CA | Key Vault certificates | Certificate Manager and CA Service | cert-manager |
 | Crypto readiness | Common | Venafi and CipherTrust inventory | KMS and ACM post-quantum TLS | Key Vault and Managed HSM | Cloud KMS post-quantum keys | Open Quantum Safe |
 | AI agent inventory | Common | Wiz and ServiceNow | AgentCore Agent Registry | Entra Agent ID | Gemini Enterprise Agent Platform | None |
@@ -165,13 +165,13 @@ Done when: the first quarterly review runs across every team group.
 
 ### 4.3 Secrets
 
-- HashiCorp Vault Enterprise holds app secrets and issues short-lived credentials for databases and services, across all three clouds and on-premises. Enterprise adds replication to Melbourne, HSM-backed keys and a namespace per team.
-- Pipelines and workloads sign in to Vault with their own identity (OIDC or cloud roles), never a stored token.
-- Cloud-native secret stores are used only where a managed service needs one. OpenBao is the open-source fallback.
+- CyberArk holds, rotates and audits app secrets across all three clouds and on-premises, with a safe per team (decision 0062).
+- Secrets Hub syncs each secret into the cloud's own store (Secrets Manager, Key Vault, Secret Manager), so apps read it the native way.
+- Pipelines and workloads outside a cloud sign in to CyberArk with their own identity (OIDC or cloud roles), never a stored token. OpenBao is the open-source fallback.
 
 Need: common. Fallback: each cloud’s secret manager, or OpenBao.
 
-Done when: no app reads a secret from code, config or a variable, only from Vault.
+Done when: no app reads a secret from code, config or a variable, only from a store CyberArk manages.
 
 ### 4.4 Private access
 

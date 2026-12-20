@@ -213,7 +213,7 @@ The bank's security and operations tools are not deployed by this repo. It build
 | Cortex XDR | Endpoint detection and response |
 | Qualys | Vulnerability management |
 | Datadog | Monitoring and observability |
-| HashiCorp Vault | Secrets for apps and pipelines |
+| CyberArk | Privileged access and secrets for apps and pipelines |
 | JFrog Artifactory | Approved packages, images and modules |
 | Venafi | Certificate lifecycle |
 
