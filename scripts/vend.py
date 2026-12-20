@@ -30,7 +30,7 @@ SOURCE = "git::https://github.com/euginevd/landing-zones.git//blueprints"
 
 # Blueprint versions tenants are pinned to, as commit SHAs (immutable; tags can move). Bump, regenerate, roll out.
 BLUEPRINT_VERSIONS = {
-    ("ai-agent", "aws"): "db1778b67cd7213dcef06f6c519f9bd80096b091",  # provider security, billing and operations contacts (#228)
+    ("ai-agent", "aws"): "aa1a12472341368c0a823b8bb56f78df018a1d93",  # Resilience Hub, model IDs and decommission (#247, #248, #253)
     ("ai-agent", "azure"): "b89adb2fdf6ceb678ba134919fe1264a44ef7052",  # Defender CSPM on each vended subscription (#240)
     ("ai-agent", "gcp"): "db1778b67cd7213dcef06f6c519f9bd80096b091",  # provider security, billing and operations contacts (#228)
 }
