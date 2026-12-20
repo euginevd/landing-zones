@@ -6,6 +6,7 @@ locals {
     "ecr.api"                   = { zone = "api.ecr", record = "" }
     "ecr.dkr"                   = { zone = "dkr.ecr", record = "*" }
     "bedrock-agentcore.gateway" = { zone = "gateway.bedrock-agentcore", record = "*" }
+    "execute-api"               = { zone = "execute-api", record = "*" }
   }, s, { zone = s, record = "" }) }
 
   endpoint_subnets = [for i in range(2) : aws_subnet.this["endpoint-${i}"].id]

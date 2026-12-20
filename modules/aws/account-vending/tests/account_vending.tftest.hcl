@@ -26,11 +26,11 @@ run "create" {
   command = plan
 
   assert {
-    condition     = aws_organizations_account.this.parent_id == "ou-abcd-prod0001"
+    condition     = aws_organizations_account.this[0].parent_id == "ou-abcd-prod0001"
     error_message = "The account must land in its registered OU, which enrols it."
   }
   assert {
-    condition     = aws_organizations_account.this.tags.backup == "tier-critical"
+    condition     = aws_organizations_account.this[0].tags.backup == "tier-critical"
     error_message = "Backup tag must follow criticality."
   }
   assert {
@@ -38,7 +38,7 @@ run "create" {
     error_message = "Customer-data accounts get GR-08."
   }
   assert {
-    condition     = toset([for n in aws_budgets_budget.this.notification : n.threshold]) == toset([80, 100])
+    condition     = toset([for n in aws_budgets_budget.this[0].notification : n.threshold]) == toset([80, 100])
     error_message = "Budget alerts at 80% and 100%."
   }
   assert {
@@ -54,12 +54,35 @@ run "create" {
 run "decommission" {
   command = plan
   variables {
-    decommission = true
+    decommission = "2099-01-01"
   }
   assert {
-    condition     = aws_organizations_account.this.parent_id == "ou-abcd-susp0001"
+    condition     = aws_organizations_account.this[0].parent_id == "ou-abcd-susp0001"
     error_message = "Decommission moves the account to Suspended."
   }
+  assert {
+    condition     = aws_organizations_account.this[0].close_on_deletion
+    error_message = "A decommissioned account closes when it's dropped."
+  }
+}
+
+run "closed_after_hold" {
+  command = plan
+  variables {
+    decommission = "2026-01-01"
+  }
+  assert {
+    condition     = length(aws_organizations_account.this) == 0 && length(aws_budgets_budget.this) == 0 && length(aws_account_alternate_contact.this) == 0
+    error_message = "After the hold the account, its budget and contacts go, which closes the account."
+  }
+}
+
+run "bad_decommission_date" {
+  command = plan
+  variables {
+    decommission = "soon"
+  }
+  expect_failures = [var.decommission]
 }
 
 run "bad_tier" {

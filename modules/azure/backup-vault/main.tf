@@ -75,3 +75,16 @@ resource "azurerm_management_lock" "vaults" {
   lock_level = "CanNotDelete"
   notes      = "Backups can't be deleted early (GR-14)."
 }
+
+# Multi-user authorisation: critical operations on both vaults need approval in the guard's subscription.
+resource "azurerm_recovery_services_vault_resource_guard_association" "this" {
+  count             = var.resource_guard_id == null ? 0 : 1
+  vault_id          = azurerm_recovery_services_vault.this.id
+  resource_guard_id = var.resource_guard_id
+}
+
+resource "azurerm_data_protection_backup_vault_resource_guard_association" "this" {
+  count                             = var.resource_guard_id == null ? 0 : 1
+  data_protection_backup_vault_id   = azurerm_data_protection_backup_vault.this.id
+  data_protection_resource_guard_id = var.resource_guard_id
+}

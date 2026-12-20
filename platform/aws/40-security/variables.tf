@@ -151,3 +151,13 @@ variable "enforce_app_code_tag" {
   type        = bool
   default     = false
 }
+
+variable "mpa_approval_team_arn" {
+  description = "Multi-party approval team for the air-gapped vault, created by hand in the recovery organisation and shared through RAM. Null until the ceremony is done."
+  type        = string
+  default     = null
+  validation {
+    condition     = var.mpa_approval_team_arn == null || can(regex("^arn:aws:mpa:us-east-1:[0-9]{12}:approval-team/[A-Za-z0-9-]+$", var.mpa_approval_team_arn))
+    error_message = "mpa_approval_team_arn must be an approval team ARN in us-east-1."
+  }
+}

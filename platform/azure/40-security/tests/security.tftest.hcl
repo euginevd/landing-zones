@@ -82,10 +82,11 @@ run "guardrails" {
     error_message = "Transitional is left out of the enforced root guardrails."
   }
 
-  # Staged rollout: GR-10 is on the canary only, and every GR is on the canary.
+  # Day one: GR-10, GR-11 and GR-14 are on the bank in DoNotEnforce and enforced on the canary until promoted.
   assert {
-    condition     = !contains(keys(output.guardrail_assignments), "live/GR-10") && output.guardrail_assignments["canary/GR-10"].enforce
-    error_message = "GR-10 must be enforced on the canary only until promoted."
+    condition = alltrue([for gr in ["GR-10", "GR-11", "GR-14"] : !output.guardrail_assignments["live/${gr}"].enforce && output.guardrail_assignments["canary/${gr}"].enforce
+    && !strcontains(output.guardrail_assignments["live/${gr}"].scope, "bank-canary")])
+    error_message = "GR-10, GR-11 and GR-14 must cover the bank from day one in audit, and be enforced on the canary."
   }
   assert {
     condition     = alltrue([for k, a in output.guardrail_assignments : strcontains(a.scope, "bank-canary") if startswith(k, "canary/")])
@@ -115,6 +116,10 @@ run "guardrails" {
   assert {
     condition     = output.central_backup.rsv_immutability == "Locked" && output.central_backup.retention_days["tier-critical"] == 2557
     error_message = "Central backup vault must be locked with seven-year critical retention."
+  }
+  assert {
+    condition     = output.central_backup.resource_guard && azurerm_data_protection_resource_guard.central.resource_group_name == "rg-lz-resource-guard-syd"
+    error_message = "The central vaults need the Resource Guard in the security subscription (multi-user authorisation)."
   }
 
   # GR-09: no new client secrets, and no keys on AI services.

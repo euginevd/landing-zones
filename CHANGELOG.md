@@ -8,6 +8,10 @@ This file keeps the current and previous year. Older years move to `docs/changel
 
 ### Added
 - Clean recovery environments (#233): `sec-recovery` in AWS (Melbourne vault fed only by the central vault, isolation SCP), Azure (Australia Southeast resource group, isolation policy, PIM-only restore roles) and Google Cloud (network org policies on the project, PAM entitlement), with tests. The clean recovery runbook lists them.
+- AWS network hub shares `bedrock-agentcore-control` and `execute-api` interface endpoints with their private hosted zones (#242), so app pipelines manage AgentCore and reach private API Gateway APIs from inside the VPC.
+- Backup vaults a single admin can't weaken (#232): an AWS logically air-gapped vault in Melbourne for tier-critical copies with a multi-party approval team, an Azure Resource Guard in the security subscription over both central vaults, and a Google Cloud IAM deny policy so only backup admins restore from or change the central vault.
+- Decommission end to end (#209): a Decommission request now reaches all three clouds (start date = `closeAfter` less the 30-day hold) and asks for a reason and a final backup record; vending refuses it while another request lists the app in `dependsOn`. AWS matches Azure and GCP: Suspended OU, team access and pipeline role policies removed, VPC detached from Cloud WAN, then the VPC deleted and the account closed after the hold. Every cloud returns the network block at close.
+- Resilience Hub readiness for AWS critical and important workloads (#234, part): the ai-agent blueprint registers a service with the tier's RTO, RPO and backup interval, finding resources by their `app-code` tag. Tenants pick it up when re-pinned.
 - Post-deploy verify (#211): `apply-root.yml` (off) checks each tenant after apply with a refresh-only plan and `scripts/pipeline/verify-tenant.py` (OU or folder, GR-08, deploy trust, budget, tags), and the ServiceNow callback closes the ticket only when every folder verifies.
 - Yearly owner attestation (#214): [attestation standard](docs/standards/attestation.md), `metadata.attestedOn` on requests, and `scripts/check-attestation.py` with a monthly `attestation` workflow (off) listing apps due, overdue, escalated or orphaned.
 - Sandbox expiry (#212): `spec.sandboxExpires` is required with `sbx`, vending refuses a past date or one more than 90 days out, and `scripts/check-sandboxes.py` with a daily `sandbox-expiry` workflow (off) warns 14 days ahead and raises the Decommission.
@@ -31,6 +35,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - Per-cloud platform READMEs with layer, network and identity diagrams, and a guide for connecting ServiceNow.
 
 ### Changed
+- GR-10 to GR-14 are in place from day one (#226): Azure assigns GR-10, GR-11 and GR-14 to the bank in DoNotEnforce (new `live-audit` stage) and enforced on the canary, Google Cloud runs GR-10 and GR-11 as a dry run at the organisation and enforced on Policy Staging, and GR-13 is marked day one. Promotion to deny is a stage change with the guardrail owner's approval.
 - Azure tenants re-pinned to `b89adb2`, so each vended subscription gets Defender CSPM in code (#240).
 - Azure `id-lz-deploy` no longer holds Owner (#220): Contributor, Resource Policy Contributor, a role-definition writer and a conditioned RBAC Administrator that can grant only allow-listed roles to service principals and groups. Defender CSPM moves from the ALZ policy (which needs Owner) to code on every platform and vended subscription, and the platform admin Owner grant moves to 00-bootstrap (decision azure/0020).
 - Production applies wait for an authorised ServiceNow standard change (#210): `apply-root.yml` (off) raises it from the plan with the PR and requested item, waits for Scheduled before the prod approval, and closes it with the result (`scripts/pipeline/change.py`).
@@ -49,6 +54,9 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - The ServiceNow form is short: app code, workload type, environments and budgets, with the rest read from the CMDB record. `x-source` in the request schema says who fills each field.
 
 ### Fixed
+- Policy tests: the sandbox network fixture carries `sandboxExpires` and is checked on a fixed date, so it passes the schema again after #212.
+- CPS 230 paragraph numbers in the control matrix now match the July 2026 standard (#231): offshoring notice 60(b), change management risk 23 and 25, service providers 47 and 52, tolerance levels 37, testing 42 and 43.
+- Claude 5.5 Bedrock IDs match AWS's model cards (#246): `au.anthropic.claude-sonnet-5-5` and `anthropic.claude-opus-5-5`, with no `-v1:0` suffix, in the ai-agent blueprint default and the 40-security tests.
 - `docs/spec/delivery.md`: six required tags, not eight, and the app owner approves requests, matching the tagging standard and the ServiceNow guide.
 - Vending escapes request values in generated Terraform and rejects malformed request files.
 - The AWS region guardrail allows the global RAM calls the Cloud WAN share needs.

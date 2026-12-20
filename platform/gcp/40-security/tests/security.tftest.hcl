@@ -55,8 +55,9 @@ run "security" {
     error_message = "GR-02 must block external IPv6 too, or IPv6 bypasses the IPv4 rule."
   }
   assert {
-    condition     = contains(keys(output.org_policies), "policy_staging/gcp.restrictServiceUsage") && !contains(keys(output.org_policies), "org/gcp.restrictServiceUsage")
-    error_message = "Phase-two guardrails start on Policy Staging."
+    condition = (!output.org_policies["policy_staging/gcp.restrictServiceUsage"].dry_run && output.org_policies["org/gcp.restrictServiceUsage"].dry_run
+    && length(google_org_policy_policy.guardrail["org/gcp.restrictServiceUsage"].spec) == 0 && length(google_org_policy_policy.guardrail["org/gcp.restrictTLSVersion"].dry_run_spec) == 1)
+    error_message = "GR-10 and GR-11 cover the organisation from day one in dry run, and are enforced on Policy Staging until promoted."
   }
   assert {
     condition     = one(google_org_policy_policy.guardrail["org/iam.allowedPolicyMemberDomains"].spec[0].rules[0].values).allowed_values[0] == "is:C00bank01"
@@ -65,6 +66,12 @@ run "security" {
   assert {
     condition     = output.central_backup.vault.location == "australia-southeast2" && length(output.central_backup.plans) == 3
     error_message = "Platform backups go to the central vault in Melbourne, by tier."
+  }
+  assert {
+    condition = (contains(google_iam_deny_policy.backup_vault.rules[0].deny_rule[0].denied_permissions, "backupdr.googleapis.com/bvbackups.restore")
+      && contains(google_iam_deny_policy.backup_vault.rules[0].deny_rule[0].exception_principals, "principalSet://goog/group/cld-backup-admins@bank.example.com")
+    && length(google_iam_deny_policy.backup_vault.rules[0].deny_rule[0].exception_principals) == 2 + length(data.terraform_remote_state.identity.outputs.break_glass_accounts))
+    error_message = "Only the backup admin group, the deploy service account and break-glass can restore from or weaken the central vault."
   }
   assert {
     condition     = alltrue([for k, gr in output.custom_constraints : startswith(gr, "GR-")])

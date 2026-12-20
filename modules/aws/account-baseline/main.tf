@@ -6,7 +6,8 @@ module "pipeline_roles" {
   name_prefix          = var.name
   create_oidc_provider = true
   deploy_subjects      = ["repo:${var.github_repository}:environment:${var.environment}"]
-  deploy_policy_arns   = var.deploy_policy_arns
+  deploy_policy_arns   = var.retired ? [] : var.deploy_policy_arns
+  plan_policy_arns     = var.retired ? [] : ["arn:aws:iam::aws:policy/ReadOnlyAccess"]
   deploy_role_tags     = { lz-role-prefix = var.name }
 }
 
