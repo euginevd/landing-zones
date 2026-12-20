@@ -32,6 +32,7 @@ locals {
     log_archive      = ["logging", "storage", "pubsub", "bigquery", "cloudkms"]
     security_tooling = ["securitycenter", "pubsub", "cloudkms", "cloudasset"]
     forensics        = ["storage", "compute", "cloudkms"]
+    recovery         = ["backupdr", "compute", "storage", "cloudkms"]
     identity         = ["managedidentities", "dns", "compute", "privilegedaccessmanager"]
     ai_platform      = ["aiplatform", "apigee", "modelarmor", "compute", "servicenetworking", "dns", "cloudkms"]
     shared_services  = ["osconfig", "monitoring", "certificatemanager", "privateca", "backupdr", "cloudbilling", "bigquery"]

@@ -54,9 +54,9 @@ variable "contacts" {
 }
 
 variable "decommission" {
-  description = "Move the account to Suspended."
-  type        = bool
-  default     = false
+  description = "Date decommissioning starts, or null: Suspended OU, then closed after the hold."
+  type        = string
+  default     = null
 }
 
 variable "state_bucket" {

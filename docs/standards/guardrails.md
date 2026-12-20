@@ -8,7 +8,7 @@ Each control is written once, given an ID and mapped to APRA, the Essential Eigh
 
 ## 2. Catalogue
 
-The 14 controls and when each goes live. How each is enforced differs by cloud, so that lives in one place only: the table in section 3.
+All 14 controls are in place from day one, before any team arrives. GR-10 to GR-14 start in audit where the cloud allows it and are promoted to deny once their findings are clean: Azure assigns them to the bank in DoNotEnforce and enforced on the canary (`live-audit` stage), Google Cloud runs them as a dry run at the organisation and enforced on Policy Staging, and AWS, whose SCPs and RCPs have no audit mode, keeps the GR-12 data perimeter RCP on Policy Staging while Security Hub and IAM Access Analyzer report across the organisation. Promotion is a one-line stage change, made with the guardrail owner's approval. How each is enforced differs by cloud, so that lives in one place only: the table in section 3.
 
 | ID | Control | Domain | Phase |
 | --- | --- | --- | --- |
@@ -21,11 +21,11 @@ The 14 controls and when each goes live. How each is enforced differs by cloud, 
 | GR-07 | Required tags | Visibility | Day one |
 | GR-08 | Customer data stays in Australia | Data location | Day one |
 | GR-09 | No long-lived keys | Identity and change | Day one |
-| GR-10 | Encryption in transit | Data protection | Phase two |
-| GR-11 | Approved services only | Service governance | Phase two |
-| GR-12 | Trusted identities and networks only | Network and identity | Phase two |
-| GR-13 | Approved AI models only | Service governance | Phase two |
-| GR-14 | Backups on by tier | Resilience | Phase two |
+| GR-10 | Encryption in transit | Data protection | Day one, audit first |
+| GR-11 | Approved services only | Service governance | Day one, audit first |
+| GR-12 | Trusted identities and networks only | Network and identity | Day one, audit first |
+| GR-13 | Approved AI models only | Service governance | Day one |
+| GR-14 | Backups on by tier | Resilience | Day one, audit first |
 
 ## 3. Enforcement boundaries and residual gaps
 

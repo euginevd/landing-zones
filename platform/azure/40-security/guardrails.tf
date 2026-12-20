@@ -91,11 +91,11 @@ locals {
   }
 
   # Transitional is left out of root assignments; 60-transitional assigns the same sets there in DoNotEnforce.
-  # Canary always gets every GR; live only once a GR reaches the live stage.
+  # Canary always gets every GR; the bank gets it in DoNotEnforce at live-audit and enforced at live.
   all_guardrails = merge(local.guardrails, local.guardrails_phase_two)
   assignments = merge(
     { for gr, g in local.all_guardrails : "canary/${gr}" => merge(g, { gr = gr, mg = local.cmg_id[g.scope], enforce = var.guardrail_stages[gr] != "canary-audit", not_scopes = g.scope == "root" ? [local.cmg_id.transitional] : [] }) },
-    { for gr, g in local.all_guardrails : "live/${gr}" => merge(g, { gr = gr, mg = local.mg_id[g.scope], enforce = true, not_scopes = g.scope == "root" ? [local.mg_id.transitional] : [] }) if var.guardrail_stages[gr] == "live" }
+    { for gr, g in local.all_guardrails : "live/${gr}" => merge(g, { gr = gr, mg = local.mg_id[g.scope], enforce = var.guardrail_stages[gr] == "live", not_scopes = g.scope == "root" ? [local.mg_id.transitional] : [] }) if contains(["live-audit", "live"], var.guardrail_stages[gr]) }
   )
 }
 

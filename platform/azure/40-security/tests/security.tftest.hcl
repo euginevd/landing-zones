@@ -13,6 +13,10 @@ mock_provider "azurerm" {
   alias  = "forensics"
   source = "../../../tests/modules/mocks/azurerm"
 }
+mock_provider "azurerm" {
+  alias  = "recovery"
+  source = "../../../tests/modules/mocks/azurerm"
+}
 mock_provider "azuread" {
   source = "../../../tests/modules/mocks/azuread"
 }
@@ -78,10 +82,11 @@ run "guardrails" {
     error_message = "Transitional is left out of the enforced root guardrails."
   }
 
-  # Staged rollout: GR-10 is on the canary only, and every GR is on the canary.
+  # Day one: GR-10, GR-11 and GR-14 are on the bank in DoNotEnforce and enforced on the canary until promoted.
   assert {
-    condition     = !contains(keys(output.guardrail_assignments), "live/GR-10") && output.guardrail_assignments["canary/GR-10"].enforce
-    error_message = "GR-10 must be enforced on the canary only until promoted."
+    condition = alltrue([for gr in ["GR-10", "GR-11", "GR-14"] : !output.guardrail_assignments["live/${gr}"].enforce && output.guardrail_assignments["canary/${gr}"].enforce
+    && !strcontains(output.guardrail_assignments["live/${gr}"].scope, "bank-canary")])
+    error_message = "GR-10, GR-11 and GR-14 must cover the bank from day one in audit, and be enforced on the canary."
   }
   assert {
     condition     = alltrue([for k, a in output.guardrail_assignments : strcontains(a.scope, "bank-canary") if startswith(k, "canary/")])
@@ -111,6 +116,10 @@ run "guardrails" {
   assert {
     condition     = output.central_backup.rsv_immutability == "Locked" && output.central_backup.retention_days["tier-critical"] == 2557
     error_message = "Central backup vault must be locked with seven-year critical retention."
+  }
+  assert {
+    condition     = output.central_backup.resource_guard && azurerm_data_protection_resource_guard.central.resource_group_name == "rg-lz-resource-guard-syd"
+    error_message = "The central vaults need the Resource Guard in the security subscription (multi-user authorisation)."
   }
 
   # GR-09: no new client secrets, and no keys on AI services.
@@ -200,5 +209,23 @@ run "tool_connectors" {
   assert {
     condition     = length(output.tool_connectors) == 10 && contains(output.tool_connectors["wiz"], "Reader")
     error_message = "Every tool connects through its own app with read roles at the root (Venafi is in operations.tf)."
+  }
+}
+
+# Clean recovery: an empty Melbourne landing spot with no network path, reached only through PIM.
+run "clean_recovery_isolated" {
+  command = apply
+  assert {
+    condition     = azurerm_resource_group.recovery.location == "australiasoutheast" && azurerm_subscription_policy_assignment.recovery_isolation.enforce
+    error_message = "Restores land in Melbourne, in a subscription that refuses network links."
+  }
+  assert {
+    condition = alltrue([for t in ["Microsoft.Network/virtualNetworks/virtualNetworkPeerings", "Microsoft.Network/virtualNetworkGateways", "Microsoft.Network/connections"] :
+    contains(jsondecode(azurerm_policy_definition.recovery_isolation.policy_rule).if.in, t)])
+    error_message = "sec-recovery can't peer, add gateways or connect to the bank's networks."
+  }
+  assert {
+    condition     = azurerm_pim_eligible_role_assignment.recovery["restore_into"].principal_id == var.recovery_group_id && endswith(azurerm_pim_eligible_role_assignment.recovery["restore_from"].role_definition_id, "00c29273-979b-4161-815c-10b084fb9324")
+    error_message = "Only the recovery group, through PIM, can restore from the central vault into sec-recovery."
   }
 }

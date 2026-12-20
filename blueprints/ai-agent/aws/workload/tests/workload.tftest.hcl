@@ -86,7 +86,7 @@ run "private_approved_model" {
   command = apply
 
   assert {
-    condition     = endswith(aws_bedrock_inference_profile.app.model_source[0].copy_from, "inference-profile/au.anthropic.claude-sonnet-5-5-v1:0")
+    condition     = endswith(aws_bedrock_inference_profile.app.model_source[0].copy_from, "inference-profile/au.anthropic.claude-sonnet-5-5")
     error_message = "The app's profile must copy an approved Australian inference profile."
   }
   assert {
@@ -114,6 +114,27 @@ run "critical_workload_dr" {
   assert {
     condition     = aws_resiliencehub_resiliency_policy.this[0].policy[0].region[0].rpo == "5m"
     error_message = "Critical RPO is five minutes."
+  }
+  assert {
+    condition = (aws_resiliencehubv2_policy.this[0].multi_region[0].rpo_in_minutes == 5 && aws_resiliencehubv2_policy.this[0].multi_region[0].disaster_recovery_approach == "ACTIVE_ACTIVE"
+    && aws_resiliencehubv2_service.this[0].regions == toset(["ap-southeast-2", "ap-southeast-4"]))
+    error_message = "Resilience Hub assesses the critical workload against its tier's RTO and RPO in both regions."
+  }
+  assert {
+    condition     = one(one(aws_resiliencehubv2_input_source.tagged[0].resource_configuration).resource_tag).values == toset(["amla"])
+    error_message = "Readiness finds the workload's resources by their app-code tag."
+  }
+}
+
+run "standard_workload_has_no_readiness_service" {
+  command = plan
+  variables {
+    backup_tier = "tier-standard"
+    regions     = ["sydney"]
+  }
+  assert {
+    condition     = length(aws_resiliencehubv2_service.this) == 0
+    error_message = "Only critical and important workloads are registered for readiness checks."
   }
 }
 
@@ -341,5 +362,33 @@ run "secondary_region_gets_its_own_engine_and_spans" {
       length(aws_iam_role_policy.gateway_policy_engine) == 0 && length(aws_iam_role_policy.deploy_policy_engine) == 0
     )
     error_message = "Each region gets its own engine and Transaction Search; the role policies come from the primary folder."
+  }
+}
+
+run "decommission_detaches_and_strips_roles" {
+  command = apply
+  variables {
+    network      = { vpc = true }
+    decommission = "2099-01-01"
+  }
+  assert {
+    condition     = length(module.vpc) == 1 && module.vpc[0].attachment_state == null
+    error_message = "Decommissioning keeps the VPC but detaches it from the core network."
+  }
+  assert {
+    condition     = local.retiring && !local.closing
+    error_message = "Before the hold ends the account is retiring, not closing; the baseline then strips the repo's roles."
+  }
+}
+
+run "vpc_goes_after_the_hold" {
+  command = apply
+  variables {
+    network      = { vpc = true }
+    decommission = "2026-01-01"
+  }
+  assert {
+    condition     = length(module.vpc) == 0 && !contains(module.repo[0].variables, "VPC_ID")
+    error_message = "After the hold the VPC is deleted, which returns its range to the IPAM pool."
   }
 }

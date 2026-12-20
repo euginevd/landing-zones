@@ -5,6 +5,10 @@ locals {
   aws_region  = local.aws_regions[var.region]
   primary     = var.region == var.regions[0]
   kms_key_arn = var.account_level && local.primary ? module.baseline[0].kms_key_arn : data.aws_kms_alias.workload[0].target_key_arn
+
+  # Decommissioning: step 2 strips the repo's roles and detaches the network; after the hold the VPC goes, returning its range to IPAM.
+  retiring = var.decommission != null
+  closing  = local.retiring ? timecmp(plantimestamp(), timeadd("${var.decommission}T00:00:00Z", "${var.hold_days * 24}h")) >= 0 : false
 }
 
 module "baseline" {
@@ -14,6 +18,7 @@ module "baseline" {
   github_repository = "${var.github_owner}/${var.repo}"
   environment       = var.environment
   regions           = [for r in var.regions : local.aws_regions[r]]
+  retired           = local.retiring
 }
 
 data "aws_kms_alias" "workload" {
@@ -63,7 +68,7 @@ module "repo" {
     ENVIRONMENTS_JSON        = jsonencode(var.environments)
     TAGS_JSON                = jsonencode(merge(var.tags, { backup = var.backup_tier, repo = var.repo }))
     PERMISSIONS_BOUNDARY_ARN = aws_iam_policy.boundary[0].arn
-    }, var.network.vpc ? {
+    }, length(module.vpc) > 0 ? {
     VPC_ID          = module.vpc[0].vpc_id
     SUBNET_IDS_JSON = jsonencode(module.vpc[0].subnet_ids)
   } : {})

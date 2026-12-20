@@ -11,7 +11,7 @@ Tenant root
 │   │   ├── Management        infra-management
 │   │   ├── Connectivity      infra-connectivity
 │   │   ├── Identity          infra-identity
-│   │   └── Security          sec-security-tooling, sec-forensics
+│   │   └── Security          sec-security-tooling, sec-forensics, sec-recovery
 │   ├── Landing zones
 │   │   ├── Corp              private team subscriptions, infra-ai-platform
 │   │   └── Online            approved internet-facing apps

@@ -10,7 +10,7 @@ output "folder" {
 
 output "subnet" {
   description = "Team subnet in the Shared VPC, if any."
-  value       = var.network == null ? null : { id = google_compute_subnetwork.team[0].id, attached = local.attached }
+  value       = length(google_compute_subnetwork.team) == 0 ? null : { id = google_compute_subnetwork.team[0].id, attached = local.attached }
 }
 
 output "deploy_identity" {

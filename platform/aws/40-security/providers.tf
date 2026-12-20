@@ -66,6 +66,18 @@ provider "aws" {
   }
 }
 
+# sec-recovery: clean restores land here, in Melbourne.
+provider "aws" {
+  alias  = "recovery"
+  region = "ap-southeast-4"
+  assume_role {
+    role_arn = "arn:aws:iam::${local.account_ids["sec-recovery"]}:role/AWSControlTowerExecution"
+  }
+  default_tags {
+    tags = module.tags.tags
+  }
+}
+
 # sec-forensics: incident evidence.
 provider "aws" {
   alias  = "forensics"

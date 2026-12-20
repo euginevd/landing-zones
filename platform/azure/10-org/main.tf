@@ -20,6 +20,7 @@ locals {
     identity     = { subscription_id = local.subs.identity, management_group_name = local.mg.identity }
     security     = { subscription_id = local.subs.security, management_group_name = local.mg.security }
     forensics    = { subscription_id = local.subs.forensics, management_group_name = local.mg.security }
+    recovery     = { subscription_id = local.subs.recovery, management_group_name = local.mg.security }
     ai_platform  = { subscription_id = local.subs.ai_platform, management_group_name = local.mg.corp }
   }
 

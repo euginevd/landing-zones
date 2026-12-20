@@ -23,20 +23,20 @@ Enforcement is per cloud: **Native** means the cloud refuses the call, **Pipelin
 
 | ID | Control | cps234 | cps230 | ism | essential_eight | asd_ai | cis | cpg235 | privacy |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| GR-01 | Allowed regions only | para 21 | para 59 offshoring notice | ISM-1638 |  |  | AWS 1.20; Azure 2.1; GCP org policy |  | APP 8 |
+| GR-01 | Allowed regions only | para 21 | para 60(b) offshoring notice | ISM-1638 |  |  | AWS 1.20; Azure 2.1; GCP org policy |  | APP 8 |
 | GR-02 | No direct internet | para 21 |  | ISM-1528; ISM-1182 |  |  | AWS 5.x; Azure 6.x; GCP 3.x |  |  |
 | GR-03 | No public storage | para 21 |  | ISM-1182 |  |  | AWS 2.1.4; Azure 3.7; GCP 5.1 | data security |  |
 | GR-04 | Encryption with bank-owned keys | para 21; CPG 234 cryptography |  | ISM-1080; ISM-0507 |  |  | AWS 2.2.1; Azure 3.12; GCP 1.9 | data security |  |
-| GR-05 | Only the pipeline writes | para 21 | para 34 change management | ISM-1507; ISM-1508; ISM-1649; ISM-2212; ISM-2225; ISM-2227 | Restrict administrative privileges |  |  |  |  |
+| GR-05 | Only the pipeline writes | para 21 | para 23 change management risk; para 25 new technology | ISM-1507; ISM-1508; ISM-1649; ISM-2212; ISM-2225; ISM-2227 | Restrict administrative privileges |  |  |  |  |
 | GR-06 | Logs can't be turned off | para 23; para 24 |  | ISM-1405; ISM-1815; ISM-1985 |  |  | AWS 3.x; Azure 5.x; GCP 2.x |  |  |
 | GR-07 | Required tags | para 20 |  | ISM-1637 |  |  |  | data classification |  |
-| GR-08 | Customer data stays in Australia | para 21 | para 59 offshoring notice | ISM-1638 |  |  |  | data location and offshoring | APP 8; APP 11 |
+| GR-08 | Customer data stays in Australia | para 21 | para 60(b) offshoring notice | ISM-1638 |  |  |  | data location and offshoring | APP 8; APP 11 |
 | GR-09 | No long-lived keys | para 21 |  | ISM-2142; ISM-1590; ISM-2228 |  |  | AWS 1.12; GCP 1.4 |  |  |
 | GR-10 | Encryption in transit | para 21 |  | ISM-1139; ISM-1369 |  |  | AWS 2.1.1; Azure 3.1 |  |  |
-| GR-11 | Approved services only |  | para 47; para 49 | ISM-1452; ISM-1637 |  |  |  |  |  |
+| GR-11 | Approved services only |  | para 47 service provider policy; para 52 due diligence | ISM-1452; ISM-1637 |  |  |  |  |  |
 | GR-12 | Trusted identities and networks only | para 21 |  | ISM-1181; ISM-1182; ISM-1577 |  |  |  | data security |  |
-| GR-13 | Approved AI models only | para 21 | para 47; para 49 | ISM-2169 |  | approved models and tools; controlled access paths |  |  |  |
-| GR-14 | Backups on by tier |  | para 38 tolerance levels; para 43 testing | ISM-1511; ISM-1515; ISM-2151 | Regular backups |  |  | data backup |  |
+| GR-13 | Approved AI models only | para 21 | para 47 service provider policy; para 52 due diligence | ISM-2169 |  | approved models and tools; controlled access paths |  |  |  |
+| GR-14 | Backups on by tier |  | para 37 tolerance levels; para 42 testing program; para 43 provider disruption | ISM-1511; ISM-1515; ISM-2151 | Regular backups |  |  | data backup |  |
 
 ## Enforcement and evidence
 
@@ -55,4 +55,4 @@ Enforcement is per cloud: **Native** means the cloud refuses the call, **Pipelin
 | GR-11 | Native<br>`platform/aws/40-security/org_policies.tf` | Native<br>`policies/guardrails/azure/approved-services.yaml` | Native<br>`policies/guardrails/gcp/org-policies.yaml` | No | `platform/aws/40-security/tests/security.tftest.hcl`<br>`platform/azure/40-security/tests/security.tftest.hcl`<br>`platform/gcp/40-security/tests/security.tftest.hcl` | Per service, not per feature. | Cloud Centre of Excellence |
 | GR-12 | Native<br>`platform/aws/40-security/org_policies.tf`<br>`policies/guardrails/aws/rcp-data-perimeter.json.tftpl` | Native<br>`platform/azure/40-security/bank_controls.tf`<br>`modules/azure/ai-gateway/main.tf` | Native<br>`platform/gcp/40-security/perimeter.tf` | No | `platform/aws/40-security/tests/security.tftest.hcl`<br>`platform/gcp/40-security/tests/security.tftest.hcl` | Three different boundaries. Azure has no tenant-wide data perimeter; VPC Service Controls covers supported Google APIs only. | Security engineering |
 | GR-13 | Native<br>`platform/aws/40-security/org_policies.tf`<br>`policies/guardrails/aws/ai-opt-out.json` | Native<br>`policies/guardrails/azure/GR-13-approved-ai-models.json`<br>`platform/azure/50-network/sydney/ai.tf` | Native<br>`policies/guardrails/gcp/org-policies.yaml`<br>`platform/gcp/50-network/sydney/ai.tf` | Yes | `platform/azure/50-network/sydney/tests/network.tftest.hcl`<br>`platform/gcp/50-network/sydney/tests/network.tftest.hcl`<br>`platform/aws/40-security/tests/security.tftest.hcl`<br>`modules/azure/ai-gateway/tests/gateway.tftest.hcl`<br>`modules/gcp/ai-gateway/tests/gateway.tftest.hcl` | Governs which models are reachable, not what agents do with them; see docs/standards/ai-agents.md. The ISM-2169 training opt-out is an AWS Organizations policy; Azure OpenAI and Vertex AI don't train on customer data under their terms, and ISM-2168 model notice sits in the contracts. | AI platform |
-| GR-14 | Native<br>`platform/aws/40-security/backup.tf` | Native<br>`modules/azure/backup-vault/policy.tf` | Detective<br>`platform/gcp/40-security/backup.tf`<br>`modules/gcp/backup/main.tf` | No | `modules/azure/backup-vault/tests/backup.tftest.hcl`<br>`modules/gcp/backup/tests/backup.tftest.hcl` | Proves backups are configured, not that restores work; restores are tested in the DR runbooks. | Site reliability engineering |
+| GR-14 | Native<br>`platform/aws/40-security/backup.tf`<br>`platform/aws/40-security/airgap.tf` | Native<br>`modules/azure/backup-vault/policy.tf`<br>`platform/azure/40-security/backup.tf` | Detective<br>`platform/gcp/40-security/backup.tf`<br>`modules/gcp/backup/main.tf`<br>`policies/guardrails/gcp/deny-backup-admins-only.yaml` | No | `modules/azure/backup-vault/tests/backup.tftest.hcl`<br>`modules/gcp/backup/tests/backup.tftest.hcl` | Proves backups are configured, not that restores work; restores are tested in the DR runbooks. | Site reliability engineering |

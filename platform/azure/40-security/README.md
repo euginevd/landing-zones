@@ -8,7 +8,8 @@ Policy, security services, backup, operations and bank controls. Spec: docs/spec
 | --- | --- |
 | `main.tf` | The ALZ default archetypes from `Azure/avm-ptn-alz/azurerm` on the groups `10-org` made (`bank` architecture, `exists: true`), and the same on `bank-canary`. Defaults point at the `30-logging` workspace, AMA identity and DCRs, and the network layer's DNS and DDoS names. Defender for Cloud plans are switched on through `Deploy-MDFC-Bank` (ALZ's `Deploy-MDFC-Config` without CSPM, whose remediation needs Owner); `defender.tf` sets CSPM on each platform subscription; the Defender for Endpoint deployments are left out because Cortex XDR is the EDR |
 | `guardrails.tf` | One policy set per GR from [policies/guardrails/azure](../../../policies/guardrails/azure) and built-ins, with the GR ID in the name, metadata and non-compliance message. Australian Government ISM PROTECTED for Defender for Cloud reporting |
-| `backup.tf` | Central backup vaults in infra-management: locked immutability, soft delete always on, cross-region restore to Australia Southeast, seven-year retention for critical backups. GR-14 audits unprotected VMs on the canary first |
+| `backup.tf` | Central backup vaults in infra-management: locked immutability, soft delete always on, cross-region restore to Australia Southeast, seven-year retention for critical backups. GR-14 audits unprotected VMs across the bank and enforces on the canary until promoted |
+| `backup.tf` | Central backup vaults in infra-management: locked immutability, soft delete always on, cross-region restore to Australia Southeast, seven-year retention for critical backups, and a Resource Guard in the security subscription so turning off soft delete, cutting retention or removing protection needs a second person (multi-user authorisation). GR-14 audits unprotected VMs on the canary first |
 | `entra.tf` | GR-09: the tenant's default app management policy refuses client secrets and symmetric keys on new apps |
 | `operations.tf` | Update Manager patch rings, an Arc private link scope, AMBA alerts through one action group, a service health alert, Event Hubs for Datadog, daily cost exports and a budget per cost centre, and the certificates Key Vault Venafi discovers |
 | `bank_controls.tf` | Managed HSM for restricted keys (Thales BYOK, see [the runbook](../../../docs/runbooks/azure-managed-hsm.md)), the sec-forensics evidence store (locked for seven years), and the tenant policy blocking subscriptions moving in or out |
@@ -22,7 +23,7 @@ One state, tenant-wide. Backup vaults are in Australia East with restore to Aust
 
 ## By hand
 
-Each GR moves through stages with `guardrail_stages`: `canary-audit` puts it on `bank-canary` in DoNotEnforce, `canary` enforces it there, and `live` adds the enforced assignment on `bank`. Move one GR a stage at a time and check the canary subscription's compliance in between (decision azure/0004). Thales BYOK is activated by hand.
+Each GR moves through stages with `guardrail_stages`: `canary-audit` puts it on `bank-canary` in DoNotEnforce, `canary` enforces it there, `live-audit` adds a DoNotEnforce assignment on `bank` (GR-10, GR-11 and GR-14 start here), and `live` enforces it on `bank`. Move one GR a stage at a time and check the canary subscription's compliance in between (decision azure/0004). Thales BYOK is activated by hand.
 
 ## Done when
 

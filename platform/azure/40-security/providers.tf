@@ -47,3 +47,12 @@ provider "azurerm" {
   resource_provider_registrations = "none"
   features {}
 }
+
+provider "azurerm" {
+  alias                           = "recovery"
+  subscription_id                 = module.config.subscriptions.recovery
+  tenant_id                       = module.config.tenant_id
+  use_oidc                        = true
+  resource_provider_registrations = "none"
+  features {}
+}

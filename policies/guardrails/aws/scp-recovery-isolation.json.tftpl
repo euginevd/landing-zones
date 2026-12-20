@@ -1,0 +1,29 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "RecoveryNoNetworkPath",
+      "Effect": "Deny",
+      "Action": [
+        "ec2:CreateVpcPeeringConnection",
+        "ec2:AcceptVpcPeeringConnection",
+        "ec2:CreateTransitGatewayVpcAttachment",
+        "ec2:AcceptTransitGatewayVpcAttachment",
+        "ec2:CreateVpnConnection",
+        "ec2:CreateVpnGateway",
+        "ec2:CreateVpcEndpointServiceConfiguration",
+        "networkmanager:CreateVpcAttachment",
+        "directconnect:*",
+        "ram:AcceptResourceShareInvitation",
+        "route53resolver:AssociateFirewallRuleGroup",
+        "route53profiles:AssociateProfile"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalArn": ${jsonencode(exempt_roles)}
+        }
+      }
+    }
+  ]
+}
