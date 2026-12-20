@@ -60,7 +60,7 @@ def wrap(W,H,title,desc):
 
 # ---- the diagram ----
 W=1800; M=40
-text(M,70,'Identity and access',38,700)
+text(M,70,'Multi-cloud landing zones: identity and access',38,700)
 text(M,104,'How people, pipelines and break-glass accounts get into AWS, Azure and Google Cloud. No stored cloud keys.',17,500,SUB)
 lx=1112; ly0=50
 gate(lx,ly0,120,'Control')
@@ -150,5 +150,5 @@ block(Y3,L3,('Vault and safe','lock','3',['Two accounts per cloud,','outside Ent
 H=Y3+L3+48
 text(M,H-16,'Reference architecture',14,500,SUB)
 text(W-M,H-16,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
-svg=wrap(W,H,'Identity and access','Identity and access across AWS, Azure and Google Cloud. People sign in through Entra ID with PIM for Groups (MFA, ticket, approval, four hours at most): IAM Identity Center permission sets in AWS, Azure roles held while PIM is active, Cloud Identity with Privileged Access Manager in Google Cloud; teams get read-only access and only the pipeline writes. Pipelines sign in keylessly with a GitHub OIDC token: IAM roles lz-plan and lz-deploy, managed identities id-lz-plan and id-lz-deploy, and service accounts sa-lz-plan and sa-lz-deploy through Workload Identity Federation. Break-glass: two accounts per cloud outside Entra, passwords in BeyondTrust and hardware keys in a safe, and any use alerts the security team.')
+svg=wrap(W,H,'Multi-cloud landing zones: identity and access','Identity and access across AWS, Azure and Google Cloud. People sign in through Entra ID with PIM for Groups (MFA, ticket, approval, four hours at most): IAM Identity Center permission sets in AWS, Azure roles held while PIM is active, Cloud Identity with Privileged Access Manager in Google Cloud; teams get read-only access and only the pipeline writes. Pipelines sign in keylessly with a GitHub OIDC token: IAM roles lz-plan and lz-deploy, managed identities id-lz-plan and id-lz-deploy, and service accounts sa-lz-plan and sa-lz-deploy through Workload Identity Federation. Break-glass: two accounts per cloud outside Entra, passwords in BeyondTrust and hardware keys in a safe, and any use alerts the security team.')
 pathlib.Path(sys.argv[1] if len(sys.argv)>1 else HERE.parents[1]/'docs/images/identity.svg').write_text(svg)
