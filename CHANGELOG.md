@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- Social preview (`docs/images/social.png`) drawn by `scripts/diagrams/social.py`, from one template shared with aml-agents.
 - Clean recovery environments (#233): `sec-recovery` in AWS (Melbourne vault fed only by the central vault, isolation SCP), Azure (Australia Southeast resource group, isolation policy, PIM-only restore roles) and Google Cloud (network org policies on the project, PAM entitlement), with tests. The clean recovery runbook lists them.
 - AWS network hub shares `bedrock-agentcore-control` and `execute-api` interface endpoints with their private hosted zones (#242), so app pipelines manage AgentCore and reach private API Gateway APIs from inside the VPC.
 - Backup vaults a single admin can't weaken (#232): an AWS logically air-gapped vault in Melbourne for tier-critical copies with a multi-party approval team, an Azure Resource Guard in the security subscription over both central vaults, and a Google Cloud IAM deny policy so only backup admins restore from or change the central vault.

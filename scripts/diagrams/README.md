@@ -20,9 +20,9 @@ GitHub serves SVGs opened on their own with a policy that blocks embedded images
 | [identity.svg](../../docs/images/identity.svg) | Identity and access: people, pipelines, AI agents and break-glass | [identity.py](identity.py) |
 | [network.svg](../../docs/images/network.svg) | Network, private by default: edge, inspection, hubs and failover in all three clouds | [network.py](network.py) |
 | [resilience.svg](../../docs/images/resilience.svg) | Resilience: recovery tiers, backups and CPS 230 in all three clouds | [resilience.py](resilience.py) |
-| [social.png](../../docs/images/social.png) | GitHub social preview | By hand |
+| [social.png](../../docs/images/social.png) | GitHub social preview | [social.py](social.py) |
 
-The social preview is uploaded by hand under Settings, Social preview. Keep its content inside GitHub's 80px safe border.
+GitHub doesn't read the social preview from the repo: after you redraw it, upload it by hand under Settings, Social preview. `social.py` needs the Playwright CLI.
 
 ## Style
 
@@ -90,5 +90,7 @@ Service labels under icons use weight 600.
 **Icons.** Official vendor icons, teal outline icons where none exist. 26 to 28px in cards, 36 to 48px in headers.
 
 **Footer.** No footer label. Only the repo link, `github.com/euginevd/landing-zones`, in Geist Mono 14px teal, bottom right.
+
+**Social preview.** `docs/images/social.png`, 1280 × 640, drawn by [social.py](social.py) from one template shared with [aml-agents](https://github.com/euginevd/aml-agents/tree/main/scripts/diagrams); only its `CONTENT` block differs. Same paper, Geist and teal, no logo and no footer label. A short eyebrow, a two-line title, one plain line under it, a white card with three logos on the right, and the strip "Multi-cloud landing zones, provides foundations for, AML agents" with this repo's chip filled teal. The repo link sits bottom right. Keep everything inside GitHub's 80px safe border, and check the title still reads at phone thumbnail size (about 400px wide). Change the template in both repos together.
 
 Icons in [icons/](icons/) come from the official AWS Architecture Icons, Azure icons and Google Cloud icons, plus each tool's own logo. AWS, Microsoft Azure and Google Cloud names and logos are trademarks of Amazon.com, Inc., Microsoft Corporation and Google LLC, used only to identify each platform and its services.
