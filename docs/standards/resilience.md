@@ -28,7 +28,7 @@ Recovery mustn't depend on the thing that failed. Each scenario below names the 
 
 | What fails | Effect | Fallback |
 | --- | --- | --- |
-| Entra ID | People can't sign in to any cloud or to GitHub through SSO | Break-glass accounts that don't use Entra (identity.md section 5). Their hardware keys are in a safe, so a BeyondTrust outage doesn't block them. |
+| Entra ID | People can't sign in to any cloud or to GitHub through SSO | Break-glass accounts that don't use Entra (identity.md section 5). Their hardware keys are in a safe, so a CyberArk outage doesn't block them. |
 | Network hub or firewall in a region | Egress, on-premises and cross-cloud traffic from that region stops; private endpoints in the spokes keep working | Fail over to the other Australian region's hub where the workload has one. Break-glass console access doesn't go through the hub. |
 | Central logging | New events may be lost or delayed; workloads keep running | Delivery alerts ([log-delivery-health.md](../runbooks/log-delivery-health.md)). Cloud-native logs (CloudTrail event history, Azure activity log, Cloud Audit Logs) keep a short local history while the sink is fixed. |
 | GitHub or the pipeline | No changes can be deployed | Wait if you can. For an emergency change, break-glass applies from the locked-down admin workstation with the same code and state, and the change is reconciled through a pull request afterwards. |

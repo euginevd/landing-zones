@@ -55,7 +55,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0040 | [SIEM](0040-siem.md) | Microsoft Sentinel | accepted | all | security engineering |
 | 0041 | [EDR](0041-edr.md) | Palo Alto Cortex XDR | accepted | all | security engineering |
 | 0042 | [Vulnerabilities](0042-vulnerabilities.md) | Qualys | accepted | all | security engineering |
-| 0043 | [PAM](0043-pam.md) | BeyondTrust | accepted | all | security engineering |
+| 0043 | [PAM](0043-pam.md) | CyberArk | accepted | all | security engineering |
 | 0044 | [Identity governance](0044-iga.md) | SailPoint | accepted | all | identity team |
 | 0045 | [Secrets](0045-secrets.md) | HashiCorp Vault Enterprise | accepted | all | security engineering |
 | 0046 | [Keys](0046-hsm.md) | Thales Luna and CipherTrust | accepted | all | security engineering |
@@ -73,7 +73,6 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0058 | [Tool connectors](0058-connectors.md) | One connector catalogue | accepted | all | security engineering |
 | 0059 | [Apply the approved plan](0059-apply.md) | Apply the plan that was approved | accepted | all | platform team |
 | 0060 | [App codes and tags](0060-appcode.md) | Four-letter app codes, six mandatory tags, a short request form | accepted | all | platform team |
-| 0061 | [PAM session recording](0061-session-recording.md) | BeyondTrust records admin sessions in every cloud | accepted | all | security engineering |
 | aws/0001 | [Base](aws/0001-base.md) | Control Tower 4.0 | accepted | aws | platform team |
 | aws/0002 | [Vending (first version)](aws/0002-vending-aft.md) | Patterned on AFT | superseded | aws | platform team |
 | aws/0003 | [Org structure](aws/0003-org.md) | Security, Infrastructure, Workloads and more | accepted | aws | platform team |

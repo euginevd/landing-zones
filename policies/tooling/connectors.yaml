@@ -54,17 +54,17 @@ connectors:
     gcp:
       member: "serviceAccount:servicenow-discovery@snow-prod-0001.iam.gserviceaccount.com"
       roles: [roles/viewer, roles/cloudasset.viewer]
-  beyondtrust:
+  cyberark:
     capability: pam
     aws:
       principal: "arn:aws:iam::000000000105:root"
-      external_id: "bank-bt-0001"
+      external_id: "bank-cyberark-0001"
       managed_policies: [AmazonEC2ReadOnlyAccess]
     azure:
       app_id: "00000000-0000-0000-0000-00000000f105"
       roles: [Reader]
     gcp:
-      member: "serviceAccount:beyondtrust-discovery@bt-prod-0001.iam.gserviceaccount.com"
+      member: "serviceAccount:cyberark-discovery@cyberark-prod-0001.iam.gserviceaccount.com"
       roles: [roles/compute.viewer]
   datadog:
     capability: observability

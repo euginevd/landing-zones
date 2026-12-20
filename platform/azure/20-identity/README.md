@@ -18,7 +18,7 @@ One state, tenant-wide. Domain Services runs in Australia East.
 
 ## By hand
 
-Break-glass passwords are set during the break-glass ceremony and vaulted in BeyondTrust, so Terraform ignores them.
+Break-glass passwords are set during the break-glass ceremony and vaulted in CyberArk, so Terraform ignores them.
 
 ## Done when
 
