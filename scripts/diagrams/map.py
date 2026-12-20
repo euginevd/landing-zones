@@ -251,7 +251,6 @@ for i,(t,ics,lines) in enumerate(bc):
         else: nic(h,x+cw4-44,cy4+11,26)
     for j,l in enumerate(lines): text(x+16,cy4+62+j*25,l,16.5,500,INK if j==0 else SUB)
 H=y4+h4+46
-text(M,H-18,'Reference architecture',14,500,SUB)
 text(W-M,H-18,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
 svg=wrap(W,H,'Multi-cloud landing zones: repository architecture','Repository architecture. 1 Architecture and design: docs. 2 Tenant vending: requests, read by scripts/vend.py, which writes tenants, which call blueprints, which call modules. 3 Multi-cloud platform foundation: policies applying to platform and tenants, platform layers 00 to 60 in AWS, Azure and Google Cloud, and the shared Entra identity foundation; tenants consume platform outputs. 4 Engineering assurance and delivery: tests, scripts, workflows, team repo template and agent rules, applied across the repository.')
 svg=svg.replace("format('woff2');}</style>","format('woff2');}@font-face{font-family:'Geist';font-weight:500;src:url(data:font/woff2;base64,"+font('Geist-Medium.woff2')+") format('woff2');}@font-face{font-family:'Geist';font-weight:700;src:url(data:font/woff2;base64,"+font('Geist-Bold.woff2')+") format('woff2');}</style>",1)

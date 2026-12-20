@@ -30,6 +30,6 @@ The social preview is uploaded by hand under Settings, Social preview. Keep its 
 
 ## Style
 
-The diagrams follow one design system: an off-white paper background (#F6F7F5), white cards with a light rule (#DDE3E0), ink text (#111716), a teal accent (#0B6B74) used sparingly, numbered teal circles for steps, Geist for all text and Geist Mono for small labels, and no background pattern. Keep text short and at 13px or more. The footer reads "Reference architecture". The SVGs embed those fonts from [fonts/](fonts/) (SIL Open Font Licence), and fall back to system sans fonts where GitHub blocks them.
+The diagrams follow one design system: an off-white paper background (#F6F7F5), white cards with a light rule (#DDE3E0), ink text (#111716), a teal accent (#0B6B74) used sparingly, numbered teal circles for steps, Geist for all text and Geist Mono for small labels, and no background pattern. Keep text short and at 13px or more. The SVGs embed those fonts from [fonts/](fonts/) (SIL Open Font Licence), and fall back to system sans fonts where GitHub blocks them.
 
 Icons in [icons/](icons/) come from the official AWS Architecture Icons, Azure icons and Google Cloud icons, plus each tool's own logo. AWS, Microsoft Azure and Google Cloud names and logos are trademarks of Amazon.com, Inc., Microsoft Corporation and Google LLC, used only to identify each platform and its services.
