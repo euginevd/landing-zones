@@ -73,6 +73,7 @@ scripts/vend.py                # regenerate tenant folders from requests/teams/*
 24. Guardrail code carries its GR ID in its name, description or metadata.
 25. Comments are one line, and only where the code can't say it.
 26. A design change, or reversing a decision, is a new record that supersedes the old one.
+27. Diagrams follow the style spec in [scripts/diagrams/README.md](scripts/diagrams/README.md). Edit the generator in `scripts/diagrams/`, never the SVG, then rebuild and run `svg-for-github.py`. A lesson from a diagram review that applies to every image goes into that spec once.
 
 ## 7. Operational work
 
@@ -98,10 +99,11 @@ Before approving, the reviewer, person or agent, checks:
 - [ ] Names, tags and GR IDs follow section 6.
 - [ ] A guardrail, identity or network change says what it blocks and how to roll it back.
 - [ ] Docs, decision records and lessons are updated in the same PR.
+- [ ] A diagram change came from its generator and meets the style spec (rule 27).
 
 Use [agents/prompts/review.md](agents/prompts/review.md) for an agent review.
 
 ## 9. Lessons and release notes
 
-27. Each mistake gets a one-line fix in [docs/lessons.md](docs/lessons.md), under its area, in the same PR. Better still, add a check that catches it.
-28. User-facing changes get one line in [CHANGELOG.md](CHANGELOG.md) under `Unreleased`, in Keep a Changelog style. It keeps the current and previous year; older years move to `docs/changelog/<year>.md`. Fuller notes go in the GitHub release.
+28. Each mistake gets a one-line fix in [docs/lessons.md](docs/lessons.md), under its area, in the same PR. Better still, add a check that catches it.
+29. User-facing changes get one line in [CHANGELOG.md](CHANGELOG.md) under `Unreleased`, in Keep a Changelog style. It keeps the current and previous year; older years move to `docs/changelog/<year>.md`. Fuller notes go in the GitHub release.
