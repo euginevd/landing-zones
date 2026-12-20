@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- Identity and access diagram (`docs/images/identity.svg`), drawn by `scripts/diagrams/identity.py`: people, pipelines and break-glass across AWS, Azure and Google Cloud side by side. It replaces the three per-cloud identity diagrams.
 - Every image now lives in `docs/images/` with short names (`overview.svg`, `vending.svg`, `map.svg`, `social.png`), and what draws them is in `scripts/diagrams/`. The draw.io sources are removed; the remaining draw.io images get a script as each is redrawn.
 - Multi-cloud account vending diagram (`docs/images/vending.svg`), drawn by `scripts/diagrams/vending.py`: ServiceNow, GitHub and cloud lanes, the three approval gates, the change record before prod apply, and failure paths. It replaces the draw.io vending diagram.
 - `docs/guides/walkthrough.md`: the repo end to end through one request, with a folder map.

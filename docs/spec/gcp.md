@@ -47,7 +47,7 @@ Layer 20.
 - Managed Service for Microsoft Active Directory in infra-identity, only for servers that must join a domain, with a trust to the on-premises AD.
 - Two break-glass super admin accounts in Cloud Identity, not federated, with sign-in alerts to Sentinel.
 
-![Google Cloud identity and deploy trust: people, pipeline and break-glass](../images/gcp-identity.svg)
+![Identity and access across AWS, Azure and Google Cloud: people through Entra ID and PIM, pipelines through GitHub OIDC, and break-glass with its alert](../images/identity.svg)
 
 Done when: each group signs in with exactly the access it should have, and admin roles expire on their own.
 

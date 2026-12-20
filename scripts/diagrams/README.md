@@ -18,13 +18,11 @@ GitHub serves SVGs opened on their own with a policy that blocks embedded images
 | [map.svg](../../docs/images/map.svg) | Repository architecture | [map.py](map.py) |
 | [aws-layers.svg](../../docs/images/aws-layers.svg) | AWS platform layers | To be redrawn |
 | [aws-network.svg](../../docs/images/aws-network.svg) | AWS network | To be redrawn |
-| [aws-identity.svg](../../docs/images/aws-identity.svg) | AWS identity and deploy trust | To be redrawn |
+| [identity.svg](../../docs/images/identity.svg) | Identity and access, all three clouds | [identity.py](identity.py) |
 | [azure-layers.svg](../../docs/images/azure-layers.svg) | Azure platform layers | To be redrawn |
 | [azure-network.svg](../../docs/images/azure-network.svg) | Azure network | To be redrawn |
-| [azure-identity.svg](../../docs/images/azure-identity.svg) | Azure identity and deploy trust | To be redrawn |
 | [gcp-layers.svg](../../docs/images/gcp-layers.svg) | Google Cloud platform layers | To be redrawn |
 | [gcp-network.svg](../../docs/images/gcp-network.svg) | Google Cloud network | To be redrawn |
-| [gcp-identity.svg](../../docs/images/gcp-identity.svg) | Google Cloud identity and deploy trust | To be redrawn |
 | [social.png](../../docs/images/social.png) | GitHub social preview | By hand |
 
 Images marked "To be redrawn" were made in draw.io and have no editable source in the repo now. Each gets its own script here when it's redrawn. Their old `.drawio` files are in git history if ever needed.
