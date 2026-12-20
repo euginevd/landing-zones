@@ -188,7 +188,7 @@ line(dx,y1+h1,dx,y2-4)
 _t='Keyless deploy (OIDC)'; tag(dx-14-(len(_t)*7.8+18),y1+h1+16,_t,anchor='start',mono=False,size=14)
 
 # 3 Secure by design (left) and 4 Enterprise shared services (right)
-y3=y2+h2+64; h3=488; gap=24; w3=1130; x4=M+w3+gap; w4=W-M-x4
+y3=y2+h2+64; h3=556; gap=24; w3=1130; x4=M+w3+gap; w4=W-M-x4
 rect(M,y3,w3,h3,TINT,TEAL,10,None,1.6)
 head(M+20,y3+40,'3','Secure by design','zero trust by default, written once, applied to every cloud')
 gx3=M+w3/2; dots(gx3,y3-4,gx3,y2+h2+6)
@@ -202,7 +202,7 @@ gc=[('shield','Guardrails first','GR-01 to GR-14',['14 guardrails live before an
 ('map','Data residency','GR-01, GR-08',['Australian customer data stays in','Sydney and Melbourne.'],None),
 ('clock','Exceptions in Git','policies/exceptions/',['Each with an owner, approvers','and an expiry date.'],None),
 ('scale','Control mappings','policies/controls/',['Mapped, not certified.',None],None)]
-cw3=(w3-40-2*14)/3; ch3=126
+cw3=(w3-40-2*14)/3; ch3=146
 for i,(k,t,pth_,ls,badge) in enumerate(gc):
     x=M+20+(i%3)*(cw3+14); y=y3+62+(i//3)*(ch3+14); card(x,y,cw3,ch3,stroke=TBOR)
     if k=='shield': shield(x+14,y+12,28)
@@ -211,11 +211,7 @@ for i,(k,t,pth_,ls,badge) in enumerate(gc):
     if badge: chip(x+cw3-16-(len(badge)*7.6+18),y+12,badge,fill='#FFF6E8',stroke='#EDC27E',col='#8A5A00',mono=False,size=14)
     text(x+16,y+56,pth_,14,600,TEAL,mono=True)
     if k=='scale':
-        fx=x+16
-        for s_ in ['ISM Dec 2026','CPS 234','CPS 230']: fx+=chip(fx,y+70,s_,fill=TINT,stroke=TBOR,col=TEAL,mono=False)+6
-        fx=x+16
-        for s_ in ['Essential Eight','CIS']: fx+=chip(fx,y+98,s_,fill=TINT,stroke=TBOR,col=TEAL,mono=False)+6
-        text(fx+6,y+115,'mapped, not certified',14,500,SUB)
+        text(x+16,y+84,'ISM Dec 2026, CPS 234, CPS 230,',16,500); text(x+16,y+105,'Essential Eight, CIS. Not certified.',16,500,SUB)
     else:
         for j,l in enumerate([l for l in ls if l]): text(x+16,y+82+j*21,l,16,500,INK if j==0 else SUB)
 
@@ -224,24 +220,29 @@ head(x4+20,y3+40,'4','Enterprise shared services','')
 text(x4+20,y3+64,'Run by the enterprise, connected to every cloud, not deployed here',16,500,SUB)
 sx=x4+w4/2; dash(sx,y3-2,sx,y2+h2+4)
 tag(sx+12,y2+h2+18,'connected',anchor='start',mono=False,size=14,fill=PAPER)
-groups=[('SECURITY OPERATIONS',[('azure-sentinel','Sentinel'),('wiz','Wiz'),('palo-alto-networks','Cortex XDR'),('qualys','Qualys')]),
-('PLATFORM TOOLS',[('datadog','Datadog'),('vault','Vault'),('jfrog','Artifactory'),('n:cert','Venafi')])]
+groups=[('SECURITY OPERATIONS',[('azure-sentinel','SIEM','Sentinel'),('wiz','CNAPP','Wiz'),('palo-alto-networks','XDR','Cortex XDR'),('qualys','Vulnerabilities','Qualys')]),
+('PLATFORM TOOLS',[('datadog','Observability','Datadog'),('vault','Secrets','Vault'),('jfrog','Artifacts','Artifactory'),('n:cert','Certificates','Venafi')]),
+('IDENTITY AND KEYS',[('n:users','Governance','SailPoint'),('n:lock','Privileged access','BeyondTrust'),('n:dir','Directory','Active Directory'),('n:hsm','Key manager','CipherTrust')])]
 P['dc']='<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 7h8M8 11h8M8 15h8"/><circle cx="16" cy="18" r=".6"/>'
 P['cert']='<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 9h10M7 12h6"/><circle cx="17" cy="17" r="3"/><path d="M15.5 19.5 15 23l2-1 2 1-.5-3.5"/>'
-gy=y3+82; gh=128
+P['users']='<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>'
+P['dir']='<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-5h14v5"/>'
+P['hsm']='<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M11.5 12H18M15.5 12v2.5"/>'
+gy=y3+82; gh=120
 for i,(t,items) in enumerate(groups):
     y=gy+i*(gh+10)
     rect(x4+20,y,w4-40,gh,'#fff',BOR,8,None,1.2)
     text(x4+36,y+24,t,14,600,SUB,mono=True,ls='0.4')
     cell=(w4-40-20)/4
-    for k,(h,lab) in enumerate(items):
+    for k,(h,cat,tool) in enumerate(items):
         mx=x4+30+cell*k+cell/2
-        if h=='wiz': img2(h,mx-32,y+50,64,32)
-        elif h.startswith('n:'): nic(h[2:],mx-19,y+46,38)
-        else: img(h,mx-20,y+44,40)
-        text(mx,y+108,lab,14,500,INK,'middle')
-# security tools note
-yy=gy+2*(gh+10); rect(x4+20,yy,w4-40,h3-(yy-y3)-20,'#fff',BOR,8,None,1.2); nic('dc',x4+36,yy+12,30); text(x4+78,yy+25,'On-premises data centres',16,700); text(x4+78,yy+45,'reached over the hybrid links in each cloud',16,500,SUB)
+        if h=='wiz': img2(h,mx-26,y+44,52,26)
+        elif h.startswith('n:'): nic(h[2:],mx-14,y+43,28,c=TEAL)
+        else: img(h,mx-15,y+42,30)
+        text(mx,y+92,cat,14,600,INK,'middle'); text(mx,y+110,tool,14,500,SUB,'middle')
+yy=gy+3*(gh+10); hh=y3+h3-20-yy
+rect(x4+20,yy,w4-40,hh,'#fff',BOR,8,None,1.2); nic('dc',x4+36,yy+(hh-28)/2,28)
+text(x4+78,yy+hh/2-3,'On-premises data centres',16,700); text(x4+78,yy+hh/2+17,'reached over the hybrid links in each cloud',14,500,SUB)
 
 H=y3+h3+46
 text(W-M,H-18,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
