@@ -23,7 +23,7 @@ Each layer reads the ones below it from remote state and never writes to them ([
 </p>
 
 <p align="center">
-  <img src="../../docs/images/aws-identity.svg" alt="AWS identity and deploy trust: people through Entra ID and PIM, the pipeline through GitHub OIDC, and break-glass with its alert" width="100%">
+  <img src="../../docs/images/identity.svg" alt="Identity and access across AWS, Azure and Google Cloud: people through Entra ID and PIM, pipelines through GitHub OIDC, and break-glass with its alert" width="100%">
 </p>
 
 ## Regions

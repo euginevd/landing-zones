@@ -52,7 +52,7 @@ Layer 20.
 - IAM Identity Center replicated to Melbourne with its multi-Region support (generally available since 2026), using a multi-Region customer-managed KMS key, so people can still sign in if Sydney has an outage.
 - Sign-in sessions kept short, ignoring AWS’s new option of sign-ins lasting up to 90 days.
 
-![AWS identity and deploy trust: people, pipeline and break-glass](../images/aws-identity.svg)
+![Identity and access across AWS, Azure and Google Cloud: people through Entra ID and PIM, pipelines through GitHub OIDC, and break-glass with its alert](../images/identity.svg)
 
 Done when: each group signs in with exactly the access it should have, and no member account has a root password.
 
