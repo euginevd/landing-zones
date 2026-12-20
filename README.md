@@ -11,8 +11,10 @@ A reference architecture for AWS, Azure and Google Cloud landing zones, written 
 [![azurerm](https://img.shields.io/badge/azurerm-5.16.0-0078D4?logo=microsoftazure&logoColor=white)](docs/compatibility.md)
 [![google](https://img.shields.io/badge/google-8.12.0-4285F4?logo=googlecloud&logoColor=white)](docs/compatibility.md)
 [![Offline tests](https://img.shields.io/badge/offline%20tests-86%20folders%2C%20226%20runs-2EA44F)](#engineering-assurance)
+[![Deployed](https://img.shields.io/badge/deployed-no-lightgrey)](#status)
+[![Licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-[Architecture](#architecture-overview) · [Vending](#workload-vending) · [Guardrails](#security-guardrails) · [AI workloads](#ai-and-agentic-workloads) · [Assurance](#engineering-assurance) · [Production guide](docs/guides/production.md)
+[Architecture](#architecture-overview) · [Vending](#workload-vending) · [Guardrails](#security-guardrails) · [AI workloads](#ai-and-agentic-workloads) · [Assurance](#engineering-assurance) · [Status](#status) · [Production guide](docs/guides/production.md)
 
 </div>
 
@@ -67,12 +69,26 @@ The full set, with scope and requirements, is in the [architecture vision](docs/
 | Keyless delivery | Pipelines deploy through OIDC federation. No long-lived cloud keys exist anywhere (GR-09) |
 | Everything through a pull request | Platform, policy and team changes are reviewed in Git. The pipeline is the only writer to production (GR-05, with the gaps listed in the guardrail catalogue) |
 | Small blast radius | Every leaf folder is its own state. Tenants pin blueprints to a commit, so changes roll out team by team |
-| Brownfield is a first-class path | Existing estates land in a Transitional area in audit mode, and can't leave until they're clean |
+| Brownfield is a first-class path | Existing estates land in a Transitional area in audit mode, and can't leave until they pass the guardrails |
 | Australian data stays in Australia | Customer data stays in Sydney and Melbourne. Singapore holds no Australian customer data (GR-01, GR-08) |
 
 ### Platform layers
 
-Each cloud has the same seven layers, `00-bootstrap` to `60-transitional`, applied in number order, each in its own state. [Decision 0007](docs/decisions/0007-layers.md) shows what each layer owns and what it reads.
+Each cloud has the same seven layers, applied in number order, each in its own Terraform state. A layer reads the outputs of the layers before it and never writes to them. [Decision 0007](docs/decisions/0007-layers.md) has the reasoning.
+
+<!-- Image to come: docs/images/layers.svg, the seven layers across AWS, Azure and Google Cloud -->
+
+| Layer | What it builds |
+| --- | --- |
+| `00-bootstrap` | State storage, pipeline identities and OIDC trust. Run once by hand |
+| `10-org` | OUs, management groups or folders, and the platform accounts |
+| `20-identity` | Entra ID federation, access groups and permission sets |
+| `30-logging` | Central logs and the security data lake, per region |
+| `40-security` | Guardrails, security services and backup |
+| `50-network` | IP plan, core network, inspection, ingress and hybrid links, per region |
+| `60-transitional` | Intake for existing accounts, subscriptions and projects, in audit mode |
+
+Team tenants sit outside the layers and only read platform outputs. Each cloud's README has its layer list plus network and identity diagrams: [AWS](platform/aws/README.md), [Azure](platform/azure/README.md), [Google Cloud](platform/gcp/README.md).
 
 ## Workload vending
 
@@ -95,7 +111,7 @@ What a team gets from one request:
 
 | Capability | AWS | Azure | Google Cloud |
 | --- | --- | --- | --- |
-| A home | Account in the Workloads OU, enrolled in Control Tower | Subscription in Corp or Online | Project in its environment folder |
+| Isolation | Account in the Workloads OU, enrolled in Control Tower | Subscription in Corp or Online | Project in its environment folder |
 | Network | On request: a private VPC from IPAM, attached to the Cloud WAN hub, with no internet access | VNet from the IPAM pool on the Virtual WAN hub | Subnet in the environment's Shared VPC |
 | Deploy identity | Role trusting only the team repo | Managed identity, federated to the team repo | Service account, federated to the team repo |
 | People | Read-only through Identity Center | Reader through Entra | Viewer through Cloud Identity |
@@ -104,6 +120,8 @@ What a team gets from one request:
 | Team repo | Created from [`templates/team-repo`](templates/team-repo) with a keyless deploy workflow | Same | Same |
 
 ## Security guardrails
+
+<!-- Image to come: docs/images/guardrails.svg, one guardrail intent to each cloud's native control to the policy test that proves it -->
 
 Fourteen guardrails, `GR-01` to `GR-14`, are written once in [docs/standards/guardrails.md](docs/standards/guardrails.md), which also shows where each one stops: what the cloud refuses, what only the pipeline catches, and what is detective only.
 
@@ -200,7 +218,7 @@ scripts/policy-test.sh            # OPA, Checkov, schemas, placement, vending, t
 scripts/tflint.sh                 # tflint everywhere
 ```
 
-Some of what the tests prove: a deliberately insecure change is refused by policy, a model outside the approved list is refused in every cloud, a critical prod app in one region fails the plan, a brownfield account can't leave Transitional until it's clean, and an unapproved GCP service is refused at vending.
+Some of what the offline tests show: a deliberately insecure change is refused by policy, a model outside the approved list is refused in every cloud, a critical prod app in one region fails the plan, a brownfield account can't leave Transitional until it passes the guardrails, and an unapproved GCP service is refused at vending.
 
 The repo's own guardrails are built but switched off, so each can be turned on in an order that suits the team: Git and agent hooks, and eleven workflows (checks, OPA and Checkov, Trivy, Gitleaks, Semgrep, CodeQL, actionlint and zizmor, Infracost, SBOM, plan and apply). Secret scanning, push protection and a main branch ruleset are already on. [The switch-on guide](docs/runbooks/switch-on-guardrails.md) covers the rest, one at a time.
 
@@ -211,9 +229,11 @@ The repo's own guardrails are built but switched off, so each can be turned on i
 
 | | |
 | --- | --- |
-| Built | All fifteen build steps in AWS, Azure and Google Cloud, in code, tested against mocked providers |
-| Switched off on purpose | The repo's own hooks and workflows, until the owner turns them on ([switch-on runbook](docs/runbooks/switch-on-guardrails.md)) |
-| Not done | Deployment to a live cloud, and the phase-two tools connected for real |
+| Built and tested offline | All fifteen build steps in AWS, Azure and Google Cloud, in code, validated and tested against mocked providers and sample plans |
+| Built but switched off | The repo's own Git and agent hooks and eleven workflows, including plan and apply, until the owner turns them on ([switch-on runbook](docs/runbooks/switch-on-guardrails.md)) |
+| On | Secret scanning, push protection and the main branch ruleset |
+| Needs a live cloud | Deployment, proof that each control works at runtime, DR tests, and the phase-two tools connected for real |
+| Not claimed | Production readiness or compliance with any regulation or framework |
 | Next | The [roadmap](docs/roadmap.md) and the [changelog](CHANGELOG.md) |
 
 ## Architecture documentation
@@ -222,12 +242,17 @@ The repo's own guardrails are built but switched off, so each can be turned on i
 | --- | --- |
 | [Architecture vision](docs/intent.md) | What the landing zones are for and the rules they keep. Everything else follows it |
 | [Docs map](docs/README.md) | Every page, by type |
+| Platform READMEs | Layers, network and identity per cloud: [AWS](platform/aws/README.md), [Azure](platform/azure/README.md), [Google Cloud](platform/gcp/README.md) |
 | [Cloud specs](docs/spec/) | AWS, Azure and Google Cloud, plus identity, network, tooling and delivery |
 | [Standards](docs/standards/README.md) | Naming, tagging, guardrails, control matrix, AI agents, resilience and more |
 | [Decision records](docs/decisions/README.md) | Why each choice was made, per cloud |
 | [Runbooks](docs/runbooks/README.md) | First deploy, DR tests, incident response, the AI kill switch and more |
 | [Roadmap](docs/roadmap.md) | Build order, day one and phase two |
 | [Production guide](docs/guides/production.md) | Taking it from a fork to a landing zone you'd run |
+
+## Companion project
+
+[aml-agents](https://github.com/euginevd/aml-agents) is a workload built on this platform: AI agents that gather evidence on anti-money laundering alerts and draft suspicious matter reports on Amazon Bedrock AgentCore, with an analyst making every decision. It runs in the AWS accounts this repo vends for the app code `amla`, and shows what a team does with what it gets here.
 
 ---
 
