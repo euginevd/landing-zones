@@ -18,7 +18,7 @@ GitHub serves SVGs opened on their own with a policy that blocks embedded images
 | [map.svg](../../docs/images/map.svg) | Repository architecture | [map.py](map.py) |
 | [logging.svg](../../docs/images/logging.svg) | Logging and detection | [logging.py](logging.py) |
 | [aws-network.svg](../../docs/images/aws-network.svg) | AWS network | To be redrawn |
-| [identity.svg](../../docs/images/identity.svg) | Identity and access, all three clouds | [identity.py](identity.py) |
+| [identity.svg](../../docs/images/identity.svg) | Identity and access: people, pipelines, AI agents and break-glass | [identity.py](identity.py) |
 | [azure-network.svg](../../docs/images/azure-network.svg) | Azure network | To be redrawn |
 | [gcp-network.svg](../../docs/images/gcp-network.svg) | Google Cloud network | To be redrawn |
 | [social.png](../../docs/images/social.png) | GitHub social preview | By hand |
