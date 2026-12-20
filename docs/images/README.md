@@ -1,11 +1,11 @@
 # Images
 
-The README diagrams are draw.io files. Open the `.drawio` file in [draw.io](https://www.drawio.com/) (desktop, web or the VS Code extension), edit it, then export it over the `.svg` beside it: File, Export as, SVG, with "Include a copy of my diagram" off and a 40px border. Then run `scripts/docs/svg-for-github.py docs/images/*.svg`. GitHub serves SVGs opened on their own with a policy that blocks embedded images and fonts, so the script inlines each icon and adds system font fallbacks.
+The README diagrams are draw.io files, except the vending workflow, which is drawn by [src/vending.py](src/vending.py) from the icons and fonts in [src/](src/): edit the script, run `python3 docs/images/src/vending.py`, then the same `svg-for-github.py` step. Open the `.drawio` file in [draw.io](https://www.drawio.com/) (desktop, web or the VS Code extension), edit it, then export it over the `.svg` beside it: File, Export as, SVG, with "Include a copy of my diagram" off and a 40px border. Then run `scripts/docs/svg-for-github.py docs/images/*.svg`. GitHub serves SVGs opened on their own with a policy that blocks embedded images and fonts, so the script inlines each icon and adds system font fallbacks.
 
 | Diagram | Source | Export |
 | --- | --- | --- |
 | End-to-end architecture | [architecture.drawio](architecture.drawio) | [architecture.svg](architecture.svg) |
-| Workload vending | [vending.drawio](vending.drawio) | [vending.svg](vending.svg) |
+| Multi-cloud account vending | [src/vending.py](src/vending.py) | [vending.svg](vending.svg) |
 | AWS platform layers | [aws-layers.drawio](aws-layers.drawio) | [aws-layers.svg](aws-layers.svg) |
 | Azure platform layers | [azure-layers.drawio](azure-layers.drawio) | [azure-layers.svg](azure-layers.svg) |
 | Google Cloud platform layers | [gcp-layers.drawio](gcp-layers.drawio) | [gcp-layers.svg](gcp-layers.svg) |

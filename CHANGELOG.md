@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- Multi-cloud account vending diagram (`docs/images/vending.svg`), drawn by `docs/images/src/vending.py`: ServiceNow, GitHub and cloud lanes, the three approval gates, the change record before prod apply, and failure paths. It replaces the draw.io vending diagram.
 - `docs/guides/walkthrough.md`: the repo end to end through one request, with a folder map.
 - AWS ai-agent blueprint: a Cedar policy engine on each tools gateway (enforcing in prod, `LOG_ONLY` elsewhere until a tenant enforces it) and CloudWatch Transaction Search in every region; `lz-scp-ai` lets `*-evaluations` roles reach approved models without a VPC endpoint, for AgentCore Evaluations judges (decision aws/0023).
 - `lz-scp-pipeline-only` also holds team roles to their deploy role's `lz-role-prefix` tag and refuses admin managed policies outside the identity admins (decision aws/0022).
@@ -33,6 +34,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - The ServiceNow form is short: app code, workload type, environments and budgets, with the rest read from the CMDB record. `x-source` in the request schema says who fills each field.
 
 ### Fixed
+- `docs/spec/delivery.md`: six required tags, not eight, and the app owner approves requests, matching the tagging standard and the ServiceNow guide.
 - Vending escapes request values in generated Terraform and rejects malformed request files.
 - The AWS region guardrail allows the global RAM calls the Cloud WAN share needs.
 - AppConfig is an approved AWS service, matching its endpoint.

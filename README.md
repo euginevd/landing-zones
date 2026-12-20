@@ -77,14 +77,19 @@ Each cloud has the same seven layers, `00-bootstrap` to `60-transitional`, appli
 ## Workload vending
 
 <p align="center">
-  <img src="docs/images/vending.svg" alt="Workload vending in five steps, request, policy, approval, generate and provision, and what the team gets in AWS, Azure or Google Cloud" width="100%">
+  <img src="docs/images/vending.svg" alt="Multi-cloud account vending in three lanes. ServiceNow: submit request, business approval, the GitHub spoke, one audit trail, a change record authorised before every prod apply, and close. GitHub: the pull request (or a direct GitHub request), validate and place with schema, OPA placement and plan checks, platform approval and merge, provision with plan, prod approval and apply, then verify and hand over. Cloud: one AWS account, Azure subscription or Google Cloud project on the landing zone foundation" width="100%">
 </p>
 
-1. **Request.** A team adds one YAML file under [`requests/teams/`](requests/teams/), or raises the same request in ServiceNow.
-2. **Policy.** The JSON schema checks the request, and the [placement policy](requests/placement/placement.rego) (OPA) recommends a cloud and names any sign-offs.
-3. **Approval.** The platform team reviews and approves the pull request.
-4. **Generate.** [`scripts/vend.py`](scripts/vend.py) writes the tenant folders. Each one calls a blueprint pinned to a commit.
-5. **Provision.** The pipeline plans every affected folder and applies on merge, through each cloud's OIDC deploy identity.
+1. **Submit.** A team asks for a new cloud environment in ServiceNow. The app code pulls the owner, cost centre, data class and criticality from the CMDB.
+2. **Approve.** The app owner approves, with security and risk added when the data class or criticality needs it. A rejected request never reaches GitHub.
+3. **Pull request.** ServiceNow's GitHub spoke, a GitHub App on this repo only, adds the request file under [`requests/teams/`](requests/teams/) on its own branch and links the PR to the ticket. Engineers and migration waves can raise the same file directly, through the same gates.
+4. **Validate and place.** The JSON schema checks the request, the [placement policy](requests/placement/placement.rego) (OPA) recommends a cloud and names any sign-offs, and the plan is checked by OPA guardrails, Checkov and a cost estimate.
+5. **Review and merge.** The platform team confirms the cloud, and [`scripts/vend.py`](scripts/vend.py) writes the tenant folders, each calling a blueprint pinned to a commit.
+6. **Provision.** The pipeline plans each tenant folder, raises a change record, waits for production approval, then applies that plan through the cloud's OIDC deploy identity.
+7. **Verify and hand over.** Deployment, guardrails and access are checked, and the result goes back to the ticket.
+8. **Close.** The ticket records the cloud ID, team repo and access group, and closes only after deployment and verification succeed.
+
+The change record before apply and the verify step are tracked in [#210](https://github.com/euginevd/landing-zones/issues/210) and [#211](https://github.com/euginevd/landing-zones/issues/211).
 
 What a team gets from one request:
 
