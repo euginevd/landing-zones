@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- AWS network hub shares `bedrock-agentcore-control` and `execute-api` interface endpoints with their private hosted zones (#242), so app pipelines manage AgentCore and reach private API Gateway APIs from inside the VPC.
 - Backup vaults a single admin can't weaken (#232): an AWS logically air-gapped vault in Melbourne for tier-critical copies with a multi-party approval team, an Azure Resource Guard in the security subscription over both central vaults, and a Google Cloud IAM deny policy so only backup admins restore from or change the central vault.
 - Decommission end to end (#209): a Decommission request now reaches all three clouds (start date = `closeAfter` less the 30-day hold) and asks for a reason and a final backup record; vending refuses it while another request lists the app in `dependsOn`. AWS matches Azure and GCP: Suspended OU, team access and pipeline role policies removed, VPC detached from Cloud WAN, then the VPC deleted and the account closed after the hold. Every cloud returns the network block at close.
 - Resilience Hub readiness for AWS critical and important workloads (#234, part): the ai-agent blueprint registers a service with the tier's RTO, RPO and backup interval, finding resources by their `app-code` tag. Tenants pick it up when re-pinned.
