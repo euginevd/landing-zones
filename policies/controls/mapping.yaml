@@ -2,7 +2,7 @@
 # the tests that prove it, its limits and who owns it. scripts/check-controls.py checks every path exists
 # and renders docs/standards/control-matrix.md from this file.
 # Framework references are indicative for this fictional bank; GRC owns the authoritative mapping.
-# ISM IDs checked against ASD's ISM OSCAL catalogue, September 2026 release; CPS paragraph numbers against the current standards.
+# ISM IDs checked against ASD's ISM OSCAL catalogue, September 2026 release; CPS 230 paragraphs against the July 2026 standard; CPS 234 against the current standard.
 apiVersion: v2
 frameworks:
   cps234: APRA CPS 234 Information Security
@@ -17,7 +17,7 @@ controls:
   GR-01:
     name: Allowed regions only
     cps234: [para 21]
-    cps230: [para 59 offshoring notice]
+    cps230: [para 60(b) offshoring notice]
     ism: [ISM-1638]
     privacy: [APP 8]
     cis: [AWS 1.20, Azure 2.1, GCP org policy]
@@ -73,7 +73,7 @@ controls:
   GR-05:
     name: Only the pipeline writes
     cps234: [para 21]
-    cps230: [para 34 change management]
+    cps230: [para 23 change management risk, para 25 new technology]
     essential_eight: [Restrict administrative privileges]
     ism: [ISM-1507, ISM-1508, ISM-1649]
     enforcement: { aws: native, azure: detective, gcp: native, pipeline: true }
@@ -114,7 +114,7 @@ controls:
     name: Customer data stays in Australia
     cpg235: [data location and offshoring]
     cps234: [para 21]
-    cps230: [para 59 offshoring notice]
+    cps230: [para 60(b) offshoring notice]
     ism: [ISM-1638]
     privacy: [APP 8, APP 11]
     enforcement: { aws: native, azure: native, gcp: native, pipeline: true }
@@ -153,7 +153,7 @@ controls:
     owner: Network engineering
   GR-11:
     name: Approved services only
-    cps230: [para 47, para 49]
+    cps230: [para 47 service provider policy, para 52 due diligence]
     ism: [ISM-1452, ISM-1637]
     enforcement: { aws: native, azure: native, gcp: native, pipeline: false }
     implementation:
@@ -179,7 +179,7 @@ controls:
   GR-13:
     name: Approved AI models only
     cps234: [para 21]
-    cps230: [para 47, para 49]
+    cps230: [para 47 service provider policy, para 52 due diligence]
     asd_ai: [approved models and tools, controlled access paths]
     enforcement: { aws: native, azure: native, gcp: native, pipeline: true }
     implementation:
@@ -192,7 +192,7 @@ controls:
   GR-14:
     name: Backups on by tier
     cpg235: [data backup]
-    cps230: [para 38 tolerance levels, para 43 testing]
+    cps230: [para 37 tolerance levels, para 42 testing program, para 43 provider disruption]
     essential_eight: [Regular backups]
     ism: [ISM-1511, ISM-1515, ISM-2151]
     enforcement: { aws: native, azure: native, gcp: detective, pipeline: false }
