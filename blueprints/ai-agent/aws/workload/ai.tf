@@ -20,7 +20,9 @@ locals {
   # Every region's tools gateway and policy engine in this account; IDs are the name plus a 10-character suffix.
   tools_gateways = "arn:aws:bedrock-agentcore:*:${local.account_id}:gateway/${var.account_name}-*-tools-*"
   tools_engines  = "arn:aws:bedrock-agentcore:*:${local.account_id}:policy-engine/${replace(var.account_name, "-", "_")}_*_tools_policy-*"
-  log_bucket     = "lz-log-archive-${local.region_codes[var.region]}-${data.terraform_remote_state.bootstrap.outputs.core_account_ids["sec-log-archive"]}"
+  # Prod fails closed from its first apply; other environments log denials until the team has checked them.
+  gateway_policy_mode = coalesce(var.gateway_policy_mode, var.environment == "prod" ? "ENFORCE" : "LOG_ONLY")
+  log_bucket          = "lz-log-archive-${local.region_codes[var.region]}-${data.terraform_remote_state.bootstrap.outputs.core_account_ids["sec-log-archive"]}"
   agent_trust = jsonencode({
     Version = "2012-10-17"
     Statement = [{
@@ -66,7 +68,7 @@ resource "aws_bedrockagentcore_gateway" "this" {
   kms_key_arn     = local.kms_key_arn
   policy_engine_configuration {
     arn  = aws_bedrockagentcore_policy_engine.tools.policy_engine_arn
-    mode = var.gateway_policy_mode
+    mode = local.gateway_policy_mode
   }
   depends_on = [aws_iam_role.gateway, aws_iam_role_policy.gateway_policy_engine]
 }
