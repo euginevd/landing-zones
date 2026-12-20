@@ -8,6 +8,7 @@
 | `policy-test.sh` | OPA tests (guardrails and placement) and Checkov against sample plans |
 | `vend.py` | Validate a request, recommend a cloud, generate its tenant folders for AWS, Azure or GCP (`--check` for drift) |
 | `check-capabilities.py` | Every tooling capability is hooked in per cloud, and every evidence path exists (`policies/tooling/`) |
+| `check-attestation.py` | Apps due, overdue, escalated or orphaned for yearly owner attestation (`--cmdb` for retired apps) |
 | `check-exceptions.py` | Every exception has an owner, approvers and an expiry date that hasn't passed (`policies/exceptions/`) |
 | `check-sandboxes.py` | Sandboxes due to expire within 14 days or past their date; `--raise` adds them to the request's decommission block |
 | `pipeline/plan-policy.sh` | Fails a plan that breaks an OPA guardrail; prints warnings |

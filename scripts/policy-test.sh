@@ -113,6 +113,7 @@ if [ ${#reqs[@]} -gt 0 ]; then
       expect_refused "placement of $f" "^- Network: " python3 scripts/vend.py place "$f" || v_ok=0
     done
     [ $v_ok -eq 1 ] && pass "vending refuses misnamed, duplicate, unexplained and ruled-out placements, and networks it can't build"
+    python3 tests/scripts/test_attestation.py >/tmp/test-att.log 2>&1 && pass "attestation is due yearly, escalates, and flags orphaned apps" || { bad "attestation tests"; cat /tmp/test-att.log; }
     python3 tests/scripts/test_vend.py >/tmp/test-vend.log 2>&1 && pass "vending encodes unsafe values and refuses malformed requests" || { bad "vending regression tests"; cat /tmp/test-vend.log; }
     python3 tests/scripts/test_sandboxes.py >/tmp/test-sbx.log 2>&1 && pass "sandboxes need an expiry, past dates are refused, expired ones are decommissioned" || { bad "sandbox expiry tests"; cat /tmp/test-sbx.log; }
   fi

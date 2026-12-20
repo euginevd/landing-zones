@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- Yearly owner attestation (#214): [attestation standard](docs/standards/attestation.md), `metadata.attestedOn` on requests, and `scripts/check-attestation.py` with a monthly `attestation` workflow (off) listing apps due, overdue, escalated or orphaned.
 - Sandbox expiry (#212): `spec.sandboxExpires` is required with `sbx`, vending refuses a past date or one more than 90 days out, and `scripts/check-sandboxes.py` with a daily `sandbox-expiry` workflow (off) warns 14 days ahead and raises the Decommission.
 - Provider contacts on every vended home (#213): AWS security, billing and operations alternate contacts, a Defender for Cloud security contact on each Azure subscription (the SOC stays on it), and GCP Essential Contacts by category. Blueprints take a `contacts` input; tenants pick it up when they are re-pinned.
 - Identity and access diagram (`docs/images/identity.svg`), drawn by `scripts/diagrams/identity.py`: people, pipelines and break-glass across AWS, Azure and Google Cloud side by side. It replaces the three per-cloud identity diagrams.

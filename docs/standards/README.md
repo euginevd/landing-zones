@@ -15,6 +15,7 @@ Policies change through the year, not just at annual review. All standards follo
 | Standard | Owner | Applies from |
 | --- | --- | --- |
 | [AI agent standard](ai-agents.md) | AI platform | phase two |
+| [Ownership attestation standard](attestation.md) | Cloud Centre of Excellence | phase two |
 | [Backup standard](backup.md) | Technology Risk | phase two |
 | [Compliance standard](compliance.md) | Governance, Risk and Compliance | phase two |
 | [Control matrix](control-matrix.md) | Governance, Risk and Compliance | generated |
