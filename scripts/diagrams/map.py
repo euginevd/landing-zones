@@ -168,7 +168,7 @@ TB=[cx_(2)+46,cx_(3)+cw/2,cx_(4)+cw/2]
 # 03 Multi-cloud platform foundation (highest)
 y3=y=y2+h2+56; ph=688
 rect(M,y,W-2*M,ph,'#fff',TEAL,10,None,2.4)
-head(M+20,y+40,'3','Multi-cloud platform foundation','platform/   one foundation, the same in every cloud')
+head(M+20,y+40,'3','Multi-cloud platform foundation','platform/   common foundation, cloud-native implementation')
 for k,h in enumerate(['aws','azure','google-cloud']): img(h,W-M-20-(3-k)*46,y+16,34)
 px=M+20; pw=350; py=y+62; pH=ph-82
 # policies panel
@@ -186,17 +186,24 @@ for j,(k,a,b) in enumerate(pol):
 ty=py+146+5*56
 # target foundation: one stack, the same in every cloud, each band tagged with the folders that build it
 mx=px+pw+40; mw=W-M-20-mx
-def band(yy,h,icon,name,desc,tags,fill='#fff',stroke=BOR,sw=1.3,img_=None):
-    rect(mx,yy,mw,h,fill,stroke,8,None,sw)
-    if img_: img(img_,mx+16,yy+h/2-13,26)
-    else: nic(icon,mx+17,yy+h/2-12,24)
-    text(mx+56,yy+h/2+6,name,18,700); text(mx+340,yy+h/2+6,desc,16,500,SUB)
-    tx_=mx+mw-14
+def ltag(x,y,t):
+    w_=len(t)*8.6+20; rect(x,y,w_,26,TEAL,TEAL,13); text(x+w_/2,y+18,t,14,600,'#fff','middle',mono=True); return w_
+def band(yy,h,icon,name,desc,tags,fill='#fff',stroke=BOR,sw=1.3,img_=None,w=None,x=None,dx=340):
+    mx_,mw_=(x if x is not None else mx),(w or mw)
+    rect(mx_,yy,mw_,h,fill,stroke,8,None,sw)
+    if img_: img(img_,mx_+16,yy+h/2-13,26)
+    else: nic(icon,mx_+17,yy+h/2-12,24)
+    text(mx_+56,yy+h/2+6,name,18,700); text(mx_+dx,yy+h/2+6,desc,16,500,SUB)
+    tx_=mx_+mw_-14
     for t in reversed(tags):
-        w_=len(t)*8.6+20; tag(tx_-w_,yy+h/2-13,t,anchor='start'); tx_-=w_+8
+        w_=len(t)*8.6+20; ltag(tx_-w_,yy+h/2-13,t) if t[:2].isdigit() else tag(tx_-w_,yy+h/2-13,t,anchor='start'); tx_-=w_+8
 top=py
-band(top,60,'layers','Workload landing zones','Prod, nonprod and sandbox, vended per region (section 2)',['tenants/','60-transitional/'],TINT,TEAL,2)
-text(mx+mw/2,top+79,'built on',14,600,TEAL,'middle',mono=True)
+ww=mw*0.6
+band(top,60,'layers','Workload landing zones','New tenants, vended per region (section 2)',['tenants/'],TINT,TEAL,2,w=ww,dx=300)
+band(top,60,'plug','Brownfield intake','',['60-transitional/'],'#fff',BOR,1.3,w=mw-ww-12,x=mx+ww+12,dx=250)
+text(mx,top+82,'Tenants consume platform outputs without modifying the platform.',14,600,TEAL)
+lw_=ltag(mx+mw-380,top+64,'00')
+text(mx+mw-380+lw_+8,top+82,'deployment layer, applied in number order',14,500,SUB)
 areas=[
 ('term',None,'Platform automation','IaC, pipelines, vending and policy as code',['00-bootstrap/']),
 ('folder',None,'Organisation','Hierarchy, environments, preventive guardrails',['10-org/','40-security/']),
@@ -207,7 +214,7 @@ areas=[
 ('refresh',None,'Resilience','Primary and recovery regions, backup tiers',['policies/backup/']),
 ('tag',None,'Cost and governance','Tags, budgets, control mapping, exceptions',['policies/']),
 ]
-y0=top+90; bh=50; g=5
+y0=top+96; bh=50; g=5
 for i,(ic,im,n,d,t) in enumerate(areas): band(y0+i*(bh+g),bh,ic,n,d,t,img_=im)
 yr=y0+len(areas)*(bh+g)+11
 rect(mx,yr,mw,54,'#F6F8F7',RULE,8)
