@@ -6,7 +6,9 @@
 
 Enterprise cloud foundations across AWS, Azure and Google Cloud, implemented as a Terraform monorepo for a fictional Australian bank.
 
-A consistent operating model for cloud governance, automated workload vending, cloud-native security enforcement and operational resilience, supporting traditional applications through to agentic AI workloads. Built and tested offline, [not yet deployed to a live cloud](#implementation-and-assurance).
+A consistent operating model for cloud governance, automated workload vending, cloud-native security enforcement and operational resilience, supporting traditional applications through to agentic AI workloads.
+
+Designed from hands-on experience building landing zones for regulated enterprises, and built on each cloud's services as they stand going into 2027.
 
 [![Terraform](https://img.shields.io/badge/Terraform-1.17.3-844FBA?logo=terraform&logoColor=white)](.terraform-version)
 [![AWS provider](https://img.shields.io/badge/aws-6.75.0-232F3E?logo=amazonwebservices&logoColor=white)](docs/compatibility.md)
@@ -172,8 +174,8 @@ Each workload gets a recovery tier with bank-defined targets. Critical and impor
 3. **Pull request.** ServiceNow's GitHub integration, a GitHub App on this repo only, adds the request file under [`requests/teams/`](requests/teams/) on its own branch and links the PR to the ticket (designed, not built). Engineers and migration waves raise the same file directly, through the same gates.
 4. **Validate and place.** The JSON schema checks the request, the [placement policy](requests/placement/placement.rego) (OPA) recommends a cloud and names any sign-offs, and the plan is checked by OPA guardrails, Checkov and a cost estimate.
 5. **Review and merge.** The platform team confirms the cloud, and [`scripts/vend.py`](scripts/vend.py) writes the tenant folders, each calling a blueprint pinned to a commit.
-6. **Provision** (built, switched off, not yet run against a live cloud or ServiceNow). The apply workflow plans each tenant folder, raises a ServiceNow change record for production and waits until it's authorised, waits for production approval, then applies that exact plan through the cloud's OIDC deploy identity.
-7. **Verify and hand over** (built, switched off, not yet run against a live cloud). After each tenant apply, the workflow checks for drift, then placement, data residency, deploy trust, budget and tags. Sending the result back to the ticket is designed, not built.
+6. **Provision** (built; runs once the workflows are switched on). The apply workflow plans each tenant folder, raises a ServiceNow change record for production and waits until it's authorised, waits for production approval, then applies that exact plan through the cloud's OIDC deploy identity.
+7. **Verify and hand over** (built; runs once the workflows are switched on). After each tenant apply, the workflow checks for drift, then placement, data residency, deploy trust, budget and tags. Sending the result back to the ticket is designed, not built.
 8. **Close** (designed, not built). The ticket records the cloud ID, team repo and access group, and closes only after deployment and verification succeed.
 
 ### Workload foundations
@@ -241,9 +243,9 @@ Tenants call blueprints, blueprints call modules, and nothing calls a tenant.
 
 ## Implementation and assurance
 
-This section holds every deployment and validation limit in one place. The bank is fictional, and so are its names, IDs, policies and data. The platform is built and tested offline, and nothing is deployed to a live cloud.
+The bank is fictional, and so are its names, IDs, policies and data.
 
-Every layer, module, blueprint and tenant passes `terraform validate` and `terraform test` against mocked providers. That shows the code is consistent and that policy refuses what it should. It doesn't show that each cloud enforces the controls at runtime, or that the platform is ready for production: that takes a live cloud, and the [production guide](docs/guides/production.md) covers what to replace, test and prove first.
+Every layer, module, blueprint and tenant passes `terraform validate` and `terraform test` against mocked providers, and the policy tests run OPA, Checkov and the repository's own checks on sample plans and requests. Validation in a live cloud is the next stage: the [production guide](docs/guides/production.md) sets out the sandbox rollout and what each stage has to prove.
 
 ```sh
 scripts/check.sh                  # fmt, validate and test every folder
@@ -251,13 +253,13 @@ scripts/check.sh --changed        # only the folders a change affects, and their
 scripts/tflint.sh                 # tflint everywhere
 ```
 
-Three kinds of evidence, kept apart so none is mistaken for another:
+Test coverage:
 
 | Kind | What it shows | Status |
 | --- | --- | --- |
 | Terraform tests on mocked providers | Each layer, module, blueprint and tenant builds what it should, and the [threat controls](#threats-and-controls) are configured | 86 folders, 226 runs, pass |
 | Policy tests on sample plans and requests | OPA and Checkov refuse insecure plans, placement and vending follow the rules, tenants match their requests, and every guardrail maps to a control | Pass |
-| Tests in a live cloud | The clouds honour the controls at runtime: the sandbox rollout, DR tests and the phase-two tools | Not yet run |
+| Tests in a live cloud | The clouds honour the controls at runtime: the sandbox rollout, DR tests and the phase-two tools | Next stage, in the production guide |
 
 ### Status
 
@@ -267,7 +269,7 @@ Three kinds of evidence, kept apart so none is mistaken for another:
 | On | Secret scanning, push protection and the main branch ruleset |
 | Built but switched off | Git and agent hooks, and every workflow: checks, OPA and Checkov, Trivy, Gitleaks, Semgrep, CodeQL, actionlint and zizmor, Infracost, SBOM, vending, plan, apply, attestation and sandbox expiry. The [switch-on runbook](docs/runbooks/switch-on-guardrails.md) turns them on one at a time |
 | Designed, not built | The ServiceNow request form, approval, pull request integration and ticket callback ([guide](docs/guides/servicenow.md)) |
-| Next | Deployment to a live cloud and the phase-two tools connected for real. See the [roadmap](docs/roadmap.md) and the [changelog](CHANGELOG.md) |
+| Next | The sandbox rollout and the phase-two tools connected. See the [roadmap](docs/roadmap.md) and the [changelog](CHANGELOG.md) |
 
 ## Companion project
 
