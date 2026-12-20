@@ -6,7 +6,7 @@ Policy, security services, backup, operations and bank controls. Spec: docs/spec
 
 | File | What it does |
 | --- | --- |
-| `main.tf` | The ALZ default archetypes from `Azure/avm-ptn-alz/azurerm` on the groups `10-org` made (`bank` architecture, `exists: true`), and the same on `bank-canary`. Defaults point at the `30-logging` workspace, AMA identity and DCRs, and the network layer's DNS and DDoS names. Defender for Cloud plans are switched on through `Deploy-MDFC-Config-H224`; the Defender for Endpoint deployments are left out because Cortex XDR is the EDR |
+| `main.tf` | The ALZ default archetypes from `Azure/avm-ptn-alz/azurerm` on the groups `10-org` made (`bank` architecture, `exists: true`), and the same on `bank-canary`. Defaults point at the `30-logging` workspace, AMA identity and DCRs, and the network layer's DNS and DDoS names. Defender for Cloud plans are switched on through `Deploy-MDFC-Bank` (ALZ's `Deploy-MDFC-Config` without CSPM, whose remediation needs Owner); `defender.tf` sets CSPM on each platform subscription; the Defender for Endpoint deployments are left out because Cortex XDR is the EDR |
 | `guardrails.tf` | One policy set per GR from [policies/guardrails/azure](../../../policies/guardrails/azure) and built-ins, with the GR ID in the name, metadata and non-compliance message. Australian Government ISM PROTECTED for Defender for Cloud reporting |
 | `backup.tf` | Central backup vaults in infra-management: locked immutability, soft delete always on, cross-region restore to Australia Southeast, seven-year retention for critical backups. GR-14 audits unprotected VMs on the canary first |
 | `entra.tf` | GR-09: the tenant's default app management policy refuses client secrets and symmetric keys on new apps |

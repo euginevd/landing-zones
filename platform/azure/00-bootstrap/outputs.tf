@@ -25,3 +25,8 @@ output "private_endpoint_targets" {
     kv-state = { id = module.state.key_vault_id, subresource = "vault" }
   }
 }
+
+output "deploy_grantable_roles" {
+  description = "Roles the deploy identity's RBAC admin condition lets it grant, by name."
+  value       = local.deploy_grantable_roles
+}

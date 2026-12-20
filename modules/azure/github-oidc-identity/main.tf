@@ -20,4 +20,6 @@ resource "azurerm_role_assignment" "this" {
   role_definition_name = each.value.role
   principal_id         = azurerm_user_assigned_identity.this.principal_id
   principal_type       = "ServicePrincipal"
+  condition            = each.value.condition
+  condition_version    = each.value.condition == null ? null : coalesce(each.value.condition_version, "2.0")
 }

@@ -10,8 +10,8 @@ run "identity" {
 
   # Platform groups hold roles only through PIM; nobody but admins can write, and only for a few hours.
   assert {
-    condition     = output.platform_roles.admin_owner.role == "Owner" && output.platform_roles.admin_owner.group == "cld-platform-admin"
-    error_message = "Platform admins get Owner, through PIM."
+    condition     = alltrue([for k, r in output.platform_roles : !contains(["Owner", "User Access Administrator"], r.role)])
+    error_message = "The pipeline never grants Owner or User Access Administrator; the admin Owner grant is in 00-bootstrap (#220)."
   }
   assert {
     condition     = alltrue([for k, r in output.platform_roles : r.role == "Reader" || r.role == "Security Reader" if r.group == "cld-auditors"])

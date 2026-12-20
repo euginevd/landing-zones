@@ -14,7 +14,7 @@ def shape(mgs, root):
     return {norm(m["id"]): (norm(m["parent_id"]), tuple(m["archetypes"])) for m in mgs}
 
 errors = []
-local = {json.loads(p.read_text())["name"] for p in LIB.glob("*.alz_archetype_definition.json")}
+local = {json.loads(p.read_text())["name"] for p in [*LIB.glob("*.alz_archetype_definition.json"), *LIB.glob("*.alz_archetype_override.json")]}
 for arch in ["bank-hierarchy", "bank-canary-hierarchy", "bank", "bank-canary"]:
     for m in load(arch):
         for a in m["archetypes"]:

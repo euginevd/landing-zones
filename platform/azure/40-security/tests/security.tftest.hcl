@@ -25,7 +25,7 @@ mock_provider "random" {}
 # The alz provider needs Azure to resolve built-in policies, so the ALZ modules are stubbed.
 override_module {
   target  = module.alz
-  outputs = { policy_assignment_resource_ids = { "bank/Deploy-MDFC-Config-H224" = "/providers/Microsoft.Management/managementGroups/bank/providers/Microsoft.Authorization/policyAssignments/Deploy-MDFC-Config-H224" } }
+  outputs = { policy_assignment_resource_ids = { "bank/Deploy-MDFC-Bank" = "/providers/Microsoft.Management/managementGroups/bank/providers/Microsoft.Authorization/policyAssignments/Deploy-MDFC-Bank" } }
 }
 override_module {
   target  = module.amba
@@ -99,8 +99,12 @@ run "guardrails" {
     error_message = "Defender for Endpoint auto-deploy must stay off."
   }
   assert {
-    condition     = jsondecode(output.alz_settings.modify.root.policy_assignments["Deploy-MDFC-Config-H224"].parameters.enableAscForContainers).value == "DeployIfNotExists"
+    condition     = jsondecode(output.alz_settings.modify.root.policy_assignments["Deploy-MDFC-Bank"].parameters.enableAscForContainers).value == "DeployIfNotExists"
     error_message = "Defender plans must be switched on by policy."
+  }
+  assert {
+    condition     = !contains(keys(output.alz_settings.modify.root.policy_assignments["Deploy-MDFC-Bank"].parameters), "enableAscForCspm") && output.cspm_subscriptions.security == "Standard" && !contains(keys(output.cspm_subscriptions), "billing_scope")
+    error_message = "CSPM is set in code on every platform subscription, not by the Owner-needing policy (#220)."
   }
 
   # GR-14: the central vault is locked and keeps critical backups seven years.
@@ -123,7 +127,7 @@ run "guardrails" {
     error_message = "GR-13 must refuse Global and Data Zone deployments across the bank."
   }
   assert {
-    condition     = jsondecode(output.alz_settings.modify.root.policy_assignments["Deploy-MDFC-Config-H224"].parameters.enableAscForAI).value == "DeployIfNotExists"
+    condition     = jsondecode(output.alz_settings.modify.root.policy_assignments["Deploy-MDFC-Bank"].parameters.enableAscForAI).value == "DeployIfNotExists"
     error_message = "Defender for AI services must be on for every subscription that uses Foundry."
   }
 

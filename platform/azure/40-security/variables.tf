@@ -4,6 +4,12 @@ variable "location" {
   default     = "australiaeast"
 }
 
+variable "cspm_extensions" {
+  description = "Defender CSPM extensions switched on, matching the built-in policy's defaults."
+  type        = list(string)
+  default     = ["SensitiveDataDiscovery", "ContainerRegistriesVulnerabilityAssessments", "AgentlessDiscoveryForKubernetes", "AgentlessVmScanning", "EntraPermissionsManagement"]
+}
+
 variable "security_contact" {
   description = "Defender for Cloud security contact. Fictional."
   type        = string
