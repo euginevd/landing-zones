@@ -11,6 +11,7 @@ The blueprint overview is in [../README.md](../README.md).
 | --- | --- | --- | --- | --- |
 | `app` | App code. | `string` | n/a | yes |
 | `budget_emails` | Budget alert recipients. | `list(string)` | n/a | yes |
+| `contacts` | Provider notice contacts from the request: security, billing and operations mailboxes, and a phone number. | `object(…)` | n/a | yes |
 | `cost_centre` | Cost centre. | `string` | n/a | yes |
 | `criticality` | critical, important or standard. | `string` | n/a | yes |
 | `customer_data` | Holds Australian customer data: attaches GR-08. | `bool` | n/a | yes |

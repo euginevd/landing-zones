@@ -84,6 +84,26 @@ variable "budget" {
   })
 }
 
+variable "contacts" {
+  description = "Team mailboxes for Defender for Cloud security and operations notices, and a phone number. Billing notices go through the budget."
+  type = object({
+    security   = string
+    billing    = string
+    operations = string
+    phone      = string
+  })
+  validation {
+    condition     = alltrue([for e in [var.contacts.security, var.contacts.billing, var.contacts.operations] : can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", e))])
+    error_message = "Each contact must be an email address."
+  }
+}
+
+variable "soc_contact" {
+  description = "SOC mailbox; must match security_contact in platform/azure/40-security."
+  type        = string
+  default     = "soc@bank.example.com"
+}
+
 variable "decommission" {
   description = "Decommission request date (YYYY-MM-DD), or null while the subscription is active."
   type        = string
