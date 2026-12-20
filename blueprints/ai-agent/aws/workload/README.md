@@ -4,6 +4,8 @@ AI agent blueprint, workload part: runs in the team's account; baselines it, add
 
 The blueprint overview is in [../README.md](../README.md).
 
+Critical and important workloads are registered with Resilience Hub (`dr.tf`): a policy with the tier's RTO, RPO and backup interval, and a service that finds the workload's resources by its `app-code` tag, so readiness drift shows between DR tests.
+
 <!-- BEGIN_TF_DOCS -->
 ## Inputs
 
