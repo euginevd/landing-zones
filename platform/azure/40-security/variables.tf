@@ -23,7 +23,7 @@ variable "allowed_locations" {
 }
 
 variable "guardrail_stages" {
-  description = "Rollout stage per GR: canary-audit (canary, DoNotEnforce), canary (canary, enforced) or live (canary and bank, enforced)."
+  description = "Rollout stage per GR: canary-audit (canary, DoNotEnforce), canary (canary, enforced), live-audit (canary enforced, bank in DoNotEnforce) or live (canary and bank, enforced)."
   type        = map(string)
   default = {
     "GR-01" = "live"
@@ -34,14 +34,14 @@ variable "guardrail_stages" {
     "GR-07" = "live"
     "GR-08" = "live"
     "GR-09" = "live"
-    "GR-10" = "canary"
-    "GR-11" = "canary"
+    "GR-10" = "live-audit"
+    "GR-11" = "live-audit"
     "GR-13" = "live"
-    "GR-14" = "canary"
+    "GR-14" = "live-audit"
   }
   validation {
-    condition     = alltrue([for s in values(var.guardrail_stages) : contains(["canary-audit", "canary", "live"], s)])
-    error_message = "Stages are canary-audit, canary or live."
+    condition     = alltrue([for s in values(var.guardrail_stages) : contains(["canary-audit", "canary", "live-audit", "live"], s)])
+    error_message = "Stages are canary-audit, canary, live-audit or live."
   }
 }
 

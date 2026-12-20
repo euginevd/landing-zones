@@ -5,7 +5,7 @@ locals {
   catalogue  = yamldecode(file("${local.policy_dir}/org-policies.yaml")).guardrails
   customs    = yamldecode(file("${local.policy_dir}/custom-constraints.yaml")).constraints
 
-  # Parent by stage: dry-run then enforced on Policy Staging, then the organisation (or the GR's own folder).
+  # Parent by stage: dry-run then enforced on Policy Staging; live-audit adds a dry run at the live scope; live enforces there.
   entries = flatten([for gr, g in local.catalogue : [for p in g.policies : {
     gr         = gr
     title      = g.title
@@ -16,10 +16,16 @@ locals {
     allow      = [for v in lookup(p, "allow", []) : v == "CUSTOMER_ID" ? "is:${module.config.customer_id}" : v]
     deny       = lookup(p, "deny", [])
   }]])
-  policies = { for e in local.entries : "${e.stage == "live" ? e.live_scope : "policy_staging"}/${e.constraint}" => merge(e, {
-    parent = e.stage == "live" ? (e.live_scope == "org" ? local.org : local.folders[e.live_scope]) : local.folders.policy_staging
-    dry    = e.stage == "canary-audit"
-  }) }
+  policies = merge(
+    { for e in local.entries : "${e.stage == "live" ? e.live_scope : "policy_staging"}/${e.constraint}" => merge(e, {
+      parent = e.stage == "live" ? (e.live_scope == "org" ? local.org : local.folders[e.live_scope]) : local.folders.policy_staging
+      dry    = e.stage == "canary-audit"
+    }) },
+    { for e in local.entries : "${e.live_scope}/${e.constraint}" => merge(e, {
+      parent = e.live_scope == "org" ? local.org : local.folders[e.live_scope]
+      dry    = true
+    }) if e.stage == "live-audit" },
+  )
 }
 
 resource "google_org_policy_custom_constraint" "this" {

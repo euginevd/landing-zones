@@ -55,8 +55,9 @@ run "security" {
     error_message = "GR-02 must block external IPv6 too, or IPv6 bypasses the IPv4 rule."
   }
   assert {
-    condition     = contains(keys(output.org_policies), "policy_staging/gcp.restrictServiceUsage") && !contains(keys(output.org_policies), "org/gcp.restrictServiceUsage")
-    error_message = "Phase-two guardrails start on Policy Staging."
+    condition = (!output.org_policies["policy_staging/gcp.restrictServiceUsage"].dry_run && output.org_policies["org/gcp.restrictServiceUsage"].dry_run
+    && length(google_org_policy_policy.guardrail["org/gcp.restrictServiceUsage"].spec) == 0 && length(google_org_policy_policy.guardrail["org/gcp.restrictTLSVersion"].dry_run_spec) == 1)
+    error_message = "GR-10 and GR-11 cover the organisation from day one in dry run, and are enforced on Policy Staging until promoted."
   }
   assert {
     condition     = one(google_org_policy_policy.guardrail["org/iam.allowedPolicyMemberDomains"].spec[0].rules[0].values).allowed_values[0] == "is:C00bank01"

@@ -23,7 +23,7 @@ One state, organisation-wide. The backup vault is in Melbourne (`australia-south
 
 ## By hand
 
-- Each GR moves from Policy Staging in dry-run, to enforced there, to the organisation with `guardrail_stages` (decision gcp/0004).
+- Each GR moves from Policy Staging in dry-run, to enforced there, to a dry run at the organisation as well (`live-audit`, where GR-10 and GR-11 start), to enforced at the organisation, with `guardrail_stages` (decision gcp/0004).
 - Security Command Center Enterprise is activated at the organisation through the console and contract, so it sees every project; its findings go to Sentinel from `30-logging`.
 - Access Transparency is switched on through Google Support. The CA and Thales key ceremonies are done by hand (decision gcp/0014).
 
