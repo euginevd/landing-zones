@@ -10,7 +10,22 @@ Logs and findings from every AWS account need to reach several tools without eac
 
 Amazon Security Lake in sec-log-archive is the one normalised store for AWS: CloudTrail, VPC flow, DNS, Security Hub findings and the other native sources from every account, in OCSF. It keeps one searchable year ([0066](../0066-log-retention.md)); the seven-year record stays in the Control Tower archive and the regional archive.
 
-Why: one normalised OCSF store across all accounts means a new account is covered with no extra pipeline, and a new tool subscribes once instead of reaching into every account.
+Why: without the lake, every log source would have to be wired into the SIEM and the CNAPP separately, for every account. With it, each source lands once in OCSF, a new account is covered with no extra pipeline, and a new tool subscribes once.
+
+Sources switched on in every account and region (`modules/aws/log-archive-region`):
+
+| Source | What it records |
+| --- | --- |
+| CloudTrail management events | Every API call that changes or reads configuration |
+| CloudTrail S3 data events | Reads and writes to S3 objects |
+| CloudTrail Lambda data events | Lambda function invocations |
+| VPC Flow Logs | Network traffic in and out of every VPC |
+| Route 53 Resolver query logs | DNS lookups from every VPC |
+| Security Hub findings | Findings from GuardDuty, Inspector, Macie and Security Hub controls |
+| EKS audit logs | Kubernetes API activity |
+| WAF logs | Requests seen by AWS WAF |
+
+Anything else (on-premises, SaaS or another tool's output) can be added as a custom source in OCSF.
 
 What connects to it:
 
