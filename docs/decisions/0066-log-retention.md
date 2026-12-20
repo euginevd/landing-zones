@@ -14,8 +14,10 @@ Banks keep records seven years (the AML/CTF Act and the Corporations Act), and C
 | --- | --- | --- | --- |
 | Control Tower log archive (AWS) | Organisation CloudTrail and Config | 7 years | Control Tower's mandatory controls on the bucket, plus an RCP so nobody can delete log files (GR-06) |
 | Regional archive (AWS) | VPC flow, DNS query and access logs | 7 years | Object Lock in compliance mode |
-| Immutable archive (Azure) and locked log bucket (GCP) | Activity, Entra and audit logs | 7 years | Locked immutability policy; locked bucket retention |
+| Immutable archive (Azure) | Every subscription's activity log (exported from Sentinel, [azure/0021](azure/0021-activity-logs.md)) and Entra logs | 7 years | Locked immutability policy |
+| Locked log bucket (GCP) | Audit, flow, DNS, firewall and sign-in logs from every project, by org sink | 7 years | Locked bucket retention |
 | Security Lake (AWS, [aws/0024](aws/0024-security-lake.md)) and Sentinel | Normalised copies for search and detection | 1 year | Normal access controls |
+| Sentinel data lake (Azure) | Long-term search over Sentinel tables | Set by the SOC, up to 12 years | Normal access controls |
 
 Why: one locked seven-year record per source is enough, and Control Tower already protects its own bucket, so we add only the one rule it lacks.
 
