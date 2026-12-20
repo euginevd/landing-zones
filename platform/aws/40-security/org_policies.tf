@@ -144,12 +144,9 @@ locals {
     }
     "lz-rcp-log-protection" = {
       type        = "RESOURCE_CONTROL_POLICY"
-      description = "GR-06 nobody deletes or reconfigures the Control Tower and Security Lake log buckets"
-      content = templatefile("${local.guardrails}/rcp-log-protection.json.tftpl", {
-        buckets      = ["aws-controltower-logs-*", "aws-controltower-s3-access-logs-*", "aws-security-data-lake-*"]
-        exempt_roles = ["arn:aws:iam::*:role/AWSControlTowerExecution", "arn:aws:iam::*:role/AmazonSecurityLakeMetaStoreManagerV2"]
-      })
-      targets = { security = local.ou_ids["security"] } # Day one with GR-06: those buckets have no Object Lock.
+      description = "GR-06 nobody deletes log files from the Control Tower log buckets"
+      content     = templatefile("${local.guardrails}/rcp-log-protection.json.tftpl", { buckets = ["aws-controltower-logs-*", "aws-controltower-s3-access-logs-*"] })
+      targets     = { security = local.ou_ids["security"] } # Control Tower's own controls cover the bucket; this covers the objects in it.
     }
     # --- Phase two: Policy Staging first, in audit, then promoted ---
     "lz-rcp-data-perimeter" = {

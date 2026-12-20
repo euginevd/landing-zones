@@ -7,7 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
-- GR-06 log bucket protection on AWS: the `lz-rcp-log-protection` RCP on the Security OU denies deleting objects from, or changing lifecycle, policy, versioning, encryption or replication on, the Control Tower and Security Lake log buckets, so the seven-year trail can't be cut short.
+- GR-06 on AWS: the `lz-rcp-log-protection` RCP on the Security OU stops anyone deleting log files from the Control Tower log buckets; Control Tower's mandatory controls already protect the buckets. Security Lake now keeps one year, as the searchable copy (decision 0066).
 - Retirement after the hold (#209): the daily `retire` workflow (off) runs the closing apply once `closeAfter` passes, calls the CMDB with `scripts/pipeline/cmdb.py`, then opens a pull request from `scripts/retire.py` that removes the closed tenant folders and trims the request, or moves a retired app's request to `requests/archive/`.
 - `data-platform` and `web-app` blueprints for AWS, Azure and GCP (#215), on a shared `blueprints/base` that now holds the account-level parts and the common workload pieces. The ai-agent workload parts call the base, with `moved` blocks so re-pinned tenants keep their state. Both types are pinned to the #259 merge, with sample requests `rska` (data-platform, GCP) and `brpt` (web-app, AWS) and their tenants.
 - Social preview (`docs/images/social.png`) drawn by `scripts/diagrams/social.py`, from one template shared with aml-agents.

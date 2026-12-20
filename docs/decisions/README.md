@@ -46,7 +46,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0031 | [Guardrails](0031-guardrails.md) | One catalogue, native per cloud | accepted | all | security engineering |
 | 0032 | [Approved services](0032-services.md) | Allow-list of services | accepted | all | security engineering |
 | 0033 | [Key custody](0033-custody.md) | Bank keys for restricted data | accepted | all | security engineering |
-| 0034 | [Retention](0034-retention.md) | Seven years, locked | accepted | all | security engineering |
+| 0034 | [Retention](0034-retention.md) | Seven years, locked | accepted, partly superseded | all | security engineering |
 | 0035 | [Docs as source](0035-docs.md) | The repo's docs are the source | accepted | all | platform team |
 | 0036 | [New services](0036-previews.md) | Latest, with a fallback for previews | accepted | all | cloud centre of excellence |
 | 0037 | [NGFW](0037-ngfw.md) | Switchable slot, Palo Alto for the bank | accepted | all | security engineering |
@@ -73,6 +73,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0058 | [Tool connectors](0058-connectors.md) | One connector catalogue | accepted | all | security engineering |
 | 0059 | [Apply the approved plan](0059-apply.md) | Apply the plan that was approved | accepted | all | platform team |
 | 0060 | [App codes and tags](0060-appcode.md) | Four-letter app codes, six mandatory tags, a short request form | accepted | all | platform team |
+| 0066 | [Log retention](0066-log-retention.md) | Seven years locked in the archives, one year searchable | accepted | all | security engineering |
 | aws/0001 | [Base](aws/0001-base.md) | Control Tower 4.0 | accepted | aws | platform team |
 | aws/0002 | [Vending (first version)](aws/0002-vending-aft.md) | Patterned on AFT | superseded | aws | platform team |
 | aws/0003 | [Org structure](aws/0003-org.md) | Security, Infrastructure, Workloads and more | accepted | aws | platform team |

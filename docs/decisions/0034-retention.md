@@ -1,5 +1,7 @@
 # 0034. Retention
 
+> Partly superseded by [0066](0066-log-retention.md) (log retention by copy).
+
 ## Context
 
 Banks need records for investigations and regulators long after the event.

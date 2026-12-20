@@ -149,7 +149,7 @@ resource "aws_securitylake_data_lake" "this" {
         storage_class = "GLACIER_IR"
       }
       expiration {
-        days = 365 * var.retention_years + 2
+        days = var.security_lake_retention_days
       }
     }
     dynamic "replication_configuration" {
