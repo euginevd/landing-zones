@@ -61,6 +61,10 @@ run "contacts" {
     condition     = azapi_resource.security_contact.parent_id == "/subscriptions/00000000-0000-0000-0000-000000000201"
     error_message = "The contact is set on the vended subscription."
   }
+  assert {
+    condition     = azapi_resource.cspm.body.properties.pricingTier == "Standard" && length(azapi_resource.cspm.body.properties.extensions) == 5
+    error_message = "Defender CSPM is on for every vended subscription."
+  }
 }
 
 run "bad_contact" {

@@ -68,3 +68,8 @@ output "private_endpoint_targets" {
     kv-certs     = { id = azurerm_key_vault.certs.id, subresource = "vault" }
   }
 }
+
+output "cspm_subscriptions" {
+  description = "Platform subscriptions with Defender CSPM set in code."
+  value       = { for k, r in azapi_resource.cspm : k => r.body.properties.pricingTier }
+}

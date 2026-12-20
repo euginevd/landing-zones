@@ -38,6 +38,7 @@ Done when: a team member signs in to each cloud with read-only access, and an ad
 ## 4. Workloads and pipelines
 
 - GitHub Actions signs in to every cloud through OIDC: IAM roles in AWS, federated credentials on managed identities in Azure, Workload Identity Federation in GCP. No stored secrets.
+- No pipeline identity holds or can grant Owner or User Access Administrator. In Azure the deploy identity grants only an allow-listed set of roles, to service principals and groups ([decision azure/0020](../decisions/azure/0020-deploy-rights.md)); the platform admin group's Owner grant is applied by hand.
 - Workloads use each cloud’s native identity: IAM roles, managed identities and service accounts. No long-lived keys anywhere.
 - Every AI agent gets its own identity: AWS IAM for agents, Microsoft Entra Agent ID in Azure, and Agent Identity on Gemini Enterprise Agent Platform in GCP.
 

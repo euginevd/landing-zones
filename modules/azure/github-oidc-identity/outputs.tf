@@ -22,3 +22,8 @@ output "roles" {
   description = "Role name by scope key."
   value       = { for k, r in azurerm_role_assignment.this : k => r.role_definition_name }
 }
+
+output "role_assignment_conditions" {
+  description = "ABAC condition by role key, null where none."
+  value       = { for k, r in azurerm_role_assignment.this : k => r.condition }
+}

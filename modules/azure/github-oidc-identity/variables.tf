@@ -32,10 +32,12 @@ variable "subjects" {
 }
 
 variable "role_assignments" {
-  description = "Roles for the identity, keyed by a stable name."
+  description = "Roles for the identity, keyed by a stable name, each with an optional ABAC condition (version 2.0 by default)."
   type = map(object({
-    scope = string
-    role  = string
+    scope             = string
+    role              = string
+    condition         = optional(string)
+    condition_version = optional(string)
   }))
   default = {}
 }

@@ -1,3 +1,8 @@
+variable "platform_admin_group_object_id" {
+  description = "Object ID of the cld-platform-admin Entra group (PIM for Groups), which gets Owner at the tenant root."
+  type        = string
+}
+
 variable "github_repository" {
   description = "This repo, the only one the pipeline identities trust."
   type        = string

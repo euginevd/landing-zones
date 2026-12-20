@@ -130,3 +130,16 @@ resource "azapi_resource" "security_contact" {
     }
   }
 }
+
+# Defender CSPM, set here rather than by the ALZ policy, whose remediation needs Owner (#220).
+resource "azapi_resource" "cspm" {
+  type      = "Microsoft.Security/pricings@2024-01-01"
+  name      = "CloudPosture"
+  parent_id = "/subscriptions/${module.sub.subscription_id}"
+  body = {
+    properties = {
+      pricingTier = "Standard"
+      extensions  = [for e in ["SensitiveDataDiscovery", "ContainerRegistriesVulnerabilityAssessments", "AgentlessDiscoveryForKubernetes", "AgentlessVmScanning", "EntraPermissionsManagement"] : { name = e, isEnabled = "True" }]
+    }
+  }
+}

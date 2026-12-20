@@ -17,8 +17,8 @@ locals {
   mg_scope = { for k, v in module.config.management_groups : k => "/providers/Microsoft.Management/managementGroups/${v}" }
 
   # Platform groups are PIM for Groups groups (platform/shared/entra), so each role is held only while a member has activated.
+  # cld-platform-admin's Owner grant is in 00-bootstrap, applied by a person, so the pipeline never grants Owner (#220).
   platform_roles = {
-    admin_owner       = { group = "cld-platform-admin", scope = local.mg_scope.root, role = "Owner" }
     sre_platform      = { group = "cld-sre", scope = local.mg_scope.platform, role = "Contributor" }
     sre_reader        = { group = "cld-sre", scope = local.mg_scope.root, role = "Reader" }
     cloudops_cost     = { group = "cld-cloudops", scope = local.mg_scope.root, role = "Cost Management Contributor" }
@@ -45,3 +45,4 @@ resource "azurerm_role_assignment" "platform" {
   principal_type       = "Group"
   description          = "Held only while PIM membership of ${each.value.group} is active."
 }
+

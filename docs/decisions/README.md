@@ -115,6 +115,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | azure/0017 | [Manual controls](azure/0017-manual.md) | Contracts, HSM ceremony and DR tests by hand | accepted | azure | security engineering |
 | azure/0018 | [Approved models](azure/0018-models.md) | gpt-5.6-sol in Australia East | accepted | azure | security engineering |
 | azure/0019 | [Private platform stores](azure/0019-private-stores.md) | Private endpoints, runners inside | accepted | azure | platform team |
+| azure/0020 | [Least-privilege deploy identity](azure/0020-deploy-rights.md) | No Owner for the pipeline; CSPM set in code | proposed | azure | security engineering |
 | gcp/0001 | [Base](gcp/0001-base.md) | Enterprise foundations blueprint as reference | accepted, partly superseded | gcp | platform team |
 | gcp/0002 | [Vending](gcp/0002-vending.md) | Project factory | accepted | gcp | platform team |
 | gcp/0003 | [Org structure](gcp/0003-org.md) | Blueprint folders | accepted | gcp | platform team |

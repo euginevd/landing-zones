@@ -46,10 +46,11 @@ locals {
     email_security_contact                      = jsonencode({ value = var.security_contact })
   }
 
-  # Defender for Cloud: CSPM (with AI security posture) plus Servers, Containers, Storage, Key Vault, databases and AI threat protection on every subscription.
+  # Defender for Cloud: Servers, Containers, Storage, Key Vault, databases and AI threat protection on every subscription.
+  # CSPM is set per subscription in code (defender.tf), because its built-in remediation needs Owner (#220).
   defender_plans = {
     for p in ["enableAscForServers", "enableAscForServersVulnerabilityAssessments", "enableAscForSql", "enableAscForSqlOnVm", "enableAscForStorage",
-    "enableAscForContainers", "enableAscForKeyVault", "enableAscForArm", "enableAscForOssDb", "enableAscForCosmosDbs", "enableAscForCspm", "enableAscForAppServices", "enableAscForAI"] :
+    "enableAscForContainers", "enableAscForKeyVault", "enableAscForArm", "enableAscForOssDb", "enableAscForCosmosDbs", "enableAscForAppServices", "enableAscForAI"] :
     p => jsonencode({ value = "DeployIfNotExists" })
   }
 
@@ -57,9 +58,9 @@ locals {
   assignments_to_modify = {
     root = {
       policy_assignments = {
-        "Deploy-MDFC-Config-H224" = { parameters = local.defender_plans }
-        "Deploy-MDEndpoints"      = { creation_enabled = false }
-        "Deploy-MDEndpointsAMA"   = { creation_enabled = false }
+        "Deploy-MDFC-Bank"      = { parameters = local.defender_plans }
+        "Deploy-MDEndpoints"    = { creation_enabled = false }
+        "Deploy-MDEndpointsAMA" = { creation_enabled = false }
       }
     }
   }

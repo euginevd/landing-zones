@@ -8,6 +8,7 @@ A local library for the `alz` provider, layered on the Azure Landing Zones Libra
 | `bank`, `bank-canary` architectures | Same groups with `exists: true` and the ALZ archetypes, assigned by `40-security` |
 | `bank-amba` architecture | Azure Monitor Baseline Alerts on the existing platform and landing zone groups, assigned by `40-security` |
 | `hierarchy_only` archetype | Empty, so `10-org` creates groups without policy |
+| `root_bank` archetype override | ALZ `root` with `Deploy-MDFC-Config-H224` swapped for `Deploy-MDFC-Bank`, the same Defender set without CSPM, so no policy identity needs Owner (decision azure/0020). Re-copy both files from the library when bumping its `ref` |
 | `transitional` archetype | Empty at the library level; `60-transitional` assigns the landing zone policies in DoNotEnforce |
 
 Bump the `ref` in `alz_library_metadata.json` with the module version, and run `scripts/azure/check-alz-lib.py`.
