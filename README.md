@@ -107,15 +107,15 @@ What a team gets from one request:
 
 Fourteen guardrails, `GR-01` to `GR-14`, are written once in [docs/standards/guardrails.md](docs/standards/guardrails.md), which also shows where each one stops: what the cloud refuses, what only the pipeline catches, and what is detective only.
 
-| Domain | Day one | Phase two |
+| Domain | Enforced from day one | Audit from day one, then enforced |
 | --- | --- | --- |
 | Data residency | GR-01 approved regions, GR-08 customer data stays in Australia | GR-12 trusted identities and networks |
 | Change control | GR-05 only the pipeline writes, GR-09 no long-lived keys | GR-11 approved services only |
 | Data protection | GR-03 no public storage, GR-04 bank-owned keys | GR-10 encryption in transit, GR-14 backups by tier |
-| Visibility | GR-06 logs can't be turned off, GR-07 required tags | GR-13 approved AI models only |
+| Visibility | GR-06 logs can't be turned off, GR-07 required tags, GR-13 approved AI models only | |
 | Network | GR-02 no direct internet | |
 
-New guardrails start in a policy staging area in audit mode, and each enforcement mechanism has its own rollback. The [control matrix](docs/standards/control-matrix.md) maps every guardrail to APRA CPS 234 and CPS 230, the ISM, the Essential Eight, ASD's AI guidance, CIS and the Privacy Act, as a starting point for a bank's own assessment, not as evidence of compliance.
+All fourteen are in place before the first team arrives. The audit ones report across the bank and are enforced on a canary until their findings are clean; new guardrails follow the same path, and each enforcement mechanism has its own rollback. The [control matrix](docs/standards/control-matrix.md) maps every guardrail to APRA CPS 234 and CPS 230, the ISM, the Essential Eight, ASD's AI guidance, CIS and the Privacy Act, as a starting point for a bank's own assessment, not as evidence of compliance.
 
 ## Logging and detection
 
