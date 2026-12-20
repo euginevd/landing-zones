@@ -62,7 +62,7 @@ def wrap(W,H,title,desc):
 # ---- the diagram ----
 W=1800; M=40
 text(M,70,'Multi-cloud landing zones: identity and access',38,700)
-text(M,104,'Secure by design: phishing-resistant sign-in, no standing admin, keyless pipelines and an identity for every AI agent. No long-lived cloud credentials.',17,500,SUB)
+text(M,104,'Secure by design: phishing-resistant sign-in, no standing admin, keyless pipelines and an identity for every AI agent. No long-lived deployment credentials.',17,500,SUB)
 lx=990; ly0=50
 gate(lx,ly0,120,'Control')
 alert(lx+134,ly0,150,'Alert on use')
@@ -130,15 +130,15 @@ def block(ly,lh,shared,clouds,dash=None,label=''):
 # 1 people
 Y1=208; L1=330
 lane(Y1,L1,'People',['Teams read only;','pipelines make','changes (GR-05)'],'entra-id')
-block(Y1,L1,('Identity: Entra ID','entra-id','1',['One identity provider.','SailPoint governs eligibility','for each cld-* group; Entra','PIM manages activation.'],[('g','Phishing-resistant MFA'),('g','PIM: ticket and approval'),('g','No standing admin: 4 hours max')]),[
- ('IAM Identity Center','aws-iam-identity-center',[('i','entra-id','Federated with Entra','SAML sign-in, SCIM sync'),('i','aws-iam-role','Permission sets','Sessions of 4 or 8 hours'),('n','eye','Teams','lz-readonly on their account')],('g','SCP restricts unauthorised changes'),'2 regions'),
- ('Azure roles','azure-management-groups',[('i','entra-id','Native sign-in','Entra ID is Azure\'s own'),('i','azure-pim','Platform roles','Held only while PIM is active'),('n','eye','Teams','Reader on their subscription')],('g','Reader only, PIM alerts'),'Global'),
- ('Cloud Identity','gcp-identity',[('i','entra-id','Federated with Entra','SAML sign-in, SCIM sync'),('i','gcp-security','Privileged Access Manager','Admin roles just in time'),('n','eye','Teams','Viewer on their project')],('g','IAM deny policy blocks writes'),'Global'),
-],label='Entra federation / native sign-in')
+block(Y1,L1,('Identity: Entra ID','entra-id','1',['One identity provider.','SailPoint governs eligibility','for each cld-* group; Entra','PIM manages activation.'],[('g','Phishing-resistant MFA'),('g','PIM: ticket and approval'),('g','No standing admin, through PIM')]),[
+ ('IAM Identity Center','aws-iam-identity-center',[('i','entra-id','Entra ID federation','SCIM, primary and recovery regions'),('i','aws-iam-role','Permission sets','Sessions of 4 or 8 hours'),('n','eye','Teams','lz-readonly on their account')],('g','SCP restricts unauthorised changes')),
+ ('Azure roles','azure-management-groups',[('i','entra-id','Native sign-in','Entra ID is Azure\'s own'),('i','azure-pim','Platform roles','Held only while PIM is active'),('n','eye','Teams','Reader on their subscription')],('g','Reader only, PIM alerts')),
+ ('Cloud Identity','gcp-identity',[('i','entra-id','Entra ID federation','SAML sign-in, SCIM sync'),('i','gcp-security','Privileged Access Manager','Admin roles just in time'),('n','eye','Teams','Viewer on their project')],('g','IAM deny policy blocks writes')),
+],label='Entra ID federation / native sign-in')
 # 2 pipelines
 Y2=Y1+L1+12; L2=330
 lane(Y2,L2,'Pipelines',['Keyless deploy','through GitHub','OIDC (GR-09)'],'github-actions')
-block(Y2,L2,('CI/CD: GitHub Actions','github-actions','2',['The platform repo, or a','team repo from vending,','gets a short-lived OIDC','token. Its claims name the','repo and the branch, PR or','environment the run is in.'],[('g','No long-lived keys')]),[
+block(Y2,L2,('CI/CD: GitHub Actions','github-actions','2',['The platform repo, or a','team repo from vending,','gets a short-lived OIDC','token. Its claims name the','repo and the branch, PR or','environment the run is in.'],[('g','No long-lived deployment credentials')]),[
  ('IAM OIDC provider','aws-iam',[('i','aws-iam-role','lz-plan','Read-only, any branch or PR'),('i','aws-iam-role','lz-deploy','main, dev and prod only'),('n','lock','Locked pipeline roles','Only deploy and vending edit them')],('g','SCP denies access keys')),
  ('Managed identities','azure-managed-identity',[('i','azure-managed-identity','id-lz-plan','Reader, pull requests'),('i','azure-managed-identity','id-lz-deploy','Least privilege, azure-prod only'),('n','check','Federated credentials','One exact subject, no wildcards')],('g','No new client secrets')),
  ('Workload Identity pool','gcp-security',[('i','gcp-identity','sa-lz-plan','Org read, pull requests'),('i','gcp-identity','sa-lz-deploy','gcp-prod only'),('n','check','Exact repo and environment','Pool open to bank owners only')],('g','Key creation disabled')),
@@ -146,7 +146,7 @@ block(Y2,L2,('CI/CD: GitHub Actions','github-actions','2',['The platform repo, o
 # 3 AI agents
 YA=Y2+L2+12; LA=290
 lane(YA,LA,'AI agents',['Every agent has','its own identity'],'bot','n')
-block(YA,LA,('Agent identity','bot','3',['Each AI agent gets its','own workload identity,','with no keys or secrets,','owned by a named team.'],[('g','No shared or human identities')]),[
+block(YA,LA,('Agent identity','bot','3',['Each AI agent gets its','own workload identity,','with no long-lived','credentials, owned by a','named team.'],[('g','No shared or human identities')]),[
  ('IAM for agents','aws-iam-role',[('i','aws-iam-role','Agent roles','Made by the team repo'),('n','lock','Permissions boundary','No IAM, approved models only')],('g','Boundary on every app role')),
  ('Entra Agent ID','entra-id',[('n','check','One blueprint per app','An Agent ID per agent'),('i','azure-managed-identity','Trusts the runtime','Managed identity, no secrets')],('g','Owners group sponsors each agent')),
  ('Agent Identity','gcp-identity',[('n','bot','Agents on Agent Runtime','Each with its own identity'),('n','check','Behind Agent Gateway','Models via the platform gateway')],('g','No service account keys')),
