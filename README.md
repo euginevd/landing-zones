@@ -117,6 +117,14 @@ Fourteen guardrails, `GR-01` to `GR-14`, are written once in [docs/standards/gua
 
 New guardrails start in a policy staging area in audit mode, and each enforcement mechanism has its own rollback. The [control matrix](docs/standards/control-matrix.md) maps every guardrail to APRA CPS 234 and CPS 230, the ISM, the Essential Eight, ASD's AI guidance, CIS and the Privacy Act, as a starting point for a bank's own assessment, not as evidence of compliance.
 
+## Logging and detection
+
+Every cloud collects its logs centrally, keeps them locked, raises findings with its own security services, and sends both to Microsoft Sentinel for the SOC.
+
+<p align="center">
+  <img src="docs/images/logging.svg" alt="Logging and detection in AWS, Azure and Google Cloud, side by side in five stages. Collect: organisation CloudTrail and AWS Config, Azure resource, activity and Entra ID diagnostic settings by policy, and Google Cloud organisation log sinks and Data Access audit logs, with GR-06 restricting changes to logging. Retain and protect: a locked archive in each cloud with customer-managed keys, kept seven years by bank policy. Detect: GuardDuty, Security Hub, Inspector, Macie and Detective; Defender for Cloud and Defender for AI services; Security Command Center and its AI Protection, with emergency access alerts to SecOps. Correlate: Microsoft Sentinel takes logs and findings through the Security Lake connector, diagnostic settings and the Defender for Cloud connector, and Pub/Sub with Entra workload identity. Respond: SOC triage, evidence in sec-forensics, and ingestion and integrity checks" width="100%">
+</p>
+
 ## AI and agentic workloads
 
 The platform gives agent workloads a controlled place to run. It can't decide what an agent should be allowed to do, so the [AI agent standard](docs/standards/ai-agents.md) splits the work into a contract.
