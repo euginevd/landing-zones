@@ -131,15 +131,15 @@ def block(ly,lh,shared,clouds,dash=None,label=''):
 Y1=208; L1=330
 lane(Y1,L1,'People',['Teams read only;','pipelines make','changes (GR-05)'],'entra-id')
 block(Y1,L1,('Identity: Entra ID','entra-id','1',['One identity provider.','SailPoint governs eligibility','for each cld-* group; Entra','PIM manages activation.'],[('g','Phishing-resistant MFA'),('g','PIM: ticket and approval'),('g','No standing admin, through PIM')]),[
- ('IAM Identity Center','aws-iam-identity-center',[('i','entra-id','Entra ID federation','SCIM, primary and recovery regions'),('i','aws-iam-role','Permission sets','Sessions of 4 or 8 hours'),('n','eye','Teams','lz-readonly on their account')],('g','SCP restricts unauthorised changes')),
+ ('IAM Identity Center','aws-iam-identity-center',[('i','entra-id','Entra ID federation','SAML federation, SCIM provisioning'),('i','aws-iam-role','Permission sets','Sessions of 4 or 8 hours'),('n','eye','Teams','lz-readonly on their account')],('g','SCP restricts unauthorised changes')),
  ('Azure roles','azure-management-groups',[('i','entra-id','Native sign-in','Entra ID is Azure\'s own'),('i','azure-pim','Platform roles','Held only while PIM is active'),('n','eye','Teams','Reader on their subscription')],('g','Reader only, PIM alerts')),
- ('Cloud Identity','gcp-identity',[('i','entra-id','Entra ID federation','SAML sign-in, SCIM sync'),('i','gcp-security','Privileged Access Manager','Admin roles just in time'),('n','eye','Teams','Viewer on their project')],('g','IAM deny policy blocks writes')),
+ ('Cloud Identity','gcp-identity',[('i','entra-id','Entra ID federation','SAML sign-in, SCIM sync'),('i','gcp-security','Privileged Access Manager','Admin roles just in time'),('n','eye','Teams','Viewer on their project')],('g','IAM deny restricts unauthorised changes')),
 ],label='Entra ID federation / native sign-in')
 # 2 pipelines
 Y2=Y1+L1+12; L2=330
 lane(Y2,L2,'Pipelines',['Keyless deploy','through GitHub','OIDC (GR-09)'],'github-actions')
 block(Y2,L2,('CI/CD: GitHub Actions','github-actions','2',['The platform repo, or a','team repo from vending,','gets a short-lived OIDC','token. Its claims name the','repo and the branch, PR or','environment the run is in.'],[('g','No long-lived deployment credentials')]),[
- ('IAM OIDC provider','aws-iam',[('i','aws-iam-role','lz-plan','Read-only, any branch or PR'),('i','aws-iam-role','lz-deploy','main, dev and prod only'),('n','lock','Locked pipeline roles','Only deploy and vending edit them')],('g','SCP denies access keys')),
+ ('IAM OIDC provider','aws-iam',[('i','aws-iam-role','lz-plan','Read-only, any branch or PR'),('i','aws-iam-role','lz-deploy','main, dev and prod only'),('n','lock','Locked pipeline roles','Only deploy and vending edit them')],('g','SCP restricts access key creation')),
  ('Managed identities','azure-managed-identity',[('i','azure-managed-identity','id-lz-plan','Reader, pull requests'),('i','azure-managed-identity','id-lz-deploy','Least privilege, azure-prod only'),('n','check','Federated credentials','One exact subject, no wildcards')],('g','No new client secrets')),
  ('Workload Identity pool','gcp-security',[('i','gcp-identity','sa-lz-plan','Org read, pull requests'),('i','gcp-identity','sa-lz-deploy','gcp-prod only'),('n','check','Exact repo and environment','Pool open to bank owners only')],('g','Key creation disabled')),
 ],label='GitHub OIDC')
@@ -147,19 +147,19 @@ block(Y2,L2,('CI/CD: GitHub Actions','github-actions','2',['The platform repo, o
 YA=Y2+L2+12; LA=290
 lane(YA,LA,'AI agents',['Every agent has','its own identity'],'bot','n')
 block(YA,LA,('Agent identity','bot','3',['Each AI agent gets its','own workload identity,','no long-lived credentials,','owned by a named team.'],[('g','No shared or human identities')]),[
- ('IAM for agents','aws-iam-role',[('i','aws-iam-role','Agent roles','Made by the team repo'),('n','lock','Permissions boundary','No IAM, approved models only')],('g','Boundary on every app role')),
+ ('IAM for agents','aws-iam-role',[('i','aws-iam-role','Agent roles','Made by the team repo'),('n','lock','Permissions boundary','Restricts IAM actions and model access')],('g','Permissions boundary on every agent role')),
  ('Entra Agent ID','entra-id',[('n','check','One blueprint per app','An Agent ID per agent'),('i','azure-managed-identity','Trusts the runtime','Managed identity, no secrets')],('g','Owners group sponsors each agent')),
  ('Agent Identity','gcp-identity',[('n','bot','Agents on Agent Runtime','Each with its own identity'),('n','check','Behind Agent Gateway','Models via the platform gateway')],('g','No service account keys')),
 ],label='Workload identity')
 # 4 break-glass
-Y3=YA+LA+12; L3=290
+Y3=YA+LA+12; L3=350
 lane(Y3,L3,'Break-glass',['When Entra and','the vault are down'],'key','n',True)
-block(Y3,L3,('Emergency access','lock','4',['Two accounts per cloud,','outside Entra and the vault,','with passkeys in fireproof','safes at two separate sites.'],[('g','Tested every quarter'),('a','Alert SecOps on any use')]),[
- ('Two IAM users','aws-iam',[('n','lock','Management account','Passkey MFA, no access keys'),('i','aws-iam-role','lz-break-glass role','Every account, by StackSet')],('a','EventBridge rule, every region')),
- ('Two Global Admins','azure-user',[('i','entra-id','Cloud-only accounts','On the onmicrosoft.com domain'),('i','azure-conditional-access','Excluded from policies','that could block emergency access')],('a','Sentinel analytics rule')),
- ('Two super admins','gcp-identity',[('n','lock','In Cloud Identity','Not federated, passkeys'),('i','gcp-monitoring','Log-based metric','Matches their sign-ins')],('a','Cloud Monitoring alert')),
+block(Y3,L3,('Emergency access','lock','4',['Two accounts per cloud,','independent of Entra','federation and the primary','vault. Hardware security','keys in fireproof safes','at two separate sites.'],[('g','Tested every quarter'),('a','Alert SecOps on any use')]),[
+ ('Emergency IAM users','aws-iam',[('n','lock','Two in the management account','Hardware key MFA, no access keys'),('i','aws-iam-role','lz-break-glass role','Every account, by StackSet')],('a','EventBridge rule, every region')),
+ ('Emergency Global Administrators','azure-user',[('i','entra-id','Two cloud-only accounts','On the onmicrosoft.com domain'),('i','azure-conditional-access','Excluded from policies','that could block emergency access')],('a','Sentinel analytics rule')),
+ ('Emergency super admins','gcp-identity',[('n','lock','Two in Cloud Identity','Not federated, hardware keys'),('i','gcp-monitoring','Log-based metric','Matches their sign-ins')],('a','Cloud Monitoring alert')),
 ],dash='8 6',label='Independent emergency access')
 H=Y3+L3+48
 text(W-M,H-16,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
-svg=wrap(W,H,'Multi-cloud landing zones: identity and access','Identity and access across AWS, Azure and Google Cloud. People sign in through Entra ID with PIM for Groups (MFA, ticket, approval, four hours at most): IAM Identity Center permission sets in AWS, Azure roles held while PIM is active, Cloud Identity with Privileged Access Manager in Google Cloud; teams get read-only access and only the pipeline writes. Pipelines sign in keylessly with a GitHub OIDC token: IAM roles lz-plan and lz-deploy, managed identities id-lz-plan and id-lz-deploy, and service accounts sa-lz-plan and sa-lz-deploy through Workload Identity Federation. AI agents: one workload identity per agent, IAM roles inside a permissions boundary, Microsoft Entra Agent ID, and Google Cloud Agent Identity. Break-glass: two accounts per cloud outside Entra and the vault, passkeys held in safes at two sites, tested every quarter, and any use alerts SecOps.')
+svg=wrap(W,H,'Multi-cloud landing zones: identity and access','Identity and access across AWS, Azure and Google Cloud. People sign in through Entra ID with PIM for Groups (MFA, ticket, approval, four hours at most): IAM Identity Center permission sets in AWS, Azure roles held while PIM is active, Cloud Identity with Privileged Access Manager in Google Cloud; teams get read-only access and only the pipeline writes. Pipelines sign in keylessly with a GitHub OIDC token: IAM roles lz-plan and lz-deploy, managed identities id-lz-plan and id-lz-deploy, and service accounts sa-lz-plan and sa-lz-deploy through Workload Identity Federation. AI agents: one workload identity per agent, IAM roles inside a permissions boundary, Microsoft Entra Agent ID, and Google Cloud Agent Identity. Break-glass: two accounts per cloud independent of Entra federation and the primary vault, hardware security keys held in safes at two sites, tested every quarter, and any use alerts SecOps.')
 pathlib.Path(sys.argv[1] if len(sys.argv)>1 else HERE.parents[1]/'docs/images/identity.svg').write_text(svg)
