@@ -1,0 +1,32 @@
+# Broker portal: mortgage brokers lodge and track home loan applications.
+apiVersion: v1
+kind: Create
+metadata:
+  ticket: RITM0012411
+  requestedBy: lending-product-owner
+  approvedBy: cc-4630-owner
+  attestedOn: '2026-12-20'
+spec:
+  app: brpt
+  appName: Broker portal
+  owner: brpt-owners
+  costCentre: cc-4630
+  workloadType: web-app
+  dataClass: confidential
+  customerData: true
+  criticality: standard
+  regions:
+    primary: sydney
+  environments: [dev, prod]
+  budgetMonthlyAud:
+    dev: 1000
+    prod: 4000
+  contacts:
+    team: brpt@bank.example.com
+    budget: [brpt@bank.example.com]
+  techStack: [typescript, containers]
+  dependsOn: []
+placement:
+  cloud: aws
+  decidedBy: platform
+  overrideReason: null

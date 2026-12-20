@@ -152,6 +152,10 @@ The AI pieces are a Bedrock inference profile on an approved Australian model, A
 
 [blueprints/ai-agent/gcp](../../blueprints/ai-agent/gcp/README.md) has `project` (the project in its environment folder, a subnet in the Shared VPC, a deploy service account, Viewer for the team, and VPC Service Controls for confidential and restricted data) and `workload` (state bucket, Backup and DR vault, the team repo, and agents on Agent Runtime calling models through the Apigee gateway). See [tenants/doca](../../tenants/doca/).
 
+### Other workload types
+
+[blueprints/data-platform](../../blueprints/data-platform/README.md) and [blueprints/web-app](../../blueprints/web-app/README.md) use the same base parts and swap in their own workload part. See [tenants/rska](../../tenants/rska/) (a data lake on GCP) and [tenants/brpt](../../tenants/brpt/) (a web app on AWS).
+
 ### What the tenant stands on
 
 Every tenant reads the platform's outputs from remote state. The platform is seven layers per cloud, applied in number order ([decision 0007](../decisions/0007-layers.md)):

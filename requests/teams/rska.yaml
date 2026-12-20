@@ -1,0 +1,32 @@
+# Credit risk data lake: loan book, collateral and default history for risk models.
+apiVersion: v1
+kind: Create
+metadata:
+  ticket: RITM0012410
+  requestedBy: risk-product-owner
+  approvedBy: cc-4710-owner
+  attestedOn: '2026-12-20'
+spec:
+  app: rska
+  appName: Risk analytics
+  owner: rska-owners
+  costCentre: cc-4710
+  workloadType: data-platform
+  dataClass: confidential
+  customerData: true
+  criticality: standard
+  regions:
+    primary: sydney
+  environments: [dev, prod]
+  budgetMonthlyAud:
+    dev: 1000
+    prod: 4000
+  contacts:
+    team: rska@bank.example.com
+    budget: [rska@bank.example.com]
+  techStack: [python, sql]
+  dependsOn: []
+placement:
+  cloud: gcp
+  decidedBy: platform
+  overrideReason: null

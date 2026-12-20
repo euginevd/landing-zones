@@ -33,6 +33,12 @@ BLUEPRINT_VERSIONS = {
     ("ai-agent", "aws"): "aa1a12472341368c0a823b8bb56f78df018a1d93",  # Resilience Hub, model IDs and decommission (#247, #248, #253)
     ("ai-agent", "azure"): "b89adb2fdf6ceb678ba134919fe1264a44ef7052",  # Defender CSPM on each vended subscription (#240)
     ("ai-agent", "gcp"): "db1778b67cd7213dcef06f6c519f9bd80096b091",  # provider security, billing and operations contacts (#228)
+    ("data-platform", "aws"): "0a3f4b677549a375da1609a018e6e1ffd6e6d336",  # first release on the shared base (#259)
+    ("data-platform", "azure"): "0a3f4b677549a375da1609a018e6e1ffd6e6d336",  # first release on the shared base (#259)
+    ("data-platform", "gcp"): "0a3f4b677549a375da1609a018e6e1ffd6e6d336",  # first release on the shared base (#259)
+    ("web-app", "aws"): "0a3f4b677549a375da1609a018e6e1ffd6e6d336",  # first release on the shared base (#259)
+    ("web-app", "azure"): "0a3f4b677549a375da1609a018e6e1ffd6e6d336",  # first release on the shared base (#259)
+    ("web-app", "gcp"): "0a3f4b677549a375da1609a018e6e1ffd6e6d336",  # first release on the shared base (#259)
 }
 # Pins from before the account-level parts moved to blueprints/base/ (#215); their tenants still call them from the type's folder.
 PRE_BASE = {"aa1a12472341368c0a823b8bb56f78df018a1d93", "b89adb2fdf6ceb678ba134919fe1264a44ef7052", "db1778b67cd7213dcef06f6c519f9bd80096b091"}
