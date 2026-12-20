@@ -44,7 +44,9 @@ def circ(x,y,n):
 def shield(x,y,s=18,c=TEAL):
     sc=s/24; o.append(f'<g transform="translate({x},{y}) scale({sc})" fill="{TINT}" stroke="{c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z"/><path d="m9 12 2 2 4-4" fill="none"/></g>')
 def gate(x,y,w,label):
-    rect(x,y,w,32,TINT,TEAL,16,None,1.6); shield(x+9,y+6,20); text(x+36,y+21,label,14,600,TEAL)
+    ls=label.split('\n'); h=32+20*(len(ls)-1)
+    rect(x,y,w,h,TINT,TEAL,16,None,1.6); shield(x+9,y+6,20)
+    for j,l in enumerate(ls): text(x+36,y+21+j*20,l,14,600,TEAL)
 def alert(x,y,w,label):
     rect(x,y,w,32,AMB_F,AMB_S,16,None,1.2)
     o.append(f'<g transform="translate({x+10},{y+7}) scale(.75)" fill="none" stroke="{AMB_T}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></g>')
@@ -115,7 +117,7 @@ def block(ly,lh,shared,clouds,dash=None,label=''):
     (nic(ic,X0+SHW-44,sy+16,28) if ic in P else img(ic,X0+SHW-44,sy+16,28))
     for j,l in enumerate(lines): text(X0+16,sy+84+j*24,l,16,500)
     for k,(kind,lab) in enumerate(pills):
-        py=sy+sh-46-(len(pills)-1-k)*40
+        py=sy+sh-14-sum(32+20*l2.count('\n') for _,l2 in pills[k:])-8*(len(pills)-1-k)
         (gate if kind=='g' else alert)(X0+12,py,SHW-24,lab)
     ch=lh-72; cy=ly+58
     for c,cl in enumerate(clouds):
@@ -128,9 +130,9 @@ def block(ly,lh,shared,clouds,dash=None,label=''):
     fan(ly,sy+sh/2,dash,label)
 
 # 1 people
-Y1=208; L1=330
-lane(Y1,L1,'People',['Teams read only;','pipelines make','changes (GR-05)'],'entra-id')
-block(Y1,L1,('Identity: Entra ID','entra-id','1',['One identity provider.','SailPoint governs eligibility','for each cld-* group; Entra','PIM manages activation.'],[('g','Phishing-resistant MFA'),('g','PIM: ticket and approval'),('g','No standing admin, through PIM')]),[
+Y1=208; L1=350
+lane(Y1,L1,'People',['Teams have','read-only access;','infrastructure','changes use','pipelines (GR-05)'],'entra-id')
+block(Y1,L1,('Identity: Entra ID','entra-id','1',['One identity provider.','SailPoint governs eligibility','for each cld-* group; Entra','PIM manages activation.'],[('g','Phishing-resistant MFA'),('g','PIM: ticket and approval'),('g','No standing admin,\nexcept emergency accounts')]),[
  ('IAM Identity Center','aws-iam-identity-center',[('i','entra-id','Entra ID federation','SAML federation, SCIM provisioning'),('i','aws-iam-role','Permission sets','Sessions of 4 or 8 hours'),('n','eye','Teams','lz-readonly on their account')],('g','SCP restricts unauthorised changes')),
  ('Azure roles','azure-management-groups',[('i','entra-id','Native sign-in','Entra ID is Azure\'s own'),('i','azure-pim','Platform roles','Held only while PIM is active'),('n','eye','Teams','Reader on their subscription')],('g','Reader only, PIM alerts')),
  ('Cloud Identity','gcp-identity',[('i','entra-id','Entra ID federation','SAML sign-in, SCIM sync'),('i','gcp-security','Privileged Access Manager','Admin roles just in time'),('n','eye','Teams','Viewer on their project')],('g','IAM deny restricts unauthorised changes')),
@@ -141,7 +143,7 @@ lane(Y2,L2,'Pipelines',['Keyless deploy','through GitHub','OIDC (GR-09)'],'githu
 block(Y2,L2,('CI/CD: GitHub Actions','github-actions','2',['The platform repo, or a','team repo from vending,','gets a short-lived OIDC','token. Its claims name the','repo and the branch, PR or','environment the run is in.'],[('g','No long-lived deployment credentials')]),[
  ('IAM OIDC provider','aws-iam',[('i','aws-iam-role','lz-plan','Read-only, any branch or PR'),('i','aws-iam-role','lz-deploy','main, dev and prod only'),('n','lock','Locked pipeline roles','Only deploy and vending edit them')],('g','SCP restricts access key creation')),
  ('Managed identities','azure-managed-identity',[('i','azure-managed-identity','id-lz-plan','Reader, pull requests'),('i','azure-managed-identity','id-lz-deploy','Least privilege, azure-prod only'),('n','check','Federated credentials','One exact subject, no wildcards')],('g','No new client secrets')),
- ('Workload Identity pool','gcp-security',[('i','gcp-identity','sa-lz-plan','Org read, pull requests'),('i','gcp-identity','sa-lz-deploy','gcp-prod only'),('n','check','Exact repo and environment','Pool open to bank owners only')],('g','Key creation disabled')),
+ ('Workload Identity Federation pool','gcp-security',[('i','gcp-identity','sa-lz-plan','Org read, pull requests'),('i','gcp-identity','sa-lz-deploy','gcp-prod only'),('n','check','Exact repo and environment','Pool open to bank owners only')],('g','Key creation disabled')),
 ],label='GitHub OIDC')
 # 3 AI agents
 YA=Y2+L2+12; LA=290
@@ -153,7 +155,7 @@ block(YA,LA,('Agent identity','bot','3',['Each AI agent gets its','own workload 
 ],label='Workload identity')
 # 4 break-glass
 Y3=YA+LA+12; L3=350
-lane(Y3,L3,'Break-glass',['When Entra and','the vault are down'],'key','n',True)
+lane(Y3,L3,'Break-glass',['When federation or','the primary vault','is unavailable'],'key','n',True)
 block(Y3,L3,('Emergency access','lock','4',['Two accounts per cloud,','independent of Entra','federation and the primary','vault. Hardware security','keys in fireproof safes','at two separate sites.'],[('g','Tested every quarter'),('a','Alert SecOps on any use')]),[
  ('Emergency IAM users','aws-iam',[('n','lock','Two in the management account','Hardware key MFA, no access keys'),('i','aws-iam-role','lz-break-glass role','Every account, by StackSet')],('a','EventBridge rule, every region')),
  ('Emergency Global Administrators','azure-user',[('i','entra-id','Two cloud-only accounts','On the onmicrosoft.com domain'),('i','azure-conditional-access','Excluded from policies','that could block emergency access')],('a','Sentinel analytics rule')),
