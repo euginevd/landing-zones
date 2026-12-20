@@ -1,0 +1,35 @@
+# Monthly owner attestation report: one open issue listing apps due, overdue, escalated or orphaned.
+# Built but switched off: rename to attestation.yml.
+name: attestation
+on:
+  schedule:
+    - cron: "0 22 1 * *" # first of the month, morning in Sydney
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  report:
+    name: report
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pip install -q -r scripts/pipeline/requirements.txt
+      - name: List apps needing attestation
+        env:
+          CMDB_EXPORT: ${{ vars.CMDB_EXPORT_URL }}
+        run: |
+          args=()
+          if [ -n "$CMDB_EXPORT" ]; then curl -fsSL "$CMDB_EXPORT" -o "$RUNNER_TEMP/cmdb.json"; args=(--cmdb "$RUNNER_TEMP/cmdb.json"); fi
+          python3 scripts/check-attestation.py "${args[@]}" > "$RUNNER_TEMP/attestation.md"
+      - name: Update the attestation issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Owner attestation"
+          n=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then gh issue edit "$n" --body-file "$RUNNER_TEMP/attestation.md"; else gh issue create --title "$title" --body-file "$RUNNER_TEMP/attestation.md"; fi

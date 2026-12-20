@@ -5,6 +5,7 @@ metadata:
   ticket: RITM0012402
   requestedBy: lending-product-owner
   approvedBy: cc-4630-owner
+  attestedOn: '2026-12-19'
 spec:
   app: doca
   appName: Lending document agents
