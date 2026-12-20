@@ -64,6 +64,12 @@ Every image follows one spec, so the set reads as one piece of work. Check a new
 6. Show every approval at the step where it happens ("Prod approval, after change authorisation").
 7. Prefer "applicable" to "every" unless the check really runs on everything.
 8. If a title doesn't fit at 18px, widen its column or cut words. Never shrink the type.
+9. Use each vendor's own product names in its column. No shorthand borrowed from another cloud ("Application Load Balancer" in Google Cloud, not "ALB").
+10. Draw traffic only through the controls it really passes. Public edge traffic goes to private origins, not through the central firewall, unless the design routes it there.
+11. Draw management and policy services (Network Manager, IPAM) apart from the traffic path, or leave them out.
+12. Arrows never cross. Feed several columns from one shared bar with short straight arrows, not long buses. Where a crossing can't be avoided, the line hops over.
+13. Keep conditions in the wording: "where supported", "supported dedicated links", "approved WAF endpoints".
+14. No decoration that needs explaining: no legend keys for a single box style, no offset shadow layers.
 
 **Canvas and colour.** 1800px wide, height as the content needs. Off-white paper (#F6F7F5), white cards with a light rule (#DDE3E0), ink text (#111716), teal (#0B6B74) as the only accent, amber only for failure paths and alerts. No gradients, no navy, no background pattern.
 
