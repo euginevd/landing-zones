@@ -169,10 +169,10 @@ row(x+16,y+160,'i','terraform','Plan checks','OPA, Checkov, cost')
 card(4,GH,'5','Review and merge',['Platform team checks','the cloud and tenant','folders, then merges','to protected main.'],[('g','Platform approval')])
 x6,y6=card(5,GH,'6','Provision',[],hl=True)
 row(x6+16,y6+68,'i','terraform','Plan','Terraform, per folder')
-row(x6+16,y6+122,'s',None,'Prod approval','After the change',TEAL)
-row(x6+16,y6+176,'i','github-actions','Apply','Apply approved plan'); text(x6+52,y6+229,'using OIDC',14,500,SUB)
+row(x6+16,y6+122,'s',None,'Prod approval','After change',TEAL); text(x6+52,y6+175,'authorisation',14,500,SUB)
+row(x6+16,y6+186,'i','github-actions','Apply','Apply approved plan'); text(x6+52,y6+239,'using OIDC',14,500,SUB)
 for k in range(2):
-    yy=y6+102+k*54; o.append(f'<line x1="{x6+29}" y1="{yy}" x2="{x6+29}" y2="{yy+18}" stroke="{RULE}" stroke-width="2"/>')
+    yy=y6+102+k*60; o.append(f'<line x1="{x6+29}" y1="{yy}" x2="{x6+29}" y2="{yy+18}" stroke="{RULE}" stroke-width="2"/>')
 # verify card col6
 card(6,GH,'7','Hand over',['Verify deployment,','guardrails and access.','Result posted to','the ticket'])
 # arrows
