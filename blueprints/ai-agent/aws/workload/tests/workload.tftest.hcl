@@ -240,3 +240,92 @@ run "app_roles_inside_boundary" {
     error_message = "The deploy role must not attach AdministratorAccess or other broad managed policies."
   }
 }
+
+# Decision aws/0023: Cedar at the gateway in a platform-owned engine, and spans for online evaluation.
+run "gateway_policy_engine" {
+  command = apply
+
+  assert {
+    condition     = aws_bedrockagentcore_policy_engine.tools.name == "amla_prod_syd_tools_policy" && output.policy_engine_arn == aws_bedrockagentcore_policy_engine.tools.policy_engine_arn
+    error_message = "The engine is named <app>_<env>_<region>_tools_policy, the name team repos look it up by."
+  }
+  assert {
+    condition = (
+      aws_bedrockagentcore_gateway.this.policy_engine_configuration[0].arn == aws_bedrockagentcore_policy_engine.tools.policy_engine_arn &&
+      aws_bedrockagentcore_gateway.this.policy_engine_configuration[0].mode == "LOG_ONLY"
+    )
+    error_message = "The gateway uses the engine, logging only until dev shows no unexpected denials."
+  }
+  assert {
+    condition = (
+      contains(jsondecode(aws_iam_role_policy.gateway_policy_engine[0].policy).Statement[1].Action, "bedrock-agentcore:AuthorizeAction") &&
+      contains(jsondecode(aws_iam_role_policy.gateway_policy_engine[0].policy).Statement[1].Resource, "arn:aws:bedrock-agentcore:*:111111111111:policy-engine/amla_prod_*_tools_policy-*")
+    )
+    error_message = "The gateway role can ask this account's tools engines to authorise a call."
+  }
+  assert {
+    condition = (
+      jsondecode(aws_iam_role_policy.deploy_policy_engine[0].policy).Statement[0].Effect == "Deny" &&
+      contains(jsondecode(aws_iam_role_policy.deploy_policy_engine[0].policy).Statement[0].Action, "bedrock-agentcore:UpdateGateway") &&
+      contains(jsondecode(aws_iam_role_policy.deploy_policy_engine[0].policy).Statement[0].Resource, "arn:aws:bedrock-agentcore:*:111111111111:gateway/amla-prod-*-tools-*")
+    )
+    error_message = "The deploy role can't detach the engine from the gateway or relax its mode."
+  }
+}
+
+run "gateway_policy_enforced" {
+  command = plan
+  variables {
+    gateway_policy_mode = "ENFORCE"
+  }
+  assert {
+    condition     = aws_bedrockagentcore_gateway.this.policy_engine_configuration[0].mode == "ENFORCE"
+    error_message = "ENFORCE refuses tool calls the Cedar policies don't permit."
+  }
+}
+
+run "gateway_policy_mode_checked" {
+  command = plan
+  variables {
+    gateway_policy_mode = "OFF"
+  }
+  expect_failures = [var.gateway_policy_mode]
+}
+
+run "transaction_search" {
+  command = apply
+
+  assert {
+    condition     = aws_xray_trace_segment_destination.this.destination == "CloudWatchLogs" && aws_xray_trace_segment_destination.this.region == "ap-southeast-2"
+    error_message = "X-Ray sends spans to CloudWatch Logs, which is Transaction Search."
+  }
+  assert {
+    condition = (
+      jsondecode(aws_cloudwatch_log_resource_policy.transaction_search.policy_document).Statement[0].Principal.Service == "xray.amazonaws.com" &&
+      contains(jsondecode(aws_cloudwatch_log_resource_policy.transaction_search.policy_document).Statement[0].Resource, "arn:aws:logs:ap-southeast-2:111111111111:log-group:aws/spans:*") &&
+      jsondecode(aws_cloudwatch_log_resource_policy.transaction_search.policy_document).Statement[0].Condition.StringEquals["aws:SourceAccount"] == "111111111111"
+    )
+    error_message = "Only this account's X-Ray may write to aws/spans."
+  }
+  assert {
+    condition     = aws_xray_indexing_rule.default.name == "Default" && aws_xray_indexing_rule.default.rule[0].probabilistic[0].desired_sampling_percentage == 1
+    error_message = "Index 1% of spans by default, the free share."
+  }
+}
+
+run "secondary_region_gets_its_own_engine_and_spans" {
+  command = plan
+  variables {
+    region        = "melbourne"
+    account_level = false
+    owns_repo     = false
+  }
+  assert {
+    condition = (
+      aws_bedrockagentcore_policy_engine.tools.name == "amla_prod_mel_tools_policy" &&
+      aws_xray_trace_segment_destination.this.region == "ap-southeast-4" &&
+      length(aws_iam_role_policy.gateway_policy_engine) == 0 && length(aws_iam_role_policy.deploy_policy_engine) == 0
+    )
+    error_message = "Each region gets its own engine and Transaction Search; the role policies come from the primary folder."
+  }
+}

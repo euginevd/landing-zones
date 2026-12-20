@@ -2,6 +2,10 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first.
 
+## 2026-12-20: agent evaluation
+
+- `aws:ViaAWSService` is only true when a service calls with the caller's own credentials. A service that assumes a role (AgentCore Evaluations, batch inference) calls as that role, from outside any VPC, so an endpoint-only SCP refuses it. Check how each new service calls a model before relying on that condition.
+
 ## 2026-12-19: app roles
 
 - The team deploy role had PowerUserAccess, which leaves out IAM, while the team repo's Terraform made a dozen roles. Mocked tests can't see a missing IAM permission. When a module or template creates a resource type, check the deploy role can create it.

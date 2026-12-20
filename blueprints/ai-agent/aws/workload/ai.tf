@@ -1,4 +1,5 @@
-# Agent runtime pieces (docs/spec/aws.md section 11): a private model profile, memory, tool gateway, invocation logs.
+# Agent runtime pieces (docs/spec/aws.md section 11): a private model profile, memory, tool gateway with its policy
+# engine, invocation logs and Transaction Search.
 # Agent roles and workload identities are the team repo's, inside the boundary in boundary.tf (decision aws/0021).
 
 data "aws_caller_identity" "this" {}
@@ -16,7 +17,10 @@ data "terraform_remote_state" "bootstrap" {
 locals {
   account_id   = data.aws_caller_identity.this.account_id
   region_codes = { sydney = "syd", melbourne = "mel", singapore = "sgp" }
-  log_bucket   = "lz-log-archive-${local.region_codes[var.region]}-${data.terraform_remote_state.bootstrap.outputs.core_account_ids["sec-log-archive"]}"
+  # Every region's tools gateway and policy engine in this account; IDs are the name plus a 10-character suffix.
+  tools_gateways = "arn:aws:bedrock-agentcore:*:${local.account_id}:gateway/${var.account_name}-*-tools-*"
+  tools_engines  = "arn:aws:bedrock-agentcore:*:${local.account_id}:policy-engine/${replace(var.account_name, "-", "_")}_*_tools_policy-*"
+  log_bucket     = "lz-log-archive-${local.region_codes[var.region]}-${data.terraform_remote_state.bootstrap.outputs.core_account_ids["sec-log-archive"]}"
   agent_trust = jsonencode({
     Version = "2012-10-17"
     Statement = [{
@@ -60,7 +64,55 @@ resource "aws_bedrockagentcore_gateway" "this" {
   protocol_type   = "MCP"
   role_arn        = "arn:aws:iam::${local.account_id}:role/${var.account_name}-agent-gateway"
   kms_key_arn     = local.kms_key_arn
-  depends_on      = [aws_iam_role.gateway]
+  policy_engine_configuration {
+    arn  = aws_bedrockagentcore_policy_engine.tools.policy_engine_arn
+    mode = var.gateway_policy_mode
+  }
+  depends_on = [aws_iam_role.gateway, aws_iam_role_policy.gateway_policy_engine]
+}
+
+# Cedar at the gateway (decision aws/0023): the team writes the policies, the platform owns the engine and its mode.
+resource "aws_bedrockagentcore_policy_engine" "tools" {
+  region             = local.aws_region
+  name               = replace("${var.account_name}_${local.region_codes[var.region]}_tools_policy", "-", "_")
+  description        = "Cedar policies for the app's tool gateway"
+  encryption_key_arn = local.kms_key_arn
+  tags               = var.tags
+}
+
+resource "aws_iam_role_policy" "gateway_policy_engine" {
+  count = var.account_level ? 1 : 0
+  name  = "policy-engine"
+  role  = aws_iam_role.gateway[0].name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      { Sid = "ReadEngine", Effect = "Allow", Action = "bedrock-agentcore:GetPolicyEngine", Resource = local.tools_engines },
+      {
+        Sid      = "AuthorizeToolCalls"
+        Effect   = "Allow"
+        Action   = ["bedrock-agentcore:AuthorizeAction", "bedrock-agentcore:PartiallyAuthorizeActions"]
+        Resource = [local.tools_engines, local.tools_gateways]
+      },
+    ]
+  })
+}
+
+# The deploy role writes policies into the engine and targets onto the gateway, but can't detach, relax or delete them.
+resource "aws_iam_role_policy" "deploy_policy_engine" {
+  count = var.account_level ? 1 : 0
+  name  = "platform-gateway-and-policy-engine"
+  role  = "${var.account_name}-deploy"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid      = "LeaveGatewayAndEngineAlone"
+      Effect   = "Deny"
+      Action   = ["bedrock-agentcore:UpdateGateway", "bedrock-agentcore:DeleteGateway", "bedrock-agentcore:UpdatePolicyEngine", "bedrock-agentcore:DeletePolicyEngine"]
+      Resource = [local.tools_engines, local.tools_gateways]
+    }]
+  })
+  depends_on = [module.baseline]
 }
 
 resource "aws_bedrock_model_invocation_logging_configuration" "this" {
@@ -75,4 +127,45 @@ resource "aws_bedrock_model_invocation_logging_configuration" "this" {
       key_prefix  = "bedrock/${local.account_id}"
     }
   }
+}
+
+# Transaction Search (decision aws/0023): X-Ray sends spans to aws/spans, which AgentCore Observability and online
+# evaluation read. Only the indexed share costs extra; every span still lands in the log group.
+resource "aws_cloudwatch_log_resource_policy" "transaction_search" {
+  region      = local.aws_region
+  policy_name = "TransactionSearchAccess"
+  policy_document = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "TransactionSearchXRayAccess"
+      Effect    = "Allow"
+      Principal = { Service = "xray.amazonaws.com" }
+      Action    = "logs:PutLogEvents"
+      Resource = [
+        "arn:aws:logs:${local.aws_region}:${local.account_id}:log-group:aws/spans:*",
+        "arn:aws:logs:${local.aws_region}:${local.account_id}:log-group:/aws/application-signals/data:*",
+      ]
+      Condition = {
+        ArnLike      = { "aws:SourceArn" = "arn:aws:xray:${local.aws_region}:${local.account_id}:*" }
+        StringEquals = { "aws:SourceAccount" = local.account_id }
+      }
+    }]
+  })
+}
+
+resource "aws_xray_trace_segment_destination" "this" {
+  region      = local.aws_region
+  destination = "CloudWatchLogs"
+  depends_on  = [aws_cloudwatch_log_resource_policy.transaction_search]
+}
+
+resource "aws_xray_indexing_rule" "default" {
+  region = local.aws_region
+  name   = "Default"
+  rule {
+    probabilistic {
+      desired_sampling_percentage = var.trace_index_percent
+    }
+  }
+  depends_on = [aws_xray_trace_segment_destination.this]
 }

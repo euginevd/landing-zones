@@ -116,6 +116,8 @@ locals {
       content = templatefile("${local.guardrails}/scp-ai.json.tftpl", {
         approved_model_arns = var.approved_model_arns
         exempt_roles        = ["arn:aws:iam::*:role/AWSControlTowerExecution", "arn:aws:iam::*:role/lz-break-glass"]
+        # AgentCore Evaluations calls a custom judge as this role from outside the VPC (decision aws/0023).
+        service_judge_roles = ["arn:aws:iam::*:role/*-evaluations"]
       })
       targets = { root = local.root_id }
     }

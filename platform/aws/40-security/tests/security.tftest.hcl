@@ -268,6 +268,32 @@ run "approved_models_only" {
   }
 }
 
+# Decision aws/0023: the Opus judge online evaluation calls is approved, and only evaluation roles skip the endpoint rule.
+run "evaluation_judges" {
+  command = plan
+
+  variables {
+    judge_profile = "arn:aws:bedrock:ap-southeast-2:300000000001:inference-profile/au.anthropic.claude-opus-5-5-v1:0"
+    judge_models  = ["arn:aws:bedrock:ap-southeast-2::foundation-model/anthropic.claude-opus-5-5-v1:0", "arn:aws:bedrock:ap-southeast-4::foundation-model/anthropic.claude-opus-5-5-v1:0"]
+  }
+
+  assert {
+    condition = alltrue([for arn in concat([var.judge_profile], var.judge_models) : anytrue([
+      for p in jsondecode(aws_organizations_policy.this["lz-scp-ai"].content).Statement[0].NotResource :
+    can(regex("^${replace(replace(p, ".", "\\."), "*", ".*")}$", arn))])])
+    error_message = "The Opus judge's profile and the models it routes to in Sydney and Melbourne must be approved."
+  }
+  assert {
+    condition     = jsondecode(aws_organizations_policy.this["lz-scp-ai"].content).Statement[1].Condition.ArnNotLike["aws:PrincipalARN"] == ["arn:aws:iam::*:role/*-evaluations"]
+    error_message = "Only <app>-<env>-evaluations roles may call a model without a VPC endpoint, for AgentCore Evaluations."
+  }
+  assert {
+    condition = !anytrue([for p in jsondecode(aws_organizations_policy.this["lz-scp-ai"].content).Statement[1].Condition.ArnNotLike["aws:PrincipalARN"] :
+    can(regex("^${replace(replace(p, ".", "\\."), "*", ".*")}$", "arn:aws:iam::300000000001:role/amla-prod-agent-triage"))])
+    error_message = "Agent roles still call models only through the VPC endpoint."
+  }
+}
+
 run "ai_kill_switch" {
   command = plan
   variables {
