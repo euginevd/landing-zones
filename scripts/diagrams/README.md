@@ -13,7 +13,7 @@ GitHub serves SVGs opened on their own with a policy that blocks embedded images
 
 | Image | What it shows | Drawn by |
 | --- | --- | --- |
-| [overview.svg](../../docs/images/overview.svg) | End-to-end architecture | [overview.py](overview.py) |
+| [overview.svg](../../docs/images/overview.svg) | Platform overview | [overview.py](overview.py) |
 | [vending.svg](../../docs/images/vending.svg) | Multi-cloud account vending | [vending.py](vending.py) |
 | [map.svg](../../docs/images/map.svg) | Repository architecture | [map.py](map.py) |
 | [logging.svg](../../docs/images/logging.svg) | Logging and detection | [logging.py](logging.py) |
@@ -29,6 +29,44 @@ The social preview is uploaded by hand under Settings, Social preview. Keep its 
 
 ## Style
 
-The diagrams follow one design system: an off-white paper background (#F6F7F5), white cards with a light rule (#DDE3E0), ink text (#111716), a teal accent (#0B6B74) used sparingly, numbered teal circles for steps, Geist for all text and Geist Mono for small labels, and no background pattern. Keep text short and at 13px or more. There is no footer label, only the small repo link at the bottom right. The SVGs embed those fonts from [fonts/](fonts/) (SIL Open Font Licence), and fall back to system sans fonts where GitHub blocks them.
+Every image follows one spec, so the set reads as one piece of work. Check a new or changed image against it before it goes in.
+
+**Canvas and colour.** 1800px wide, height as the content needs. Off-white paper (#F6F7F5), white cards with a light rule (#DDE3E0), ink text (#111716), teal (#0B6B74) as the only accent, amber only for failure paths and alerts. No gradients, no navy, no background pattern.
+
+**Title.** "Multi-cloud landing zones: <topic>" at 38px bold, top left, with a one-line subtitle under it. The legend sits top right, on the title line.
+
+**Type scale.** Geist for text, Geist Mono for paths and small labels. Nothing under 14px.
+
+| Use | Size |
+| --- | --- |
+| Title | 38 |
+| Section or lane name | 24 |
+| Card heading | 18 |
+| Body | 16 |
+| Sub-lines, chips, pills, arrow labels | 14 |
+
+Keep text short. If a card overflows at these sizes, cut words, don't shrink the type. Write "and", never "&".
+
+**Clouds.** When an image compares clouds, each cloud is a tinted column with its logo and name as the header: AWS #FFF6E8 / #EDC27E, Azure #EDF4FC / #A4C6EA, Google Cloud #EEF7F0 / #A9D6B6. Clouds always run AWS, Azure, Google Cloud, left to right.
+
+**Lanes.** Each row of a lane-based image starts with a lane card on the left: a tinted card (#EEF5F5, rule #B9D6D8) with the lane's icon or number, its name at 24px and a two or three line sub-line.
+
+**Steps and sections.** Numbered teal circles (white number) mark steps or sections, in reading order.
+
+**Arrows.** Teal unless stated, with the same filled arrowhead.
+
+| Line | Means |
+| --- | --- |
+| Solid teal | Main flow, ingress, logs, authentication |
+| Dashed teal | Alternate or emergency route, findings, hybrid links (two-headed) |
+| Dotted teal | Applies to, or policy checks |
+| Solid ink | Egress to the internet (network image only) |
+| Dotted ink, two-headed | Between clouds (network image only) |
+
+**Pills.** Teal pill with a shield for a control or approval gate; amber pill with a warning or bell for a failure path or alert.
+
+**Icons.** Official vendor icons, 26 to 28px in cards and 36 to 48px in headers. Outline icons are teal at the same sizes.
+
+**Footer.** No footer label. Only the repo link, `github.com/euginevd/landing-zones`, in Geist Mono 14px teal, bottom right.
 
 Icons in [icons/](icons/) come from the official AWS Architecture Icons, Azure icons and Google Cloud icons, plus each tool's own logo. AWS, Microsoft Azure and Google Cloud names and logos are trademarks of Amazon.com, Inc., Microsoft Corporation and Google LLC, used only to identify each platform and its services.
