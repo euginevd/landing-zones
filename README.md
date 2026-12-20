@@ -54,7 +54,10 @@ spec:
 > | azure | Rule 2: bedrock-agentcore not in sydney |
 > | gcp | Rule 2: bedrock-agentcore not in sydney |
 
-Once the platform team confirms the cloud, `vend.py generate` writes one Terraform folder per environment, each calling the `ai-agent` blueprint pinned to a commit:
+Once the platform team confirms the cloud, `vend.py generate` writes one Terraform folder per environment, each calling the `ai-agent` blueprint pinned to a commit.
+
+<details>
+<summary><b>What vending writes:</b> the tenant folders and the generated Terraform</summary>
 
 ```text
 tenants/amla/aws/dev/sydney/
@@ -76,6 +79,8 @@ module "account" {
   ticket        = "RITM0012345"
 }
 ```
+
+</details>
 
 From there the pipeline plans each folder, raises a change record for production and applies through the team's own keyless identity (built, switched off today). The [walkthrough](docs/guides/walkthrough.md) follows this request end to end, and the [AML agents app](https://github.com/euginevd/aml-agents) shows what the team builds in the accounts it gets.
 
@@ -118,6 +123,9 @@ The full set is in the [architecture vision](docs/intent.md).
 
 Each cloud has the same seven layers, applied in number order, each in its own Terraform state. A layer reads the outputs of the layers before it and never writes to them. [Decision 0007](docs/decisions/0007-layers.md) has the reasoning.
 
+<details>
+<summary><b>The seven layers</b> and what each one builds</summary>
+
 | Layer | What it builds |
 | --- | --- |
 | `00-bootstrap` | State storage, pipeline identities and OIDC trust. Run once by hand |
@@ -127,6 +135,8 @@ Each cloud has the same seven layers, applied in number order, each in its own T
 | `40-security` | Guardrails, security services and backup |
 | `50-network` | IP plan, core network, inspection, ingress and hybrid links, per region |
 | `60-transitional` | Intake for existing accounts, subscriptions and projects, in audit mode |
+
+</details>
 
 Team tenants sit outside the layers and only read platform outputs. Each cloud's README has its layer list plus network and identity diagrams: [AWS](platform/aws/README.md), [Azure](platform/azure/README.md), [Google Cloud](platform/gcp/README.md).
 
@@ -321,6 +331,9 @@ Every layer, module, blueprint and tenant is built and tested offline, on a fict
 
 ## Diagram library
 
+<details>
+<summary><b>All seven diagrams</b> and what each one shows</summary>
+
 | Diagram | Shows |
 | --- | --- |
 | [Platform overview](docs/images/overview.svg) | Governed delivery, the landing zone in each cloud and the bank's shared services |
@@ -332,6 +345,8 @@ Every layer, module, blueprint and tenant is built and tested offline, on a fict
 | [Repository map](docs/images/map.svg) | Docs, vending, platform, policies and tests |
 
 Each one is drawn from a script in [`scripts/diagrams/`](scripts/diagrams/README.md), which also has the style spec. [docs/architecture.md](docs/architecture.md) has more, from the enterprise view to brownfield migration.
+
+</details>
 
 ## Repository map
 
