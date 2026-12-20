@@ -116,7 +116,7 @@ dash(lx+412,ly-5,lx+452,ly-5); text(lx+464,ly,'Connected',15,500,SUB)
 # 1 Governed delivery (slim; the vending image tells the full story)
 y1=136; h1=134
 rect(M,y1,W-2*M,h1,LANE,LANE,10)
-head(M+20,y1+40,'1','Governed delivery','all infrastructure changes take this path; the account vending image shows it in full')
+head(M+20,y1+40,'1','Governed delivery','all infrastructure changes follow governed delivery; the account vending image shows it in full')
 steps=[(['servicenow'],'Request','ServiceNow',True),(['github'],'Pull request','GitHub',False),(['opa'],'Policy checks','OPA and Checkov',False),(['github'],'Review and merge','GitHub, platform team',True),(['terraform'],'Plan, approve and apply','Terraform, GitHub Actions',True)]
 g1=44; n1=len(steps); cw1=(W-2*M-40-(n1-1)*g1)/n1; cy1=y1+58; ch1=58
 for i,(ics,t,tool,gt) in enumerate(steps):
@@ -221,7 +221,7 @@ for i,(k,t,pth_,ls,badge) in enumerate(gc):
     if badge: chip(x+cw3-16-(len(badge)*7.6+18),y+12,badge,fill='#FFF6E8',stroke='#EDC27E',col='#8A5A00',mono=False,size=14)
     text(x+16,y+56,pth_,14,600,TEAL,mono=True)
     if k=='scale':
-        text(x+16,y+82,'Mapped to ISM Dec 2026, CPS 234,',16,500); text(x+16,y+103,'CPS 230, Essential Eight and CIS.',16,500,SUB); text(x+16,y+124,'Not certified.',16,500,SUB)
+        text(x+16,y+82,'Mapped to ISM Dec 2026, CPS 234,',16,500); text(x+16,y+103,'CPS 230, Essential Eight and CIS.',16,500,SUB); text(x+16,y+124,'No compliance certification implied.',16,500,SUB)
     else:
         for j,l in enumerate([l for l in ls if l]): text(x+16,y+82+j*21,l,16,500,INK if j==0 else SUB)
 
