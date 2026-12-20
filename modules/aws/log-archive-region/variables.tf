@@ -24,6 +24,12 @@ variable "retention_years" {
   default     = 7
 }
 
+variable "security_lake_retention_days" {
+  description = "Security Lake keeps a searchable year; the seven-year record is in Control Tower's bucket and this archive (decision 0066)."
+  type        = number
+  default     = 365
+}
+
 variable "security_lake_sources" {
   description = "Security Lake native sources collected from every account in this region."
   type        = list(string)

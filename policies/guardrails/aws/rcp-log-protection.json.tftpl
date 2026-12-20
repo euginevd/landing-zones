@@ -1,0 +1,12 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "GR06NoLogDeletes",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": ["s3:DeleteObject", "s3:DeleteObjectVersion"],
+      "Resource": ${jsonencode([for b in buckets : "arn:aws:s3:::${b}/*"])}
+    }
+  ]
+}

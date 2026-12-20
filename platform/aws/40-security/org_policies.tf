@@ -142,6 +142,12 @@ locals {
       })
       targets = { root = local.root_id } # Promoted from Policy Staging at step 13; the root is now at the five-SCP limit.
     }
+    "lz-rcp-log-protection" = {
+      type        = "RESOURCE_CONTROL_POLICY"
+      description = "GR-06 nobody deletes log files from the Control Tower log buckets"
+      content     = templatefile("${local.guardrails}/rcp-log-protection.json.tftpl", { buckets = ["aws-controltower-logs-*", "aws-controltower-s3-access-logs-*"] })
+      targets     = { security = local.ou_ids["security"] } # Control Tower's own controls cover the bucket; this covers the objects in it.
+    }
     # --- Phase two: Policy Staging first, in audit, then promoted ---
     "lz-rcp-data-perimeter" = {
       type        = "RESOURCE_CONTROL_POLICY"

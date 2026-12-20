@@ -17,6 +17,10 @@ run "logs_are_locked_and_collected_from_every_account" {
     error_message = "Logs must be locked in compliance mode for seven years."
   }
   assert {
+    condition     = aws_securitylake_data_lake.this.configuration[0].lifecycle_configuration[0].expiration[0].days == 365
+    error_message = "Security Lake keeps one searchable year; the seven-year record is elsewhere."
+  }
+  assert {
     condition     = contains(keys(aws_securitylake_aws_log_source.this), "CLOUD_TRAIL_MGMT") && contains(keys(aws_securitylake_aws_log_source.this), "VPC_FLOW") && contains(keys(aws_securitylake_aws_log_source.this), "ROUTE53")
     error_message = "Security Lake must collect CloudTrail, flow and DNS logs."
   }

@@ -46,7 +46,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0031 | [Guardrails](0031-guardrails.md) | One catalogue, native per cloud | accepted | all | security engineering |
 | 0032 | [Approved services](0032-services.md) | Allow-list of services | accepted | all | security engineering |
 | 0033 | [Key custody](0033-custody.md) | Bank keys for restricted data | accepted | all | security engineering |
-| 0034 | [Retention](0034-retention.md) | Seven years, locked | accepted | all | security engineering |
+| 0034 | [Retention](0034-retention.md) | Seven years, locked | accepted, partly superseded | all | security engineering |
 | 0035 | [Docs as source](0035-docs.md) | The repo's docs are the source | accepted | all | platform team |
 | 0036 | [New services](0036-previews.md) | Latest, with a fallback for previews | accepted | all | cloud centre of excellence |
 | 0037 | [NGFW](0037-ngfw.md) | Switchable slot, Palo Alto for the bank | accepted | all | security engineering |
@@ -78,6 +78,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0063 | [WAF and DDoS](0063-waf-ddos.md) | Cloudflare in front of all three clouds | accepted | all | network team |
 | 0064 | [Data loss prevention](0064-dlp.md) | Microsoft Purview | accepted | all | security engineering |
 | 0065 | [ITSM](0065-itsm.md) | ServiceNow for service management, CMDB and risk | accepted | all | security engineering |
+| 0066 | [Log retention](0066-log-retention.md) | Seven years locked in the archives, one year searchable | accepted | all | security engineering |
 | aws/0001 | [Base](aws/0001-base.md) | Control Tower 4.0 | accepted | aws | platform team |
 | aws/0002 | [Vending (first version)](aws/0002-vending-aft.md) | Patterned on AFT | superseded | aws | platform team |
 | aws/0003 | [Org structure](aws/0003-org.md) | Security, Infrastructure, Workloads and more | accepted | aws | platform team |
@@ -101,6 +102,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | aws/0021 | [App roles](aws/0021-app-roles.md) | Team repos make their own roles inside a vended boundary | accepted | aws | security engineering |
 | aws/0022 | [Role guardrails](aws/0022-role-guardrails.md) | Pull request check, module, deploy role policy and SCP | accepted | aws | security engineering |
 | aws/0023 | [Gateway policy engine, Transaction Search and evaluation judges](aws/0023-agent-gateway-policy-and-traces.md) | Platform-owned Cedar engine on the tools gateway, spans to `aws/spans`, evaluation roles past the endpoint rule | accepted | aws | ai platform |
+| aws/0024 | [Security Lake](aws/0024-security-lake.md) | One normalised OCSF feed for AWS, one year | accepted | aws | security engineering |
 | azure/0001 | [Base](azure/0001-base.md) | AVM for Platform Landing Zone | accepted, partly superseded | azure | platform team |
 | azure/0002 | [Vending](azure/0002-vending.md) | Subscription vending module | accepted | azure | platform team |
 | azure/0003 | [Org structure](azure/0003-org.md) | ALZ hierarchy | accepted | azure | platform team |
