@@ -52,7 +52,7 @@ Layer 20.
 - IAM Identity Center replicated to Melbourne with its multi-Region support (generally available since 2026), using a multi-Region customer-managed KMS key, so people can still sign in if Sydney has an outage.
 - Sign-in sessions kept short, ignoring AWS’s new option of sign-ins lasting up to 90 days.
 
-![Identity and access across AWS, Azure and Google Cloud: people through Entra ID and PIM, pipelines through GitHub OIDC, and break-glass with its alert](../images/identity.svg)
+![Identity and access across AWS, Azure and Google Cloud: phishing-resistant sign-in through Entra ID with no standing admin, keyless pipelines through GitHub OIDC, one identity per AI agent, and break-glass with its alert](../images/identity.svg)
 
 Done when: each group signs in with exactly the access it should have, and no member account has a root password.
 
@@ -132,7 +132,7 @@ Layer 50, per region.
 
 Hub and spoke: infra-network is the hub for every route in, out and across. Team VPCs are spokes that attach to Cloud WAN.
 
-![AWS network: hybrid links, hub with inspection, spokes, edge and address plan](../images/aws-network.svg)
+![Network in AWS, Azure and Google Cloud, private by default: ingress and egress through each cloud's edge, inspection in every cloud, hubs in Sydney and Melbourne with failover, prod and nonprod networks, hybrid links, links between clouds, the address plan, trust zones, DNS and private endpoints](../images/network.svg)
 
 ### 6.1 Core
 

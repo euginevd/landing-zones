@@ -65,7 +65,7 @@ def wrap(W,H,title,desc):
 def path(d,c=TEAL,dash=None):
     ds=f' stroke-dasharray="{dash}"' if dash else ''
     o.append(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="1.6" stroke-linejoin="round"{ds} marker-end="url(#ah)"/>')
-def chip(x,y,s,w=None,fill='#fff',stroke=RULE,col=INK,mono=True,size=12.5):
+def chip(x,y,s,w=None,fill='#fff',stroke=RULE,col=INK,mono=True,size=14):
     w=w or (len(s)*7.6+18)
     rect(x,y,w,24,fill,stroke,12); text(x+w/2,y+16.5,s,size,400,col,'middle',mono=mono); return w
 
@@ -86,10 +86,10 @@ def shield(x,y,s=18,c=TEAL,fill=TINT):
     sc=s/24; o.append(f'<g transform="translate({x},{y}) scale({sc})" fill="{fill}" stroke="{c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z"/><path d="m9 12 2 2 4-4" fill="none"/></g>')
 def gate(x,y,w,label):
     rect(x,y,w,32,TINT,TEAL,16,None,1.6); shield(x+9,y+6,20); text(x+36,y+21,label,14,600,TEAL)
-def tag(x,y,s,anchor='middle',mono=True,size=12.5,fill='#fff'):
+def tag(x,y,s,anchor='middle',mono=True,size=14,fill='#fff'):
     w=len(s)*(7.7 if mono else 7.2)+18; x0=x-w/2 if anchor=='middle' else x
     rect(x0,y,w,24,fill,TBOR,12); text(x0+w/2,y+16.5,s,size,600,TEAL,'middle',mono=mono); return w
-def head(x,y,n,label,sub,size=23):
+def head(x,y,n,label,sub,size=24):
     circ(x+16,y-7,n); text(x+42,y,label,size,700)
     text(x+42+len(label)*size*0.56+18,y,sub,16,500,SUB)
 
@@ -101,38 +101,33 @@ def dots(x1,y1,x2,y2,head=True):
     line(x1,y1,x2,y2,dash='1.5 6',sw=3.2,head=head); o[-1]=o[-1].replace('stroke-linecap="butt"','stroke-linecap="round"')
 def card(x,y,w,h,hl=False,fill='#fff',stroke=None): rect(x,y,w,h,fill,stroke or (TEAL if hl else BOR),8,None,2.2 if hl else 1.3)
 
+P['lock']='<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/>'
+P['key']='<circle cx="8" cy="14" r="4"/><path d="m11 11 9-9M17 5l2 2M15 7l2 2"/>'
+P['pq']='<rect x="3" y="10" width="18" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/><path d="M8 15.5h8M12 13v5"/>'
+
 # header and legend
 text(M,70,'Multi-cloud landing zones: platform overview',38,700)
-text(M,104,'How a request becomes a governed home in AWS, Azure or Google Cloud, and what every landing zone shares.',17,500,SUB)
-lx=W-M-720; ly=78
+text(M,104,'Secure by design: guardrails, identity and evidence are in place before the first team arrives.',17,500,SUB)
+lx=W-M-560; ly=78
 line(lx,ly-5,lx+40,ly-5); text(lx+50,ly,'Keyless deploy (OIDC)',15,500,SUB)
-gx=lx+218; rect(gx,ly-21,150,30,TINT,TEAL,15,None,1.4); shield(gx+8,ly-17,20); text(gx+34,ly-1,'Approval gate',14,600,TEAL)
-dots(gx+176,ly-5,gx+216,ly-5,head=False); text(gx+228,ly,'Applies to all',15,600,TEAL)
-dash(gx+352,ly-5,gx+392,ly-5); text(gx+404,ly,'Connected',15,500,SUB)
+dots(lx+226,ly-5,lx+266,ly-5,head=False); text(lx+278,ly,'Applies to all',15,600,TEAL)
+dash(lx+412,ly-5,lx+452,ly-5); text(lx+464,ly,'Connected',15,500,SUB)
 
-# 1 Governed delivery pipeline
-y1=136; h1=228
+# 1 Governed delivery (slim; the vending image tells the full story)
+y1=136; h1=124
 rect(M,y1,W-2*M,h1,LANE,LANE,10)
-head(M+20,y1+40,'1','Governed delivery pipeline','one path for every change, from a ServiceNow ticket to a Terraform apply')
-steps=[(['servicenow'],'Request','ServiceNow ticket, with owner','and cost centre from the CMDB','Business approval'),
-(['github'],'Pull request','One YAML file per app,','linked back to the ticket',None),
-(['opa'],'Policy checks','Schema, placement, OPA,','Checkov and cost estimate',None),
-(['github'],'Review & merge','Platform team confirms the','cloud and the tenant folders','Platform approval'),
-(['terraform','github-actions'],'Plan & apply','Terraform per tenant folder,','run by GitHub Actions','Production approval')]
-g1=40; n1=len(steps); cw1=(W-2*M-40-(n1-1)*g1)/n1; cy1=y1+62; ch1=146
-for i,(ics,t,a,b,gt) in enumerate(steps):
-    x=M+20+i*(cw1+g1); card(x,cy1,cw1,ch1,hl=(i==n1-1))
-    circ(x+28,cy1+30,str(i+1),r=14)
-    ix=x+cw1-16-len(ics)*38+6
-    for h in ics: img(h,ix,cy1+13,32); ix+=38
-    text(x+52,cy1+37,t,19,700)
-    text(x+16,cy1+72,a,16,500); text(x+16,cy1+93,b,16,500,SUB)
-    if gt: gate(x+14,cy1+ch1-44,len(gt)*8.4+50,gt)
+head(M+20,y1+40,'1','Governed delivery','every change takes one path; the account vending image shows it in full')
+steps=[(['servicenow'],'Request',True),(['github'],'Pull request',False),(['opa'],'Policy checks',False),(['github'],'Review and merge',True),(['terraform'],'Plan and apply',True)]
+g1=44; n1=len(steps); cw1=(W-2*M-40-(n1-1)*g1)/n1; cy1=y1+60; ch1=46
+for i,(ics,t,gt) in enumerate(steps):
+    x=M+20+i*(cw1+g1); rect(x,cy1,cw1,ch1,'#fff',TEAL if i==n1-1 else BOR,23,None,2 if i==n1-1 else 1.3)
+    img(ics[0],x+12,cy1+9,28); text(x+50,cy1+29,t,17,600)
+    if gt: shield(x+cw1-38,cy1+10,26)
     if i<n1-1: line(x+cw1+3,cy1+ch1/2,x+cw1+g1-5,cy1+ch1/2)
 dx=M+20+(n1-1)*(cw1+g1)+cw1/2
 
 # 2 Cloud landing zones
-y2=y1+h1+64; lw=210
+y2=y1+h1+60; lw=210
 px=M+20; colw=(W-2*M-40-lw)/3
 rows=[('Hierarchy','and guardrails',[
   [('aws-organizations','Organizations'),('aws-control-tower','Control Tower'),('aws-scp','SCPs and RCPs')],
@@ -161,13 +156,17 @@ rows=[('Hierarchy','and guardrails',[
 ]
 rowh=104; hdr=96; top=y2+62+hdr; h2=62+hdr+len(rows)*rowh+24
 rect(M,y2,W-2*M,h2,'#fff',TEAL,10,None,2.4)
-head(M+20,y2+40,'2','Cloud landing zones','platform/   the same six building blocks in each cloud, built with its own native services',25)
+head(M+20,y2+40,'2','Cloud landing zones','platform/   the same building blocks in each cloud, on its own native services, in two Australian regions')
 clouds=[('aws','AWS','Control Tower, SRA','#FFF6E8','#EDC27E'),('azure','Azure','Azure Landing Zones','#EDF4FC','#A4C6EA'),('google-cloud','Google Cloud','Enterprise foundations','#EEF7F0','#A9D6B6')]
 py=y2+62; chh=h2-82
 for c,(h,n,s,f,st) in enumerate(clouds):
     cx=px+lw+c*colw
     rect(cx+5,py,colw-10,chh,f,st,10,None,1.6)
-    img(h,cx+24,py+20,46); text(cx+82,py+52,n,25,700); text(cx+colw-24,py+50,s,15,500,SUB,'end')
+    img(h,cx+24,py+16,44); text(cx+80,py+44,n,24,700); text(cx+80,py+70,s,14,500,SUB)
+    rx=cx+colw-24
+    for lab in ['Melbourne','Sydney']:
+        w_=len(lab)*7.6+40; rx-=w_; rect(rx,py+26,w_,28,'#fff',st,14,None,1.4); o.append(f'<circle cx="{rx+15}" cy="{py+40}" r="4" fill="{TEAL}"/>'); text(rx+26,py+45,lab,14,600); rx-=8
+    text(cx+colw-24,py+76,'region pair, active and recovery',14,500,SUB,'end')
 ai=len(rows)-1
 for r,(a,b,cells) in enumerate(rows):
     ry=top+r*rowh
@@ -175,71 +174,78 @@ for r,(a,b,cells) in enumerate(rows):
     o.append(f'<line x1="{px}" y1="{ry-6}" x2="{px+lw-18}" y2="{ry-6}" stroke="{RULE}"{d}/>')
     for c in range(3):
         cx=px+lw+c*colw; o.append(f'<line x1="{cx+24}" y1="{ry-6}" x2="{cx+colw-24}" y2="{ry-6}" stroke="{"#00000033" if r==ai else "#00000014"}"{d}/>')
+    if r in (0,4): text(px+4,ry+14,'BUILT FIRST' if r==0 else 'PER TEAM',14,600,TEAL,mono=True,ls='0.4')
     text(px+4,ry+40,a,19,700); text(px+4,ry+64,b,16,500,SUB)
-    see={1:'identity and access',2:'network',3:'logging and detection'}
-    if r in see: text(px+4,ry+86,'→ '+see[r]+' image',13,600,TEAL)
+    see={1:'identity',2:'network',3:'logging'}
+    if r in see: text(px+4,ry+86,'→ see '+see[r]+' image',14,600,TEAL)
     for c,items in enumerate(cells):
         cx=px+lw+c*colw; cell=(colw-48)/3
         for k,(h,t) in enumerate(items):
             mx=cx+24+cell*k+cell/2
-            img(h,mx-22,ry+8,44); text(mx,ry+76,t,15.5,500,INK,'middle')
+            img(h,mx-22,ry+8,44); text(mx,ry+76,t,16,500,INK,'middle')
 # keyless deployment, shown once
-line(dx,cy1+ch1+2,dx,y2-4)
-_t='Keyless deploy (OIDC), no stored cloud keys'; tag(dx-14-(len(_t)*7.2+18),y1+h1+16,_t,anchor='start',mono=False,size=13)
+line(dx,y1+h1,dx,y2-4)
+_t='Keyless deploy (OIDC)'; tag(dx-14-(len(_t)*7.8+18),y1+h1+16,_t,anchor='start',mono=False,size=14)
 
-# 3 Common governance & security (left) and 4 Enterprise shared services (right)
-y3=y2+h2+64; h3=380; gap=24; w3=1050; x4=M+w3+gap; w4=W-M-x4
+# 3 Secure by design (left) and 4 Enterprise shared services (right)
+y3=y2+h2+64; h3=488; gap=24; w3=1130; x4=M+w3+gap; w4=W-M-x4
 rect(M,y3,w3,h3,TINT,TEAL,10,None,1.6)
-head(M+20,y3+40,'3','Common governance & security','written once, applied to every cloud')
+head(M+20,y3+40,'3','Secure by design','zero trust by default, written once, applied to every cloud')
 gx3=M+w3/2; dots(gx3,y3-4,gx3,y2+h2+6)
-tag(gx3+12,y2+h2+18,'applies to every cloud',anchor='start',mono=False,size=13,fill=PAPER)
-gc=[('shield','Guardrails as code','policies/',['14 guardrails, GR-01 to GR-14.','Each cloud\'s native control,','checked on every plan.']),
-('scale','Control mappings','policies/controls/',['Mapped to frameworks,','not certified against them.',None]),
-('clock','Exceptions','policies/exceptions/',['Files in Git, each with an','owner, approvers and expiry.','']),
-('entra','Shared identity','platform/shared/entra',['One Entra ID tenant, federated','to all three clouds, with','admin access through PIM.']),
-('map','Data residency','GR-01, GR-08',['Australian customer data stays','in Sydney and Melbourne.','Singapore holds none.']),
-('tag','Tags and cost','policies/tagging/',['Six required tags, budgets','and alerts per environment.',''])]
-cw3=(w3-40-2*14)/3; ch3=140
-for i,(k,t,pth_,ls) in enumerate(gc):
+tag(gx3+12,y2+h2+18,'applies to every cloud',anchor='start',mono=False,size=14,fill=PAPER)
+gc=[('shield','Guardrails first','GR-01 to GR-14',['14 guardrails live before any team','arrives, checked on every plan.'],None),
+('lock','Zero trust by default','GR-02, GR-12',['Phishing-resistant sign-in, no standing','admin, private networks only.'],None),
+('key','Keyless everywhere','GR-09',['Pipelines and agents use federated,','short-lived identities. No cloud keys.'],None),
+('archive','Evidence by default','GR-06',['Logs can\'t be turned off and land in','locked, immutable archives.'],None),
+('bot','AI agent controls','GR-13',['Approved models only, tools through','a gateway, a kill switch per team.'],None),
+('pq','Post-quantum ready','keys and secrets standard',['TLS 1.3 with hybrid post-quantum key','exchange, and an inventory of algorithms.'],None),
+('map','Data residency','GR-01, GR-08',['Australian customer data stays in','Sydney and Melbourne.'],None),
+('clock','Exceptions in Git','policies/exceptions/',['Each with an owner, approvers','and an expiry date.'],None),
+('scale','Control mappings','policies/controls/',['Mapped, not certified.',None],None)]
+cw3=(w3-40-2*14)/3; ch3=126
+for i,(k,t,pth_,ls,badge) in enumerate(gc):
     x=M+20+(i%3)*(cw3+14); y=y3+62+(i//3)*(ch3+14); card(x,y,cw3,ch3,stroke=TBOR)
-    if k=='entra': img('entra-id',x+14,y+12,30)
-    elif k=='shield': shield(x+14,y+12,30)
-    else: nic(k,x+16,y+14,26)
-    text(x+54,y+34,t,18,700); text(x+16,y+56,pth_,13,600,TEAL,mono=True)
-    if i==1:
-        text(x+16,y+82,ls[0],15.5,500); text(x+16,y+102,ls[1],15.5,500,SUB)
+    if k=='shield': shield(x+14,y+12,28)
+    else: nic(k,x+15,y+12,26)
+    text(x+52,y+33,t,18,700)
+    if badge: chip(x+cw3-16-(len(badge)*7.6+18),y+12,badge,fill='#FFF6E8',stroke='#EDC27E',col='#8A5A00',mono=False,size=14)
+    text(x+16,y+56,pth_,14,600,TEAL,mono=True)
+    if k=='scale':
         fx=x+16
-        for j,s_ in enumerate(['CPS 234','CPS 230','ISM','E8','CIS']): fx+=chip(fx,y+110,s_,fill=TINT,stroke=TBOR,col=TEAL,size=12)+6
+        for s_ in ['ISM Dec 2026','CPS 234','CPS 230']: fx+=chip(fx,y+70,s_,fill=TINT,stroke=TBOR,col=TEAL,mono=False)+6
+        fx=x+16
+        for s_ in ['Essential Eight','CIS']: fx+=chip(fx,y+98,s_,fill=TINT,stroke=TBOR,col=TEAL,mono=False)+6
+        text(fx+6,y+115,'mapped, not certified',14,500,SUB)
     else:
-        for j,l in enumerate([l for l in ls if l]): text(x+16,y+82+j*20,l,15.5,500,INK if j==0 else SUB)
+        for j,l in enumerate([l for l in ls if l]): text(x+16,y+82+j*21,l,16,500,INK if j==0 else SUB)
 
 rect(x4,y3,w4,h3,LANE,MUTE,10,'6 6',1.4)
 head(x4+20,y3+40,'4','Enterprise shared services','')
-text(x4+20,y3+64,'Run by the enterprise, connected to every cloud, not deployed here',15.5,500,SUB)
+text(x4+20,y3+64,'Run by the enterprise, connected to every cloud, not deployed here',16,500,SUB)
 sx=x4+w4/2; dash(sx,y3-2,sx,y2+h2+4)
-tag(sx+12,y2+h2+18,'connected',anchor='start',mono=False,size=13,fill=PAPER)
+tag(sx+12,y2+h2+18,'connected',anchor='start',mono=False,size=14,fill=PAPER)
 groups=[('SECURITY OPERATIONS',[('azure-sentinel','Sentinel'),('wiz','Wiz'),('palo-alto-networks','Cortex XDR'),('qualys','Qualys')]),
 ('PLATFORM TOOLS',[('datadog','Datadog'),('vault','Vault'),('jfrog','Artifactory'),('n:cert','Venafi')])]
 P['dc']='<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 7h8M8 11h8M8 15h8"/><circle cx="16" cy="18" r=".6"/>'
 P['cert']='<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 9h10M7 12h6"/><circle cx="17" cy="17" r="3"/><path d="M15.5 19.5 15 23l2-1 2 1-.5-3.5"/>'
-gy=y3+82; gh=100
+gy=y3+82; gh=128
 for i,(t,items) in enumerate(groups):
     y=gy+i*(gh+10)
     rect(x4+20,y,w4-40,gh,'#fff',BOR,8,None,1.2)
-    text(x4+36,y+24,t,12.5,600,SUB,mono=True,ls='0.5')
+    text(x4+36,y+24,t,14,600,SUB,mono=True,ls='0.4')
     cell=(w4-40-20)/4
     for k,(h,lab) in enumerate(items):
         mx=x4+30+cell*k+cell/2
-        if h=='wiz': img2(h,mx-30,y+42,60,30)
-        elif h.startswith('n:'): nic(h[2:],mx-17,y+40,34)
-        else: img(h,mx-18,y+38,36)
-        text(mx,y+90,lab,15,500,INK,'middle')
+        if h=='wiz': img2(h,mx-32,y+50,64,32)
+        elif h.startswith('n:'): nic(h[2:],mx-19,y+46,38)
+        else: img(h,mx-20,y+44,40)
+        text(mx,y+108,lab,14,500,INK,'middle')
 # security tools note
-yy=gy+2*(gh+10); rect(x4+20,yy,w4-40,h3-(yy-y3)-20,'#fff',BOR,8,None,1.2); nic('dc',x4+36,yy+12,30); text(x4+78,yy+25,'On-premises data centres',16,700); text(x4+78,yy+45,'reached over the hybrid links in each cloud',15,500,SUB)
+yy=gy+2*(gh+10); rect(x4+20,yy,w4-40,h3-(yy-y3)-20,'#fff',BOR,8,None,1.2); nic('dc',x4+36,yy+12,30); text(x4+78,yy+25,'On-premises data centres',16,700); text(x4+78,yy+45,'reached over the hybrid links in each cloud',16,500,SUB)
 
 H=y3+h3+46
 text(W-M,H-18,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
-svg=wrap(W,H,'Multi-cloud landing zones: platform overview','Platform overview. 1 Governed delivery pipeline: a ServiceNow request with business approval, a pull request with one YAML file per app, policy checks, review and merge with platform approval, then Terraform plan and apply through GitHub Actions after production approval, deploying keyless through OIDC. 2 Cloud landing zones in AWS, Azure and Google Cloud, each with the same building blocks built on native services: hierarchy and guardrails, identity and access with Entra, hub and spoke connectivity with hybrid links, security logs, detection and keys, the workload landing zone, and an optional AI and agents blueprint. 3 Common governance and security applied to every cloud: guardrails as code, control mappings to APRA CPS 234 and CPS 230, the ISM, Essential Eight and CIS, exceptions in Git, shared Entra identity, Australian data residency, and tags and cost. 4 Enterprise shared services connected to every cloud but not deployed here: security operations, platform tools and on-premises data centres.')
+svg=wrap(W,H,'Multi-cloud landing zones: platform overview','Secure by design landing zones. 1 Governed delivery pipeline: a ServiceNow request with business approval, a pull request with one YAML file per app, policy checks, review and merge with platform approval, then Terraform plan and apply through GitHub Actions after production approval, deploying keyless through OIDC. 2 Cloud landing zones in AWS, Azure and Google Cloud, each with the same building blocks built on native services: hierarchy and guardrails, identity and access with Entra, hub and spoke connectivity with hybrid links, security logs, detection and keys, the workload landing zone, and an optional AI and agents blueprint. 3 Common governance and security applied to every cloud: guardrails as code, control mappings to APRA CPS 234 and CPS 230, the ISM, Essential Eight and CIS, exceptions in Git, shared Entra identity, Australian data residency, and tags and cost. 4 Enterprise shared services connected to every cloud but not deployed here: security operations, platform tools and on-premises data centres.')
 svg=svg.replace("format('woff2');}</style>","format('woff2');}@font-face{font-family:'Geist';font-weight:500;src:url(data:font/woff2;base64,"+font('Geist-Medium.woff2')+") format('woff2');}@font-face{font-family:'Geist';font-weight:700;src:url(data:font/woff2;base64,"+font('Geist-Bold.woff2')+") format('woff2');}</style>",1)
 out=sys.argv[1] if len(sys.argv)>1 else str(HERE.parents[1]/'docs/images/overview.svg')
 open(out,'w').write(svg)
