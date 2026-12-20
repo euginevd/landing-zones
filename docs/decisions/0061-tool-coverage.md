@@ -4,7 +4,7 @@ Dated 20 December 2026.
 
 ## Context
 
-A review of an older AWS reference landing zone turned up six items. Four are controls it builds natively: an org-wide asset index, findings routed to a person, admin session recording, and alarms when a log source goes quiet. A bank normally gets these from the enterprise tools it already buys, and building them natively in three clouds would duplicate those tools and drift from them.
+Four controls are often built natively in each cloud: an org-wide asset inventory, findings routed to a person, admin session recording, and alerts when a log source goes quiet. The bank already buys enterprise tools that do all four, and building them three times over would duplicate those tools and drift from them.
 
 ## Decision
 
@@ -20,11 +20,6 @@ The landing zone doesn't build these four. Each one is the job of a tool already
 Who watches the SIEM: Sentinel can't alert on its own intake breaking, because the alert would come through the thing that's broken. One check has to sit outside it. A Datadog monitor ([0053](0053-observability.md)) on Sentinel ingestion per source does that, and pages the platform on-call rather than the SOC.
 
 These map to CPS 234 (incident detection and notice to APRA within 72 hours, privileged access monitoring) and the ISM logging and monitoring controls already in the [control matrix](../standards/control-matrix.md).
-
-The same review turned up two more items, and neither is needed:
-
-- Matching retention on the cross-Region log copy. Already covered: Security Lake replicates Sydney into the Melbourne data lake, which has the same expiry and Object Lock.
-- IRAP security plans (system security plan, risk plan, monitoring plan, incident response plan). The bank answers to APRA, not IRAP. The control matrix maps to CPS 234, CPS 230 and the ISM, and the incident response runbook covers the rest.
 
 ## Consequences
 
