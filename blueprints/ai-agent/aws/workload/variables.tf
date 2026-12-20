@@ -80,7 +80,7 @@ variable "template_values" {
 variable "model_profile" {
   description = "Approved cross-region (Australia) inference profile the app's own profile copies from."
   type        = string
-  default     = "au.anthropic.claude-sonnet-5-5-v1:0"
+  default     = "au.anthropic.claude-sonnet-5-5"
 }
 
 variable "gateway_policy_mode" {

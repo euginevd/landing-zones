@@ -86,7 +86,7 @@ run "private_approved_model" {
   command = apply
 
   assert {
-    condition     = endswith(aws_bedrock_inference_profile.app.model_source[0].copy_from, "inference-profile/au.anthropic.claude-sonnet-5-5-v1:0")
+    condition     = endswith(aws_bedrock_inference_profile.app.model_source[0].copy_from, "inference-profile/au.anthropic.claude-sonnet-5-5")
     error_message = "The app's profile must copy an approved Australian inference profile."
   }
   assert {
@@ -114,6 +114,27 @@ run "critical_workload_dr" {
   assert {
     condition     = aws_resiliencehub_resiliency_policy.this[0].policy[0].region[0].rpo == "5m"
     error_message = "Critical RPO is five minutes."
+  }
+  assert {
+    condition = (aws_resiliencehubv2_policy.this[0].multi_region[0].rpo_in_minutes == 5 && aws_resiliencehubv2_policy.this[0].multi_region[0].disaster_recovery_approach == "ACTIVE_ACTIVE"
+    && aws_resiliencehubv2_service.this[0].regions == toset(["ap-southeast-2", "ap-southeast-4"]))
+    error_message = "Resilience Hub assesses the critical workload against its tier's RTO and RPO in both regions."
+  }
+  assert {
+    condition     = one(one(aws_resiliencehubv2_input_source.tagged[0].resource_configuration).resource_tag).values == toset(["amla"])
+    error_message = "Readiness finds the workload's resources by their app-code tag."
+  }
+}
+
+run "standard_workload_has_no_readiness_service" {
+  command = plan
+  variables {
+    backup_tier = "tier-standard"
+    regions     = ["sydney"]
+  }
+  assert {
+    condition     = length(aws_resiliencehubv2_service.this) == 0
+    error_message = "Only critical and important workloads are registered for readiness checks."
   }
 }
 

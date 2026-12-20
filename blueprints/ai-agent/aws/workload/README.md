@@ -6,6 +6,8 @@ On decommission (`decommission` is the start date) the pipeline roles lose their
 
 The blueprint overview is in [../README.md](../README.md).
 
+Critical and important workloads are registered with Resilience Hub (`dr.tf`): a policy with the tier's RTO, RPO and backup interval, and a service that finds the workload's resources by its `app-code` tag, so readiness drift shows between DR tests.
+
 <!-- BEGIN_TF_DOCS -->
 ## Inputs
 
@@ -26,7 +28,7 @@ The blueprint overview is in [../README.md](../README.md).
 | `first_environment` | Environment the repo's pull request plans run against. | `string` | `"dev"` | no |
 | `hold_days` | Days before a decommissioned account closes; the VPC goes then too. | `number` | `30` | no |
 | `home_region` | Home region. | `string` | `"ap-southeast-2"` | no |
-| `model_profile` | Approved cross-region (Australia) inference profile the app's own profile copies from. | `string` | `"au.anthropic.claude-sonnet-5-5-v1:0"` | no |
+| `model_profile` | Approved cross-region (Australia) inference profile the app's own profile copies from. | `string` | `"au.anthropic.claude-sonnet-5-5"` | no |
 | `network` | From the request's network block: a private VPC, its internet access (none for now) and on-premises routes. | `object(…)` | `{}` | no |
 | `owns_repo` | True in the one folder that creates the team repo. | `bool` | `false` | no |
 | `prod_reviewer_team_ids` | GitHub teams that approve prod deployments. | `list(number)` | `[]` | no |
