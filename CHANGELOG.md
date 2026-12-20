@@ -47,6 +47,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - The ServiceNow form is short: app code, workload type, environments and budgets, with the rest read from the CMDB record. `x-source` in the request schema says who fills each field.
 
 ### Fixed
+- CPS 230 paragraph numbers in the control matrix now match the July 2026 standard (#231): offshoring notice 60(b), change management risk 23 and 25, service providers 47 and 52, tolerance levels 37, testing 42 and 43.
 - `docs/spec/delivery.md`: six required tags, not eight, and the app owner approves requests, matching the tagging standard and the ServiceNow guide.
 - Vending escapes request values in generated Terraform and rejects malformed request files.
 - The AWS region guardrail allows the global RAM calls the Cloud WAN share needs.
