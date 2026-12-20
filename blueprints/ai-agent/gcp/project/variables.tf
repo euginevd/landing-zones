@@ -43,6 +43,16 @@ variable "budget_emails" {
   type        = list(string)
 }
 
+variable "contacts" {
+  description = "Provider notice contacts from the request: security, billing and operations mailboxes, and a phone number."
+  type = object({
+    security   = string
+    billing    = string
+    operations = string
+    phone      = string
+  })
+}
+
 variable "github_owner" {
   description = "GitHub organisation for team repos."
   type        = string

@@ -11,6 +11,7 @@ The blueprint overview is in [../README.md](../README.md).
 | --- | --- | --- | --- | --- |
 | `app` | App code. | `string` | n/a | yes |
 | `budget_emails` | Budget alert contacts. | `list(string)` | n/a | yes |
+| `contacts` | Provider notice contacts from the request: security, billing and operations mailboxes, and a phone number. | `object(…)` | n/a | yes |
 | `cost_centre` | Cost centre, cc- and four digits. | `string` | n/a | yes |
 | `criticality` | critical, important or standard; sets the backup tier. | `string` | n/a | yes |
 | `data_class` | Data classification. | `string` | n/a | yes |

@@ -27,6 +27,7 @@ variables {
   team_group_object_id = "00000000-0000-0000-0000-000000000031"
   github               = { owner = "bank", repository = "frda", environments = ["prod"] }
   budget               = { amount = 5000, contacts = ["frda@bank.example.com"] }
+  contacts             = { security = "frda-security@bank.example.com", billing = "cc-7001-owner@bank.example.com", operations = "frda@bank.example.com", phone = "+61 2 5550 1234" }
   tags                 = { app = "frda", owner = "frda", "backup-tier" = "tier-critical" }
 }
 
@@ -48,6 +49,26 @@ run "active" {
     condition     = strcontains(output.rbac_condition, "4633458b-17de-408a-b874-0445c86b69e6") && strcontains(output.rbac_condition, "'ServicePrincipal'")
     error_message = "The deploy identity can only grant listed roles to service principals."
   }
+}
+
+run "contacts" {
+  command = plan
+  assert {
+    condition     = azapi_resource.security_contact.body.properties.emails == "frda-security@bank.example.com;frda@bank.example.com;soc@bank.example.com"
+    error_message = "Defender mails the team's security and operations mailboxes and keeps the SOC."
+  }
+  assert {
+    condition     = azapi_resource.security_contact.parent_id == "/subscriptions/00000000-0000-0000-0000-000000000201"
+    error_message = "The contact is set on the vended subscription."
+  }
+}
+
+run "bad_contact" {
+  command = plan
+  variables {
+    contacts = { security = "frda", billing = "b@bank.example.com", operations = "o@bank.example.com", phone = "+61 2 5550 1234" }
+  }
+  expect_failures = [var.contacts]
 }
 
 run "online" {

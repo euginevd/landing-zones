@@ -10,6 +10,7 @@ Step-by-step procedures for SRE, CloudOps and security. Each one opens with when
 | [AI kill switch](ai-kill-switch.md) | An AI agent misbehaves or is suspected of compromise, or a model is withdrawn |
 | [Log delivery health](log-delivery-health.md) | Checking that logs arrive, cover everything and stay intact |
 | [DR test](dr-test.md) | The yearly DR test for each workload, by tier and cloud |
+| [Clean recovery](clean-recovery.md) | Recovering a workload after ransomware or a destructive event |
 | [Azure Managed HSM and Thales BYOK](azure-managed-hsm.md) | Activating the Managed HSM and importing Thales keys |
 | [Rogue AWS accounts](rogue-accounts.md) | An AWS account turns up outside the organisation |
 

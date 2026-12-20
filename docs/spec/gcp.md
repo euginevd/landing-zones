@@ -45,7 +45,7 @@ Layer 20.
 - Managed Service for Microsoft Active Directory in infra-identity, only for servers that must join a domain, with a trust to the on-premises AD.
 - Two break-glass super admin accounts in Cloud Identity, not federated, with sign-in alerts to Sentinel.
 
-![Identity and access across AWS, Azure and Google Cloud: people through Entra ID and PIM, pipelines through GitHub OIDC, and break-glass with its alert](../images/identity.svg)
+![Identity and access across AWS, Azure and Google Cloud: phishing-resistant sign-in through Entra ID with no standing admin, keyless pipelines through GitHub OIDC, one identity per AI agent, and break-glass with its alert](../images/identity.svg)
 
 Done when: each group signs in with exactly the access it should have, and admin roles expire on their own.
 
@@ -76,7 +76,7 @@ Done when: a person can’t change a resource outside Sandbox, and Security Comm
 
 Layer 50, per region. Follows Google’s Cross-Cloud Network design.
 
-![Google Cloud network: hybrid links, hub with inspection, spokes, edge and address plan](../images/gcp-network.svg)
+![Network in AWS, Azure and Google Cloud, private by default: ingress and egress through each cloud's edge, inspection in every cloud, hubs in Sydney and Melbourne with failover, hub and spoke, prod and nonprod spokes, hybrid links, links between clouds, the address plan, trust zones, DNS and private endpoints](../images/network.svg)
 
 - Network Connectivity Center as the hub, with a Shared VPC per environment as a spoke, so routing across the three regions is one policy, like Cloud WAN in AWS and Virtual WAN in Azure.
 - Inspection in the hub: Google Cloud NGFW Enterprise by default, or Palo Alto VM-Series, the bank’s choice, through Network Security Integration and managed from Panorama.

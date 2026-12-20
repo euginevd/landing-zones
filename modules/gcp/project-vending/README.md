@@ -2,7 +2,7 @@
 
 One team project from a request (docs/spec/gcp.md section 9), on Google's project factory module.
 
-- The project in its environment folder, with billing, the eight labels plus `backup-tier`, no default network, the default service account disabled, a lien, essential contacts, and a budget alerting at 80% and 100%.
+- The project in its environment folder, with billing, the eight labels plus `backup-tier`, no default network, the default service account disabled, a lien, Essential Contacts (security and legal to the security mailbox, technical, incidents and suspension to operations, billing to the billing and budget mailboxes), and a budget alerting at 80% and 100%.
 - A team subnet allocated from the environment's reserved range in the region, attached through Shared VPC.
 - A deploy service account that trusts only the team repo's environment through Workload Identity Federation. It can manage the project but grant only approved roles, and joins `cld-pipelines` so GR-05 lets it write.
 - Viewer for the team's Entra group.
@@ -16,6 +16,7 @@ Decommissioning, from the `decommission` date: the project moves to Decommission
 | --- | --- | --- | --- | --- |
 | `billing_account` | Billing account ID. | `string` | n/a | yes |
 | `budget` | Monthly budget in the billing currency, and who is told. | `object(…)` | n/a | yes |
+| `contacts` | Team mailboxes for Google's security, technical and billing notices (Essential Contacts). phone is unused here. | `object(…)` | n/a | yes |
 | `folders` | Target environment folder and the Decommissioned folder (folders/<id>). | `object(…)` | n/a | yes |
 | `github` | Team repo and the environment its deploy SA trusts; pool is the seed's workload identity pool. | `object(…)` | n/a | yes |
 | `labels` | The eight labels plus backup-tier. | `map(string)` | n/a | yes |
@@ -36,6 +37,7 @@ Decommissioning, from the `decommission` date: the project moves to Decommission
 | Name | Description |
 | --- | --- |
 | `deploy_identity` | Deploy service account, the subject it trusts and its roles. |
+| `essential_contacts` | Essential Contacts by mailbox and notification category. |
 | `folder` | Where the project sits. |
 | `grant_condition` | Condition on the deploy SA's IAM admin role. |
 | `lifecycle` | Decommission state: Shared VPC attachment, people's access, delete date and whether deletion runs now. |
