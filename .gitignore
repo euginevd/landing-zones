@@ -39,8 +39,6 @@ results_*.sarif
 .vscode/
 .claude/settings.local.json
 # draw.io backups
-*.drawio.bkp
-.$*.drawio
 
 # Python
 __pycache__/

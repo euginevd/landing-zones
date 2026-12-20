@@ -32,8 +32,6 @@ Each layer reads the ones below it from remote state and never writes to them ([
   <img src="../../docs/images/azure-identity.svg" alt="Azure identity and deploy trust: people through Entra ID and PIM, the pipeline through GitHub OIDC, and break-glass with its alert" width="100%">
 </p>
 
-Sources: [azure-network.drawio](../../docs/images/azure-network.drawio), [azure-identity.drawio](../../docs/images/azure-identity.drawio).
-
 ## Regions
 
 Australia East (Sydney), Australia Southeast (Melbourne) and Southeast Asia (Singapore). Sydney applies first in the per-region layers and creates the global pieces; the other two read them from Sydney's state.

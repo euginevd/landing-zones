@@ -5,7 +5,7 @@ raw.githubusercontent.com serves SVGs with `default-src 'none'`, which blocks
 data: URI images and fonts. This inlines every embedded SVG icon as a nested
 <svg> and adds system font fallbacks. Safe to run more than once.
 
-usage: scripts/docs/svg-for-github.py docs/images/*.svg
+usage: scripts/diagrams/svg-for-github.py docs/images/*.svg
 """
 import base64
 import re

@@ -13,7 +13,7 @@
 | `pipeline/roots.py` | Terraform roots a change touches, in apply order, as a workflow matrix |
 | `pipeline/backend.sh` | Backend settings for a root: one state file per folder, named after its path |
 | `aws/delete-default-vpcs.sh` | Vending step: removes default VPCs from a new account |
-| `docs/svg-for-github.py` | Inlines icons and adds font fallbacks in exported diagram SVGs, so they render when opened on GitHub |
+| `diagrams/` | Draws the diagrams in `docs/images/`, one Python script per image, and makes the SVGs render on GitHub |
 | `hooks/` | Scripts the git hooks call |
 | `github/` | Repo settings, ruleset and labels as scripts |
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Draws docs/images/repo-map.svg, the repository architecture map.
+"""Draws docs/images/map.svg, the repository architecture map.
 
-usage: python3 docs/images/src/repo-map.py [out.svg], then scripts/docs/svg-for-github.py docs/images/repo-map.svg
+usage: python3 scripts/diagrams/map.py [out.svg], then scripts/diagrams/svg-for-github.py docs/images/map.svg
 Icons are the official vendor icons in icons/ (from the draw.io libraries and CNCF artwork); fonts are Geist (SIL OFL 1.1).
 """
 import base64,html,pathlib,sys
@@ -255,5 +255,5 @@ text(M,H-18,'Reference architecture',14,500,SUB)
 text(W-M,H-18,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
 svg=wrap(W,H,'Multi-cloud landing zones: repository architecture','Repository architecture. 1 Architecture and design: docs. 2 Tenant vending: requests, read by scripts/vend.py, which writes tenants, which call blueprints, which call modules. 3 Multi-cloud platform foundation: policies applying to platform and tenants, platform layers 00 to 60 in AWS, Azure and Google Cloud, and the shared Entra identity foundation; tenants consume platform outputs. 4 Engineering assurance and delivery: tests, scripts, workflows, team repo template and agent rules, applied across the repository.')
 svg=svg.replace("format('woff2');}</style>","format('woff2');}@font-face{font-family:'Geist';font-weight:500;src:url(data:font/woff2;base64,"+font('Geist-Medium.woff2')+") format('woff2');}@font-face{font-family:'Geist';font-weight:700;src:url(data:font/woff2;base64,"+font('Geist-Bold.woff2')+") format('woff2');}</style>",1)
-out=sys.argv[1] if len(sys.argv)>1 else str(HERE.parent/'repo-map.svg')
+out=sys.argv[1] if len(sys.argv)>1 else str(HERE.parents[1]/'docs/images/map.svg')
 open(out,'w').write(svg)

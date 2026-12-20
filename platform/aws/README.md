@@ -30,8 +30,6 @@ Each layer reads the ones below it from remote state and never writes to them ([
   <img src="../../docs/images/aws-identity.svg" alt="AWS identity and deploy trust: people through Entra ID and PIM, the pipeline through GitHub OIDC, and break-glass with its alert" width="100%">
 </p>
 
-Sources: [aws-network.drawio](../../docs/images/aws-network.drawio), [aws-identity.drawio](../../docs/images/aws-identity.drawio).
-
 ## Regions
 
 Sydney (ap-southeast-2), Melbourne (ap-southeast-4) and Singapore (ap-southeast-1). Sydney applies first in the per-region layers and creates the global pieces; the other two read them from Sydney's state.

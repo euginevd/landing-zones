@@ -51,7 +51,7 @@ python3 scripts/vend.py place requests/teams/amla.yaml   # see where a sample te
 ## Architecture overview
 
 <p align="center">
-  <img src="docs/images/architecture.svg" alt="End-to-end architecture: a team request and policy check, the control plane with vending, blueprints and the keyless pipeline deploying into each of AWS, Azure and Google Cloud landing zones with their governance, identity, network, security, workload and AI services, and the shared on-premises, identity, security operations and enterprise tools underneath" width="100%">
+  <img src="docs/images/overview.svg" alt="End-to-end architecture: a team request and policy check, the control plane with vending, blueprints and the keyless pipeline deploying into each of AWS, Azure and Google Cloud landing zones with their governance, identity, network, security, workload and AI services, and the shared on-premises, identity, security operations and enterprise tools underneath" width="100%">
 </p>
 
 Each cloud gets its own native landing zone, not a lowest-common-denominator abstraction. What stays the same is the intent, the guardrails, the naming and tagging, and the way teams ask for a home. More diagrams, from the enterprise view to brownfield migration and a network and identity low-level design per cloud, are in [docs/architecture.md](docs/architecture.md).
@@ -154,7 +154,7 @@ The bank's security and operations tools are not deployed by this repo. It build
 ## Repository structure
 
 <p align="center">
-  <img src="docs/images/repo-map.svg" alt="Repository architecture in four sections. Architecture and design: the docs folders. Tenant vending: team requests from ServiceNow or GitHub are input to scripts/vend.py, which writes the tenant folders after a reviewed pull request; tenants call blueprints, which call modules. Multi-cloud platform foundation: policies apply to every platform layer and every tenant plan; layers 00 to 60 in AWS, Azure and Google Cloud; a shared Entra identity foundation serves all three clouds; tenants read platform outputs and never change them. Engineering assurance and delivery: tests, scripts, workflows, the team repo template and agent rules apply across the repository" width="100%">
+  <img src="docs/images/map.svg" alt="Repository architecture in four sections. Architecture and design: the docs folders. Tenant vending: team requests from ServiceNow or GitHub are input to scripts/vend.py, which writes the tenant folders after a reviewed pull request; tenants call blueprints, which call modules. Multi-cloud platform foundation: policies apply to every platform layer and every tenant plan; layers 00 to 60 in AWS, Azure and Google Cloud; a shared Entra identity foundation serves all three clouds; tenants read platform outputs and never change them. Engineering assurance and delivery: tests, scripts, workflows, the team repo template and agent rules apply across the repository" width="100%">
 </p>
 
 | Folder | What it holds |

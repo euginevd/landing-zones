@@ -30,8 +30,6 @@ Each layer reads the ones below it from remote state and never writes to them ([
   <img src="../../docs/images/gcp-identity.svg" alt="Google Cloud identity and deploy trust: people through Entra ID and PIM, the pipeline through GitHub OIDC, and break-glass with its alert" width="100%">
 </p>
 
-Sources: [gcp-network.drawio](../../docs/images/gcp-network.drawio), [gcp-identity.drawio](../../docs/images/gcp-identity.drawio).
-
 ## Regions
 
 Sydney (australia-southeast1), Melbourne (australia-southeast2) and Singapore (asia-southeast1). Sydney applies first in the per-region layers and creates the global pieces; the other two read them from Sydney's state.

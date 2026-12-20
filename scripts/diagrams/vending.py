@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draws docs/images/vending.svg, the multi-cloud account vending workflow.
 
-usage: python3 docs/images/src/vending.py [out.svg], then scripts/docs/svg-for-github.py docs/images/vending.svg
+usage: python3 scripts/diagrams/vending.py [out.svg], then scripts/diagrams/svg-for-github.py docs/images/vending.svg
 Icons are the official vendor icons in icons/ (from the draw.io libraries and CNCF artwork); fonts are Geist (SIL OFL 1.1).
 """
 import base64,html,pathlib,sys
@@ -237,4 +237,4 @@ text(M,H-16,'Reference architecture',14,500,SUB)
 text(W-M,H-16,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
 svg=wrap(W,H,'Multi-cloud account vending','Multi-cloud account vending, target state. ServiceNow: submit, business approval, change record authorised before every production apply, and close. GitHub: a pull request opened by the GitHub spoke or directly, validate and place with the schema, OPA placement and plan checks, platform approval and merge, then provision: plan, production approval and apply over OIDC, then verify and hand over. Cloud: one AWS account, Azure subscription or Google Cloud project on the landing zone foundation.')
 svg=svg.replace("format('woff2');}</style>","format('woff2');}@font-face{font-family:'Geist';font-weight:500;src:url(data:font/woff2;base64,"+font('Geist-Medium.woff2')+") format('woff2');}@font-face{font-family:'Geist';font-weight:700;src:url(data:font/woff2;base64,"+font('Geist-Bold.woff2')+") format('woff2');}</style>",1)
-pathlib.Path(sys.argv[1] if len(sys.argv)>1 else HERE.parent/'vending.svg').write_text(svg)
+pathlib.Path(sys.argv[1] if len(sys.argv)>1 else HERE.parents[1]/'docs/images/vending.svg').write_text(svg)
