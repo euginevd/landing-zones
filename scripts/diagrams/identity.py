@@ -76,7 +76,7 @@ def colx(c): return CX0+c*(CW+GAP)
 HY=132
 rect(X0,HY,SHW,52,'#fff',BOR,8,None,1.3)
 img('entra-id',X0+16,HY+12,28); img('github',X0+50,HY+12,28)
-text(X0+90,HY+33,'Shared by all three clouds',16,600)
+text(X0+90,HY+33,'Shared: Entra ID and GitHub',16,600)
 for c,(lg,n,fill,st) in enumerate([('aws','AWS','#FFF6E8','#EDC27E'),('azure','Azure','#EDF4FC','#A4C6EA'),('google-cloud','Google Cloud','#EEF7F0','#A9D6B6')]):
     x=colx(c); rect(x,HY,CW,52,fill,st,8,None,1.4)
     img(lg,x+16,HY+10,32); text(x+60,HY+34,n,21,700)
@@ -130,7 +130,7 @@ def block(ly,lh,shared,clouds,dash=None,label=''):
 # 1 people
 Y1=208; L1=330
 lane(Y1,L1,'People',['Teams read only;','pipelines make','changes (GR-05)'],'entra-id')
-block(Y1,L1,('Entra ID','entra-id','1',['One identity provider.','SailPoint governs eligibility','for each cld-* group; Entra','PIM manages activation.'],[('g','Phishing-resistant MFA'),('g','PIM: ticket and approval'),('g','No standing admin: 4 hours max')]),[
+block(Y1,L1,('Identity: Entra ID','entra-id','1',['One identity provider.','SailPoint governs eligibility','for each cld-* group; Entra','PIM manages activation.'],[('g','Phishing-resistant MFA'),('g','PIM: ticket and approval'),('g','No standing admin: 4 hours max')]),[
  ('IAM Identity Center','aws-iam-identity-center',[('i','entra-id','Federated with Entra','SAML sign-in, SCIM sync'),('i','aws-iam-role','Permission sets','Sessions of 4 or 8 hours'),('n','eye','Teams','lz-readonly on their account')],('g','SCP restricts unauthorised changes'),'2 regions'),
  ('Azure roles','azure-management-groups',[('i','entra-id','Native sign-in','Entra ID is Azure\'s own'),('i','azure-pim','Platform roles','Held only while PIM is active'),('n','eye','Teams','Reader on their subscription')],('g','Reader only, PIM alerts'),'Global'),
  ('Cloud Identity','gcp-identity',[('i','entra-id','Federated with Entra','SAML sign-in, SCIM sync'),('i','gcp-security','Privileged Access Manager','Admin roles just in time'),('n','eye','Teams','Viewer on their project')],('g','IAM deny policy blocks writes'),'Global'),
@@ -138,7 +138,7 @@ block(Y1,L1,('Entra ID','entra-id','1',['One identity provider.','SailPoint gove
 # 2 pipelines
 Y2=Y1+L1+12; L2=330
 lane(Y2,L2,'Pipelines',['Keyless deploy','through GitHub','OIDC (GR-09)'],'github-actions')
-block(Y2,L2,('GitHub Actions','github-actions','2',['The platform repo, or a','team repo from vending,','gets a short-lived OIDC','token. Its claims name the','repo and the branch, PR or','environment the run is in.'],[('g','No long-lived keys')]),[
+block(Y2,L2,('CI/CD: GitHub Actions','github-actions','2',['The platform repo, or a','team repo from vending,','gets a short-lived OIDC','token. Its claims name the','repo and the branch, PR or','environment the run is in.'],[('g','No long-lived keys')]),[
  ('IAM OIDC provider','aws-iam',[('i','aws-iam-role','lz-plan','Read-only, any branch or PR'),('i','aws-iam-role','lz-deploy','main, dev and prod only'),('n','lock','Locked pipeline roles','Only deploy and vending edit them')],('g','SCP denies access keys')),
  ('Managed identities','azure-managed-identity',[('i','azure-managed-identity','id-lz-plan','Reader, pull requests'),('i','azure-managed-identity','id-lz-deploy','Least privilege, azure-prod only'),('n','check','Federated credentials','One exact subject, no wildcards')],('g','No new client secrets')),
  ('Workload Identity pool','gcp-security',[('i','gcp-identity','sa-lz-plan','Org read, pull requests'),('i','gcp-identity','sa-lz-deploy','gcp-prod only'),('n','check','Exact repo and environment','Pool open to bank owners only')],('g','Key creation disabled')),
@@ -146,7 +146,7 @@ block(Y2,L2,('GitHub Actions','github-actions','2',['The platform repo, or a','t
 # 3 AI agents
 YA=Y2+L2+12; LA=290
 lane(YA,LA,'AI agents',['Every agent has','its own identity'],'bot','n')
-block(YA,LA,('One identity per agent','bot','3',['Each AI agent gets its','own workload identity,','with no keys or secrets,','owned by a named team.'],[('g','No shared or human identities')]),[
+block(YA,LA,('Agent identity','bot','3',['Each AI agent gets its','own workload identity,','with no keys or secrets,','owned by a named team.'],[('g','No shared or human identities')]),[
  ('IAM for agents','aws-iam-role',[('i','aws-iam-role','Agent roles','Made by the team repo'),('n','lock','Permissions boundary','No IAM, approved models only')],('g','Boundary on every app role')),
  ('Entra Agent ID','entra-id',[('n','check','One blueprint per app','An Agent ID per agent'),('i','azure-managed-identity','Trusts the runtime','Managed identity, no secrets')],('g','Owners group sponsors each agent')),
  ('Agent Identity','gcp-identity',[('n','bot','Agents on Agent Runtime','Each with its own identity'),('n','check','Behind Agent Gateway','Models via the platform gateway')],('g','No service account keys')),
@@ -154,7 +154,7 @@ block(YA,LA,('One identity per agent','bot','3',['Each AI agent gets its','own w
 # 4 break-glass
 Y3=YA+LA+12; L3=290
 lane(Y3,L3,'Break-glass',['When Entra and','the vault are down'],'key','n',True)
-block(Y3,L3,('Passkeys in two safes','lock','4',['Two accounts per cloud,','outside Entra and the vault.','Passkeys in fireproof safes','at two separate sites.'],[('g','Tested every quarter')]),[
+block(Y3,L3,('Emergency access','lock','4',['Two accounts per cloud,','outside Entra and the vault,','with passkeys in fireproof','safes at two separate sites.'],[('g','Tested every quarter')]),[
  ('Two IAM users','aws-iam',[('n','lock','Management account','Passkey MFA, no access keys'),('i','aws-iam-role','lz-break-glass role','Every account, by StackSet')],('a','Alert SecOps on emergency account use')),
  ('Two Global Admins','azure-user',[('i','entra-id','Cloud-only accounts','On the onmicrosoft.com domain'),('i','azure-conditional-access','Excluded from policies','that could block emergency access')],('a','Alert SecOps on emergency account use')),
  ('Two super admins','gcp-identity',[('n','lock','In Cloud Identity','Not federated, passkeys'),('i','gcp-monitoring','Log-based metric','Matches their sign-ins')],('a','Alert SecOps on emergency account use')),

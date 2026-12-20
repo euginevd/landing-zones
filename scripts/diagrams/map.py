@@ -149,9 +149,9 @@ for j,(nm,c) in enumerate([('amla/','AWS'),('frda/','Azure'),('doca/','Google Cl
     yy=cy+170+j*25; text(x+16,yy,nm,16,600,mono=True); text(x+80,yy,c,16,500,SUB)
 gate(x+12,cy+ch-46,cw-24,'Reviewed pull request')
 x=vcard(3,['terraform'],'Blueprints','blueprints/ai-agent/')
-body(x,['AWS: account, workload','Azure: subscription','GCP: project, workload','One pattern, three clouds'])
+body(x,['AWS: account, workload','Azure: subscription','GCP: project, workload','Terraform, three clouds'])
 x=vcard(4,['terraform'],'Modules','modules/')
-body(x,['Building blocks per cloud','aws/ azure/ gcp/ shared/','Each with its own tests'],1)
+body(x,['Terraform building blocks','aws/ azure/ gcp/ shared/','Each with its own tests'],1)
 my=cy+ch/2
 for i,lab in enumerate(['input','writes','calls','calls']):
     line(cx_(i)+cw+4,my,cx_(i+1)-6,my)
@@ -247,7 +247,7 @@ shield(M+32,y+64,22); text(M+62,y+80,'Applies across the whole repository: every
 bc=[
  ('tests/',[('n','flask')],['Mocked providers','Secure and insecure fixtures','Tests for the scripts']),
  ('scripts/',[('n','term')],['check.sh: fmt, validate, test','policy-test.sh: OPA, Checkov','tflint, pipeline, GitHub setup']),
- ('.github/workflows/',[('i','github-actions')],['Plan and apply, in layer order','Policy, security and cost checks','Keyless cloud auth via OIDC']),
+ ('.github/workflows/',[('i','github-actions')],['GitHub Actions, layer order','Policy, security and cost checks','Keyless cloud auth via OIDC']),
  ('templates/team-repo/',[('i','github')],['Starter repo per vended team','Keyless deploy workflow','Evals for agent workloads']),
  ('agents/ + AGENTS.md',[('n','bot')],['Rules for AI coding agents','Skills: vend, guardrail, build','A review prompt']),
 ]
