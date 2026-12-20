@@ -216,6 +216,26 @@
                 "format": "email"
               },
               "minItems": 1
+            },
+            "security": {
+              "type": "string",
+              "format": "email",
+              "description": "Security notices from the cloud provider (AWS security contact, Defender for Cloud, GCP SECURITY). Defaults to team"
+            },
+            "operations": {
+              "type": "string",
+              "format": "email",
+              "description": "Operations and incident notices (AWS operations contact, GCP TECHNICAL, TECHNICAL_INCIDENTS and SUSPENSION). Defaults to team"
+            },
+            "billing": {
+              "type": "string",
+              "format": "email",
+              "description": "Billing notices (AWS billing contact, GCP BILLING). Defaults to the last budget mailbox, the cost centre owner by convention"
+            },
+            "phone": {
+              "type": "string",
+              "pattern": "^\\+[0-9 ]{8,20}$",
+              "description": "Phone the provider can call, international format. Defaults to the cloud service desk"
             }
           },
           "x-source": "cmdb"
