@@ -38,6 +38,24 @@ variable "budget_emails" {
   type        = list(string)
 }
 
+variable "contacts" {
+  description = "Team mailboxes for AWS security, billing and operations notices, and the phone AWS can call."
+  type = object({
+    security   = string
+    billing    = string
+    operations = string
+    phone      = string
+  })
+  validation {
+    condition     = alltrue([for e in [var.contacts.security, var.contacts.billing, var.contacts.operations] : can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", e))])
+    error_message = "Each contact must be an email address."
+  }
+  validation {
+    condition     = can(regex("^\\+[0-9 ]{8,20}$", var.contacts.phone))
+    error_message = "phone must be in international format, such as +61 2 5550 1234."
+  }
+}
+
 variable "data_residency_policy_id" {
   description = "GR-08 data residency SCP, attached when the account holds Australian customer data. Null to skip."
   type        = string

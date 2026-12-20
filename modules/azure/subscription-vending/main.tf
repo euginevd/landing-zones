@@ -111,3 +111,22 @@ resource "azapi_resource_action" "cancel" {
   action      = "providers/Microsoft.Subscription/cancel"
   method      = "POST"
 }
+
+# Defender for Cloud mails the team as well as the SOC; the SOC address stays so the ALZ Deploy-MDFC-Config policy finds it.
+resource "azapi_resource" "security_contact" {
+  type      = "Microsoft.Security/securityContacts@2023-12-01-preview"
+  name      = "default"
+  parent_id = "/subscriptions/${module.sub.subscription_id}"
+  body = {
+    properties = {
+      isEnabled           = true
+      emails              = join(";", distinct([var.contacts.security, var.contacts.operations, var.soc_contact]))
+      phone               = var.contacts.phone
+      notificationsByRole = { state = "On", roles = ["Owner"] }
+      notificationsSources = [
+        { sourceType = "Alert", minimalSeverity = "Medium" },
+        { sourceType = "AttackPath", minimalRiskLevel = "Critical" },
+      ]
+    }
+  }
+}

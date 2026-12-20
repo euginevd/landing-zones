@@ -22,7 +22,8 @@ variables {
   }
   github     = { owner = "bank", repository = "amla", environment = "prod", pool = "projects/100000000101/locations/global/workloadIdentityPools/github" }
   team_group = "cld-amla-prod-readonly@bank.example.com"
-  budget     = { amount = 10000, contacts = ["amla@bank.example.com"] }
+  budget     = { amount = 10000, contacts = ["amla@bank.example.com", "cc-4521-owner@bank.example.com"] }
+  contacts   = { security = "amla-security@bank.example.com", billing = "cc-4521-owner@bank.example.com", operations = "amla@bank.example.com", phone = "+61 2 5550 1234" }
   labels     = { app = "amla", "backup-tier" = "tier-critical" }
 }
 
@@ -43,6 +44,18 @@ run "vend" {
   assert {
     condition     = google_network_connectivity_internal_range.team[0].prefix_length == 22 && google_project_iam_member.team[0].role == "roles/viewer"
     error_message = "A /22 from the reserved range, and Viewer for the team."
+  }
+}
+
+run "contacts" {
+  command = plan
+  assert {
+    condition = jsonencode(output.essential_contacts) == jsonencode({
+      "amla-security@bank.example.com" = ["LEGAL", "SECURITY"]
+      "amla@bank.example.com"          = ["BILLING", "SUSPENSION", "TECHNICAL", "TECHNICAL_INCIDENTS"]
+      "cc-4521-owner@bank.example.com" = ["BILLING"]
+    })
+    error_message = "Security, operations and billing notices reach the right team mailboxes, one entry per mailbox."
   }
 }
 
