@@ -22,7 +22,7 @@ The blueprint overview is in [../README.md](../README.md).
 | `team_slug` | GitHub team for the app's engineers. | `string` | n/a | yes |
 | `first_environment` | Environment the repo's pull request plans run against. | `string` | `"dev"` | no |
 | `home_region` | Home region. | `string` | `"ap-southeast-2"` | no |
-| `model_profile` | Approved cross-region (Australia) inference profile the app's own profile copies from. | `string` | `"au.anthropic.claude-sonnet-5-5-v1:0"` | no |
+| `model_profile` | Approved cross-region (Australia) inference profile the app's own profile copies from. | `string` | `"au.anthropic.claude-sonnet-5-5"` | no |
 | `network` | From the request's network block: a private VPC, its internet access (none for now) and on-premises routes. | `object(…)` | `{}` | no |
 | `owns_repo` | True in the one folder that creates the team repo. | `bool` | `false` | no |
 | `prod_reviewer_team_ids` | GitHub teams that approve prod deployments. | `list(number)` | `[]` | no |

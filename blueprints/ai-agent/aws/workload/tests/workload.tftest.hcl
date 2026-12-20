@@ -86,7 +86,7 @@ run "private_approved_model" {
   command = apply
 
   assert {
-    condition     = endswith(aws_bedrock_inference_profile.app.model_source[0].copy_from, "inference-profile/au.anthropic.claude-sonnet-5-5-v1:0")
+    condition     = endswith(aws_bedrock_inference_profile.app.model_source[0].copy_from, "inference-profile/au.anthropic.claude-sonnet-5-5")
     error_message = "The app's profile must copy an approved Australian inference profile."
   }
   assert {
