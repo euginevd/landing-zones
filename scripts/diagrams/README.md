@@ -54,6 +54,17 @@ Every image follows one spec, so the set reads as one piece of work. Check a new
 9. Service labels under icons use weight 600.
 10. Privileged access is "through PIM, with independent emergency access".
 
+**Layout lessons.** From the vending and repository map reviews.
+
+1. When all three clouds share a structure, draw it once as capability rows and put the cloud logos in the header. Keep per-cloud columns only for what really differs.
+2. Say a shared fact once, under the cloud cards, not on each card ("Each deploy identity: OIDC trust scoped to the approved repo and deployment context").
+3. Keep new vending and brownfield onboarding apart. Existing estates are never drawn as new tenants.
+4. Name what flows between layers in one plain line ("tenants consume platform outputs without modifying the platform").
+5. Folder tags: numbered deployment layers are solid teal, other folders outlined, so capability rows never read as a deployment order.
+6. Show every approval at the step where it happens ("Prod approval, after change authorisation").
+7. Prefer "applicable" to "every" unless the check really runs on everything.
+8. If a title doesn't fit at 18px, widen its column or cut words. Never shrink the type.
+
 **Canvas and colour.** 1800px wide, height as the content needs. Off-white paper (#F6F7F5), white cards with a light rule (#DDE3E0), ink text (#111716), teal (#0B6B74) as the only accent, amber only for failure paths and alerts. No gradients, no navy, no background pattern.
 
 **Title.** "Multi-cloud landing zones: <topic>" at 38px bold, top left, with a one-line subtitle under it. The legend sits top right, on the title line.
