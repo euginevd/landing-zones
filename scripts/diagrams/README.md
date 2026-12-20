@@ -53,6 +53,11 @@ Every image follows one spec, so the set reads as one piece of work. Check a new
 8. Control mappings say "Mapped to ..." and "Not certified".
 9. Service labels under icons use weight 600.
 10. Privileged access is "through PIM, with independent emergency access".
+11. Name emergency accounts as emergency accounts ("Emergency Global Administrators"), held with hardware security keys and "independent of federation and the primary vault". Azure's still live in Entra ID, so never say "outside Entra".
+12. Deny controls "restrict", they don't "block": "SCP restricts access key creation", "IAM deny restricts unauthorised changes".
+13. Standing access is "No standing admin, except emergency accounts".
+14. Use full product names, such as "Workload Identity Federation pool", and name both halves of federation: "SAML federation, SCIM provisioning".
+15. If a pill's wording won't fit on one line, wrap it onto two. Don't cut the agreed wording or shrink the type.
 
 **Layout lessons.** From the vending and repository map reviews.
 
