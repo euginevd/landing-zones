@@ -21,11 +21,11 @@ Each layer reads the ones below it from remote state and never writes to them ([
 ## Low-level design
 
 <p align="center">
-  <img src="../../docs/images/azure-network.svg" alt="Azure network: on-premises, hybrid links, the regional hub with its inspection point, team spokes, the public edge and the address plan" width="100%">
+  <img src="../../docs/images/network.svg" alt="Network in AWS, Azure and Google Cloud, private by default: ingress and egress through each cloud's edge, inspection in every cloud, hubs in Sydney and Melbourne with failover, prod and nonprod networks, hybrid links, links between clouds, the address plan, trust zones, DNS and private endpoints" width="100%">
 </p>
 
 <p align="center">
-  <img src="../../docs/images/identity.svg" alt="Identity and access across AWS, Azure and Google Cloud: people through Entra ID and PIM, pipelines through GitHub OIDC, and break-glass with its alert" width="100%">
+  <img src="../../docs/images/identity.svg" alt="Identity and access across AWS, Azure and Google Cloud: phishing-resistant sign-in through Entra ID with no standing admin, keyless pipelines through GitHub OIDC, one identity per AI agent, and break-glass with its alert" width="100%">
 </p>
 
 ## Regions

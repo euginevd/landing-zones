@@ -77,11 +77,11 @@ P['doc']='<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
 P['server']='<rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/><path d="M7 6.5h.01M7 17.5h.01"/>'
 BOR='#BFCAC6'; SUB='#3F4A47'; TINT='#EEF5F5'; TBOR='#B9D6D8'; LANE='#ECF0EE'
 AMB_F='#FBF1E1'; AMB_S='#E2B66C'; AMB_T='#7A5410'
-W=1800; M=40; SW=3.2
+W=1800; M=40; SW=2.4
 def line(x1,y1,x2,y2,dash=None,head=True,sw=SW,c=TEAL,start=False):
     ds=f' stroke-dasharray="{dash}"' if dash else ''
     mk=(' marker-end="url(#ah)"' if head else '')+(' marker-start="url(#ahs)"' if start else '')
-    o.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{c}" stroke-width="{sw}"{ds}{mk}/>')
+    o.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{c}" stroke-width="{sw}" stroke-linecap="round"{ds}{mk}/>')
 def pth(d,dash=None,sw=SW):
     ds=f' stroke-dasharray="{dash}"' if dash else ''
     o.append(f'<path d="{d}" fill="none" stroke="{TEAL}" stroke-width="{sw}" stroke-linejoin="round"{ds} marker-end="url(#ah)"/>')
@@ -114,10 +114,10 @@ def lanecard(y,h,n,t,sub):
 
 # header and legend
 text(M,70,'Multi-cloud landing zones: resilience',38,700)
-text(M,104,'How each tier recovers from Sydney to Melbourne, how backups survive ransomware, and how tests prove APRA CPS 230 tolerance levels.',17,500,SUB)
+text(M,104,'How each tier recovers from Sydney to Melbourne, how backups survive ransomware, and how tests prove APRA CPS 230 tolerance levels.',18,500,SUB)
 lx=1120; ly=50
 line(lx,ly+16,lx+46,ly+16); text(lx+56,ly+21,'Replicate, fail over',14,500,SUB)
-line(lx+212,ly+16,lx+258,ly+16,dash='8 6'); text(lx+268,ly+21,'Backup copy',14,500,SUB)
+line(lx+212,ly+16,lx+258,ly+16,dash='7 5'); text(lx+268,ly+21,'Backup copy',14,500,SUB)
 control(lx+378,ly,112,'Control')
 alert(lx+504,ly,136,'Disruption')
 
@@ -195,7 +195,7 @@ for c,(lg,n,r1,r2,cf,cs) in enumerate(CL):
     for j,(k,ic,a,b) in enumerate(BK[c]): row(x+18,cy+70+j*56,k,ic,a,b)
     control(x+12,cy+ch-44,CW-24,PB[c])
     # local to central copy, dashed, in the gutter of rows 1 to 2
-    line(x+32,cy+104,x+32,cy+124,dash='4 4',sw=2.4)
+    line(x+32,cy+102,x+32,cy+126,dash='7 5')
 # shared strip under the backup cards
 sy=y3+H3-6; sw_=W-M-14-X0
 rect(X0,sy,sw_,48,'#fff',TBOR,8,None,1.3)
@@ -242,5 +242,6 @@ for i,(p,t,ls) in enumerate(CP):
 H=y5+H5+52
 text(W-M,H-18,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
 svg=wrap(W,H,'Multi-cloud landing zones: resilience','Resilience in AWS, Azure and Google Cloud, side by side. 1 Tiers: critical runs active-active in Sydney and Melbourne with a 15 minute RTO and 5 minute RPO; important runs warm standby in Melbourne with 4 hours and 1 hour; standard restores from immutable backups with 24 hours and 24 hours. 2 Fail over from Sydney to Melbourne: ARC Region switch, Aurora and DynamoDB global data, and Resilience Hub on AWS; Front Door, Cosmos DB and SQL failover groups, and Resiliency in Azure; the global load balancer, Cloud SQL and Spanner replicas, and the Backup and DR console on Google Cloud. 3 Back up: backup policies by tag or label, locked central vaults copied to Melbourne, a logically air-gapped vault with multi-party approval on AWS, multi-user authorisation on Azure, and an organisation-restricted vault with enforced retention on Google Cloud, plus Commvault and multi-region keys. 4 Recover clean after ransomware: isolate, restore into a clean recovery environment in Melbourne, scan, then cut over. 5 Prove against APRA CPS 230: critical operations, tolerance levels, the testing program, service provider disruption, and notifying APRA within 24 hours.')
+svg=svg.replace('markerWidth="17" markerHeight="17"','markerWidth="12" markerHeight="12"',1)
 svg=svg.replace("format('woff2');}</style>","format('woff2');}@font-face{font-family:'Geist';font-weight:500;src:url(data:font/woff2;base64,"+font('Geist-Medium.woff2')+") format('woff2');}@font-face{font-family:'Geist';font-weight:700;src:url(data:font/woff2;base64,"+font('Geist-Bold.woff2')+") format('woff2');}</style>",1)
 pathlib.Path(sys.argv[1] if len(sys.argv)>1 else HERE.parents[1]/'docs/images/resilience.svg').write_text(svg)

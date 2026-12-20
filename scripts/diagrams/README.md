@@ -17,20 +17,18 @@ GitHub serves SVGs opened on their own with a policy that blocks embedded images
 | [vending.svg](../../docs/images/vending.svg) | Multi-cloud account vending | [vending.py](vending.py) |
 | [map.svg](../../docs/images/map.svg) | Repository architecture | [map.py](map.py) |
 | [logging.svg](../../docs/images/logging.svg) | Logging and detection | [logging.py](logging.py) |
-| [aws-network.svg](../../docs/images/aws-network.svg) | AWS network | To be redrawn |
-| [identity.svg](../../docs/images/identity.svg) | Identity and access, all three clouds | [identity.py](identity.py) |
-| [resilience.svg](../../docs/images/resilience.svg) | Resilience: recovery tiers, backup and CPS 230 | [resilience.py](resilience.py) |
-| [azure-network.svg](../../docs/images/azure-network.svg) | Azure network | To be redrawn |
-| [gcp-network.svg](../../docs/images/gcp-network.svg) | Google Cloud network | To be redrawn |
+| [identity.svg](../../docs/images/identity.svg) | Identity and access: people, pipelines, AI agents and break-glass | [identity.py](identity.py) |
+| [network.svg](../../docs/images/network.svg) | Network, private by default: edge, inspection, hubs and failover in all three clouds | [network.py](network.py) |
+| [resilience.svg](../../docs/images/resilience.svg) | Resilience: recovery tiers, backups and CPS 230 in all three clouds | [resilience.py](resilience.py) |
 | [social.png](../../docs/images/social.png) | GitHub social preview | By hand |
-
-Images marked "To be redrawn" were made in draw.io and have no editable source in the repo now. Each gets its own script here when it's redrawn. Their old `.drawio` files are in git history if ever needed.
 
 The social preview is uploaded by hand under Settings, Social preview. Keep its content inside GitHub's 80px safe border.
 
 ## Style
 
 Every image follows one spec, so the set reads as one piece of work. Check a new or changed image against it before it goes in.
+
+**As built.** Draw everything as if it's already built. No "target state", "planned", "proposed" or built-versus-not markers on any image. Gaps between the images and the code go to GitHub issues, not onto the images.
 
 **Canvas and colour.** 1800px wide, height as the content needs. Off-white paper (#F6F7F5), white cards with a light rule (#DDE3E0), ink text (#111716), teal (#0B6B74) as the only accent, amber only for failure paths and alerts. No gradients, no navy, no background pattern.
 
@@ -44,6 +42,7 @@ Every image follows one spec, so the set reads as one piece of work. Check a new
 | Section or lane name | 24 |
 | Card heading | 18 |
 | Body | 16 |
+| Subtitle | 18 |
 | Sub-lines, chips, pills, arrow labels | 14 |
 
 Keep text short. If a card overflows at these sizes, cut words, don't shrink the type. Write "and", never "&".
@@ -54,15 +53,17 @@ Keep text short. If a card overflows at these sizes, cut words, don't shrink the
 
 **Steps and sections.** Numbered teal circles (white number) mark steps or sections, in reading order.
 
-**Arrows.** Teal unless stated, with the same filled arrowhead.
+**Arrows.** One system for every image: 2.4px strokes, round caps and joins, bends rounded at radius 10, and a 12px filled arrowhead in the line's colour. Use `seg()` and `rp()` from [network.py](network.py).
 
-| Line | Means |
-| --- | --- |
-| Solid teal | Main flow, ingress, logs, authentication |
-| Dashed teal | Alternate or emergency route, findings, hybrid links (two-headed) |
-| Dotted teal | Applies to, or policy checks |
-| Solid ink | Egress to the internet (network image only) |
-| Dotted ink, two-headed | Between clouds (network image only) |
+| Line | Style | Means |
+| --- | --- | --- |
+| Solid teal (#0B6B74) | One head | Main flow, ingress, logs, authentication |
+| Dashed teal, "7 5" | One head, or both for hybrid links | Alternate or emergency route, findings, hybrid links |
+| Dotted teal, "1 5" at 3px | One head | Applies to, or policy checks |
+| Solid slate (#3F4A47) | One head | Egress to the internet |
+| Dotted slate, "1 5" at 3px | Both heads | Between clouds |
+
+Arrow labels are Geist Mono 14px teal, beside the line, never on it.
 
 **Pills.** Teal pill with a shield for a control or approval gate; amber pill with a warning or bell for a failure path or alert.
 
