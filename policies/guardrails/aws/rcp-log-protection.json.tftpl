@@ -1,0 +1,23 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "GR06NoLogDeletes",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": ["s3:DeleteObject", "s3:DeleteObjectVersion", "s3:DeleteBucket"],
+      "Resource": ${jsonencode(flatten([for b in buckets : ["arn:aws:s3:::${b}", "arn:aws:s3:::${b}/*"]]))}
+    },
+    {
+      "Sid": "GR06NoLogBucketChanges",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": ["s3:PutLifecycleConfiguration", "s3:PutBucketPolicy", "s3:DeleteBucketPolicy", "s3:PutBucketVersioning", "s3:PutEncryptionConfiguration", "s3:PutReplicationConfiguration", "s3:PutBucketObjectLockConfiguration"],
+      "Resource": ${jsonencode([for b in buckets : "arn:aws:s3:::${b}"])},
+      "Condition": {
+        "ArnNotLike": { "aws:PrincipalARN": ${jsonencode(exempt_roles)} },
+        "BoolIfExists": { "aws:PrincipalIsAWSService": "false" }
+      }
+    }
+  ]
+}

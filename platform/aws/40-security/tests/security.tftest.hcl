@@ -192,6 +192,15 @@ run "people_cannot_write_outside_sandbox" {
     error_message = "The root may hold at most five SCPs, including FullAWSAccess."
   }
 
+  assert {
+    condition     = toset([for k, a in aws_organizations_policy_attachment.this : a.target_id if startswith(k, "lz-rcp-log-protection|")]) == toset(["ou-abcd-security"])
+    error_message = "GR-06 log bucket protection must be on the Security OU."
+  }
+  assert {
+    condition     = contains(jsondecode(aws_organizations_policy.this["lz-rcp-log-protection"].content).Statement[0].Action, "s3:DeleteObjectVersion") && contains(jsondecode(aws_organizations_policy.this["lz-rcp-log-protection"].content).Statement[0].Resource, "arn:aws:s3:::aws-controltower-logs-*/*")
+    error_message = "GR-06 must deny deleting objects from the Control Tower log bucket."
+  }
+
   # Day-one controls are live; phase-two controls start in Policy Staging only (approved services was promoted at step 13).
   assert {
     condition     = toset([for k, a in aws_organizations_policy_attachment.this : a.target_id if startswith(k, "lz-rcp-data-perimeter|")]) == toset(["ou-abcd-staging"])
