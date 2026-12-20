@@ -171,9 +171,9 @@ row(x+16,y+114,'i','opa','OPA placement','Recommends a cloud')
 row(x+16,y+160,'i','terraform','Plan checks','OPA, Checkov, cost')
 card(4,GH,'5','Merge',['Platform team checks','the cloud and tenant','folders, then merges','to protected main.'],[('g','Platform approval')])
 x6,y6=card(5,GH,'6','Provision',[],hl=True)
-row(x6+16,y6+68,'i','terraform','Plan','Each tenant folder')
+row(x6+16,y6+68,'i','terraform','Plan','Terraform, per folder')
 row(x6+16,y6+122,'s',None,'Prod approval','After the change',TEAL)
-row(x6+16,y6+176,'i','github-actions','Apply','Apply approved plan'); text(x6+52,y6+229,'using OIDC',14,500,SUB)
+row(x6+16,y6+176,'i','github-actions','Apply','GitHub Actions, OIDC')
 for k in range(2):
     yy=y6+102+k*54; o.append(f'<line x1="{x6+29}" y1="{yy}" x2="{x6+29}" y2="{yy+18}" stroke="{RULE}" stroke-width="2"/>')
 # verify card col6
@@ -207,13 +207,12 @@ text(fx+16,ly+34,'Landing zone foundation',18,700)
 rect(fx+fw-118,ly+16,102,26,TINT,'#B9D6D8',13); text(fx+fw-67,ly+34,'Built first',14,600,TEAL,'middle')
 o.append(f'<line x1="{fx+16}" y1="{ly+56}" x2="{fx+fw-16}" y2="{ly+56}" stroke="{RULE}"/>')
 text(fx+16,ly+82,'All seven platform layers, 00 to 60, are built',16,500); text(fx+16,ly+106,'before any tenant is vended.',16,500)
-lay=[('entra-id','i','Identity'),('archive','n','Logging'),('shield','n','Guardrails'),('decision','n','Network'),('opa','i','Policy'),('tag','n','Tags, cost')]
-for k,(h,kind,t) in enumerate(lay):
-    cx=fx+16+(k%3)*((fw-32)/3); cy=ly+130+(k//3)*58
-    rect(cx,cy,(fw-32)/3-10,40,'#F6F8F7',RULE,8)
-    if kind=='i': img(h,cx+10,cy+9,22)
-    else: nic(h,cx+10,cy+9,22)
-    text(cx+40,cy+26,t,16,500)
+lay=[('entra-id','i','Identity and access','identity image'),('decision','n','Network','network image'),('archive','n','Logging and detection','logging image'),('shield','n','Guardrails, policy and tags','overview image')]
+for k,(h,kind,t,ptr) in enumerate(lay):
+    cy=ly+128+k*32
+    if kind=='i': img(h,fx+16,cy,22)
+    else: nic(h,fx+16,cy,22)
+    text(fx+48,cy+17,t,16,500); text(fx+fw-16,cy+17,'→ '+ptr,14,600,TEAL,'end')
 text(fx+16,ly+ch2-22,'Tenants read its outputs and never change it.',14,500,SUB)
 arrowT(fx+fw+3,ly+ch2/2,colx(2)-6,ly+ch2/2)
 gx=colx(2); gw=W-M-14-gx

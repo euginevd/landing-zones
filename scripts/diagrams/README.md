@@ -30,6 +30,17 @@ Every image follows one spec, so the set reads as one piece of work. Check a new
 
 **As built.** Draw everything as if it's already built. No "target state", "planned", "proposed" or built-versus-not markers on any image. Gaps between the images and the code go to GitHub issues, not onto the images.
 
+**Content rules.** From the overview reviews; they apply to every image.
+
+1. Lead with the category and show the tool as the example ("SIEM: Sentinel").
+2. Put a small tool name beside or under any logo a reader may not know.
+3. Show shared things once, not in every cloud.
+4. Keep rows even: the same number of items per cloud, one-line labels.
+5. Use plain text lines, not rows of small chips.
+6. Check every box against the repo before it goes in.
+7. Point to the image that covers a topic ("→ network image") instead of repeating it.
+8. Use official icons, and teal outline icons where none exist.
+
 **Canvas and colour.** 1800px wide, height as the content needs. Off-white paper (#F6F7F5), white cards with a light rule (#DDE3E0), ink text (#111716), teal (#0B6B74) as the only accent, amber only for failure paths and alerts. No gradients, no navy, no background pattern.
 
 **Title.** "Multi-cloud landing zones: <topic>" at 38px bold, top left, with a one-line subtitle under it. The legend sits top right, on the title line.
