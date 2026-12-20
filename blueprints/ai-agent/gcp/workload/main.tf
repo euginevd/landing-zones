@@ -1,4 +1,4 @@
-# AI agent blueprint, workload part: runs in the team's project (state, backup) and GitHub (repo).
+# AI agent blueprint, workload part: the shared base plus Agent Runtime (agents.tf).
 
 module "config" {
   source = "../../../../modules/gcp/platform-config"
@@ -10,52 +10,53 @@ module "naming" {
   environment = var.environment
 }
 
+module "base" {
+  source                     = "../../../base/gcp/workload"
+  app                        = var.app
+  environment                = var.environment
+  region                     = var.region
+  regions                    = var.regions
+  project_id                 = var.project_id
+  deploy_service_account     = var.deploy_service_account
+  workload_identity_provider = var.workload_identity_provider
+  labels                     = var.labels
+  owns_repo                  = var.owns_repo
+  team_slug                  = var.team_slug
+  environments               = var.environments
+  template_values            = var.template_values
+  backup_protected           = var.backup_protected
+}
+
 locals {
-  location     = module.config.regions[var.region].location
-  state_bucket = "${var.project_id}-tfstate"
-  repo_variables = {
-    GCP_PROJECT_ID                 = var.project_id
-    GCP_SERVICE_ACCOUNT            = var.deploy_service_account
-    GCP_WORKLOAD_IDENTITY_PROVIDER = var.workload_identity_provider
-    GCP_REGION                     = local.location
-    STATE_BUCKET                   = local.state_bucket
-    FIRST_ENVIRONMENT              = var.environments[0]
-    ENVIRONMENTS_JSON              = jsonencode(var.environments)
-    LABELS_JSON                    = jsonencode(var.labels)
-  }
+  location = module.base.location
 }
 
-module "state" {
-  source     = "../../../../modules/gcp/state-bucket"
-  project_id = var.project_id
-  name       = local.state_bucket
-  location   = local.location
-  labels     = var.labels
+moved {
+  from = module.state
+  to   = module.base.module.state
 }
 
-resource "google_storage_bucket_iam_member" "deploy_state" {
-  bucket = module.state.bucket
-  role   = "roles/storage.objectUser"
-  member = "serviceAccount:${var.deploy_service_account}"
+moved {
+  from = google_storage_bucket_iam_member.deploy_state
+  to   = module.base.google_storage_bucket_iam_member.deploy_state
 }
 
-module "backup" {
-  source     = "../../../../modules/gcp/backup"
-  project_id = var.project_id
-  name       = module.naming.prefix
-  location   = local.location
-  tiers      = yamldecode(file("${path.module}/../../../../policies/backup/tiers.yaml")).tiers
-  protected  = var.backup_protected
-  labels     = var.labels
+moved {
+  from = module.backup
+  to   = module.base.module.backup
 }
 
-module "repo" {
-  source          = "../../../../modules/shared/team-repo"
-  name            = module.naming.repo
-  create          = var.owns_repo
-  team_slug       = var.team_slug
-  environment     = var.environment
-  cloud           = "gcp"
-  template_values = var.template_values
-  variables       = local.repo_variables
+moved {
+  from = module.repo
+  to   = module.base.module.repo
+}
+
+moved {
+  from = terraform_data.dr_guard
+  to   = module.base.terraform_data.dr_guard
+}
+
+moved {
+  from = google_os_config_patch_deployment.weekly
+  to   = module.base.google_os_config_patch_deployment.weekly
 }

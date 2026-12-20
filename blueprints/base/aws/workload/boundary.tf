@@ -8,36 +8,24 @@ locals {
   # Roles named like app roles that are the platform's, so the team can't touch them.
   # Broad AWS managed policies no app role needs; the boundary would cap them, but they shouldn't be asked for.
   admin_policies = [for p in ["AdministratorAccess", "PowerUserAccess", "IAMFullAccess", "AdministratorAccess-*", "job-function/*"] : "arn:aws:iam::aws:policy/${p}"]
-  platform_roles = [for r in ["deploy", "plan", "agent-gateway"] : "arn:aws:iam::${local.account_id}:role/${var.account_name}-${r}"]
+  platform_roles = [for r in concat(["deploy", "plan"], var.platform_role_names) : "arn:aws:iam::${local.account_id}:role/${var.account_name}-${r}"]
 }
 
 resource "aws_iam_policy" "boundary" {
   count       = var.account_level ? 1 : 0
   name        = local.boundary_name
-  description = "Most any ${var.account_name} app role may do: agent workload services in this account and approved models, no IAM"
+  description = "Most any ${var.account_name} app role may do: the workload type's services in this account, no IAM"
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [
+    Statement = concat([
       {
-        Sid    = "AgentWorkloadServicesInThisAccount"
-        Effect = "Allow"
-        Action = [
-          "bedrock:*", "bedrock-agentcore:*", "s3:*", "s3vectors:*", "dynamodb:*", "states:*", "lambda:*", "events:*",
-          "logs:*", "xray:*", "cloudwatch:*", "ecr:*", "appconfig:*", "firehose:*", "sqs:*", "sns:*", "execute-api:*",
-          "ssm:GetParameter*", "secretsmanager:GetSecretValue", "kms:Decrypt", "kms:Encrypt", "kms:GenerateDataKey*",
-          "kms:ReEncrypt*", "kms:DescribeKey", "ec2:CreateNetworkInterface", "ec2:DeleteNetworkInterface",
-          "ec2:DescribeNetworkInterfaces", "ec2:DescribeSubnets", "ec2:DescribeSecurityGroups", "ec2:DescribeVpcs",
-          "ec2:AssignPrivateIpAddresses", "ec2:UnassignPrivateIpAddresses",
-        ]
+        Sid       = "WorkloadServicesInThisAccount"
+        Effect    = "Allow"
+        Action    = distinct(concat(var.boundary_actions, ["logs:*", "xray:*", "cloudwatch:*", "kms:Decrypt", "kms:Encrypt", "kms:GenerateDataKey*", "kms:ReEncrypt*", "kms:DescribeKey", "ssm:GetParameter*", "secretsmanager:GetSecretValue", "ec2:CreateNetworkInterface", "ec2:DeleteNetworkInterface", "ec2:DescribeNetworkInterfaces", "ec2:DescribeSubnets", "ec2:DescribeSecurityGroups", "ec2:DescribeVpcs", "ec2:AssignPrivateIpAddresses", "ec2:UnassignPrivateIpAddresses"]))
         Resource  = "*"
         Condition = { StringEqualsIfExists = { "aws:ResourceAccount" = local.account_id } }
       },
-      {
-        Sid      = "ApprovedModels"
-        Effect   = "Allow"
-        Action   = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream", "bedrock:Converse", "bedrock:ConverseStream"]
-        Resource = ["arn:aws:bedrock:*::foundation-model/*", "arn:aws:bedrock:*:*:inference-profile/au.*"]
-      },
+      ], var.boundary_statements, [
       {
         Sid      = "PassOwnAppRoles"
         Effect   = "Allow"
@@ -50,7 +38,7 @@ resource "aws_iam_policy" "boundary" {
         Action   = ["iam:PassRole", "sts:AssumeRole"]
         Resource = local.platform_roles
       },
-    ]
+    ])
   })
 }
 

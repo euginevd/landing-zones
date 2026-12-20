@@ -2,27 +2,12 @@
 # engine, invocation logs and Transaction Search.
 # Agent roles and workload identities are the team repo's, inside the boundary in boundary.tf (decision aws/0021).
 
-data "aws_caller_identity" "this" {}
-
-data "terraform_remote_state" "bootstrap" {
-  backend = "s3"
-  config = {
-    bucket       = var.state_bucket
-    key          = "platform/aws/00-bootstrap.tfstate"
-    region       = var.home_region
-    use_lockfile = true
-  }
-}
-
 locals {
-  account_id   = data.aws_caller_identity.this.account_id
-  region_codes = { sydney = "syd", melbourne = "mel", singapore = "sgp" }
   # Every region's tools gateway and policy engine in this account; IDs are the name plus a 10-character suffix.
   tools_gateways = "arn:aws:bedrock-agentcore:*:${local.account_id}:gateway/${var.account_name}-*-tools-*"
   tools_engines  = "arn:aws:bedrock-agentcore:*:${local.account_id}:policy-engine/${replace(var.account_name, "-", "_")}_*_tools_policy-*"
   # Prod fails closed from its first apply; other environments log denials until the team has checked them.
   gateway_policy_mode = coalesce(var.gateway_policy_mode, var.environment == "prod" ? "ENFORCE" : "LOG_ONLY")
-  log_bucket          = "lz-log-archive-${local.region_codes[var.region]}-${data.terraform_remote_state.bootstrap.outputs.core_account_ids["sec-log-archive"]}"
   agent_trust = jsonencode({
     Version = "2012-10-17"
     Statement = [{
@@ -114,7 +99,7 @@ resource "aws_iam_role_policy" "deploy_policy_engine" {
       Resource = [local.tools_engines, local.tools_gateways]
     }]
   })
-  depends_on = [module.baseline]
+  depends_on = [module.base]
 }
 
 resource "aws_bedrock_model_invocation_logging_configuration" "this" {

@@ -1,75 +1,144 @@
-# AI agent blueprint, workload part: runs in the team's account; baselines it, adds its backup vault and wires up the repo.
+# AI agent blueprint, workload part: the shared base plus the agent runtime pieces (ai.tf).
 
-locals {
-  aws_regions = { sydney = "ap-southeast-2", melbourne = "ap-southeast-4", singapore = "ap-southeast-1" }
-  aws_region  = local.aws_regions[var.region]
-  primary     = var.region == var.regions[0]
-  kms_key_arn = var.account_level && local.primary ? module.baseline[0].kms_key_arn : data.aws_kms_alias.workload[0].target_key_arn
-
-  # Decommissioning: step 2 strips the repo's roles and detaches the network; after the hold the VPC goes, returning its range to IPAM.
-  retiring = var.decommission != null
-  closing  = local.retiring ? timecmp(plantimestamp(), timeadd("${var.decommission}T00:00:00Z", "${var.hold_days * 24}h")) >= 0 : false
-}
-
-module "baseline" {
-  count             = var.account_level ? 1 : 0
-  source            = "../../../../modules/aws/account-baseline"
-  name              = var.account_name
-  github_repository = "${var.github_owner}/${var.repo}"
-  environment       = var.environment
-  regions           = [for r in var.regions : local.aws_regions[r]]
-  retired           = local.retiring
-}
-
-data "aws_kms_alias" "workload" {
-  count  = var.account_level && local.primary ? 0 : 1
-  region = local.aws_region
-  name   = "alias/${var.account_name}"
-}
-
-resource "aws_iam_role" "backup" {
-  count = var.account_level ? 1 : 0
-  name  = "AWSBackupDefaultServiceRole"
-  path  = "/service-role/"
-  assume_role_policy = jsonencode({
-    Version   = "2012-10-17"
-    Statement = [{ Effect = "Allow", Principal = { Service = "backup.amazonaws.com" }, Action = "sts:AssumeRole" }]
-  })
-}
-
-resource "aws_iam_role_policy_attachment" "backup" {
-  for_each   = var.account_level ? toset(["AWSBackupServiceRolePolicyForBackup", "AWSBackupServiceRolePolicyForRestores"]) : toset([])
-  role       = aws_iam_role.backup[0].name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/${each.value}"
-}
-
-# The org backup policy writes to lz-local in every account and region, then copies centrally.
-resource "aws_backup_vault" "local" {
-  region      = local.aws_region
-  name        = "lz-local"
-  kms_key_arn = local.kms_key_arn
-}
-
-module "repo" {
-  count                  = var.account_level ? 1 : 0
-  source                 = "../../../../modules/shared/team-repo"
-  name                   = var.repo
-  create                 = var.owns_repo
-  team_slug              = var.team_slug
+module "base" {
+  source                 = "../../../base/aws/workload"
+  account_name           = var.account_name
+  repo                   = var.repo
+  github_owner           = var.github_owner
   environment            = var.environment
+  region                 = var.region
+  regions                = var.regions
+  account_level          = var.account_level
+  owns_repo              = var.owns_repo
+  first_environment      = var.first_environment
+  environments           = var.environments
+  tags                   = var.tags
+  backup_tier            = var.backup_tier
+  team_slug              = var.team_slug
   prod_reviewer_team_ids = var.prod_reviewer_team_ids
   template_values        = var.template_values
-  variables = merge({
-    AWS_DEPLOY_ROLE_ARN      = module.baseline[0].deploy_role_arn
-    AWS_PLAN_ROLE_ARN        = module.baseline[0].plan_role_arn
-    AWS_REGION               = local.aws_region
-    STATE_BUCKET             = module.baseline[0].state_bucket
-    FIRST_ENVIRONMENT        = var.first_environment
-    ENVIRONMENTS_JSON        = jsonencode(var.environments)
-    TAGS_JSON                = jsonencode(merge(var.tags, { backup = var.backup_tier, repo = var.repo }))
-    PERMISSIONS_BOUNDARY_ARN = aws_iam_policy.boundary[0].arn
-    }, length(module.vpc) > 0 ? {
-    VPC_ID          = module.vpc[0].vpc_id
-    SUBNET_IDS_JSON = jsonencode(module.vpc[0].subnet_ids)
-  } : {})
+  state_bucket           = var.state_bucket
+  home_region            = var.home_region
+  network                = var.network
+  decommission           = var.decommission
+  hold_days              = var.hold_days
+  platform_role_names    = ["agent-gateway"]
+  boundary_actions = [
+    "bedrock:*",
+    "bedrock-agentcore:*",
+    "s3:*",
+    "s3vectors:*",
+    "dynamodb:*",
+    "states:*",
+    "lambda:*",
+    "events:*",
+    "logs:*",
+    "xray:*",
+    "cloudwatch:*",
+    "ecr:*",
+    "appconfig:*",
+    "firehose:*",
+    "sqs:*",
+    "sns:*",
+    "execute-api:*",
+    "ssm:GetParameter*",
+    "secretsmanager:GetSecretValue",
+    "kms:Decrypt",
+    "kms:Encrypt",
+    "kms:GenerateDataKey*",
+    "kms:ReEncrypt*",
+    "kms:DescribeKey",
+    "ec2:CreateNetworkInterface",
+    "ec2:DeleteNetworkInterface",
+    "ec2:DescribeNetworkInterfaces",
+    "ec2:DescribeSubnets",
+    "ec2:DescribeSecurityGroups",
+    "ec2:DescribeVpcs",
+    "ec2:AssignPrivateIpAddresses",
+    "ec2:UnassignPrivateIpAddresses",
+  ]
+  boundary_statements = [{
+    Sid      = "ApprovedModels"
+    Effect   = "Allow"
+    Action   = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream", "bedrock:Converse", "bedrock:ConverseStream"]
+    Resource = ["arn:aws:bedrock:*::foundation-model/*", "arn:aws:bedrock:*:*:inference-profile/au.*"]
+  }]
+}
+
+locals {
+  account_id   = module.base.account_id
+  aws_region   = module.base.aws_region
+  kms_key_arn  = module.base.kms_key_arn
+  log_bucket   = module.base.log_bucket
+  region_codes = { sydney = "syd", melbourne = "mel", singapore = "sgp" }
+}
+
+moved {
+  from = module.baseline
+  to   = module.base.module.baseline
+}
+
+moved {
+  from = aws_iam_role.backup
+  to   = module.base.aws_iam_role.backup
+}
+
+moved {
+  from = aws_iam_role_policy_attachment.backup
+  to   = module.base.aws_iam_role_policy_attachment.backup
+}
+
+moved {
+  from = aws_backup_vault.local
+  to   = module.base.aws_backup_vault.local
+}
+
+moved {
+  from = module.repo
+  to   = module.base.module.repo
+}
+
+moved {
+  from = module.vpc
+  to   = module.base.module.vpc
+}
+
+moved {
+  from = aws_resiliencehub_resiliency_policy.this
+  to   = module.base.aws_resiliencehub_resiliency_policy.this
+}
+
+moved {
+  from = aws_resiliencehubv2_policy.this
+  to   = module.base.aws_resiliencehubv2_policy.this
+}
+
+moved {
+  from = aws_iam_role.resiliencehub
+  to   = module.base.aws_iam_role.resiliencehub
+}
+
+moved {
+  from = aws_iam_role_policy_attachment.resiliencehub
+  to   = module.base.aws_iam_role_policy_attachment.resiliencehub
+}
+
+moved {
+  from = aws_resiliencehubv2_service.this
+  to   = module.base.aws_resiliencehubv2_service.this
+}
+
+moved {
+  from = aws_resiliencehubv2_input_source.tagged
+  to   = module.base.aws_resiliencehubv2_input_source.tagged
+}
+
+moved {
+  from = aws_iam_policy.boundary
+  to   = module.base.aws_iam_policy.boundary
+}
+
+moved {
+  from = aws_iam_role_policy.deploy_app_roles
+  to   = module.base.aws_iam_role_policy.deploy_app_roles
 }

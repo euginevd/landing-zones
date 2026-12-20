@@ -54,6 +54,12 @@ variable "template_values" {
   default     = {}
 }
 
+variable "regions" {
+  description = "Every region the app runs in, primary first: Sydney, then Melbourne for recovery."
+  type        = list(string)
+  default     = ["sydney"]
+}
+
 variable "backup_protected" {
   description = "Instances to enrol in backup: name => instance ID and tier."
   type = map(object({

@@ -1,16 +1,26 @@
 output "state_backend" {
   description = "The team's own state bucket."
-  value       = { bucket = module.state.bucket, protection = module.state.protection }
+  value       = module.base.state_backend
 }
 
 output "backup" {
   description = "Team backup vault, plans and enrolled resources."
-  value       = { vault = module.backup.vault, plans = module.backup.plans, protected = module.backup.protected }
+  value       = module.base.backup
 }
 
 output "repo" {
   description = "Team repo and the Actions variables for this environment."
-  value       = { name = module.naming.repo, variables = local.repo_variables, files = module.repo.files }
+  value       = module.base.repo
+}
+
+output "dr" {
+  description = "DR pattern and targets for this workload's tier."
+  value       = module.base.dr
+}
+
+output "patching" {
+  description = "Patch ring day and rollout."
+  value       = module.base.patching
 }
 
 output "agents" {

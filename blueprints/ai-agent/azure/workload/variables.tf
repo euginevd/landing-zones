@@ -43,6 +43,12 @@ variable "environments" {
   type        = list(string)
 }
 
+variable "regions" {
+  description = "Every region the app runs in, primary first: Sydney, then Melbourne for recovery."
+  type        = list(string)
+  default     = ["sydney"]
+}
+
 variable "template_values" {
   description = "Values for templates/team-repo."
   type        = map(string)
