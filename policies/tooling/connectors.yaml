@@ -54,17 +54,17 @@ connectors:
     gcp:
       member: "serviceAccount:servicenow-discovery@snow-prod-0001.iam.gserviceaccount.com"
       roles: [roles/viewer, roles/cloudasset.viewer]
-  beyondtrust:
+  cyberark:
     capability: pam
     aws:
       principal: "arn:aws:iam::000000000105:root"
-      external_id: "bank-bt-0001"
+      external_id: "bank-cyberark-0001"
       managed_policies: [AmazonEC2ReadOnlyAccess]
     azure:
       app_id: "00000000-0000-0000-0000-00000000f105"
       roles: [Reader]
     gcp:
-      member: "serviceAccount:beyondtrust-discovery@bt-prod-0001.iam.gserviceaccount.com"
+      member: "serviceAccount:cyberark-discovery@cyberark-prod-0001.iam.gserviceaccount.com"
       roles: [roles/compute.viewer]
   datadog:
     capability: observability
@@ -100,18 +100,18 @@ connectors:
     gcp:
       member: "serviceAccount:commvault@cv-prod-0001.iam.gserviceaccount.com"
       roles: [roles/compute.storageAdmin]
-  vault:
+  cyberark-secrets-hub:
     capability: secrets
     aws:
-      principal: "arn:aws:iam::200000000031:role/vault-server"
-      external_id: "bank-vault-0001"
-      managed_policies: [IAMReadOnlyAccess]
+      principal: "arn:aws:iam::000000000109:root"
+      external_id: "bank-cyberark-secrets-0001"
+      managed_policies: [SecretsManagerReadWrite]
     azure:
       app_id: "00000000-0000-0000-0000-00000000f109"
-      roles: [Reader]
+      roles: ["Key Vault Secrets Officer"]
     gcp:
-      member: "serviceAccount:vault-server@bank-infra-shared-services.iam.gserviceaccount.com"
-      roles: [roles/iam.serviceAccountViewer, roles/compute.viewer]
+      member: "serviceAccount:cyberark-secrets-hub@cyberark-prod-0001.iam.gserviceaccount.com"
+      roles: [roles/secretmanager.admin]
   artifactory:
     capability: registry
     aws:

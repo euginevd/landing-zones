@@ -233,7 +233,7 @@ sx=x4+w4/2; dash(sx,y3-2,sx,y2+h2+4)
 tag(sx+12,y2+h2+18,'connected',anchor='start',mono=False,size=14,fill=PAPER)
 groups=[('SECURITY OPERATIONS',[('azure-sentinel','SIEM','Sentinel'),('wiz','CNAPP','Wiz'),('palo-alto-networks','XDR','Cortex XDR'),('qualys','Vulnerabilities','Qualys')]),
 ('PLATFORM TOOLS',[('datadog','Observability','Datadog'),('vault','Secrets','Vault'),('jfrog','Artifacts','Artifactory'),('n:cert','Certificates','Venafi')]),
-('IDENTITY AND KEYS',[('n:users','Governance','SailPoint'),('n:lock','Privileged access','BeyondTrust'),('n:dir','Directory','Active Directory'),('n:hsm','Key manager','CipherTrust')])]
+('IDENTITY AND KEYS',[('n:users','Governance','SailPoint'),('n:lock','Privileged access','CyberArk'),('n:dir','Directory','Active Directory'),('n:hsm','Key manager','CipherTrust')])]
 P['dc']='<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 7h8M8 11h8M8 15h8"/><circle cx="16" cy="18" r=".6"/>'
 P['cert']='<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 9h10M7 12h6"/><circle cx="17" cy="17" r="3"/><path d="M15.5 19.5 15 23l2-1 2 1-.5-3.5"/>'
 P['users']='<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>'

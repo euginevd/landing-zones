@@ -1,6 +1,6 @@
 # aws/break-glass
 
-Two emergency IAM users in the management account, independent of Entra, and a `lz-break-glass` role in every member account (deployed by a service-managed StackSet) that only those users can assume, with MFA. Every sign-in and every assume raises an alarm. Passwords are set by hand and vaulted in BeyondTrust; no access keys exist.
+Two emergency IAM users in the management account, independent of Entra, and a `lz-break-glass` role in every member account (deployed by a service-managed StackSet) that only those users can assume, with MFA. Every sign-in and every assume raises an alarm. Passwords are set by hand and vaulted in CyberArk; no access keys exist.
 
 <!-- BEGIN_TF_DOCS -->
 ## Inputs
@@ -13,7 +13,7 @@ Two emergency IAM users in the management account, independent of Entra, and a `
 | `target_ou_ids` | OUs the break-glass role is deployed to (normally the root). | `list(string)` | n/a | yes |
 | `max_session_seconds` | Break-glass session length. | `number` | `3600` | no |
 | `role_name` | Name of the break-glass role deployed in every member account. | `string` | `"lz-break-glass"` | no |
-| `user_names` | The two emergency IAM users in the management account. Passwords are set by hand and vaulted in BeyondTrust; hardware keys are held in a safe. | `list(string)` | `["breakglass-1", "breakglass-2"]` | no |
+| `user_names` | The two emergency IAM users in the management account. Passwords are set by hand and vaulted in CyberArk; hardware keys are held in a safe. | `list(string)` | `["breakglass-1", "breakglass-2"]` | no |
 
 ## Outputs
 

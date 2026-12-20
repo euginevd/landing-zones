@@ -31,7 +31,7 @@ Done when: vending a team creates its groups in Entra, ready for members.
 
 - Phishing-resistant MFA, such as passkeys, for every cloud sign-in, enforced by Entra conditional access.
 - Admin access is just in time through Entra Privileged Identity Management (PIM) for groups: time-boxed, approved and logged.
-- Admin access to servers goes through BeyondTrust, with every session recorded (see docs/spec/tooling.md).
+- Admin access to servers goes through CyberArk, with every session recorded (see docs/spec/tooling.md).
 
 Done when: a team member signs in to each cloud with read-only access, and an admin’s elevated access expires on its own.
 
@@ -46,7 +46,7 @@ Done when: no access keys, client secrets or service account keys exist in any a
 
 ## 5. Break-glass
 
-- Two emergency accounts per cloud that don’t depend on Entra, with passwords vaulted in BeyondTrust and hardware security keys held in a safe.
+- Two emergency accounts per cloud that don’t depend on Entra, with passwords vaulted in CyberArk and hardware security keys held in a safe.
 - Any use raises an alarm to the security team, and each account is tested every quarter.
 
 Done when: break-glass works for a test account while Entra sign-in is switched off.

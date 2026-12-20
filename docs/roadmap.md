@@ -45,7 +45,7 @@ The baseline that must be live in every cloud before the first account is vended
 | Standards | Naming, tagging, data classification, environments, identity, guardrails, placement, GitHub | Resilience, backup, cost, keys and secrets, compliance mapping |
 | Security services | Audit logging, posture checks and threat detection on in every account | Data discovery, investigations, the security data lake |
 | Access | Entra ID groups, read-only console access, deploy roles, break-glass | Domain services, multi-region identity |
-| Tooling | Inspection firewall in the hubs (native by default), Sentinel, Cortex XDR, Vault, Artifactory, GitHub Advanced Security | Wiz, Illumio and the rest of docs/spec/tooling.md |
+| Tooling | Inspection firewall in the hubs (native by default), Sentinel, Cortex XDR, CyberArk, Artifactory, GitHub Advanced Security | Wiz, Illumio and the rest of docs/spec/tooling.md |
 
 ## How the bootstrap build ran
 

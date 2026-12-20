@@ -1,4 +1,4 @@
-# Two cloud-only emergency accounts (docs/spec/identity.md section 5): not federated, passkeys in a safe, password in BeyondTrust.
+# Two cloud-only emergency accounts (docs/spec/identity.md section 5): not federated, passkeys in a safe, password in CyberArk.
 locals {
   break_glass = toset(["bg-01", "bg-02"])
   # Built-in Global Administrator role template.

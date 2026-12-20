@@ -12,9 +12,9 @@ Root keys live in Thales Luna HSMs in the Sydney and Melbourne data centres. Rev
 
 ## Secrets
 
-- HashiCorp Vault Enterprise is the one place for app secrets, with a namespace per team.
+- CyberArk is the one place for app secrets, with a safe per team, synced into each cloud's secret store by Secrets Hub (decision 0062).
 - Pipelines and workloads sign in with their own identity (OIDC or cloud role), never a stored token.
-- Cloud-native secret stores only where a managed service needs one.
+- Apps read secrets from their cloud's native store; changes are made in CyberArk, not the console.
 - No secret in code, config, variables or state.
 
 ## Crypto transition plan
@@ -31,7 +31,7 @@ TLS 1.3 everywhere, with hybrid post-quantum key exchange where each cloud suppo
 
 - GR-04 requires customer-managed keys; the external key stores are built in each cloud's `40-security`.
 - GR-09 refuses stored keys and secrets.
-- Vault runs outside this repo ([decision 0045](../decisions/0045-secrets.md)).
+- CyberArk runs outside this repo; the landing zone builds its Secrets Hub connector ([decision 0062](../decisions/0062-secrets.md)).
 
 ## Exceptions
 
