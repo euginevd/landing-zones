@@ -1,8 +1,8 @@
-# ai-agent/azure/subscription
+# base/azure/subscription
 
-AI agent blueprint, subscription part: Entra group and the vended subscription (docs/spec/azure.md section 9).
+Shared blueprint base, subscription part: Entra groups, the vended subscription and, for apps with agents, their Entra Agent IDs (docs/spec/azure.md section 9).
 
-The blueprint overview is in [../README.md](../README.md).
+The base overview is in [../../README.md](../../README.md).
 
 <!-- BEGIN_TF_DOCS -->
 ## Inputs
@@ -24,6 +24,7 @@ The blueprint overview is in [../README.md](../README.md).
 | `decommission` | Decommission request date, or null. | `string` | `null` | no |
 | `github_owner` | GitHub organisation for team repos. | `string` | `"bank"` | no |
 | `internet_facing` | Approved internet-facing app (Online management group). | `bool` | `false` | no |
+| `owner` | Owning team's group ID from the CMDB, for the owner tag. Null means <app>-owners. | `string` | `null` | no |
 | `vnet_prefix_length` | Team VNet size from the IPAM pool. | `number` | `22` | no |
 
 ## Outputs

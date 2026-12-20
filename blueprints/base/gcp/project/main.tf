@@ -1,4 +1,4 @@
-# AI agent blueprint, project part: Entra group and the vended project (docs/spec/gcp.md section 9).
+# Shared blueprint base, project part: Entra group and the vended project (docs/spec/gcp.md section 9).
 
 module "config" {
   source = "../../../../modules/gcp/platform-config"

@@ -1,4 +1,4 @@
-# AI agent blueprint, subscription part: Entra group and the vended subscription (docs/spec/azure.md section 9).
+# Shared blueprint base, subscription part: Entra group and the vended subscription (docs/spec/azure.md section 9).
 
 module "config" {
   source = "../../../../modules/azure/platform-config"

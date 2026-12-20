@@ -1,4 +1,4 @@
-# AI agent blueprint, access part: runs in infra-identity and gives the team read-only console access, removed on decommission.
+# Shared blueprint base, access part: runs in infra-identity and gives the team read-only console access, removed on decommission.
 
 data "terraform_remote_state" "identity" {
   backend = "s3"

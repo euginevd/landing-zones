@@ -19,7 +19,7 @@ The blueprint overview is in [../README.md](../README.md).
 | `tags` | Tags from the subscription part. | `map(string)` | n/a | yes |
 | `team_slug` | GitHub team given write access. | `string` | n/a | yes |
 | `agents` | Runtime identity the agents run as, from the subscription part's agents output. Null for apps without agents. | `object(…)` | `null` | no |
-| `log_analytics_workspace_id` | Platform operations workspace, for agent and model logs. | `string` | see `variables.tf` | no |
+| `log_analytics_workspace_id` | Platform operations workspace, for agent and model logs. | `string` | `"/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-management-syd/providers/Microsoft.OperationalInsights/workspaces/law-lz-ops-syd"` | no |
 | `regions` | Every region the app runs in, primary first: Sydney, then Melbourne for recovery. | `list(string)` | `["sydney"]` | no |
 | `template_values` | Values for templates/team-repo. | `map(string)` | `{}` | no |
 

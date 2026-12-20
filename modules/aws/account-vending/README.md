@@ -17,8 +17,8 @@ Runs in the management account. Creates a team account in a Control Tower regist
 | `tags` | The six mandatory tags, plus backup. | `map(string)` | n/a | yes |
 | `data_residency_policy_id` | GR-08 data residency SCP, attached when the account holds Australian customer data. Null to skip. | `string` | `null` | no |
 | `decommission` | Date (YYYY-MM-DD) decommissioning starts, or null. The account moves to Suspended, then closes after the hold. | `string` | `null` | no |
-| `hold_days` | Days in Suspended before the account is closed. | `number` | `30` | no |
 | `email_domain` | Domain for account root emails; each account gets aws+<name>@<domain>, a shared mailbox. | `string` | `"bank.example.com"` | no |
+| `hold_days` | Days in Suspended before the account is closed. | `number` | `30` | no |
 
 ## Outputs
 

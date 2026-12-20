@@ -1,4 +1,4 @@
-# AI agent blueprint, account part: Entra group, the account in the right OU, budget and SCPs.
+# Shared blueprint base, account part: Entra group, the account in the right OU, budget and SCPs.
 
 module "naming" {
   source      = "../../../../modules/shared/naming"

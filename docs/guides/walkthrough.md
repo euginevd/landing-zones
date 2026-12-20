@@ -15,7 +15,7 @@ Three rules hold the repo together:
 | `requests/` | The input. One file per app in `teams/`, the JSON schema in `schemas/`, the OPA placement policy in `placement/`, brownfield migration waves in `migrations/` | [requests/teams/amla.yaml](../../requests/teams/amla.yaml) |
 | `scripts/` | The glue. `vend.py` validates, places and generates tenants; `pipeline/` works out what to plan and apply; `check.sh` and `policy-test.sh` run the offline tests; `github/` holds repo settings as scripts | [scripts/vend.py](../../scripts/vend.py) |
 | `tenants/` | The output. Generated Terraform, one folder per app, cloud, environment and region. Never edited by hand | [tenants/amla/aws/prod/sydney/main.tf](../../tenants/amla/aws/prod/sydney/main.tf) |
-| `blueprints/` | Modules bundled per workload type and cloud. Only `ai-agent` exists so far, for all three clouds | [blueprints/ai-agent/aws/README.md](../../blueprints/ai-agent/aws/README.md) |
+| `blueprints/` | Modules bundled per workload type and cloud: a shared `base` (account-level parts and the common workload pieces) and the `ai-agent`, `data-platform` and `web-app` types on top | [blueprints/README.md](../../blueprints/README.md) |
 | `modules/` | Building blocks per cloud (account, subscription and project vending, networks, OIDC identities, AI gateways), plus `shared/` for naming, tags, Entra groups and the team repo | [modules/shared/tags](../../modules/shared/tags/) |
 | `platform/` | The landing zone itself: seven layers per cloud, `00-bootstrap` to `60-transitional`, each its own state. `shared/entra` covers identity for all three | [platform/aws/README.md](../../platform/aws/README.md) |
 | `policies/` | Rules as code: native guardrails per cloud, OPA and Checkov rules run on every plan, the exceptions register, backup tiers, tool connectors and the control mapping | [policies/README.md](../../policies/README.md) |
@@ -130,7 +130,7 @@ Cloud access is OIDC only: each cloud's `00-bootstrap` creates plan and deploy i
 
 ## 7. What each cloud builds
 
-The blueprint is split into parts so each part runs with one set of credentials.
+The blueprint is split into parts so each part runs with one set of credentials. The account-level parts and the common workload pieces live in [blueprints/base](../../blueprints/base/README.md), shared by every workload type; the type's workload part adds its own pieces.
 
 ### AWS (amla)
 
@@ -182,7 +182,7 @@ The 14 guardrails are listed once in [docs/standards/guardrails.md](../standards
 | --- | --- | --- |
 | In the cloud | SCPs and RCPs, Azure Policy, Org Policy and IAM deny. The cloud refuses the call, whoever makes it | [policies/guardrails/](../../policies/guardrails/), applied by each `platform/<cloud>/40-security` |
 | On every plan | OPA and Checkov fail the plan before apply | [policies/opa/guardrails/guardrails.rego](../../policies/opa/guardrails/guardrails.rego), [policies/checkov/](../../policies/checkov/) |
-| Before the plan | Placement refuses customer data outside Australia, and the GCP project blueprint refuses an API not on the GR-11 list | [placement.rego](../../requests/placement/placement.rego), [blueprints/ai-agent/gcp/project](../../blueprints/ai-agent/gcp/project/variables.tf) |
+| Before the plan | Placement refuses customer data outside Australia, and the GCP project blueprint refuses an API not on the GR-11 list | [placement.rego](../../requests/placement/placement.rego), [blueprints/base/gcp/project](../../blueprints/base/gcp/project/variables.tf) |
 
 Exceptions are files in [policies/exceptions/](../../policies/exceptions/README.md), each with an owner and an expiry. [tests/policies/insecure/](../../tests/policies/insecure/) holds deliberately bad plans that the policy tests must refuse.
 

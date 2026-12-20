@@ -1,6 +1,8 @@
 # ai-agent / azure
 
 Blueprint for an AI agent workload on Azure, in two parts so each runs with one set of credentials:
+The `subscription` part and the common workload pieces (state, backup, DR, repo) come from the shared base in [`blueprints/base/azure`](../../base/README.md), which every workload type uses. The workload part here adds only the AI pieces.
+
 
 | Part | Runs as | What it builds |
 | --- | --- | --- |

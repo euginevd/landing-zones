@@ -26,6 +26,7 @@ Critical and important workloads are registered with Resilience Hub (`dr.tf`): a
 | `team_slug` | GitHub team for the app's engineers. | `string` | n/a | yes |
 | `decommission` | Date decommissioning starts, or null. | `string` | `null` | no |
 | `first_environment` | Environment the repo's pull request plans run against. | `string` | `"dev"` | no |
+| `gateway_policy_mode` | How the gateway's policy engine acts on a denied tool call: LOG_ONLY records it, ENFORCE refuses it. Null means ENFORCE in prod and LOG_ONLY elsewhere. | `string` | `null` | no |
 | `hold_days` | Days before a decommissioned account closes; the VPC goes then too. | `number` | `30` | no |
 | `home_region` | Home region. | `string` | `"ap-southeast-2"` | no |
 | `model_profile` | Approved cross-region (Australia) inference profile the app's own profile copies from. | `string` | `"au.anthropic.claude-sonnet-5-5"` | no |
@@ -34,6 +35,7 @@ Critical and important workloads are registered with Resilience Hub (`dr.tf`): a
 | `prod_reviewer_team_ids` | GitHub teams that approve prod deployments. | `list(number)` | `[]` | no |
 | `state_bucket` | Platform state bucket. | `string` | `"bank-lz-tfstate-syd"` | no |
 | `template_values` | Values for the repo's README template. | `map(string)` | `{}` | no |
+| `trace_index_percent` | Share of spans Transaction Search indexes as trace summaries. 1% is free; all spans are kept regardless. | `number` | `1` | no |
 
 ## Outputs
 
@@ -42,8 +44,9 @@ Critical and important workloads are registered with Resilience Hub (`dr.tf`): a
 | `backup_vault` | Local backup vault in this region. |
 | `deploy_role_arn` | Deploy role the team's repo assumes (account-level folders only). |
 | `dr` | DR pattern and targets for this workload's tier. |
-| `permissions_boundary_arn` | The boundary every team-made role must carry (account-level folders only). |
 | `inference_profile_arn` | The app's application inference profile in this region. |
+| `permissions_boundary_arn` | The boundary every team-made role must carry (account-level folders only). |
+| `policy_engine_arn` | The tools gateway's policy engine in this region; the team repo writes its Cedar policies into it. |
 | `repo` | Team repo, GitHub environment and the variables the pipeline reads (account-level folders only). |
 | `repo_files` | Starter files written to the team repo (owning folder only). |
 | `subnet_ids` | Private subnet IDs, one per availability zone. |

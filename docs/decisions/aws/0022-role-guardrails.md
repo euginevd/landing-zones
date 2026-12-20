@@ -14,7 +14,7 @@ Four layers, each holding even if the one before it fails:
 | --- | --- | --- |
 | Pull request check | Checkov `CKV_LZ_5` and `CKV_LZ_6` in `policies/checkov`, built-in `CKV_AWS_62`, and the team repo's own checks | A raw `aws_iam_role`, an admin managed policy, `*` on `*` inline. Fails before plan, with a message pointing at `modules/aws/app-role` |
 | App-role module | `modules/aws/app-role` | Another account's boundary or none, the platform's role names, admin managed policies, `*` on `*` inline |
-| Deploy role policy | `blueprints/ai-agent/aws/workload/boundary.tf` | Roles not named `<app>-<env>-*`, roles without the boundary, admin managed policies, touching the platform's roles or the boundary |
+| Deploy role policy | `blueprints/base/aws/workload/boundary.tf` | Roles not named `<app>-<env>-*`, roles without the boundary, admin managed policies, touching the platform's roles or the boundary |
 | SCP `lz-scp-pipeline-only` | `policies/guardrails/aws/scp-pipeline-only.json.tftpl`, applied by `platform/aws/40-security` | Across every account outside Sandbox, for anyone but the identity admins: a role without its account's `*-boundary`; a role not named with the caller's `lz-role-prefix` tag; AdministratorAccess, PowerUserAccess, IAMFullAccess or job-function policies; removing or editing a boundary (GR-05) |
 
 The boundary is the ceiling. Whatever a team writes, a role can only use the agent workload services on its own account's resources and the approved models. It can't change IAM or assume another role. The SCP can't judge a hand-written policy, so the boundary is what caps one, and the pull request check catches it early.

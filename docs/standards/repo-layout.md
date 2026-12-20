@@ -13,6 +13,7 @@ landing-zones/
 │   └── pull_request_template.md
 ├── agents/
 ├── blueprints/
+│   ├── base/
 │   ├── ai-agent/
 │   ├── data-platform/
 │   └── web-app/

@@ -1,8 +1,8 @@
-# ai-agent/aws/access
+# base/aws/access
 
-AI agent blueprint, access part: runs in infra-identity and gives the team read-only console access.
+Shared blueprint base, access part: runs in infra-identity and gives the team read-only console access, removed on decommission.
 
-The blueprint overview is in [../README.md](../README.md).
+The base overview is in [../../README.md](../../README.md).
 
 <!-- BEGIN_TF_DOCS -->
 ## Inputs

@@ -1,8 +1,8 @@
-# ai-agent/aws/account
+# base/aws/account
 
-AI agent blueprint, account part: Entra group, the account in the right OU, budget and SCPs.
+Shared blueprint base, account part: Entra group, the account in the right OU, budget and SCPs. Every workload type uses it.
 
-The blueprint overview is in [../README.md](../README.md).
+The base overview is in [../../README.md](../../README.md).
 
 <!-- BEGIN_TF_DOCS -->
 ## Inputs
@@ -22,6 +22,7 @@ The blueprint overview is in [../README.md](../README.md).
 | `commit` | Git commit SHA, set by the pipeline. | `string` | `"local"` | no |
 | `decommission` | Date decommissioning starts, or null: Suspended OU, then closed after the hold. | `string` | `null` | no |
 | `home_region` | Home region. | `string` | `"ap-southeast-2"` | no |
+| `owner` | Owning team's group ID from the CMDB, for the owner tag. Null means <app>-owners. | `string` | `null` | no |
 | `state_bucket` | Platform state bucket. | `string` | `"bank-lz-tfstate-syd"` | no |
 
 ## Outputs
