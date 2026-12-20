@@ -252,3 +252,10 @@ mock_resource "aws_ram_resource_share" {
     arn = "arn:aws:ram:ap-southeast-2:200000000011:resource-share/00000000-0000-0000-0000-000000000001"
   }
 }
+
+mock_resource "aws_bedrockagentcore_policy_engine" {
+  defaults = {
+    policy_engine_arn = "arn:aws:bedrock-agentcore:ap-southeast-2:111111111111:policy-engine/mock_syd_tools_policy-abcde12345"
+    policy_engine_id  = "mock_syd_tools_policy-abcde12345"
+  }
+}

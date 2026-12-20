@@ -46,3 +46,8 @@ output "subnet_ids" {
   description = "Private subnet IDs, one per availability zone."
   value       = flatten(module.vpc[*].subnet_ids)
 }
+
+output "policy_engine_arn" {
+  description = "The tools gateway's policy engine in this region; the team repo writes its Cedar policies into it."
+  value       = aws_bedrockagentcore_policy_engine.tools.policy_engine_arn
+}

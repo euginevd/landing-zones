@@ -17,7 +17,8 @@
       "Resource": "*",
       "Condition": {
         "Null": { "aws:SourceVpce": "true" },
-        "BoolIfExists": { "aws:ViaAWSService": "false" }
+        "BoolIfExists": { "aws:ViaAWSService": "false" },
+        "ArnNotLike": { "aws:PrincipalARN": ${jsonencode(service_judge_roles)} }
       }
     },
     {

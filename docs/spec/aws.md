@@ -241,6 +241,7 @@ Follows AWS’s enterprise agentic AI platform blueprint: a central platform acc
 - Amazon Bedrock reached only through VPC interface endpoints, with an SCP allow-list of approved models and Bedrock policies applying guardrails org-wide.
 - infra-ai-platform holds the shared inference gateway (Bedrock Gateway) with per-team model access and spend limits, approved agent templates, Bedrock Guardrails and the Agent Registry fleet view of every agent in the org.
 - Team agents run on Bedrock AgentCore in their own accounts: runtime, memory, and a gateway exposing only approved tools. RCPs keep AgentCore gateways inside the network perimeter.
+- Each gateway has a platform-owned Cedar policy engine the team writes policies into, and Transaction Search is on in every team account and region, so agent spans reach CloudWatch for observability and online evaluation.
 - Each agent gets its own identity through AWS IAM for agents, so CloudTrail records which agent did what.
 - Model invocation logging to Log Archive, and customer-managed KMS keys.
 - Bedrock Gateway and IAM for agents were in preview at re:Invent 2026. They’re adopted from day one, since the repo is built for 2027 and previews usually reach general availability; per-team IAM roles stay as the fallback if one is delayed.

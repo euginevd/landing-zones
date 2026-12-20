@@ -83,6 +83,26 @@ variable "model_profile" {
   default     = "au.anthropic.claude-sonnet-5-5-v1:0"
 }
 
+variable "gateway_policy_mode" {
+  description = "How the gateway's policy engine acts on a denied tool call: LOG_ONLY records it, ENFORCE refuses it."
+  type        = string
+  default     = "LOG_ONLY"
+  validation {
+    condition     = contains(["LOG_ONLY", "ENFORCE"], var.gateway_policy_mode)
+    error_message = "gateway_policy_mode is LOG_ONLY or ENFORCE."
+  }
+}
+
+variable "trace_index_percent" {
+  description = "Share of spans Transaction Search indexes as trace summaries. 1% is free; all spans are kept regardless."
+  type        = number
+  default     = 1
+  validation {
+    condition     = var.trace_index_percent >= 0 && var.trace_index_percent <= 100
+    error_message = "trace_index_percent is between 0 and 100."
+  }
+}
+
 variable "state_bucket" {
   description = "Platform state bucket."
   type        = string
