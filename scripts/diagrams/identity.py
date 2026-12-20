@@ -154,10 +154,10 @@ block(YA,LA,('Agent identity','bot','3',['Each AI agent gets its','own workload 
 # 4 break-glass
 Y3=YA+LA+12; L3=290
 lane(Y3,L3,'Break-glass',['When Entra and','the vault are down'],'key','n',True)
-block(Y3,L3,('Emergency access','lock','4',['Two accounts per cloud,','outside Entra and the vault,','with passkeys in fireproof','safes at two separate sites.'],[('g','Tested every quarter')]),[
- ('Two IAM users','aws-iam',[('n','lock','Management account','Passkey MFA, no access keys'),('i','aws-iam-role','lz-break-glass role','Every account, by StackSet')],('a','Alert SecOps on emergency account use')),
- ('Two Global Admins','azure-user',[('i','entra-id','Cloud-only accounts','On the onmicrosoft.com domain'),('i','azure-conditional-access','Excluded from policies','that could block emergency access')],('a','Alert SecOps on emergency account use')),
- ('Two super admins','gcp-identity',[('n','lock','In Cloud Identity','Not federated, passkeys'),('i','gcp-monitoring','Log-based metric','Matches their sign-ins')],('a','Alert SecOps on emergency account use')),
+block(Y3,L3,('Emergency access','lock','4',['Two accounts per cloud,','outside Entra and the vault,','with passkeys in fireproof','safes at two separate sites.'],[('g','Tested every quarter'),('a','Alert SecOps on any use')]),[
+ ('Two IAM users','aws-iam',[('n','lock','Management account','Passkey MFA, no access keys'),('i','aws-iam-role','lz-break-glass role','Every account, by StackSet')],('a','EventBridge rule, every region')),
+ ('Two Global Admins','azure-user',[('i','entra-id','Cloud-only accounts','On the onmicrosoft.com domain'),('i','azure-conditional-access','Excluded from policies','that could block emergency access')],('a','Sentinel analytics rule')),
+ ('Two super admins','gcp-identity',[('n','lock','In Cloud Identity','Not federated, passkeys'),('i','gcp-monitoring','Log-based metric','Matches their sign-ins')],('a','Cloud Monitoring alert')),
 ],dash='8 6',label='Independent emergency access')
 H=Y3+L3+48
 text(W-M,H-16,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
