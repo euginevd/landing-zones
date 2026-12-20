@@ -7,6 +7,8 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- The Companion project section links to aml-agents' enterprise view: both repos, what each owns and how each deploys.
+- The platform overview's enterprise services show CyberArk for PAM and secrets (decision 0062), replacing the Vault card with ITSM: ServiceNow (decision 0065).
 - Tenant `tcla`, the travel claims agents ([travel-claims](https://github.com/euginevd/travel-claims)): request and dev, test and prod folders on AWS (#271).
 - README reshaped to the outline shared with aml-agents: the problem first, a worked vending example, a status and evidence section, a diagram library, and long tables folded away. `scripts/readme-counts.py` keeps the test counts current, and the policy tests fail when they drift.
 - Azure activity logs from every subscription now go to the Sentinel workspace (ALZ `Deploy-AzActivity-Log` re-pointed), and a data export copies them to the seven-year archive; the Sentinel data lake is switched on by hand (decision azure/0021). Decision 0066 corrected to match.
