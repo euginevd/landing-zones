@@ -12,7 +12,7 @@ A consistent operating model for cloud governance, automated workload vending, c
 [![AWS provider](https://img.shields.io/badge/aws-6.75.0-232F3E?logo=amazonwebservices&logoColor=white)](docs/compatibility.md)
 [![azurerm](https://img.shields.io/badge/azurerm-5.16.0-0078D4?logo=microsoftazure&logoColor=white)](docs/compatibility.md)
 [![google](https://img.shields.io/badge/google-8.12.0-4285F4?logo=googlecloud&logoColor=white)](docs/compatibility.md)<br>
-[![Offline tests](https://img.shields.io/badge/offline%20tests-100%20folders%2C%20288%20runs-2EA44F)](#status-and-evidence)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-103%20folders%2C%20300%20runs-2EA44F)](#status-and-evidence)
 [![Guardrails](https://img.shields.io/badge/guardrails-14%2C%20all%20in%20place%20from%20day%20one-0B6B74)](docs/standards/guardrails.md)
 [![Runs locally](https://img.shields.io/badge/runs%20locally-no%20cloud%20account%20needed-0B6B74)](#run-it-locally)
 
@@ -316,7 +316,7 @@ Every layer, module, blueprint and tenant is built and tested offline, on a fict
 
 | Kind | What it proves | Status |
 | --- | --- | --- |
-| Terraform tests on mocked providers | Each layer, module, blueprint and tenant builds what it should, and the [threat controls](#threats-and-controls) are configured | 100 folders, 288 runs, pass |
+| Terraform tests on mocked providers | Each layer, module, blueprint and tenant builds what it should, and the [threat controls](#threats-and-controls) are configured | 103 folders, 300 runs, pass |
 | Policy tests on sample plans and requests | OPA and Checkov refuse insecure plans, placement and vending follow the rules, tenants match their requests, and every guardrail maps to a control | Pass |
 | Tests in a live cloud | The clouds honour the controls at runtime: the sandbox rollout, DR tests and the phase-two tools | Next stage, in the production guide |
 

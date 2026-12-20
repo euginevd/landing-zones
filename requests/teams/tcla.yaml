@@ -1,0 +1,39 @@
+# Travel claims agents: assess routine travel insurance claims; code pays under a limit and handlers decide the rest.
+apiVersion: v1
+kind: Create
+metadata:
+  ticket: RITM0012420
+  requestedBy: claims-product-owner
+  approvedBy: cc-4810-owner
+  attestedOn: '2026-12-20'
+spec:
+  app: tcla
+  appName: Travel claims agents
+  owner: tcla-owners
+  costCentre: cc-4810
+  workloadType: ai-agent
+  dataClass: restricted
+  customerData: true
+  criticality: important
+  regions:
+    primary: sydney
+  environments: [dev, test, prod]
+  budgetMonthlyAud:
+    dev: 1000
+    test: 1000
+    prod: 5000
+  contacts:
+    team: tcla@bank.example.com
+    budget: [tcla@bank.example.com, cc-4810-owner@bank.example.com]
+  techStack: [python, typescript, containers]
+  aiServices: [bedrock-agentcore, claude]
+  agents: [claims, copilot]
+  dependsOn:
+    - { system: policy-admin, cloud: onprem, volume: low }
+  network: { vpc: true, internet: none, onPrem: true }
+  materialProvider: true
+  exitPlan: docs/exit-plans/tcla.md in the team repo
+placement:
+  cloud: aws
+  decidedBy: platform
+  overrideReason: null
