@@ -61,12 +61,12 @@ def wrap(W,H,title,desc):
 # ---- the diagram ----
 W=1800; M=40
 text(M,70,'Multi-cloud landing zones: identity and access',38,700)
-text(M,104,'How people, pipelines and break-glass accounts get into AWS, Azure and Google Cloud. No stored cloud keys.',17,500,SUB)
-lx=1112; ly0=50
+text(M,104,'How people, pipelines and break-glass accounts get into AWS, Azure and Google Cloud. No long-lived cloud deployment credentials.',17,500,SUB)
+lx=1020; ly0=50
 gate(lx,ly0,120,'Control')
 alert(lx+134,ly0,150,'Alert on use')
-o.append(f'<line x1="{lx+302}" y1="{ly0+16}" x2="{lx+352}" y2="{ly0+16}" stroke="{TEAL}" stroke-width="4" marker-end="url(#ah)"/>'); text(lx+360,ly0+21,'Sign-in',14,500,SUB)
-o.append(f'<line x1="{lx+432}" y1="{ly0+16}" x2="{lx+482}" y2="{ly0+16}" stroke="{TEAL}" stroke-width="2.6" stroke-dasharray="8 6" marker-end="url(#ah)"/>'); text(lx+490,ly0+21,'Emergency',14,500,SUB)
+o.append(f'<line x1="{lx+302}" y1="{ly0+16}" x2="{lx+352}" y2="{ly0+16}" stroke="{TEAL}" stroke-width="4" marker-end="url(#ah)"/>'); text(lx+360,ly0+21,'Authentication & federation',14,500,SUB)
+o.append(f'<line x1="{lx+564}" y1="{ly0+16}" x2="{lx+614}" y2="{ly0+16}" stroke="{TEAL}" stroke-width="2.6" stroke-dasharray="8 6" marker-end="url(#ah)"/>'); text(lx+622,ly0+21,'Emergency',14,500,SUB)
 
 LW=172; X0=M+LW+12; SHW=330; RG=64; GAP=18
 CX0=X0+SHW+RG; CW=(W-M-CX0-2*GAP)/3
@@ -78,11 +78,11 @@ img('entra-id',X0+16,HY+12,28); img('github',X0+50,HY+12,28)
 text(X0+90,HY+33,'Shared by all three clouds',16,600)
 for c,(lg,n,fill,st) in enumerate([('aws','AWS','#FFF6E8','#EDC27E'),('azure','Azure','#EDF4FC','#A4C6EA'),('google-cloud','Google Cloud','#EEF7F0','#A9D6B6')]):
     x=colx(c); rect(x,HY,CW,52,fill,st,8,None,1.4)
-    img(lg,x+16,HY+10,32); text(x+60,HY+33,n,19,700)
+    img(lg,x+16,HY+10,32); text(x+60,HY+34,n,21,700)
 
-def lane(ly,lh,name,sub,ic,kind='i'):
-    rect(M,ly,W-2*M,lh,'#ECF0EE','#ECF0EE',10)
-    rect(M+10,ly+10,LW-10,lh-20,TINT,'#B9D6D8',8)
+def lane(ly,lh,name,sub,ic,kind='i',amber=False):
+    rect(M,ly,W-2*M,lh,'#F7F0E4' if amber else '#ECF0EE','#F7F0E4' if amber else '#ECF0EE',10)
+    rect(M+10,ly+10,LW-10,lh-20,'#FBF6EC' if amber else TINT,'#EAD3A8' if amber else '#B9D6D8',8)
     if kind=='i': img(ic,M+26,ly+26,48)
     else: nic(ic,M+26,ly+26,48)
     text(M+26,ly+106,name,22,700)
@@ -98,15 +98,16 @@ def row(x,y,kind,h,a,b):
     if kind=='i': img(h,x,y+2,26)
     else: nic(h,x+1,y+3,24)
     text(x+38,y+15,a,15,600); text(x+38,y+35,b,14,500,SUB)
-def fan(ly,sy,dash=None):
+def fan(ly,sy,dash=None,label=''):
     """From the shared card's right edge, up to a rail, then down into each cloud card."""
     gx=X0+SHW+RG/2; ry=ly+30; ex=colx(2)+CW/2; sw=SW if not dash else 2.6
     pathT(f'M{X0+SHW} {sy} H{gx} V{ry} H{ex}',dash,sw,False)
+    if label: text(gx+14,ry-8,label,12.5,600,TEAL,mono=True)
     for c in range(3):
         cx=colx(c)+CW/2
         o.append(f'<line x1="{cx}" y1="{ry}" x2="{cx}" y2="{ly+58-6}" stroke="{TEAL}" stroke-width="{sw}"{" stroke-dasharray=%s" % chr(34)+dash+chr(34) if dash else ""} marker-end="url(#ah)"/>')
 
-def block(ly,lh,shared,clouds,dash=None):
+def block(ly,lh,shared,clouds,dash=None,label=''):
     sh=lh-28; sy=ly+14
     t,ic,n,lines,pills=shared
     card(X0,sy,SHW,sh,t,n=n)
@@ -120,32 +121,32 @@ def block(ly,lh,shared,clouds,dash=None):
         x=colx(c); card(x,cy,CW,ch,t,ic,dash=None,ts=17.5)
         for j,r in enumerate(rows): row(x+16,cy+68+j*46,*r)
         (gate if kind=='g' else alert)(x+12,cy+ch-46,CW-24,lab)
-    fan(ly,sy+sh/2,dash)
+    fan(ly,sy+sh/2,dash,label)
 
 # 1 people
 Y1=208; L1=330
-lane(Y1,L1,'People',['Sign in with Entra.','People look; only','the pipeline writes','(GR-05)'],'entra-id')
-block(Y1,L1,('Entra ID','entra-id','1',['The bank\'s one identity','provider. SailPoint decides','who is eligible for each','cld-* group.'],[('g','PIM: MFA, ticket, approval'),('g','Admin for four hours at most')]),[
- ('IAM Identity Center','aws-iam-identity-center',[('i','entra-id','Federated with Entra','SAML sign-in, SCIM sync'),('i','aws-iam-role','Permission sets','Platform groups, 4 or 8 hours'),('n','eye','Teams','lz-readonly on their account')],('g','SCP blocks people\'s writes')),
+lane(Y1,L1,'People',['Teams have','read-only access.','Infrastructure','changes use','approved pipelines','(GR-05)'],'entra-id')
+block(Y1,L1,('Entra ID','entra-id','1',['The bank\'s one identity','provider. SailPoint governs','who is eligible for each','cld-* group; Entra PIM','manages activation.'],[('g','PIM: MFA, ticket, approval'),('g','PIM activation: 4 hours max')]),[
+ ('IAM Identity Center','aws-iam-identity-center',[('i','entra-id','Federated with Entra','SAML sign-in, SCIM sync'),('i','aws-iam-role','Permission sets','Sessions of 4 or 8 hours'),('n','eye','Teams','lz-readonly on their account')],('g','SCP restricts unauthorised changes')),
  ('Azure roles','azure-management-groups',[('i','entra-id','Native sign-in','Entra ID is Azure\'s own'),('i','azure-pim','Platform roles','Held only while PIM is active'),('n','eye','Teams','Reader on their subscription')],('g','Reader only, PIM alerts')),
  ('Cloud Identity','gcp-identity',[('i','entra-id','Federated with Entra','SAML sign-in, SCIM sync'),('i','gcp-security','Privileged Access Manager','Admin roles just in time'),('n','eye','Teams','Viewer on their project')],('g','IAM deny policy blocks writes')),
-])
+],label='Entra federation / native sign-in')
 # 2 pipelines
 Y2=Y1+L1+12; L2=330
 lane(Y2,L2,'Pipelines',['Keyless deploy','through GitHub','OIDC (GR-09)'],'github-actions')
-block(Y2,L2,('GitHub Actions','github-actions','2',['The platform repo, or a','team repo from vending,','gets a short-lived OIDC','token naming its repo','and environment.'],[('g','No long-lived keys')]),[
+block(Y2,L2,('GitHub Actions','github-actions','2',['The platform repo, or a','team repo from vending,','gets a short-lived OIDC','token. Its claims name the','repo and the branch, PR or','environment the run is in.'],[('g','No long-lived keys')]),[
  ('IAM OIDC provider','aws-iam',[('i','aws-iam-role','lz-plan','Read-only, any branch or PR'),('i','aws-iam-role','lz-deploy','main, dev and prod only'),('n','lock','Locked pipeline roles','Only deploy and vending edit them')],('g','SCP denies access keys')),
  ('Managed identities','azure-managed-identity',[('i','azure-managed-identity','id-lz-plan','Reader, pull requests'),('i','azure-managed-identity','id-lz-deploy','Owner, azure-prod only'),('n','check','Federated credentials','One exact subject, no wildcards')],('g','No new client secrets')),
- ('Workload Identity pool','gcp-security',[('i','gcp-identity','sa-lz-plan','Org read, pull requests'),('i','gcp-identity','sa-lz-deploy','gcp-prod only'),('n','check','Pool condition','Only the bank\'s GitHub owners')],('g','Key creation disabled')),
-])
+ ('Workload Identity pool','gcp-security',[('i','gcp-identity','sa-lz-plan','Org read, pull requests'),('i','gcp-identity','sa-lz-deploy','gcp-prod only'),('n','check','Exact repo and environment','Pool open to bank owners only')],('g','Key creation disabled')),
+],label='GitHub OIDC')
 # 3 break-glass
 Y3=Y2+L2+12; L3=290
-lane(Y3,L3,'Break-glass',['When Entra or','federation is down'],'key','n')
+lane(Y3,L3,'Break-glass',['When Entra or','federation is down'],'key','n',True)
 block(Y3,L3,('Vault and safe','lock','3',['Two accounts per cloud,','outside Entra. Passwords','in BeyondTrust, hardware','keys in a safe.'],[('g','Tested every quarter')]),[
- ('Two IAM users','aws-iam',[('n','lock','Management account','MFA, no access keys'),('i','aws-iam-role','lz-break-glass role','Every account, by StackSet')],('a','EventBridge emails security')),
- ('Two Global Admins','azure-user',[('i','entra-id','Cloud-only accounts','On the onmicrosoft.com domain'),('i','azure-conditional-access','Outside conditional access','Baseline policies leave them out')],('a','Sentinel alerts the SOC')),
- ('Two super admins','gcp-identity',[('n','lock','In Cloud Identity','Not federated, hardware keys'),('i','gcp-monitoring','Log-based metric','Matches their sign-ins')],('a','Critical alert emails SecOps')),
-],dash='8 6')
+ ('Two IAM users','aws-iam',[('n','lock','Management account','MFA, no access keys'),('i','aws-iam-role','lz-break-glass role','Every account, by StackSet')],('a','Alert SecOps on emergency account use')),
+ ('Two Global Admins','azure-user',[('i','entra-id','Cloud-only accounts','On the onmicrosoft.com domain'),('i','azure-conditional-access','Excluded from policies','that could block emergency access')],('a','Alert SecOps on emergency account use')),
+ ('Two super admins','gcp-identity',[('n','lock','In Cloud Identity','Not federated, hardware keys'),('i','gcp-monitoring','Log-based metric','Matches their sign-ins')],('a','Alert SecOps on emergency account use')),
+],dash='8 6',label='Independent emergency access')
 # footer
 H=Y3+L3+48
 text(M,H-16,'Reference architecture',14,500,SUB)
