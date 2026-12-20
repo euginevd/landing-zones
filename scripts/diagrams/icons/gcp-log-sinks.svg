@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 20 19" preserveAspectRatio="xMidYMid meet" overflow="visible"><style type="text/css">
+	.i44-st0{fill:#4285f4;}
+	.i44-st1{fill:#669df6;}
+	.i44-st2{fill:#aecbfa;}
+	</style>
+	<g class="i44-st0">
+		<path d="M4 9h4v2H4zm-2 7h6v2H2z" />
+		<path d="M4 4H2v12h2z" />
+	</g>
+	<path class="i44-st1" d="M20 1H7v4h13zm0 7H7v4h13zm0 7H7v4h13z" />
+	<path class="i44-st2" d="M6 0H0v6h6z" />
+</svg>

@@ -2,8 +2,6 @@
 
 Follows Google’s enterprise foundations blueprint and its landing zone design guides, as current in December 2026. The blueprint’s terraform-example-foundation is the reference; the repo builds its own numbered layers from Google’s Cloud Foundation Toolkit and Fabric modules, run by GitHub Actions instead of Cloud Build. Regions: australia-southeast1 (Sydney, home region), australia-southeast2 (Melbourne) and asia-southeast1 (Singapore). The cross-cloud specs apply here unchanged: [identity](identity.md), [network](network.md), [guardrails](../standards/guardrails.md) and [tooling](tooling.md).
 
-![Google Cloud platform layers 00 to 60 with their main services](../images/gcp-layers.svg)
-
 Where the bank departs from Google’s defaults, the section says so and why.
 
 ## 1. Bootstrap
@@ -47,7 +45,7 @@ Layer 20.
 - Managed Service for Microsoft Active Directory in infra-identity, only for servers that must join a domain, with a trust to the on-premises AD.
 - Two break-glass super admin accounts in Cloud Identity, not federated, with sign-in alerts to Sentinel.
 
-![Google Cloud identity and deploy trust: people, pipeline and break-glass](../images/gcp-identity.svg)
+![Identity and access across AWS, Azure and Google Cloud: people through Entra ID and PIM, pipelines through GitHub OIDC, and break-glass with its alert](../images/identity.svg)
 
 Done when: each group signs in with exactly the access it should have, and admin roles expire on their own.
 

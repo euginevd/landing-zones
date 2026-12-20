@@ -2,10 +2,6 @@
 
 The Azure landing zone, built on Azure Landing Zones (ALZ) with Azure Verified Modules. Owned by the platform team and applied in layer order; teams never change it directly.
 
-<p align="center">
-  <img src="../../docs/images/azure-layers.svg" alt="Azure platform layers 00 to 60, each with its main services" width="100%">
-</p>
-
 ## Layers
 
 | Layer | Builds | State |
@@ -29,10 +25,8 @@ Each layer reads the ones below it from remote state and never writes to them ([
 </p>
 
 <p align="center">
-  <img src="../../docs/images/azure-identity.svg" alt="Azure identity and deploy trust: people through Entra ID and PIM, the pipeline through GitHub OIDC, and break-glass with its alert" width="100%">
+  <img src="../../docs/images/identity.svg" alt="Identity and access across AWS, Azure and Google Cloud: people through Entra ID and PIM, pipelines through GitHub OIDC, and break-glass with its alert" width="100%">
 </p>
-
-Sources: [azure-network.drawio](../../docs/images/azure-network.drawio), [azure-identity.drawio](../../docs/images/azure-identity.drawio).
 
 ## Regions
 

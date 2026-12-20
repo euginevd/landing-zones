@@ -12,4 +12,4 @@ gh api -X PATCH "repos/$REPO" \
 topics=(terraform landing-zone multi-cloud aws azure gcp ai-security cloud-security devsecops github-actions reference-architecture compliance-as-code)
 args=(); for t in "${topics[@]}"; do args+=(-f "names[]=$t"); done
 gh api -X PUT "repos/$REPO/topics" "${args[@]}" >/dev/null
-echo "Configured $REPO. Upload docs/assets/social-preview.png under Settings > General > Social preview (no API for it)."
+echo "Configured $REPO. Upload docs/images/social.png under Settings > General > Social preview (no API for it)."

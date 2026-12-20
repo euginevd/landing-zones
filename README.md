@@ -51,7 +51,7 @@ python3 scripts/vend.py place requests/teams/amla.yaml   # see where a sample te
 ## Architecture overview
 
 <p align="center">
-  <img src="docs/images/architecture.svg" alt="End-to-end architecture: a team request and policy check, the control plane with vending, blueprints and the keyless pipeline deploying into each of AWS, Azure and Google Cloud landing zones with their governance, identity, network, security, workload and AI services, and the shared on-premises, identity, security operations and enterprise tools underneath" width="100%">
+  <img src="docs/images/overview.svg" alt="Platform overview in four sections. Governed delivery pipeline: a ServiceNow request with business approval, a pull request, policy checks, review and merge with platform approval, then Terraform plan and apply after production approval, deployed keyless through OIDC. Cloud landing zones in AWS, Azure and Google Cloud, with the same building blocks on native services: hierarchy and guardrails, identity and access, connectivity, security logs, detection and keys, the workload landing zone, and an optional AI and agents blueprint. Common governance and security for every cloud: guardrails as code, control mappings, exceptions, shared identity, data residency, and tags and cost. Enterprise shared services connected to every cloud: security operations, platform tools and on-premises data centres" width="100%">
 </p>
 
 Each cloud gets its own native landing zone, not a lowest-common-denominator abstraction. What stays the same is the intent, the guardrails, the naming and tagging, and the way teams ask for a home. More diagrams, from the enterprise view to brownfield migration and a network and identity low-level design per cloud, are in [docs/architecture.md](docs/architecture.md).
@@ -117,6 +117,14 @@ Fourteen guardrails, `GR-01` to `GR-14`, are written once in [docs/standards/gua
 
 New guardrails start in a policy staging area in audit mode, and each enforcement mechanism has its own rollback. The [control matrix](docs/standards/control-matrix.md) maps every guardrail to APRA CPS 234 and CPS 230, the ISM, the Essential Eight, ASD's AI guidance, CIS and the Privacy Act, as a starting point for a bank's own assessment, not as evidence of compliance.
 
+## Logging and detection
+
+Every cloud collects its logs centrally, keeps them locked, raises findings with its own security services, and sends both to Microsoft Sentinel for the SOC.
+
+<p align="center">
+  <img src="docs/images/logging.svg" alt="Logging and detection in AWS, Azure and Google Cloud, side by side in five stages. Collect: organisation CloudTrail and AWS Config, Azure resource, activity and Entra ID diagnostic settings by policy, and Google Cloud organisation log sinks and Data Access audit logs, with GR-06 restricting changes to logging. Retain and protect: a locked archive in each cloud with customer-managed keys, kept seven years by bank policy. Detect: GuardDuty, Security Hub, Inspector, Macie and Detective; Defender for Cloud and Defender for AI services; Security Command Center and its AI Protection, with emergency access alerts to SecOps. Correlate: Microsoft Sentinel takes logs and findings through the Security Lake connector, diagnostic settings and the Defender for Cloud connector, and Pub/Sub with Entra workload identity. Respond: SOC triage, evidence in sec-forensics, and ingestion and integrity checks" width="100%">
+</p>
+
 ## AI and agentic workloads
 
 The platform gives agent workloads a controlled place to run. It can't decide what an agent should be allowed to do, so the [AI agent standard](docs/standards/ai-agents.md) splits the work into a contract.
@@ -154,7 +162,7 @@ The bank's security and operations tools are not deployed by this repo. It build
 ## Repository structure
 
 <p align="center">
-  <img src="docs/images/repo-map.svg" alt="Repository architecture in four sections. Architecture and design: the docs folders. Tenant vending: team requests from ServiceNow or GitHub are input to scripts/vend.py, which writes the tenant folders after a reviewed pull request; tenants call blueprints, which call modules. Multi-cloud platform foundation: policies apply to every platform layer and every tenant plan; layers 00 to 60 in AWS, Azure and Google Cloud; a shared Entra identity foundation serves all three clouds; tenants read platform outputs and never change them. Engineering assurance and delivery: tests, scripts, workflows, the team repo template and agent rules apply across the repository" width="100%">
+  <img src="docs/images/map.svg" alt="Repository architecture in four sections. Architecture and design: the docs folders. Tenant vending: team requests from ServiceNow or GitHub are input to scripts/vend.py, which writes the tenant folders after a reviewed pull request; tenants call blueprints, which call modules. Multi-cloud platform foundation: policies apply to every platform layer and every tenant plan; layers 00 to 60 in AWS, Azure and Google Cloud; a shared Entra identity foundation serves all three clouds; tenants read platform outputs and never change them. Engineering assurance and delivery: tests, scripts, workflows, the team repo template and agent rules apply across the repository" width="100%">
 </p>
 
 | Folder | What it holds |

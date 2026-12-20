@@ -2,10 +2,6 @@
 
 The Google Cloud landing zone, built on Google's enterprise foundations blueprint. Owned by the platform team and applied in layer order; teams never change it directly.
 
-<p align="center">
-  <img src="../../docs/images/gcp-layers.svg" alt="Google Cloud platform layers 00 to 60, each with its main services" width="100%">
-</p>
-
 ## Layers
 
 | Layer | Builds | State |
@@ -27,10 +23,8 @@ Each layer reads the ones below it from remote state and never writes to them ([
 </p>
 
 <p align="center">
-  <img src="../../docs/images/gcp-identity.svg" alt="Google Cloud identity and deploy trust: people through Entra ID and PIM, the pipeline through GitHub OIDC, and break-glass with its alert" width="100%">
+  <img src="../../docs/images/identity.svg" alt="Identity and access across AWS, Azure and Google Cloud: people through Entra ID and PIM, pipelines through GitHub OIDC, and break-glass with its alert" width="100%">
 </p>
-
-Sources: [gcp-network.drawio](../../docs/images/gcp-network.drawio), [gcp-identity.drawio](../../docs/images/gcp-identity.drawio).
 
 ## Regions
 
