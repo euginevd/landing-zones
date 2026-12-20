@@ -114,15 +114,15 @@ dots(lx+226,ly-5,lx+266,ly-5,head=False); text(lx+278,ly,'Applies to all',15,600
 dash(lx+412,ly-5,lx+452,ly-5); text(lx+464,ly,'Connected',15,500,SUB)
 
 # 1 Governed delivery (slim; the vending image tells the full story)
-y1=136; h1=124
+y1=136; h1=134
 rect(M,y1,W-2*M,h1,LANE,LANE,10)
 head(M+20,y1+40,'1','Governed delivery','every change takes one path; the account vending image shows it in full')
-steps=[(['servicenow'],'Request',True),(['github'],'Pull request',False),(['opa'],'Policy checks',False),(['github'],'Review and merge',True),(['terraform'],'Plan and apply',True)]
-g1=44; n1=len(steps); cw1=(W-2*M-40-(n1-1)*g1)/n1; cy1=y1+60; ch1=46
-for i,(ics,t,gt) in enumerate(steps):
-    x=M+20+i*(cw1+g1); rect(x,cy1,cw1,ch1,'#fff',TEAL if i==n1-1 else BOR,23,None,2 if i==n1-1 else 1.3)
-    img(ics[0],x+12,cy1+9,28); text(x+50,cy1+29,t,17,600)
-    if gt: shield(x+cw1-38,cy1+10,26)
+steps=[(['servicenow'],'Request','ServiceNow',True),(['github'],'Pull request','GitHub',False),(['opa'],'Policy checks','OPA and Checkov',False),(['github'],'Review and merge','GitHub, platform team',True),(['terraform'],'Plan and apply','Terraform, GitHub Actions',True)]
+g1=44; n1=len(steps); cw1=(W-2*M-40-(n1-1)*g1)/n1; cy1=y1+58; ch1=58
+for i,(ics,t,tool,gt) in enumerate(steps):
+    x=M+20+i*(cw1+g1); rect(x,cy1,cw1,ch1,'#fff',TEAL if i==n1-1 else BOR,12,None,2 if i==n1-1 else 1.3)
+    img(ics[0],x+12,cy1+13,32); text(x+54,cy1+25,t,17,600); text(x+54,cy1+46,tool,14,500,SUB)
+    if gt: shield(x+cw1-38,cy1+16,26)
     if i<n1-1: line(x+cw1+3,cy1+ch1/2,x+cw1+g1-5,cy1+ch1/2)
 dx=M+20+(n1-1)*(cw1+g1)+cw1/2
 
