@@ -58,6 +58,10 @@ Every image follows one spec, so the set reads as one piece of work. Check a new
 13. Standing access is "No standing admin, except emergency accounts".
 14. Use full product names, such as "Workload Identity Federation pool", and name both halves of federation: "SAML federation, SCIM provisioning".
 15. If a pill's wording won't fit on one line, wrap it onto two. Don't cut the agreed wording or shrink the type.
+16. Data residency says "Australian customer data": "Singapore holds no Australian customer data", never just "no customer data".
+17. Evidence integrity is a "Signed evidence manifest": SHA-256 hashes recorded in a manifest that is digitally signed. Don't say "signed hash".
+18. Name how a tool authenticates, not who trusts whom: "Federated IAM role for Sentinel ingestion", "Pulls using workload identity federation".
+19. Microsoft security products take the full name ("Microsoft Defender for AI Services"), and Azure and Entra ID log settings are plural ("diagnostic settings").
 
 **Layout lessons.** From the vending and repository map reviews.
 
