@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 -2.0605734508955106e-15 20 13.519999504089355" preserveAspectRatio="xMidYMid meet" overflow="visible"><style type="text/css">
-	.i51-st0{fill:#4285f4;}
-	.i51-st1{fill:#669df6;}
-	.i51-st2{fill:#aecbfa;}
-	</style>
-	<path class="i51-st0" d="M9.19 1.62h1.62v10.27H9.19z" />
-	<path class="i51-st1" d="M0 5.95h2.7v1.62H0z" />
-	<rect class="i51-st0" x="2.43" y="3.52" width="4.86" height="6.49" rx=".24" />
-	<g class="i51-st1">
-		<path d="M9.19 1.62h1.62v10.27H9.19zm8.11 4.33H20v1.62h-2.7z" />
-		<path d="M4.59 11.9v1.33a.29.29 0 0 0 .29.29h10.24a.29.29 0 0 0 .29-.29h0V11.9zM15.12 0H4.88a.29.29 0 0 0-.29.29h0v1.33h10.82V.29a.29.29 0 0 0-.29-.29z" />
-	</g>
-	<rect class="i51-st0" x="12.7" y="3.52" width="4.86" height="6.49" rx=".24" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24"><title>Icon_24px_Interconnect_Color</title><g data-name="Product Icons"><g ><polygon id="Fill-3" fill="#4285f4" fill-rule="evenodd" points="2 13 6 13 6 11 2 11 2 13"/><polygon id="Fill-6" fill-rule="evenodd" fill="#aecbfa" points="15 17 5 17 5 7 15 7 15 17"/><polygon id="Fill-1" fill="#4285f4" fill-rule="evenodd" points="17.33 13 22 13 22 11 17.33 11 17.33 13"/><polygon fill-rule="evenodd" fill="#669df6" points="8 3 8 5 17 5 17 19 8 19 8 21 19 21 19 19 19 5 19 3 8 3"/><polygon id="Fill-7" fill-rule="evenodd" fill="#669df6" points="15 17 10 17 10 7 15 7 15 17"/></g></g></svg>
