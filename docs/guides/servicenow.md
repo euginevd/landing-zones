@@ -59,6 +59,7 @@ One catalog item per request type: "Request a cloud account" (Create), "Change a
 | Holds Australian customer data | `spec.customerData` |
 | Criticality | `spec.criticality` |
 | Team mailbox, budget alert contacts | `spec.contacts.team`, `.budget` (team mailboxes, never a personal email) |
+| Provider notice contacts and phone | `spec.contacts.security`, `.operations`, `.billing`, `.phone`. Optional: security and operations default to the team mailbox, billing to the last budget mailbox, phone to the cloud service desk. Vending sets them as AWS alternate contacts, the Defender for Cloud security contact and GCP Essential Contacts |
 | Owning team (group ID, for example `amla-owners`) | `spec.owner`, the `owner` tag |
 | App owner, who approves | `metadata.approvedBy` |
 | Material service provider, exit plan | `spec.materialProvider`, `spec.exitPlan` (CPS 230: an exit plan is required for critical workloads on a material provider) |

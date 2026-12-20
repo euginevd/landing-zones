@@ -27,6 +27,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - Per-cloud platform READMEs with layer, network and identity diagrams, and a guide for connecting ServiceNow.
 
 ### Changed
+- Tenants pin the ai-agent blueprint at db1778b (#213) in all three clouds and pass `contacts` from the request, so every vended home gets its provider security, billing and operations contacts. `spec.contacts` takes optional `security`, `operations`, `billing` and `phone`.
 - Diagram style spec deduped into one set of rules in `scripts/diagrams/README.md`, and AGENTS.md rule 27 makes every diagram change follow it (#230). Resilience standard and image now agree with the backup standard, and a clean recovery runbook is added.
 - AWS tenants pin the ai-agent blueprint at bde4634 (#204): their gateways get a policy engine, enforcing in prod and logging only in dev and test, and Transaction Search is on. Their deploy roles carry `lz-role-prefix` and they no longer pass an agents list.
 - The AWS ai-agent blueprint no longer creates agent roles or AgentCore workload identities; team repos create them inside the boundary (decision aws/0021).
