@@ -25,7 +25,7 @@ locals {
 
 # The team's subnet, allocated from its environment's reserved range in the region.
 resource "google_network_connectivity_internal_range" "team" {
-  count             = var.network == null ? 0 : 1
+  count             = var.network == null || local.delete_now ? 0 : 1
   project           = var.network.host_project
   name              = "ir-${var.name}-${var.network.region}"
   network           = var.network.vpc
@@ -38,7 +38,7 @@ resource "google_network_connectivity_internal_range" "team" {
 }
 
 resource "google_compute_subnetwork" "team" {
-  count                    = var.network == null ? 0 : 1
+  count                    = var.network == null || local.delete_now ? 0 : 1
   project                  = var.network.host_project
   name                     = "snet-${var.name}"
   region                   = var.network.region

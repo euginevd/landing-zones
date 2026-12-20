@@ -393,7 +393,9 @@
       "additionalProperties": false,
       "required": [
         "environments",
-        "closeAfter"
+        "closeAfter",
+        "reason",
+        "finalBackup"
       ],
       "properties": {
         "environments": {
@@ -411,6 +413,16 @@
           "type": "string",
           "format": "date",
           "description": "When log retention has passed and the account can be closed"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 10,
+          "description": "Why the environments are being retired"
+        },
+        "finalBackup": {
+          "type": "string",
+          "minLength": 3,
+          "description": "Record of the final backup or data disposal (ticket or evidence reference), or 'none: <why>' for a sandbox"
         }
       },
       "x-source": "requester"

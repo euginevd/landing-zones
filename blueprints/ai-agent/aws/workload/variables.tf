@@ -136,3 +136,15 @@ variable "network" {
     error_message = "Sandbox has no Cloud WAN segment, so it can't have a vended VPC."
   }
 }
+
+variable "decommission" {
+  description = "Date decommissioning starts, or null."
+  type        = string
+  default     = null
+}
+
+variable "hold_days" {
+  description = "Days before a decommissioned account closes; the VPC goes then too."
+  type        = number
+  default     = 30
+}
