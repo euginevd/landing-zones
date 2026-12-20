@@ -4,6 +4,12 @@ How a "Request a cloud account" form in ServiceNow becomes a pull request here, 
 
 ServiceNow is optional. Anyone can raise the same request by hand as a pull request with a file in `requests/teams/`, and that's how the repo works today.
 
+The whole round trip, as the target state:
+
+<p align="center">
+  <img src="../images/vending.svg" alt="Multi-cloud account vending: ServiceNow request and approval, the GitHub pull request with validation, platform approval and provisioning, and the governed environment in one cloud" width="100%">
+</p>
+
 ## What's built and what isn't
 
 | Step | Who or what | Status |

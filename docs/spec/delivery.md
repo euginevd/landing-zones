@@ -22,12 +22,16 @@ In ServiceNow, each type is a catalog item (for example “Request a cloud accou
 
 ## Workflow
 
+<p align="center">
+  <img src="../images/vending.svg" alt="Multi-cloud account vending: ServiceNow request and approval, the GitHub pull request with validation, platform approval and provisioning, and the governed environment in one cloud" width="100%">
+</p>
+
 End to end for a Create request, from a product owner asking to a team building in its new account.
 
 | Step | Who | What happens | What gets created |
 | --- | --- | --- | --- |
 | 1 | Product owner | Opens the ServiceNow Service Portal, picks “Request a cloud account” and fills in team, project, cost centre, workload type, data sensitivity, region, environments and budget | Service request and requested item |
-| 2 | Cost centre owner | Approves the request in ServiceNow | Approval record |
+| 2 | App owner, plus security or risk when the data class or criticality needs it | Approves the request in ServiceNow | Approval record |
 | 3 | ServiceNow flow | Writes the request as a file on a new branch and opens a pull request linked to the ticket | requests/teams/app.yaml and a pull request |
 | 4 | Pipeline | Checks the file against the schema, runs the placement policy and comments the recommended cloud and the Terraform plan | Pull request comment |
 | 5 | Platform team | Reviews the recommendation, keeps or overrides the cloud, approves and merges | Merged request file |
@@ -48,7 +52,7 @@ No click ops, meaning no changes made by hand in the cloud console. Everything a
 - A deploy role that trusts only that repo, through OIDC. It’s the only identity that can change anything.
 - Read-only console access for the team’s people, through single sign-on.
 - A guardrail that blocks writes from anyone but the deploy role and a logged, alarmed break-glass role.
-- Required tags on every resource (the eight in the [tagging standard](../standards/tagging.md)), so anything in the cloud maps back to its code and anything untagged shows up as click ops.
+- Required tags on every resource (the six in the [tagging standard](../standards/tagging.md)), so anything in the cloud maps back to its code and anything untagged shows up as click ops.
 
 Sandbox accounts are the one place people can click freely.
 
