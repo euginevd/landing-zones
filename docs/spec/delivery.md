@@ -88,7 +88,7 @@ Every engineer works with an approved AI coding agent ([tooling spec](tooling.md
 - Small leaf folders and one state per folder let many agents work in parallel without stepping on each other.
 - Docs next to the code give agents the context they need; lessons learned go back into docs/lessons.md.
 
-Guardrails run end to end, from the engineer’s laptop to the running agent, using the same tools as the sdlc-template, built fresh for this repo. The same scans run at more than one stage on purpose: a hook can be skipped, a required check can’t. The build puts all of it in place but leaves it switched off, so nothing slows the first build down: hooks are installed but not active, workflows are committed as .disabled, and rulesets and scans are written but not applied. During the build, only terraform validate and the tests with mocked providers run. Each guardrail is switched on only when the owner says so ([switch-on runbook](../runbooks/switch-on-guardrails.md)). DAST and image signing don’t apply, since the repo builds no app or images.
+Guardrails run end to end, from the engineer’s laptop to the running agent, using the same tools as the sdlc-template, built fresh for this repo. The same scans run at more than one stage on purpose: a hook can be skipped, a required check can’t. All of it was built switched off, so nothing slowed the first build down. The checks and scans now run on every pull request. The hooks, and the workflows that plan and apply, are still off. Each guardrail is switched on only when the owner says so ([switch-on runbook](../runbooks/switch-on-guardrails.md)). DAST and image signing don’t apply, since the repo builds no app or images.
 
 | Stage | Guardrails | Tools |
 | --- | --- | --- |

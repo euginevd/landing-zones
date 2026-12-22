@@ -68,8 +68,10 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           python3 scripts/retire.py --json | jq -c '.[]' | while read -r r; do
+            whole=()
+            if jq -e .whole <<<"$r" >/dev/null; then whole=(--whole); fi
             python3 scripts/pipeline/cmdb.py retire --app "$(jq -r .app <<<"$r")" --environments "$(jq -r '.environments | join(",")' <<<"$r")" \
-              --ticket "$(jq -r '.ticket // ""' <<<"$r")" --run-url "$RUN_URL" $(jq -e .whole <<<"$r" >/dev/null && echo --whole)
+              --ticket "$(jq -r '.ticket // ""' <<<"$r")" --run-url "$RUN_URL" "${whole[@]}"
           done
       - name: Remove closed tenant folders
         env:

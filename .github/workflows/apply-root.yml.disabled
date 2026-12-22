@@ -97,7 +97,10 @@ jobs:
           (cd modules/gcp/ai-gateway && zip -qr "$RUNNER_TEMP/ai-gateway.zip" apiproxy)
           echo "TF_VAR_ai_proxy_bundle=$RUNNER_TEMP/ai-gateway.zip" >> "$GITHUB_ENV"
       - name: init
-        run: terraform -chdir="$ROOT" init $(scripts/pipeline/backend.sh "$ROOT")
+        run: |
+          flags=$(scripts/pipeline/backend.sh "$ROOT")
+          read -ra backend <<< "$flags"
+          terraform -chdir="$ROOT" init "${backend[@]}"
       - name: plan
         id: plan
         run: |
@@ -259,7 +262,10 @@ jobs:
           cp "$RUNNER_TEMP/approved/tfplan" "$RUNNER_TEMP/approved/.terraform.lock.hcl" "$ROOT/"
           if [ -f "$RUNNER_TEMP/approved/ai-gateway.zip" ]; then cp "$RUNNER_TEMP/approved/ai-gateway.zip" "$RUNNER_TEMP/"; fi
       - name: init
-        run: terraform -chdir="$ROOT" init -lockfile=readonly $(scripts/pipeline/backend.sh "$ROOT")
+        run: |
+          flags=$(scripts/pipeline/backend.sh "$ROOT")
+          read -ra backend <<< "$flags"
+          terraform -chdir="$ROOT" init -lockfile=readonly "${backend[@]}"
       # Terraform refuses a plan that no longer matches the state.
       - name: apply
         run: terraform -chdir="$ROOT" apply -lock-timeout=10m tfplan

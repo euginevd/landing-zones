@@ -14,6 +14,7 @@ resource "aws_kms_custom_key_store" "this" {
   }
 }
 
+# nosemgrep: terraform.aws.security.aws-kms-no-rotation.aws-kms-no-rotation -- AWS doesn't rotate keys in an external key store; the external key manager rotates the key
 resource "aws_kms_key" "this" {
   region                  = var.region
   description             = "${var.name} restricted data key, external key store"

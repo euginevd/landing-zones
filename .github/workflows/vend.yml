@@ -1,18 +1,21 @@
 # Request pull requests: schema check, placement recommendation as a comment, and tenant folders generated in the same PR.
-# Built but switched off: rename to vend.yml.
+# A change to this workflow checks every request.
 name: vend
 on:
   pull_request:
-    paths: ["requests/**"]
+    paths: ["requests/**", ".github/workflows/vend.yml"]
 permissions:
   contents: read
+concurrency:
+  group: vend-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   request:
     name: request
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-      pull-requests: write
+      pull-requests: write # posts the placement comment
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -27,19 +30,22 @@ jobs:
           version: 1.23.3
       - run: pip install -q -r scripts/pipeline/requirements.txt
       - name: Validate, place and check tenant folders
+        id: check
         env:
           BASE: origin/${{ github.base_ref }}
         run: |
           mapfile -t files < <(git diff --name-only --diff-filter=AM "$BASE"...HEAD -- 'requests/teams/*.yaml' 'requests/migrations/*.yaml')
+          git diff --quiet "$BASE"...HEAD -- .github/workflows/vend.yml || mapfile -t files < <(git ls-files 'requests/teams/*.yaml' 'requests/migrations/*.yaml')
           [ ${#files[@]} -eq 0 ] && exit 0
           python3 scripts/vend.py validate "${files[@]}"
           for f in "${files[@]}"; do
             case "$f" in requests/teams/*) python3 scripts/vend.py place "$f" >> "$RUNNER_TEMP/placement.md"; echo >> "$RUNNER_TEMP/placement.md";; esac
           done
+          if [ -s "$RUNNER_TEMP/placement.md" ]; then echo "placed=true" >> "$GITHUB_OUTPUT"; fi
           mapfile -t teams < <(printf '%s\n' "${files[@]}" | grep '^requests/teams/' || true)
           for f in "${teams[@]}"; do if grep -q '^placement:' "$f"; then python3 scripts/vend.py generate --check "$f"; fi; done
       - name: Comment the placement
-        if: hashFiles(format('{0}/placement.md', runner.temp)) != ''
+        if: steps.check.outputs.placed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}

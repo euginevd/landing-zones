@@ -8,6 +8,9 @@ This file keeps the current and previous year. Older years move to `docs/changel
 
 ### Added
 - While the repo has one maintainer, the owner may tell an agent to merge a named Sensitive pull request once its required checks pass (decision 0074).
+- The `vend` workflow is on, checking every request in a pull request and posting where it should run, and so is `sbom`, listing what the repo is built from on every merge.
+- The `policy`, `security`, `codeql` and `workflows` checks are on for every pull request: OPA and Checkov, Trivy, Gitleaks and Semgrep, CodeQL, and actionlint with zizmor.
+- The `terraform` workflow is on: fmt, validate, mocked tests and tflint on every pull request. A change to the check itself runs every folder.
 - A test that a critical workload on a material provider is refused unless its request names an exit plan (CPS 230).
 - [Context](docs/context.md) for the group and its three companies, the group's principles and AI policy in the intent, and [requirements](docs/requirements.md) REQ-01 to REQ-10 with evidence levels and service levels (decision 0070).
 - Rules for AI data (prompts, memory, embeddings, evaluation sets) in the AI agent standard, and a yearly kill switch drill in its runbook.
@@ -60,6 +63,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - Per-cloud platform READMEs with layer, network and identity diagrams, and a guide for connecting ServiceNow.
 
 ### Changed
+- The README, walkthrough, roadmap and delivery spec say which checks are on and which workflows wait for cloud accounts.
 - Guardrails map to ASD Essentials for enterprise IT in place of the Essential Eight, with no maturity target (decision 0072).
 - An important prod workload gets a Melbourne folder when its request names a recovery region. amla and tcla run in Sydney only, an accepted risk (decision 0071).
 - `confidential` data is Sydney and Melbourne only, as the placement policy already had it. The production guide, roadmap and AI wording now match the code.

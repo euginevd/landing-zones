@@ -24,6 +24,7 @@ jobs:
           skip-dirs: "**/.terraform,tests/policies" # the insecure samples are meant to fail
           trivyignores: .trivyignore.yaml
           severity: HIGH,CRITICAL
+          limit-severities-for-sarif: true # without it, a SARIF report takes every severity and exit-code fails on LOW
           exit-code: "1"
           format: sarif
           output: trivy.sarif
@@ -48,7 +49,7 @@ jobs:
     name: semgrep
     runs-on: ubuntu-24.04
     container:
-      image: semgrep/semgrep:1.190.0
+      image: semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
