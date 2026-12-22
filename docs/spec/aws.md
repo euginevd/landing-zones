@@ -26,7 +26,7 @@ Layer 10.
 | sec-backup-vault | None | Central backup vault per region with Vault Lock, multi-region KMS key |
 | sec-backup-admin | AWS Backup | Backup Audit Manager reports and backup plans |
 | sec-forensics | None | Isolated VPC, snapshot and evidence copies, investigation tooling |
-| sec-recovery | None | Clean recovery: an empty Melbourne backup vault that takes copies from the central vault only; an SCP stops peering, transit gateway, Cloud WAN, VPN and Direct Connect |
+| sec-recovery | None | Clean recovery: an empty Melbourne backup vault that takes copies from the central vault only, and a restore role for AWS Backup; an SCP with no exemptions stops peering, transit gateway, Cloud WAN, VPN, Direct Connect and internet gateways (decision 0078) |
 | infra-identity | IAM Identity Center | Entra ID federation and SCIM sync, permission sets, AWS Managed Microsoft AD with a trust to on-premises AD, shared to team accounts that need domain-joined servers |
 | infra-network | VPC IPAM, Network Manager | Cloud WAN core network, Direct Connect gateway, Interconnect multicloud, inspection VPCs with AWS Network Firewall or Palo Alto Cloud NGFW, CloudFront, endpoints VPCs, Route 53 Resolver endpoints, private hosted zones, DNS Firewall rules shared through RAM |
 | infra-shared-services | Systems Manager | Private CA shared through RAM, golden machine images with the Cortex XDR and Qualys agents baked in, patch baselines, shared CI/CD runners |

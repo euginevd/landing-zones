@@ -65,6 +65,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - Per-cloud platform READMEs with layer, network and identity diagrams, and a guide for connecting ServiceNow.
 
 ### Changed
+- Clean recovery environments ready to restore into (#233, decision 0078): no internet path in any cloud, no break-glass exemption from the AWS isolation SCP, an AWS Backup restore role in `sec-recovery`, Azure private subnets and no public IPs, NAT or private endpoints, and Google Cloud restores run by backup admins through PAM with the vault agent allowed in `sec-recovery`.
 - The README, walkthrough, roadmap and delivery spec say which checks are on and which workflows wait for cloud accounts.
 - Guardrails map to ASD Essentials for enterprise IT in place of the Essential Eight, with no maturity target (decision 0072).
 - An important prod workload gets a Melbourne folder when its request names a recovery region. amla and tcla run in Sydney only, an accepted risk (decision 0071).

@@ -155,8 +155,8 @@ locals {
     }
     "lz-scp-recovery-isolation" = {
       type        = "SERVICE_CONTROL_POLICY"
-      description = "Clean recovery: sec-recovery can't join, peer or share into any other network"
-      content     = templatefile("${local.guardrails}/scp-recovery-isolation.json.tftpl", { exempt_roles = ["arn:aws:iam::*:role/lz-break-glass"] })
+      description = "Clean recovery: sec-recovery can't join, peer or share into any network or reach the internet; break-glass included"
+      content     = templatefile("${local.guardrails}/scp-recovery-isolation.json.tftpl", {})
       targets     = { recovery = local.account_ids["sec-recovery"] }
     }
     "lz-scp-approved-services" = {

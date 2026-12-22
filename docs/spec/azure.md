@@ -24,7 +24,7 @@ Layer 10. The standard ALZ management group hierarchy, from the avm-ptn-alz modu
 | Platform › Management | infra-management: Log Analytics workspace, Azure Monitor Baseline Alerts, Update Manager, Compute Gallery golden images |
 | Platform › Connectivity | infra-connectivity: Virtual WAN, hubs, Palo Alto Cloud NGFW, ExpressRoute, DNS, Front Door |
 | Platform › Identity | infra-identity: domain services for servers that need to join a domain |
-| Platform › Security | sec-security-tooling: Microsoft Sentinel, Defender for Cloud exports, security automation; sec-forensics for isolated investigations; sec-recovery for clean restores in Australia Southeast, with no peering or gateways |
+| Platform › Security | sec-security-tooling: Microsoft Sentinel, Defender for Cloud exports, security automation; sec-forensics for isolated investigations; sec-recovery for clean restores in Australia Southeast, with no peering, gateways or internet path (decision 0078) |
 | Landing zones › Corp | Team subscriptions reached only privately |
 | Landing zones › Online | Team subscriptions with approved internet-facing apps |
 | Sandbox | Experiments, no customer data, cut off from the corporate network |
