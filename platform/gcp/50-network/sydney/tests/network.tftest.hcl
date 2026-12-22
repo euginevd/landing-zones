@@ -36,7 +36,7 @@ run "sydney" {
 run "ai_gateway" {
   command = apply
   assert {
-    condition     = output.ai_gateway.url == "https://ai.gcp.bank.internal" && output.ai_gateway.model_armor.floor_enforced
+    condition     = output.ai_gateway.url == "https://ai.gcp.reef.internal" && output.ai_gateway.model_armor.floor_enforced
     error_message = "The gateway is private and Model Armor screens every call."
   }
   assert {

@@ -121,7 +121,7 @@ resource "azurerm_key_vault_key" "ai" {
 resource "azurerm_cognitive_account" "foundry" {
   count                              = local.ai ? 1 : 0
   name                               = "ais-${module.naming.prefix}"
-  custom_subdomain_name              = "bank-${module.naming.prefix}"
+  custom_subdomain_name              = "reef-${module.naming.prefix}"
   resource_group_name                = local.platform_rg.name
   location                           = local.location
   kind                               = "AIServices"

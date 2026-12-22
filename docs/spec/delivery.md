@@ -64,7 +64,7 @@ Every change to this repo starts from a GitHub issue, so each change traces back
 
 - Build work: one issue per build step, with its “done when” as the checklist. An engineer or agent works on a branch, and the pull request says “Closes #n”, often for several issues at once. A person reviews and merges, and the issue closes itself.
 - Vend requests: no issue. The pull request from ServiceNow, carrying the ticket number, is the record, and the pipeline does every step after merge. An issue is raised only for hands-on follow-up the pipeline can’t do yet.
-- Production changes: every apply to a production root (a platform layer or a `prod` tenant folder) raises a standard change in ServiceNow from its plan, linked to the pull request and the requested item. The order is plan, change authorised, prod environment approval, apply; the change closes with the apply's result. `scripts/pipeline/change.py` does the ServiceNow side and the `change` job in `apply-root.yml` gates the apply, so the bank’s change records stay complete without a manual change form.
+- Production changes: every apply to a production root (a platform layer or a `prod` tenant folder) raises a standard change in ServiceNow from its plan, linked to the pull request and the requested item. The order is plan, change authorised, prod environment approval, apply; the change closes with the apply's result. `scripts/pipeline/change.py` does the ServiceNow side and the `change` job in `apply-root.yml` gates the apply, so the group’s change records stay complete without a manual change form.
 
 An issue is always required before:
 
@@ -105,7 +105,7 @@ The agent works, a control checks, a person decides. The agent never deploys or 
 
 *Brownfield means cloud accounts that already exist before the landing zone; greenfield means starting fresh.*
 
-The landing zone is built greenfield, but the bank’s existing estate is large and comes in over time through a transitional area in each cloud: a Transitional OU on AWS, a Transitional management group on Azure and a Transitional folder on GCP. Azure and GCP have no official name for this, so the AWS term is used everywhere.
+The landing zone is built greenfield, but the group’s existing estate is large and comes in over time through a transitional area in each cloud: a Transitional OU on AWS, a Transitional management group on Azure and a Transitional folder on GCP. Azure and GCP have no official name for this, so the AWS term is used everywhere.
 
 - Inventory first: discover what’s in each existing account, then import what’s staying into Terraform with import blocks.
 - Staged guardrails: audit or dry-run mode on transitional accounts, deny once they’re fixed. New guardrails are tried in a policy staging area before rollout.

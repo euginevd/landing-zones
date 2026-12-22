@@ -310,7 +310,7 @@ resource "google_kms_crypto_key_iam_member" "bigquery" {
   member        = "serviceAccount:bq-${data.terraform_remote_state.org.outputs.projects.shared_services.number}@bigquery-encryption.iam.gserviceaccount.com"
 }
 
-# Private certificates: CA Service pool in Sydney under the bank's offline root, used by Certificate Manager; Venafi keeps the inventory.
+# Private certificates: CA Service pool in Sydney under the group's offline root, used by Certificate Manager; Venafi keeps the inventory.
 resource "google_privateca_ca_pool" "internal" {
   project  = local.ops
   name     = "lz-internal-syd"
@@ -351,8 +351,8 @@ resource "google_privateca_certificate_authority" "issuing" {
   config {
     subject_config {
       subject {
-        organization = "Fictional Bank"
-        common_name  = "Bank GCP Issuing CA Sydney"
+        organization = "Reef Financial Group"
+        common_name  = "Reef GCP Issuing CA Sydney"
       }
     }
     x509_config {

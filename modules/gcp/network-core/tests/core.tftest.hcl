@@ -12,10 +12,10 @@ run "core" {
   command = apply
   variables {
     org_id         = "100000000001"
-    projects       = { network = "bank-infra-network", prod = "bank-infra-vpc-prod", nonprod = "bank-infra-vpc-nonprod", dev = "bank-infra-vpc-dev" }
+    projects       = { network = "reef-infra-network", prod = "reef-infra-vpc-prod", nonprod = "reef-infra-vpc-nonprod", dev = "reef-infra-vpc-dev" }
     regions        = { for r, v in run.config.regions : r => { location = v.location, ranges = run.config.networks[r] } }
     sandbox_folder = "folders/200000000006"
-    dns_forwarders = { "corp.bank.example.com" = ["10.0.0.10"], "azure.bank.internal" = ["10.100.2.4", "10.108.2.4"] }
+    dns_forwarders = { "corp.reef.example.com" = ["10.0.0.10"], "azure.reef.internal" = ["10.100.2.4", "10.108.2.4"] }
     labels         = { app = "plat" }
   }
   assert {
@@ -40,7 +40,7 @@ run "core" {
     error_message = "Each VPC reserves its ranges from the IP plan."
   }
   assert {
-    condition     = output.dns.internal == "gcp.bank.internal." && output.dns.forwarded["azure.bank.internal"][0] == "10.100.2.4"
+    condition     = output.dns.internal == "gcp.reef.internal." && output.dns.forwarded["azure.reef.internal"][0] == "10.100.2.4"
     error_message = "DNS forwards to the other clouds' resolvers."
   }
 }
@@ -49,12 +49,12 @@ run "palo_alto" {
   command = plan
   variables {
     org_id         = "100000000001"
-    projects       = { network = "bank-infra-network", prod = "bank-infra-vpc-prod", nonprod = "bank-infra-vpc-nonprod", dev = "bank-infra-vpc-dev" }
+    projects       = { network = "reef-infra-network", prod = "reef-infra-vpc-prod", nonprod = "reef-infra-vpc-nonprod", dev = "reef-infra-vpc-dev" }
     regions        = { for r, v in run.config.regions : r => { location = v.location, ranges = run.config.networks[r] } }
     sandbox_folder = "folders/200000000006"
     dns_forwarders = {}
     labels         = {}
-    firewall       = { type = "paloalto", intercept_endpoint_group = "projects/bank-infra-network/locations/global/interceptEndpointGroups/panos" }
+    firewall       = { type = "paloalto", intercept_endpoint_group = "projects/reef-infra-network/locations/global/interceptEndpointGroups/panos" }
   }
   assert {
     condition     = google_network_security_security_profile.this.type == "CUSTOM_INTERCEPT"

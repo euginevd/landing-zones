@@ -22,19 +22,19 @@ variable "guardrail_stages" {
 variable "pipeline_group" {
   description = "Group holding every team deploy service account (added at vending), exempt from GR-05."
   type        = string
-  default     = "cld-pipelines@bank.example.com"
+  default     = "cld-pipelines@reef.example.com"
 }
 
 variable "secops_email" {
   description = "SecOps mailbox. Fictional."
   type        = string
-  default     = "secops@bank.example.com"
+  default     = "secops@reef.example.com"
 }
 
 variable "platform_email" {
   description = "Platform team mailbox for alerts and budgets. Fictional."
   type        = string
-  default     = "cloud-platform@bank.example.com"
+  default     = "cloud-platform@reef.example.com"
 }
 
 variable "datadog_principal" {
@@ -70,7 +70,7 @@ variable "thales_server_certificate" {
 variable "secops_group" {
   description = "SecOps group that copies evidence to sec-forensics. Fictional."
   type        = string
-  default     = "cld-secops@bank.example.com"
+  default     = "cld-secops@reef.example.com"
 }
 
 variable "enforce_app_code_tag" {
@@ -82,11 +82,11 @@ variable "enforce_app_code_tag" {
 variable "recovery_group" {
   description = "Group eligible through PAM to restore into and work in sec-recovery during an incident."
   type        = string
-  default     = "cld-recovery@bank.example.com"
+  default     = "cld-recovery@reef.example.com"
 }
 
 variable "backup_admin_group" {
   description = "The only people who can restore from, change or remove backups in the central vault."
   type        = string
-  default     = "cld-backup-admins@bank.example.com"
+  default     = "cld-backup-admins@reef.example.com"
 }

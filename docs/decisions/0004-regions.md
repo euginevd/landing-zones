@@ -2,7 +2,7 @@
 
 ## Context
 
-Australian customer data must stay in Australia, critical workloads need an in-country recovery site, and the bank has Asian operations.
+Australian customer data must stay in Australia, critical workloads need an in-country recovery site, and the group has Asian operations.
 
 ## Decision
 

@@ -2,12 +2,12 @@
 
 | | |
 | --- | --- |
-| Use when | First deploying `40-security`, or importing a restricted-data key from the bank's Thales HSMs |
+| Use when | First deploying `40-security`, or importing a restricted-data key from the group's Thales HSMs |
 | Who | Three key custodians from the HSM admin group, with security architecture present. Two-person control throughout |
 
 ## Steps
 
-1. After `40-security` creates `hsm-lz-restricted-syd`, each custodian generates an RSA key pair offline, and they download the security domain with a quorum of 2 of 3. The security domain file and private keys go to the bank's safe, never to Azure or this repo.
+1. After `40-security` creates `hsm-lz-restricted-syd`, each custodian generates an RSA key pair offline, and they download the security domain with a quorum of 2 of 3. The security domain file and private keys go to the group's safe, never to Azure or this repo.
 2. Set `hsm_activated = true` in a pull request. The pipeline then creates one key exchange key per company, `kek-<company>`.
 3. Name the key `<company>-<app>-<env>`. On the Thales HSM, wrap the target key with its own company's KEK public key using the Azure BYOK tool. Import the BYOK file with `az keyvault key import --hsm-name ... --byok-file ...`.
 4. In the workload's code, grant its managed identity Managed HSM Crypto Service Encryption User on that key only (local RBAC).

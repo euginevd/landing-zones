@@ -6,7 +6,7 @@ The operating manual for the platform SRE team and the AI coding agents that wor
 
 ## 1. Scope
 
-1. This repo owns the bank's landing zones in AWS, Azure and Google Cloud: the platform layers, the modules and blueprints, the tenant folders vending generates, and the policies that check them. It does not own the workloads teams build inside their accounts, subscriptions or projects.
+1. This repo owns the group's landing zones in AWS, Azure and Google Cloud: the platform layers, the modules and blueprints, the tenant folders vending generates, and the policies that check them. It does not own the workloads teams build inside their accounts, subscriptions or projects.
 2. The platform SRE team owns the repo. Code owners per path are in [.github/CODEOWNERS](.github/CODEOWNERS).
 3. Read before you start: [docs/intent.md](docs/intent.md), the spec for the cloud you're touching in [docs/spec/](docs/spec/), the [standards](docs/standards/), any [decision record](docs/decisions/README.md) on the area, and its section of [docs/lessons.md](docs/lessons.md).
 

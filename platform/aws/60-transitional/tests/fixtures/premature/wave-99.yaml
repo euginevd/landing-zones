@@ -4,7 +4,7 @@ cloud: aws
 accounts:
   - id: "400000000009"
     name: legacy-too-soon
-    email: aws+legacy-too-soon@bank.example.com
+    email: aws+legacy-too-soon@reef.example.com
     owner: cards
     status: moved
     target: workloads_nonprod

@@ -1,5 +1,5 @@
 variable "name" {
-  description = "Project name, <team>-<app>-<env>; the project ID adds the bank prefix."
+  description = "Project name, <team>-<app>-<env>; the project ID adds the group prefix."
   type        = string
 }
 
@@ -56,7 +56,7 @@ variable "team_group" {
 variable "pipeline_group" {
   description = "Group of deploy service accounts exempt from GR-05."
   type        = string
-  default     = "cld-pipelines@bank.example.com"
+  default     = "cld-pipelines@reef.example.com"
 }
 
 variable "grantable_roles" {

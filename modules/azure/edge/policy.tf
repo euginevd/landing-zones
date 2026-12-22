@@ -11,7 +11,7 @@ resource "azurerm_policy_definition" "ddos_critical" {
   display_name        = "Public IPs in the critical tier need DDoS Network Protection"
   policy_type         = "Custom"
   mode                = "Indexed"
-  management_group_id = var.bank_mg_id
+  management_group_id = var.reef_mg_id
   metadata            = jsonencode({ category = "Network", control = "edge" })
   policy_rule = jsonencode({
     if = { allOf = [
@@ -29,7 +29,7 @@ resource "azurerm_policy_definition" "online_public_ip" {
   display_name        = "Online public IPs only for Application Gateway"
   policy_type         = "Custom"
   mode                = "All"
-  management_group_id = var.bank_mg_id
+  management_group_id = var.reef_mg_id
   metadata            = jsonencode({ category = "Network", control = "edge" })
   policy_rule = jsonencode({
     if = { allOf = [
@@ -44,7 +44,7 @@ resource "azurerm_management_group_policy_set_definition" "edge" {
   name                = "lz-edge"
   display_name        = "Edge: WAF everywhere, DDoS on critical public IPs"
   policy_type         = "Custom"
-  management_group_id = var.bank_mg_id
+  management_group_id = var.reef_mg_id
 
   policy_definition_reference {
     reference_id         = "appgw-waf"
@@ -65,7 +65,7 @@ resource "azurerm_management_group_policy_set_definition" "edge" {
 resource "azurerm_management_group_policy_assignment" "edge" {
   name                 = "lz-edge"
   display_name         = "Edge: WAF everywhere, DDoS on critical public IPs"
-  management_group_id  = var.bank_mg_id
+  management_group_id  = var.reef_mg_id
   policy_definition_id = azurerm_management_group_policy_set_definition.edge.id
   non_compliance_message {
     content = "Public apps go through Front Door with WAF; direct ingress needs an approved Application Gateway with WAF (docs/spec/azure.md section 7)."

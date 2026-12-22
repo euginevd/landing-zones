@@ -24,10 +24,10 @@ Model availability changes often. Check that a model has a regional Standard dep
 | `tags` | Tags. | `map(string)` | n/a | yes |
 | `tenant_id` | Entra tenant that issues callers' tokens. | `string` | n/a | yes |
 | `vnet_prefix` | AI platform VNet range, from the IP plan. | `string` | n/a | yes |
-| `bank_range` | Addresses allowed to reach the private endpoints. Spelled out because the VirtualNetwork tag isn't documented to cover networks behind a Virtual WAN hub. | `string` | `"10.0.0.0/8"` | no |
+| `reef_range` | Addresses allowed to reach the private endpoints. Spelled out because the VirtualNetwork tag isn't documented to cover networks behind a Virtual WAN hub. | `string` | `"10.0.0.0/8"` | no |
 | `content_filter_threshold` | Severity at which harm categories are blocked: Low, Medium or High. | `string` | `"Medium"` | no |
 | `model_locations` | Regions that host model deployments, by code. Australia only for customer data. | `map(string)` | see `variables.tf` | no |
-| `publisher_email` | API Management publisher contact. Fictional. | `string` | `"ai-platform@bank.example.com"` | no |
+| `publisher_email` | API Management publisher contact. Fictional. | `string` | `"ai-platform@reef.example.com"` | no |
 | `setup_ips` | Public IPv4 addresses allowed in for the first build only, before the private endpoints exist. Empty means private only. | `list(string)` | `[]` | no |
 | `teams` | Teams allowed through the gateway: Entra client IDs of their agents, approved deployments, token limit a minute, and suspended to stop them (kill switch). | `map(…)` | `{}` | no |
 

@@ -61,7 +61,7 @@ variable "interconnect" {
     links       = optional(number, 1)
     vlan_ids    = list(number)
     bandwidth   = optional(string, "BPS_5G")
-    noc_contact = optional(string, "network-ops@bank.example.com")
+    noc_contact = optional(string, "network-ops@reef.example.com")
   })
   default = null
 }

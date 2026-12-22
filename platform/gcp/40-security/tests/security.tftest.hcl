@@ -4,12 +4,12 @@ mock_provider "google" {
 
 override_data {
   target = data.terraform_remote_state.bootstrap
-  values = { outputs = { service_accounts = { deploy = { member = "serviceAccount:sa-lz-deploy@bank-sec-tf-seed.iam.gserviceaccount.com" } } } }
+  values = { outputs = { service_accounts = { deploy = { member = "serviceAccount:sa-lz-deploy@reef-sec-tf-seed.iam.gserviceaccount.com" } } } }
 }
 
 override_data {
   target = data.terraform_remote_state.identity
-  values = { outputs = { break_glass_accounts = ["bg-01@bank.example.com", "bg-02@bank.example.com"] } }
+  values = { outputs = { break_glass_accounts = ["bg-01@reef.example.com", "bg-02@reef.example.com"] } }
 }
 
 override_data {
@@ -20,9 +20,9 @@ override_data {
     policy_staging = "folders/200000000007", transitional = "folders/200000000008", decommissioned = "folders/200000000009"
     }
     projects = {
-      ai_platform     = { id = "bank-infra-ai-platform", number = "300000000006", folder = "common" }
-      shared_services = { id = "bank-infra-shared-services", number = "300000000007", folder = "common" }
-      network         = { id = "bank-infra-network", number = "300000000008", folder = "network" }
+      ai_platform     = { id = "reef-infra-ai-platform", number = "300000000006", folder = "common" }
+      shared_services = { id = "reef-infra-shared-services", number = "300000000007", folder = "common" }
+      network         = { id = "reef-infra-network", number = "300000000008", folder = "network" }
     }
   } }
 }
@@ -39,7 +39,7 @@ run "security" {
     error_message = "GR-05 covers every folder but Sandbox."
   }
   assert {
-    condition     = contains(output.pipeline_only.exceptions, "principal://iam.googleapis.com/projects/-/serviceAccounts/sa-lz-deploy@bank-sec-tf-seed.iam.gserviceaccount.com") && length(output.pipeline_only.exceptions) == 4
+    condition     = contains(output.pipeline_only.exceptions, "principal://iam.googleapis.com/projects/-/serviceAccounts/sa-lz-deploy@reef-sec-tf-seed.iam.gserviceaccount.com") && length(output.pipeline_only.exceptions) == 4
     error_message = "Only the deploy service accounts and break-glass are exempt."
   }
   assert {
@@ -60,8 +60,8 @@ run "security" {
     error_message = "GR-10 and GR-11 cover the organisation from day one in dry run, and are enforced on Policy Staging until promoted."
   }
   assert {
-    condition     = one(google_org_policy_policy.guardrail["org/iam.allowedPolicyMemberDomains"].spec[0].rules[0].values).allowed_values[0] == "is:C00bank01"
-    error_message = "Only the bank's Cloud Identity customer can be granted roles."
+    condition     = one(google_org_policy_policy.guardrail["org/iam.allowedPolicyMemberDomains"].spec[0].rules[0].values).allowed_values[0] == "is:C00reef01"
+    error_message = "Only the group's Cloud Identity customer can be granted roles."
   }
   assert {
     condition     = output.central_backup.vault.location == "australia-southeast2" && length(output.central_backup.plans) == 3
@@ -69,7 +69,7 @@ run "security" {
   }
   assert {
     condition = (contains(google_iam_deny_policy.backup_vault.rules[0].deny_rule[0].denied_permissions, "backupdr.googleapis.com/bvbackups.restore")
-      && contains(google_iam_deny_policy.backup_vault.rules[0].deny_rule[0].exception_principals, "principalSet://goog/group/cld-backup-admins@bank.example.com")
+      && contains(google_iam_deny_policy.backup_vault.rules[0].deny_rule[0].exception_principals, "principalSet://goog/group/cld-backup-admins@reef.example.com")
     && length(google_iam_deny_policy.backup_vault.rules[0].deny_rule[0].exception_principals) == 2 + length(data.terraform_remote_state.identity.outputs.break_glass_accounts))
     error_message = "Only the backup admin group, the deploy service account and break-glass can restore from or weaken the central vault."
   }
@@ -108,19 +108,19 @@ run "operations" {
 }
 
 # Step 13 done when (part): key custody and evidence.
-run "bank_controls" {
+run "reef_controls" {
   command = apply
   assert {
-    condition     = alltrue([for k in values(output.bank_controls.restricted_keys) : k.protection == "EXTERNAL_VPC"]) && contains(output.bank_controls.autokey_folders, "production")
+    condition     = alltrue([for k in values(output.reef_controls.restricted_keys) : k.protection == "EXTERNAL_VPC"]) && contains(output.reef_controls.autokey_folders, "production")
     error_message = "Restricted data uses Thales-held keys; everything else gets CMEK by Autokey."
   }
   # Revoking one company's crypto space leaves the others working, because none is shared.
   assert {
-    condition     = length(output.bank_controls.restricted_keys) == 3 && length(distinct([for k in values(output.bank_controls.restricted_keys) : k.crypto_space])) == 3
+    condition     = length(output.reef_controls.restricted_keys) == 3 && length(distinct([for k in values(output.reef_controls.restricted_keys) : k.crypto_space])) == 3
     error_message = "Every company needs its own crypto space and key."
   }
   assert {
-    condition     = output.bank_controls.evidence_locked && output.bank_controls.evidence_days == 2557
+    condition     = output.reef_controls.evidence_locked && output.reef_controls.evidence_days == 2557
     error_message = "Forensic evidence is locked for seven years."
   }
 }
@@ -150,12 +150,12 @@ run "tool_connectors" {
 run "clean_recovery_isolated" {
   command = plan
   assert {
-    condition     = length(google_org_policy_policy.recovery_isolation) == 5 && google_org_policy_policy.recovery_isolation["compute.restrictVpcPeering"].parent == "projects/bank-sec-recovery"
+    condition     = length(google_org_policy_policy.recovery_isolation) == 5 && google_org_policy_policy.recovery_isolation["compute.restrictVpcPeering"].parent == "projects/reef-sec-recovery"
     error_message = "sec-recovery refuses Shared VPC, peering, VPN and Interconnect."
   }
   assert {
-    condition = (one(google_privileged_access_manager_entitlement.recovery.eligible_users).principals == toset(["group:cld-recovery@bank.example.com"])
-    && google_privileged_access_manager_entitlement.recovery.privileged_access[0].gcp_iam_access[0].resource == "//cloudresourcemanager.googleapis.com/projects/bank-sec-recovery")
+    condition = (one(google_privileged_access_manager_entitlement.recovery.eligible_users).principals == toset(["group:cld-recovery@reef.example.com"])
+    && google_privileged_access_manager_entitlement.recovery.privileged_access[0].gcp_iam_access[0].resource == "//cloudresourcemanager.googleapis.com/projects/reef-sec-recovery")
     error_message = "Only the recovery group, approved through PAM, works in sec-recovery."
   }
 }

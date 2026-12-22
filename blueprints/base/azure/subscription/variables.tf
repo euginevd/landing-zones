@@ -67,7 +67,7 @@ variable "contacts" {
 variable "github_owner" {
   description = "GitHub organisation for team repos."
   type        = string
-  default     = "bank"
+  default     = "reef"
 }
 
 variable "vnet_prefix_length" {

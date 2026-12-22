@@ -22,8 +22,8 @@ spec:
   budgetMonthlyAud:
     dev: 500
   contacts:
-    team: net-onprem@bank.example.com
-    budget: [net-onprem@bank.example.com]
+    team: net-onprem@reef.example.com
+    budget: [net-onprem@reef.example.com]
   techStack: [python]
   aiServices: [claude]
   network: { onPrem: true }

@@ -58,7 +58,7 @@ locals {
   assignments_to_modify = {
     root = {
       policy_assignments = {
-        "Deploy-MDFC-Bank"      = { parameters = local.defender_plans }
+        "Deploy-MDFC-Reef"      = { parameters = local.defender_plans }
         "Deploy-MDEndpoints"    = { creation_enabled = false }
         "Deploy-MDEndpointsAMA" = { creation_enabled = false }
         # Every subscription's activity log goes to Sentinel; the export there copies it to the archive (decision azure/0021).
@@ -73,7 +73,7 @@ module "alz" {
   source  = "Azure/avm-ptn-alz/azurerm"
   version = "0.24.0"
 
-  architecture_name     = "bank"
+  architecture_name     = "reef"
   parent_resource_id    = module.config.tenant_id
   location              = var.location
   enable_telemetry      = var.enable_telemetry
@@ -88,7 +88,7 @@ module "alz_canary" {
   source  = "Azure/avm-ptn-alz/azurerm"
   version = "0.24.0"
 
-  architecture_name     = "bank-canary"
+  architecture_name     = "reef-canary"
   parent_resource_id    = module.config.tenant_id
   location              = var.location
   enable_telemetry      = var.enable_telemetry

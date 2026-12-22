@@ -4,7 +4,7 @@ resource "google_iam_workload_identity_pool" "this" {
   project                   = var.project_id
   workload_identity_pool_id = var.pool_id
   display_name              = "GitHub Actions"
-  description               = "GitHub OIDC for the bank's repos"
+  description               = "GitHub OIDC for the group's repos"
 }
 
 resource "google_iam_workload_identity_pool_provider" "github" {
@@ -17,7 +17,7 @@ resource "google_iam_workload_identity_pool_provider" "github" {
     "attribute.repository"       = "assertion.repository"
     "attribute.repository_owner" = "assertion.repository_owner"
   }
-  # Only the bank's GitHub owners can exchange tokens at all; service accounts then trust exact subjects.
+  # Only the group's GitHub owners can exchange tokens at all; service accounts then trust exact subjects.
   attribute_condition = "assertion.repository_owner in [${join(", ", [for o in var.github_owners : "'${o}'"])}]"
   oidc {
     issuer_uri = "https://token.actions.githubusercontent.com"

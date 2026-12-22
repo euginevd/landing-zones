@@ -3,7 +3,7 @@ mock_provider "google" {
 }
 
 variables {
-  project_id    = "bank-sec-tf-seed"
+  project_id    = "reef-sec-tf-seed"
   github_owners = ["euginevd"]
   service_accounts = {
     "sa-lz-deploy" = { description = "deploy", repository = "euginevd/landing-zones", subjects = ["environment:gcp-prod"] }
@@ -18,7 +18,7 @@ run "exact_subjects" {
   }
   assert {
     condition     = output.attribute_condition == "assertion.repository_owner in ['euginevd']"
-    error_message = "Only the bank's GitHub owners can use the pool."
+    error_message = "Only the group's GitHub owners can use the pool."
   }
 }
 

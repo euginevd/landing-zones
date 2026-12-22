@@ -6,7 +6,7 @@ variable "name" {
 variable "email_domain" {
   description = "Domain for account root emails; each account gets aws+<name>@<domain>, a shared mailbox."
   type        = string
-  default     = "bank.example.com"
+  default     = "reef.example.com"
 }
 
 variable "ou_id" {

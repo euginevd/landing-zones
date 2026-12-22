@@ -45,11 +45,11 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0030 | [Parked](0030-parked.md) | Developer portal parked | accepted, partly superseded | all | platform team |
 | 0031 | [Guardrails](0031-guardrails.md) | One catalogue, native per cloud | accepted | all | security engineering |
 | 0032 | [Approved services](0032-services.md) | Allow-list of services | accepted | all | security engineering |
-| 0033 | [Key custody](0033-custody.md) | Bank keys for restricted data | accepted | all | security engineering |
+| 0033 | [Key custody](0033-custody.md) | Group keys for restricted data | accepted | all | security engineering |
 | 0034 | [Retention](0034-retention.md) | Seven years, locked | accepted, partly superseded | all | security engineering |
 | 0035 | [Docs as source](0035-docs.md) | The repo's docs are the source | accepted | all | platform team |
 | 0036 | [New services](0036-previews.md) | Latest, with a fallback for previews | accepted | all | cloud centre of excellence |
-| 0037 | [NGFW](0037-ngfw.md) | Switchable slot, Palo Alto for the bank | accepted | all | security engineering |
+| 0037 | [NGFW](0037-ngfw.md) | Switchable slot, Palo Alto for the group | accepted | all | security engineering |
 | 0038 | [Segmentation](0038-segmentation.md) | Illumio in phase two | accepted | all | security engineering |
 | 0039 | [CNAPP](0039-cnapp.md) | Wiz in phase two | accepted | all | security engineering |
 | 0040 | [SIEM](0040-siem.md) | Microsoft Sentinel | accepted | all | security engineering |

@@ -1,0 +1,114 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Azure/Azure-Landing-Zones-Library/main/schemas/architecture_definition.json",
+  "name": "reef",
+  "management_groups": [
+    {
+      "id": "reef",
+      "display_name": "Reef Financial Group",
+      "parent_id": null,
+      "exists": true,
+      "archetypes": [
+        "root_reef"
+      ]
+    },
+    {
+      "id": "reef-platform",
+      "display_name": "Platform",
+      "parent_id": "reef",
+      "exists": true,
+      "archetypes": [
+        "platform"
+      ]
+    },
+    {
+      "id": "reef-management",
+      "display_name": "Management",
+      "parent_id": "reef-platform",
+      "exists": true,
+      "archetypes": [
+        "management"
+      ]
+    },
+    {
+      "id": "reef-connectivity",
+      "display_name": "Connectivity",
+      "parent_id": "reef-platform",
+      "exists": true,
+      "archetypes": [
+        "connectivity"
+      ]
+    },
+    {
+      "id": "reef-identity",
+      "display_name": "Identity",
+      "parent_id": "reef-platform",
+      "exists": true,
+      "archetypes": [
+        "identity"
+      ]
+    },
+    {
+      "id": "reef-security",
+      "display_name": "Security",
+      "parent_id": "reef-platform",
+      "exists": true,
+      "archetypes": [
+        "security"
+      ]
+    },
+    {
+      "id": "reef-landingzones",
+      "display_name": "Landing zones",
+      "parent_id": "reef",
+      "exists": true,
+      "archetypes": [
+        "landing_zones"
+      ]
+    },
+    {
+      "id": "reef-corp",
+      "display_name": "Corp",
+      "parent_id": "reef-landingzones",
+      "exists": true,
+      "archetypes": [
+        "corp"
+      ]
+    },
+    {
+      "id": "reef-online",
+      "display_name": "Online",
+      "parent_id": "reef-landingzones",
+      "exists": true,
+      "archetypes": [
+        "online"
+      ]
+    },
+    {
+      "id": "reef-sandbox",
+      "display_name": "Sandbox",
+      "parent_id": "reef",
+      "exists": true,
+      "archetypes": [
+        "sandbox"
+      ]
+    },
+    {
+      "id": "reef-decommissioned",
+      "display_name": "Decommissioned",
+      "parent_id": "reef",
+      "exists": true,
+      "archetypes": [
+        "decommissioned"
+      ]
+    },
+    {
+      "id": "reef-transitional",
+      "display_name": "Transitional",
+      "parent_id": "reef",
+      "exists": true,
+      "archetypes": [
+        "transitional"
+      ]
+    }
+  ]
+}

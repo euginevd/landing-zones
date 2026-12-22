@@ -1,4 +1,4 @@
-# Tool hooks (docs/spec/tooling.md): vendor connector apps with narrow roles at the bank's root, from policies/tooling/connectors.yaml.
+# Tool hooks (docs/spec/tooling.md): vendor connector apps with narrow roles at the group's root, from policies/tooling/connectors.yaml.
 # Server agents come with the approved images and Azure Arc (decision 0058).
 
 locals {
@@ -12,6 +12,6 @@ module "tool_connectors" {
 }
 
 output "tool_connectors" {
-  description = "Tool connector roles at the bank's root management group."
+  description = "Tool connector roles at the group's root management group."
   value       = module.tool_connectors.grants
 }

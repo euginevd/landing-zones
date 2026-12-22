@@ -2,7 +2,7 @@
 
 ## Context
 
-New accounts come with defaults, such as a default VPC, that the bank doesn't want.
+New accounts come with defaults, such as a default VPC, that the group doesn't want.
 
 ## Decision
 

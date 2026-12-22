@@ -1,0 +1,37 @@
+# Test request for Azure: no real tenant runs there. Fraud agents: score card payments in real time and explain declines to analysts.
+apiVersion: v1
+kind: Create
+metadata:
+  ticket: RITM0012401
+  requestedBy: payments-product-owner
+  approvedBy: cc-4610-owner
+  attestedOn: '2026-12-19'
+spec:
+  app: frda
+  appName: Fraud agents
+  owner: frda-owners
+  company: bank
+  businessCapability: Fraud management
+  costCentre: cc-4610
+  workloadType: ai-agent
+  dataClass: restricted
+  customerData: true
+  criticality: important
+  regions:
+    primary: sydney
+  environments: [dev, prod]
+  budgetMonthlyAud:
+    dev: 1500
+    prod: 8000
+  contacts:
+    team: frda@reef.example.com
+    budget: [frda@reef.example.com]
+  techStack: [dotnet, containers]
+  aiServices: [azure-openai]
+  agents: [scorer]
+  dependsOn:
+    - { system: card-switch, cloud: azure, volume: high }
+placement:
+  cloud: azure
+  decidedBy: platform
+  overrideReason: null

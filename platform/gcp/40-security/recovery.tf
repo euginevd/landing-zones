@@ -1,4 +1,4 @@
-# Clean recovery (docs/runbooks/clean-recovery.md): sec-recovery restores in Melbourne with no network path to the bank.
+# Clean recovery (docs/runbooks/clean-recovery.md): sec-recovery restores in Melbourne with no network path to the group.
 locals {
   recovery_project = module.config.project_ids.recovery
   recovery_isolation = [

@@ -73,7 +73,7 @@ variable "content_filter_threshold" {
 variable "publisher_email" {
   description = "API Management publisher contact. Fictional."
   type        = string
-  default     = "ai-platform@bank.example.com"
+  default     = "ai-platform@reef.example.com"
 }
 
 variable "log_analytics_workspace_id" {
@@ -96,7 +96,7 @@ variable "setup_ips" {
   }
 }
 
-variable "bank_range" {
+variable "reef_range" {
   description = "Addresses allowed to reach the private endpoints. Spelled out because the VirtualNetwork tag isn't documented to cover networks behind a Virtual WAN hub."
   type        = string
   default     = "10.0.0.0/8"

@@ -38,7 +38,7 @@ override_data {
   target = data.terraform_remote_state.bootstrap
   values = {
     outputs = {
-      organization_id  = "o-bank000001"
+      organization_id  = "o-reef000001"
       root_id          = "r-abcd"
       landing_zone_arn = "arn:aws:controltower:ap-southeast-2:111111111111:landingzone/MOCK"
       core_account_ids = { "sec-log-archive" = "200000000001" }
@@ -73,7 +73,7 @@ override_data {
         transitional      = "ou-abcd-transitional"
         suspended         = "ou-abcd-suspended"
       }
-      ou_arns = { workloads = "arn:aws:organizations::111111111111:ou/o-bank000001/ou-abcd-workloads" }
+      ou_arns = { workloads = "arn:aws:organizations::111111111111:ou/o-reef000001/ou-abcd-workloads" }
     }
   }
 }
@@ -268,7 +268,7 @@ run "airgap_vault_needs_approval_team" {
     error_message = "Recovery from the air-gapped vault needs the multi-party approval team."
   }
   assert {
-    condition     = jsondecode(aws_cloudcontrolapi_resource.airgap.desired_state).AccessPolicy.Statement[0].Condition.StringEquals["aws:PrincipalOrgID"] == "o-bank000001"
+    condition     = jsondecode(aws_cloudcontrolapi_resource.airgap.desired_state).AccessPolicy.Statement[0].Condition.StringEquals["aws:PrincipalOrgID"] == "o-reef000001"
     error_message = "Only accounts in the organisation can copy into the air-gapped vault."
   }
 }
@@ -441,7 +441,7 @@ run "operations" {
     error_message = "Suspended accounts are left out of host management."
   }
   assert {
-    condition     = length(aws_auditmanager_assessment.bank) == 0 && length(aws_auditmanager_control.this) == 0 && length(aws_s3_bucket.evidence) == 0
+    condition     = length(aws_auditmanager_assessment.reef) == 0 && length(aws_auditmanager_control.this) == 0 && length(aws_s3_bucket.evidence) == 0
     error_message = "Audit Manager is closed to new accounts, so it and its report bucket are off by default."
   }
   assert {
@@ -497,8 +497,8 @@ run "break_glass_alarms" {
     error_message = "Every region needs the bus that modules/aws/break-glass forwards to."
   }
   assert {
-    condition     = alltrue([for p in aws_cloudwatch_event_bus_policy.break_glass : jsondecode(p.policy).Statement[0].Condition.StringEquals["aws:PrincipalOrgID"] == "o-bank000001"])
-    error_message = "Only the bank's organisation can send events to the bus."
+    condition     = alltrue([for p in aws_cloudwatch_event_bus_policy.break_glass : jsondecode(p.policy).Statement[0].Condition.StringEquals["aws:PrincipalOrgID"] == "o-reef000001"])
+    error_message = "Only the group's organisation can send events to the bus."
   }
   assert {
     condition     = alltrue([for k in aws_kms_key.break_glass : jsondecode(k.policy).Statement[1].Principal.Service == "events.amazonaws.com"]) && length(aws_sns_topic_subscription.break_glass) == length(var.regions)
@@ -506,7 +506,7 @@ run "break_glass_alarms" {
   }
   assert {
     condition     = one(aws_s3_bucket_server_side_encryption_configuration.forensics.rule).apply_server_side_encryption_by_default[0].sse_algorithm == "aws:kms"
-    error_message = "Incident evidence is encrypted with the bank's key (GR-04)."
+    error_message = "Incident evidence is encrypted with the group's key (GR-04)."
   }
 }
 
@@ -528,7 +528,7 @@ run "clean_recovery_isolated" {
   }
 }
 
-# GR-12 per company: a travel role is refused by a bank bucket, while the bank's own accounts and the platform get through.
+# GR-12 per company: a travel role is refused by a group bucket, while the group's own accounts and the platform get through.
 run "company_perimeter" {
   command = apply
   variables {
@@ -537,7 +537,7 @@ run "company_perimeter" {
   override_data {
     target = data.aws_organizations_organization.this
     values = {
-      arn               = "arn:aws:organizations::111111111111:organization/o-bank000001"
+      arn               = "arn:aws:organizations::111111111111:organization/o-reef000001"
       master_account_id = "111111111111"
       accounts = [
         { name = "amla-prod", id = "300000000001" },
@@ -552,7 +552,7 @@ run "company_perimeter" {
       contains(jsondecode(aws_organizations_policy.this["lz-rcp-perimeter-bank"].content).Statement[0].Action, "s3:*") &&
       !contains(jsondecode(aws_organizations_policy.this["lz-rcp-perimeter-bank"].content).Statement[0].Condition.StringNotEqualsIfExists["aws:PrincipalAccount"], "300000000011")
     )
-    error_message = "A role from another company must be refused by a bank bucket."
+    error_message = "A role from another company must be refused by a group bucket."
   }
   assert {
     condition = alltrue([
@@ -575,7 +575,7 @@ run "company_perimeter_starts_unattached" {
   command = plan
   override_data {
     target = data.aws_organizations_organization.this
-    values = { arn = "arn:aws:organizations::111111111111:organization/o-bank000001", master_account_id = "111111111111", accounts = [{ name = "amla-prod", id = "300000000001" }] }
+    values = { arn = "arn:aws:organizations::111111111111:organization/o-reef000001", master_account_id = "111111111111", accounts = [{ name = "amla-prod", id = "300000000001" }] }
   }
   assert {
     condition     = length([for k in keys(aws_organizations_policy_attachment.this) : k if startswith(k, "lz-rcp-perimeter-")]) == 0

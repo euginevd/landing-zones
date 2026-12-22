@@ -2,7 +2,7 @@
 
 Follows Microsoft’s Azure landing zone conceptual architecture from the Cloud Adoption Framework, as current in December 2026, built with the Terraform Azure Verified Modules for Platform Landing Zone (ALZ). Regions: Australia East (Sydney, home region), Australia Southeast (Melbourne, its paired region) and Southeast Asia (Singapore). The cross-cloud specs apply here unchanged: [identity](identity.md), [network](network.md), [guardrails](../standards/guardrails.md) and [tooling](tooling.md).
 
-Where the bank departs from Microsoft’s defaults, the section says so and why.
+Where the group departs from Microsoft’s defaults, the section says so and why.
 
 ## 1. Bootstrap
 
@@ -20,7 +20,7 @@ Layer 10. The standard ALZ management group hierarchy, from the avm-ptn-alz modu
 
 | Management group | Holds |
 | --- | --- |
-| bank (intermediate root) | Policies that apply everywhere, such as allowed regions and required tags |
+| reef (intermediate root) | Policies that apply everywhere, such as allowed regions and required tags |
 | Platform › Management | infra-management: Log Analytics workspace, Azure Monitor Baseline Alerts, Update Manager, Compute Gallery golden images |
 | Platform › Connectivity | infra-connectivity: Virtual WAN, hubs, Palo Alto Cloud NGFW, ExpressRoute, DNS, Front Door |
 | Platform › Identity | infra-identity: domain services for servers that need to join a domain |
@@ -29,11 +29,11 @@ Layer 10. The standard ALZ management group hierarchy, from the avm-ptn-alz modu
 | Landing zones › Online | Team subscriptions with approved internet-facing apps |
 | Sandbox | Experiments, no customer data, cut off from the corporate network |
 | Decommissioned | Subscriptions waiting to be cancelled |
-| Transitional | Existing subscriptions on their way in (bank addition) |
+| Transitional | Existing subscriptions on their way in (group addition) |
 
 - The Security management group and subscription follow Microsoft’s 2025 addition to ALZ.
 - No Prod and NonProd management groups. Microsoft advises against splitting by environment, so environment rules come from the environment tag and the subscription, not the hierarchy. This differs from the AWS OU layout on purpose.
-- Policy testing uses a canary copy of the hierarchy (bank-canary) in the same tenant, as Microsoft recommends, instead of the Policy Staging OU used in AWS.
+- Policy testing uses a canary copy of the hierarchy (reef-canary) in the same tenant, as Microsoft recommends, instead of the Policy Staging OU used in AWS.
 - Management group creation is limited to the deploy identity through hierarchy settings.
 
 Done when: the hierarchy exists in code, the canary copy matches it, and no one but the pipeline can create a management group.
@@ -66,7 +66,7 @@ Done when: an action in any subscription shows up in both workspaces, and log se
 
 Layer 40.
 
-- The ALZ default policy initiatives, assigned at their usual management groups, then the bank’s guardrails from docs/standards/guardrails.md, each Azure Policy tagged with its GR ID.
+- The ALZ default policy initiatives, assigned at their usual management groups, then the group’s guardrails from docs/standards/guardrails.md, each Azure Policy tagged with its GR ID.
 - The Microsoft Cloud Security Benchmark and the Australian Government ISM PROTECTED initiative for compliance reporting in Defender for Cloud.
 - Microsoft Defender for Cloud on every subscription: CSPM plus the Servers, Containers, Storage, Key Vault and databases plans. Defender for Endpoint auto-deploy stays off, since Cortex XDR is the EDR.
 - New policies run in DoNotEnforce mode on the canary hierarchy first, then enforce.
@@ -77,11 +77,11 @@ Done when: a person can’t change a resource outside Sandbox, and Defender for 
 
 ## 6. Network
 
-Layer 50, per region. Microsoft offers two topologies; the bank uses Virtual WAN, which Microsoft recommends for several regions with several on-premises sites, and which mirrors Cloud WAN in AWS.
+Layer 50, per region. Microsoft offers two topologies; the group uses Virtual WAN, which Microsoft recommends for several regions with several on-premises sites, and which mirrors Cloud WAN in AWS.
 
 ![Network in AWS, Azure and Google Cloud, private by default: ingress and egress through each cloud's edge, inspection in every cloud, hubs in Sydney and Melbourne with failover, hub and spoke, prod and nonprod spokes, hybrid links, links between clouds, the address plan, trust zones, DNS and private endpoints](../images/network.svg)
 
-- One Virtual WAN with a secured hub in each region. Routing intent sends private and internet traffic through the hub’s firewall: Azure Firewall Premium by default, or Palo Alto Cloud NGFW, the bank’s choice, running in the hub as a managed service and managed from Panorama.
+- One Virtual WAN with a secured hub in each region. Routing intent sends private and internet traffic through the hub’s firewall: Azure Firewall Premium by default, or Palo Alto Cloud NGFW, the group’s choice, running in the hub as a managed service and managed from Panorama.
 - ExpressRoute Direct from Sydney and Melbourne into the hubs, encrypted with MACsec as in AWS, with site-to-site VPN as backup. Links to AWS and GCP follow docs/spec/network.md.
 - Azure Virtual Network Manager hands out address space from Azure’s block of the IP plan through IPAM pools, and applies security admin rules that team network security groups can’t override.
 - A management network per region with private endpoints for the platform's own stores, and the subnet for pipeline runners (decision azure/0019).
@@ -159,14 +159,14 @@ Done when: the AML agents can call an approved model privately in Australia, and
 
 Done when: patch status shows for every server, and a platform fault raises an alert.
 
-## 13. Bank controls
+## 13. Group controls
 
 - Approved services: an allowed resource types policy, extended by request once a service is risk-assessed.
-- Key custody: customer-managed keys by default; restricted data on Azure Managed HSM with keys brought from the bank’s Thales HSMs, each company with its own keys ([0069](../decisions/0069-company-keys.md)).
+- Key custody: customer-managed keys by default; restricted data on Azure Managed HSM with keys brought from the group’s Thales HSMs, each company with its own keys ([0069](../decisions/0069-company-keys.md)).
 - Retention: seven years, in immutable storage and locked backup vaults.
 - Disaster recovery by tier, using Australia East and Southeast as the region pair; each tier tested yearly.
 - Resource locks on platform resources, and tenant policies that stop subscriptions being created outside vending or moved in from other tenants.
-- Commercial: the bank’s Microsoft agreement, reservations and savings plans bought centrally.
+- Commercial: the group’s Microsoft agreement, reservations and savings plans bought centrally.
 - Incident response: runbooks in docs/runbooks/, evidence copied to sec-forensics, and Sentinel for triage.
 
 Done when: an unapproved service is refused, and a DR test for one critical workload passes.

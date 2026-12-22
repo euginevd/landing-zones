@@ -47,7 +47,7 @@ def render():
         "",
         "# Control matrix",
         "",
-        "Deploying this landing zone doesn't make a bank compliant with anything. The matrix shows where each guardrail is built, how it's enforced, what proves it and where it stops, so a bank's own risk and compliance teams can test it against their control library and record their own evidence. Framework references are indicative; the bank's GRC team owns the authoritative mapping.",
+        "Deploying this landing zone doesn't make a bank compliant with anything. The matrix shows where each guardrail is built, how it's enforced, what proves it and where it stops, so a bank's own risk and compliance teams can test it against their control library and record their own evidence. Framework references are indicative; the group's GRC team owns the authoritative mapping.",
         "",
         "Enforcement is per cloud: **Native** means the cloud refuses the call, **Pipeline** means only the plan checks catch it, **Detective** means it's flagged after the fact. See [guardrails.md section 3](guardrails.md#3-enforcement-boundaries-and-residual-gaps) for the gaps behind each row.",
         "",

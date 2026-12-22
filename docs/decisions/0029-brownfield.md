@@ -2,7 +2,7 @@
 
 ## Context
 
-The bank already runs workloads in the cloud that don't meet the guardrails yet.
+The group already runs workloads in the cloud that don't meet the guardrails yet.
 
 ## Decision
 

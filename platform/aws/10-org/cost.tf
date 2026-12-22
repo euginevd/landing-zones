@@ -4,7 +4,7 @@ data "aws_caller_identity" "this" {}
 
 locals {
   cost_tags  = ["app-code", "environment", "owner", "company", "cost-centre", "data-classification", "criticality"]
-  cur_bucket = "bank-lz-cur-${data.aws_caller_identity.this.account_id}"
+  cur_bucket = "reef-lz-cur-${data.aws_caller_identity.this.account_id}"
 }
 
 resource "aws_ce_cost_allocation_tag" "this" {

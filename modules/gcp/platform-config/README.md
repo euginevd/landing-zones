@@ -16,7 +16,7 @@ Shared GCP values for every layer: the fictional organisation, Cloud Identity cu
 | `billing_account` | Billing account ID. |
 | `customer_id` | Cloud Identity customer ID. |
 | `dns_inbound` | Cloud DNS inbound forwarder IPs by region. |
-| `domain` | The bank's domain, the only one allowed in IAM. |
+| `domain` | The group's domain, the only one allowed in IAM. |
 | `environments` | Environment => folder key and Shared VPC host project key. |
 | `folders` | Folder key => display name. |
 | `github_repository` | The platform repo. |

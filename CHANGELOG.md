@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- The request schema refuses customer data that isn't `restricted`.
 - AWS: AI calls stop when an account reaches its monthly budget, automatically outside prod and with a person's approval in prod (decision aws/0030).
 - AWS: every tenant can use Aurora DSQL, Textract, Cognito and S3 Vectors; the workload key works for CloudWatch Logs and DSQL; API Gateway access logs, private APIs (`EXECUTE_API_ID`) and the plan role's state lock work in a new account (decision aws/0029, #273).
 - Company split: `spec.company` and `spec.businessCapability` are required on every request, `company` is the seventh tag and a cost category (decision 0068), and each company has its own key area in all three clouds (decision 0069).
@@ -52,6 +53,8 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - Per-cloud platform READMEs with layer, network and identity diagrams, and a guide for connecting ServiceNow.
 
 ### Changed
+- Only real tenants stay under `tenants/`: `amla` and `tcla`. The sample teams `frda` and `doca` are now test requests for Azure and Google Cloud under `tests/requests/`, and `rska` and `brpt` are gone.
+- Names that started with `bank` now start with `reef`, for the fictional Reef Financial Group: accounts, projects, management groups, state buckets, domains and addresses. `bank` is left only as the code for Reef Bank, one of the three companies.
 - GR-13 on AWS approves models by exact version (#282): Claude Haiku, Sonnet and Opus 5.5 through the `au.` profiles, and Titan Text Embeddings V2. Wildcards are refused (decision aws/0025).
 - The AWS ai-agent blueprint no longer vends an inference profile (#283). Team repos make their own, one per model, and the deploy role refuses one without the account's cost tags (decision aws/0026). Tenants get this once they're re-pinned.
 - README assurance language tightened: a new opening with an offline-assurance statement, pinning described by mechanism (no committed provider lock files), guardrails described as a deployment sequence, content filtering described as configured rather than verified at runtime, a status column on the architecture principles, GR-13 in its own AI governance row, one ServiceNow status note in Workload vending, and Companion resources linking aml-agents and the AI Security Handbook.

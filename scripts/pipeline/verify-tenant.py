@@ -16,7 +16,8 @@ import sys
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-GITHUB_OWNER = "bank"
+REQUESTS = [ROOT / "requests/teams"]
+GITHUB_OWNER = "reef"
 MANDATORY_TAGS = ["app-code", "environment", "owner", "cost-centre", "data-classification", "criticality"]
 AWS_OU = {"prod": "workloads_prod", "test": "workloads_nonprod", "dev": "workloads_nonprod", "sbx": "sandbox"}
 GCP_FOLDER = {"prod": "production", "test": "nonproduction", "dev": "development", "sbx": "sandbox"}
@@ -48,7 +49,8 @@ def remote_output(state, key):
 def expected(root):
     """(request, env, decommissioning) for tenants/<app>/<cloud>/<env>/<region>."""
     app, cloud, env = pathlib.PurePosixPath(root).parts[1:4]
-    req = yaml.safe_load((ROOT / "requests/teams" / f"{app}.yaml").read_text(encoding="utf-8"))
+    path = next((d / f"{app}.yaml" for d in REQUESTS if (d / f"{app}.yaml").is_file()), REQUESTS[0] / f"{app}.yaml")
+    req = yaml.safe_load(path.read_text(encoding="utf-8"))
     return req, cloud, env, env in req.get("decommission", {}).get("environments", [])
 
 
@@ -101,7 +103,7 @@ def verify_azure(state, req, env, decom):
     spec, checks = req["spec"], {}
     links = azapi(state, "Microsoft.Management/managementGroups/subscriptions", "azapi_resource_action")
     groups = {l.get("resource_id", "").split("/managementGroups/", 1)[-1].split("/", 1)[0] for l in links}
-    want = {"bank-decommissioned"} if decom else {"bank-corp", "bank-online"}
+    want = {"reef-decommissioned"} if decom else {"reef-corp", "reef-online"}
     checks["Subscription in its management group"] = (bool(groups) and groups <= want, f"in {sorted(groups) or 'none'}, want one of {sorted(want)}")
     tag_updates = azapi(state, "Microsoft.Resources/tags", "azapi_update_resource")
     tags = (tag_updates[0].get("body") or {}).get("properties", {}).get("tags") if tag_updates else None

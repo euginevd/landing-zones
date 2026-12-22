@@ -22,7 +22,7 @@ The base overview is in [../../README.md](../../README.md).
 | `agents` | Agents in the app; each gets its own Entra Agent ID. Empty for apps without agents. | `list(string)` | `[]` | no |
 | `commit` | Git commit SHA, stamped by the pipeline. | `string` | `"local"` | no |
 | `decommission` | Decommission request date, or null. | `string` | `null` | no |
-| `github_owner` | GitHub organisation for team repos. | `string` | `"bank"` | no |
+| `github_owner` | GitHub organisation for team repos. | `string` | `"reef"` | no |
 | `internet_facing` | Approved internet-facing app (Online management group). | `bool` | `false` | no |
 | `owner` | Owning team's group ID from the CMDB, for the owner tag. Null means <app>-owners. | `string` | `null` | no |
 | `vnet_prefix_length` | Team VNet size from the IPAM pool. | `number` | `22` | no |

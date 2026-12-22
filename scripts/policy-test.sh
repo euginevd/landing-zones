@@ -96,7 +96,9 @@ if [ ${#reqs[@]} -gt 0 ]; then
   python3 scripts/vend.py validate "${reqs[@]}" >/tmp/vend.log 2>&1 && pass "request files pass the v1 schema (${#reqs[@]})" || { bad "request schema"; cat /tmp/vend.log; }
   waves=(requests/migrations/*.yaml)
   [ ${#waves[@]} -gt 0 ] && { python3 scripts/vend.py validate "${waves[@]}" >/tmp/waves.log 2>&1 && pass "migration waves pass the v1 schema (${#waves[@]})" || { bad "migration schema"; cat /tmp/waves.log; }; }
-  for r in "${reqs[@]}"; do
+  samples=(tests/requests/*.yaml)
+  python3 scripts/vend.py validate "${samples[@]}" >/tmp/samples.log 2>&1 && pass "test requests for Azure and Google Cloud pass the v1 schema (${#samples[@]})" || { bad "test requests"; cat /tmp/samples.log; }
+  for r in "${reqs[@]}" "${samples[@]}"; do
     python3 scripts/vend.py place "$r" >/tmp/place.log 2>&1 && pass "placement has no blocking rule: $r" || { bad "placement: $r"; cat /tmp/place.log; }
   done
   if [ -n "$(find tenants -name main.tf -print -quit 2>/dev/null)" ]; then
@@ -104,7 +106,7 @@ if [ ${#reqs[@]} -gt 0 ]; then
     vb=tests/policies/requests/bad
     v_ok=1
     expect_refused "misnamed request" "file must be named after spec/app" python3 scripts/vend.py validate $vb/name/aml.yaml || v_ok=0
-    expect_refused "two requests for one app" "requested by more than one file" python3 scripts/vend.py validate requests/teams/frda.yaml $vb/override/frda.yaml || v_ok=0
+    expect_refused "two requests for one app" "requested by more than one file" python3 scripts/vend.py validate tests/requests/frda.yaml $vb/override/frda.yaml || v_ok=0
     expect_refused "override with no reason" "record placement/overrideReason" python3 scripts/vend.py generate --check $vb/override/frda.yaml || v_ok=0
     expect_refused "ruled-out placement" "is ruled out" python3 scripts/vend.py generate --check $vb/ruled-out/amla.yaml || v_ok=0
     expect_refused "internet egress in the schema" "'egress' is not one of" python3 scripts/vend.py validate $vb/network/nete.yaml || v_ok=0

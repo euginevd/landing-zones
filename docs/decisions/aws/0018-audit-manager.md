@@ -8,7 +8,7 @@ AWS closed Audit Manager to new accounts on 30 April 2026, so a new landing zone
 
 ## Decision
 
-`audit_manager` in `platform/aws/40-security` defaults to `false`. Turn it on only in an organisation that set up Audit Manager before AWS closed it. The evidence bucket is created only then, and needs the same bank KMS key that is set in Audit Manager before reports are written to it.
+`audit_manager` in `platform/aws/40-security` defaults to `false`. Turn it on only in an organisation that set up Audit Manager before AWS closed it. The evidence bucket is created only then, and needs the same group KMS key that is set in Audit Manager before reports are written to it.
 
 AWS stopped new accounts from setting up Audit Manager on 30 April 2026 and moved it to maintenance, so a new landing zone would fail to apply. Existing customers can keep using it.
 

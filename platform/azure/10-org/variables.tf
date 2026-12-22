@@ -5,7 +5,7 @@ variable "location" {
 }
 
 variable "enable_telemetry" {
-  description = "AVM usage telemetry to Microsoft. Off for the bank."
+  description = "AVM usage telemetry to Microsoft. Off for the group."
   type        = bool
   default     = false
 }

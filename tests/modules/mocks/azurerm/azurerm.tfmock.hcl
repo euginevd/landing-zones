@@ -86,31 +86,31 @@ mock_resource "azurerm_public_ip" {
 
 mock_resource "azurerm_policy_definition" {
   defaults = {
-    id = "/providers/Microsoft.Management/managementGroups/bank/providers/Microsoft.Authorization/policyDefinitions/mock"
+    id = "/providers/Microsoft.Management/managementGroups/reef/providers/Microsoft.Authorization/policyDefinitions/mock"
   }
 }
 
 mock_resource "azurerm_management_group_policy_set_definition" {
   defaults = {
-    id = "/providers/Microsoft.Management/managementGroups/bank/providers/Microsoft.Authorization/policySetDefinitions/mock"
+    id = "/providers/Microsoft.Management/managementGroups/reef/providers/Microsoft.Authorization/policySetDefinitions/mock"
   }
 }
 
 mock_resource "azurerm_management_group_policy_definition" {
   defaults = {
-    id = "/providers/Microsoft.Management/managementGroups/bank/providers/Microsoft.Authorization/policyDefinitions/mock"
+    id = "/providers/Microsoft.Management/managementGroups/reef/providers/Microsoft.Authorization/policyDefinitions/mock"
   }
 }
 
 mock_resource "azurerm_management_group_policy_assignment" {
   defaults = {
-    id = "/providers/Microsoft.Management/managementGroups/bank/providers/Microsoft.Authorization/policyAssignments/mock"
+    id = "/providers/Microsoft.Management/managementGroups/reef/providers/Microsoft.Authorization/policyAssignments/mock"
   }
 }
 
 mock_resource "azurerm_management_group" {
   defaults = {
-    id = "/providers/Microsoft.Management/managementGroups/bank"
+    id = "/providers/Microsoft.Management/managementGroups/reef"
   }
 }
 
@@ -152,7 +152,7 @@ mock_resource "azurerm_active_directory_domain_service" {
 
 mock_resource "azurerm_role_assignment" {
   defaults = {
-    id = "/providers/Microsoft.Management/managementGroups/bank/providers/Microsoft.Authorization/roleAssignments/00000000-0000-0000-0000-0000000000f1"
+    id = "/providers/Microsoft.Management/managementGroups/reef/providers/Microsoft.Authorization/roleAssignments/00000000-0000-0000-0000-0000000000f1"
   }
 }
 

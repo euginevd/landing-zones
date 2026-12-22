@@ -23,7 +23,7 @@ The base overview is in [../../README.md](../../README.md).
 | `decommission` | Date decommissioning starts, or null: Suspended OU, then closed after the hold. | `string` | `null` | no |
 | `home_region` | Home region. | `string` | `"ap-southeast-2"` | no |
 | `owner` | Owning team's group ID from the CMDB, for the owner tag. Null means <app>-owners. | `string` | `null` | no |
-| `state_bucket` | Platform state bucket. | `string` | `"bank-lz-tfstate-syd"` | no |
+| `state_bucket` | Platform state bucket. | `string` | `"reef-lz-tfstate-syd"` | no |
 
 ## Outputs
 

@@ -7,7 +7,7 @@
 
 ## Steps
 
-1. Open an incident in ServiceNow and page SecOps. Severity follows the bank's incident standard.
+1. Open an incident in ServiceNow and page SecOps. Severity follows the group's incident standard.
 2. Triage, contain and preserve evidence with the cloud's tools:
 
    | Step | AWS | Azure | GCP |
@@ -15,7 +15,7 @@
    | Triage | Security Hub and Detective in sec-security-tooling. Engage AWS Security Incident Response for high and critical | Sentinel (`law-lz-sentinel-syd`), with Defender XDR for identity and endpoints and Defender for AI services for agents | Sentinel, fed by SCC and the org log sink; SCC's attack path view and AI protection findings |
    | Contain (by pull request) | Quarantine security group, revoke sessions, disable keys | NSG deny, disable the identity, revoke sessions | Firewall deny, disable the service account, remove the project from its Agent Gateway |
    | Break-glass, only if the pipeline can't act in time | `lz-break-glass` role; every use alarms | Break-glass account; every sign-in alerts | Break-glass account; every sign-in alerts |
-   | Evidence, in sec-forensics | EBS snapshots shared to sec-forensics; memory and logs to `lz-forensics-<account>` (Object Lock, seven years) | Disk snapshots to `rg-lz-forensics-syd`; memory and logs to `banklzforensicssyd` (locked, seven years) | Disk snapshots to the forensics project; memory and logs to `bank-sec-forensics-evidence` (locked, seven years) |
+   | Evidence, in sec-forensics | EBS snapshots shared to sec-forensics; memory and logs to `lz-forensics-<account>` (Object Lock, seven years) | Disk snapshots to `rg-lz-forensics-syd`; memory and logs to `reeflzforensicssyd` (locked, seven years) | Disk snapshots to the forensics project; memory and logs to `reef-sec-forensics-evidence` (locked, seven years) |
 
 3. Never analyse in the affected account, subscription or project.
 4. Eradicate and recover through pull requests.

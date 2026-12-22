@@ -19,13 +19,13 @@ variable "github_repository" {
 variable "email_domain" {
   description = "Domain for account root emails. Fictional."
   type        = string
-  default     = "bank.example.com"
+  default     = "reef.example.com"
 }
 
 variable "state_bucket_name" {
   description = "Name of the Terraform state bucket."
   type        = string
-  default     = "bank-lz-tfstate-syd"
+  default     = "reef-lz-tfstate-syd"
 }
 
 variable "log_retention_days" {

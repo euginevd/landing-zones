@@ -88,7 +88,7 @@ Layer 40.
 
 ### 5.1 Org policies
 
-Every policy type AWS Organizations offers as of December 2026, and how the bank uses it. Authorization policies cap permissions; management policies set how services are configured.
+Every policy type AWS Organizations offers as of December 2026, and how the group uses it. Authorization policies cap permissions; management policies set how services are configured.
 
 | Policy | Kind | How we use it |
 | --- | --- | --- |
@@ -97,7 +97,7 @@ Every policy type AWS Organizations offers as of December 2026, and how the bank
 | Declarative policies for EC2 | Management | Secure defaults for every account (5.3) |
 | Tag policies | Management | The seven required tags in [tagging.md](../standards/tagging.md), with allowed values |
 | Backup policies | Management | Backup plans by tier, copying to the central vaults |
-| AI services opt-out | Management | Stops AWS using the bank’s data to improve its AI services |
+| AI services opt-out | Management | Stops AWS using the group’s data to improve its AI services |
 | Security Hub policies | Management | Security Hub on with the same standards in every account |
 | Amazon Inspector policies | Management | Inspector scanning on in every account |
 | Amazon Bedrock policies | Management | Org-wide Bedrock settings, such as guardrails for AI workloads |
@@ -107,7 +107,7 @@ Every policy type AWS Organizations offers as of December 2026, and how the bank
 
 ### 5.2 Data perimeter
 
-*A data perimeter is a set of org-wide guardrails so that only trusted identities, from expected networks, can reach the bank’s trusted resources.*
+*A data perimeter is a set of org-wide guardrails so that only trusted identities, from expected networks, can reach the group’s trusted resources.*
 
 | Perimeter | Control | Built with |
 | --- | --- | --- |
@@ -148,7 +148,7 @@ Each flow has a standard pattern. Exceptions are allowed by request, approved by
 | Flow | Standard | Allowed exception |
 | --- | --- | --- |
 | Ingress | Centralised: CloudFront in infra-network with WAF and Shield Advanced, reaching internal load balancers in team accounts privately through cross-account VPC origins, so team VPCs need no public subnets | Direct ingress in a team account (load balancer or API Gateway), with WAF still forced on by Firewall Manager |
-| Egress | Centralised through the inspection VPC in each region, with NAT and the inspection firewall: AWS Network Firewall by default, Palo Alto Cloud NGFW as the bank’s choice | Sandbox only |
+| Egress | Centralised through the inspection VPC in each region, with NAT and the inspection firewall: AWS Network Firewall by default, Palo Alto Cloud NGFW as the group’s choice | Sandbox only |
 | East-west | Between accounts, inside a segment or across segments, through the inspection VPC by Cloud WAN service insertion | VPC peering for high-volume pairs inside one trust zone |
 | Endpoints | Gateway endpoints for S3 and DynamoDB in every VPC; interface endpoints shared from one VPC per region | A team keeps its own interface endpoints where volume makes that cheaper |
 | DNS | Route 53 Resolver for on-premises and cross-cloud names, DNS Firewall on every VPC | None |
@@ -251,17 +251,17 @@ Done when: the AML agents’ account can call an approved model privately, and a
 ## 12. Operations
 
 - AWS Systems Manager: Session Manager instead of SSH or bastions, Patch Manager for the Essential Eight patching targets, and inventory. Qualys reports patch status across clouds.
-- AWS Assurance (generally available at re:Invent 2026) collecting evidence for APRA CPS 234 and the Essential Eight. Audit Manager only where the bank already uses it (decision aws/0018).
+- AWS Assurance (generally available at re:Invent 2026) collecting evidence for APRA CPS 234 and the Essential Eight. Audit Manager only where the group already uses it (decision aws/0018).
 - AWS Budgets, Cost Anomaly Detection and the cost and usage report, split by the cost centre tag.
 - AWS Private CA for internal certificates, and ACM’s org-wide view of AWS certificates, run from infra-shared-services; Venafi keeps the inventory across clouds.
 - CloudWatch cross-account observability into infra-observability, with shared dashboards and alarms for the SREs, fed on to Datadog.
 
 Done when: an instance can be reached without SSH, and an audit evidence report runs where Audit Manager is in use.
 
-## 13. Bank controls
+## 13. Group controls
 
 - Approved services: an SCP allow-list of AWS services that have been risk-assessed under CPS 230. A new service is added by request once it’s assessed.
-- Key custody: KMS customer-managed keys by default. Restricted data uses a KMS external key store backed by the bank’s Thales HSMs, with a separate area for each company ([0069](../decisions/0069-company-keys.md), see docs/spec/tooling.md).
+- Key custody: KMS customer-managed keys by default. Restricted data uses a KMS external key store backed by the group’s Thales HSMs, with a separate area for each company ([0069](../decisions/0069-company-keys.md), see docs/spec/tooling.md).
 - Retention: logs and backups kept for seven years, in Log Archive with Object Lock and in the central vaults with Vault Lock.
 - Disaster recovery by tier: active-active across Sydney and Melbourne for critical, warm standby in Melbourne for important, backup and restore for standard. Each tier is tested at least once a year.
 - Incident response: runbooks in docs/runbooks/, evidence copied to sec-forensics, and AWS Security Incident Response for triage support.

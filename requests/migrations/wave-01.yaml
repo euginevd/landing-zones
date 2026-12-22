@@ -5,7 +5,7 @@ cloud: aws
 accounts:
   - id: "400000000001"
     name: legacy-payments-prod
-    email: aws+legacy-payments-prod@bank.example.com
+    email: aws+legacy-payments-prod@reef.example.com
     owner: payments
     status: moved
     target: workloads_prod
@@ -22,7 +22,7 @@ accounts:
       checkedAt: "2026-12-18"
   - id: "400000000002"
     name: legacy-cards-dev
-    email: aws+legacy-cards-dev@bank.example.com
+    email: aws+legacy-cards-dev@reef.example.com
     owner: cards
     status: remediating
     target: workloads_nonprod

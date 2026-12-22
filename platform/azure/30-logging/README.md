@@ -8,7 +8,7 @@ Central logging for Azure. Spec: docs/spec/azure.md section 4, decision azure/00
 | --- | --- |
 | infra-management | `law-lz-ops-syd`, the operations workspace ALZ recommends; the AMA identity and the VM insights, change tracking and Defender for SQL data collection rules that the ALZ policies point at |
 | sec-security-tooling | `law-lz-sentinel-syd` with Microsoft Sentinel, and the break-glass sign-in alert |
-| infra-management | `banklzlogarchsyd`, a seven-year locked immutable archive for activity and Entra logs |
+| infra-management | `reeflzlogarchsyd`, a seven-year locked immutable archive for activity and Entra logs |
 
 Diagnostic settings and the Azure Monitor Agent for every other subscription come from the ALZ DeployIfNotExists policies assigned in `40-security`, with this layer's outputs as their defaults. Activity logs from every subscription go to the Sentinel workspace, and a data export there copies `AzureActivity` to the seven-year archive (decision azure/0021). That layer also adds the GR-06 policies that stop anyone removing a diagnostic setting. Workspaces and the archive carry delete locks, and both workspaces take Entra-authenticated ingestion only.
 

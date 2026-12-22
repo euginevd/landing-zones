@@ -7,7 +7,7 @@ variable "home_region" {
 variable "state_bucket" {
   description = "State bucket from 00-bootstrap."
   type        = string
-  default     = "bank-lz-tfstate-syd"
+  default     = "reef-lz-tfstate-syd"
 }
 
 variable "commit" {

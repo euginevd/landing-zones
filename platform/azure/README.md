@@ -7,7 +7,7 @@ The Azure landing zone, built on Azure Landing Zones (ALZ) with Azure Verified M
 | Layer | Builds | State |
 | --- | --- | --- |
 | [00-bootstrap](00-bootstrap/) | State storage, `id-lz-plan` and `id-lz-deploy` managed identities (no Owner; decision azure/0020), and the platform admin Owner grant | One, run once by hand |
-| [10-org](10-org/) | ALZ management groups and the `bank-canary` copy | One |
+| [10-org](10-org/) | ALZ management groups and the `reef-canary` copy | One |
 | [20-identity](20-identity/) | PIM roles, break-glass, conditional access, Domain Services | One |
 | [30-logging](30-logging/) | Ops and Sentinel workspaces, locked archive | One |
 | [40-security](40-security/) | ALZ policy, guardrails, Defender for Cloud, backup, Managed HSM | One |
@@ -16,7 +16,7 @@ The Azure landing zone, built on Azure Landing Zones (ALZ) with Azure Verified M
 
 Each layer reads the ones below it from remote state and never writes to them ([decision 0007](../../docs/decisions/0007-layers.md)). Every layer README has the same sections: what it builds, state and regions, steps done by hand, and when it's done.
 
-[`lib/`](lib/) holds the bank's ALZ library, layered on the Azure Landing Zones Library.
+[`lib/`](lib/) holds the group's ALZ library, layered on the Azure Landing Zones Library.
 
 ## Low-level design
 

@@ -2,7 +2,7 @@
 
 Follows Google’s enterprise foundations blueprint and its landing zone design guides, as current in December 2026. The blueprint’s terraform-example-foundation is the reference; the repo builds its own numbered layers from Google’s Cloud Foundation Toolkit and Fabric modules, run by GitHub Actions instead of Cloud Build. Regions: australia-southeast1 (Sydney, home region), australia-southeast2 (Melbourne) and asia-southeast1 (Singapore). The cross-cloud specs apply here unchanged: [identity](identity.md), [network](network.md), [guardrails](../standards/guardrails.md) and [tooling](tooling.md).
 
-Where the bank departs from Google’s defaults, the section says so and why.
+Where the group departs from Google’s defaults, the section says so and why.
 
 ## 1. Bootstrap
 
@@ -10,13 +10,13 @@ Layer 00, run once by hand.
 
 - A seed project, sec-tf-seed, in the Bootstrap folder: Terraform state in a Cloud Storage bucket with versioning and a customer-managed key, and the service accounts the pipeline acts as.
 - GitHub Actions signs in through Workload Identity Federation, trusting only this repo, with a read-only plan service account and a deploy one. No service account keys.
-- Google’s blueprint also creates a Cloud Build project; the bank skips it, since GitHub Actions is the pipeline everywhere.
+- Google’s blueprint also creates a Cloud Build project; the group skips it, since GitHub Actions is the pipeline everywhere.
 
 Done when: terraform init works against remote state, and the pipeline impersonates both service accounts with no key.
 
 ## 2. Org
 
-Layer 10. Google’s blueprint arranges folders by environment, and the bank follows it.
+Layer 10. Google’s blueprint arranges folders by environment, and the group follows it.
 
 | Folder | Holds |
 | --- | --- |
@@ -25,9 +25,9 @@ Layer 10. Google’s blueprint arranges folders by environment, and the bank fol
 | Network | infra-network: the hub, inspection, interconnects and DNS, plus a Shared VPC host project per environment |
 | Production, Nonproduction, Development | Team projects, by environment (test lives in Nonproduction) |
 | Sandbox | Experiments, no customer data, no route to the corporate network |
-| Policy Staging | Copies of real projects for testing new policies (bank addition) |
-| Transitional | Existing projects on their way in (bank addition) |
-| Decommissioned | Projects waiting to be deleted (bank addition) |
+| Policy Staging | Copies of real projects for testing new policies (group addition) |
+| Transitional | Existing projects on their way in (group addition) |
+| Decommissioned | Projects waiting to be deleted (group addition) |
 
 - Environment folders differ from Azure, where Microsoft advises against them. Each cloud follows its own vendor’s guidance; the environment tag means the same thing in all three.
 - Folder and project creation is limited to the deploy service account.
@@ -66,8 +66,8 @@ Layer 40.
 - Organization Policy carries the guardrails from docs/standards/guardrails.md, Google’s managed constraints first, then custom constraints, each tagged with its GR ID. New policies run in dry-run mode on Policy Staging first.
 - IAM deny policies stop anyone but the deploy service accounts and break-glass from changing resources outside Sandbox.
 - Security Command Center Enterprise at org level: posture, threat detection, vulnerability findings and compliance reporting against CIS and the ISM.
-- Secure by default at vending: no default network, no external IPs, uniform bucket access, public access prevention, OS Login, Shielded VMs, no service account keys, and only the bank’s domain allowed in IAM.
-- Access Transparency and Access Approval, so Google staff access to bank data is logged and needs approval.
+- Secure by default at vending: no default network, no external IPs, uniform bucket access, public access prevention, OS Login, Shielded VMs, no service account keys, and only the group’s domain allowed in IAM.
+- Access Transparency and Access Approval, so Google staff access to group data is logged and needs approval.
 - Data perimeter in phase two (GR-12): VPC Service Controls perimeters around projects that hold customer data.
 
 Done when: a person can’t change a resource outside Sandbox, and Security Command Center shows every project.
@@ -79,7 +79,7 @@ Layer 50, per region. Follows Google’s Cross-Cloud Network design.
 ![Network in AWS, Azure and Google Cloud, private by default: ingress and egress through each cloud's edge, inspection in every cloud, hubs in Sydney and Melbourne with failover, hub and spoke, prod and nonprod spokes, hybrid links, links between clouds, the address plan, trust zones, DNS and private endpoints](../images/network.svg)
 
 - Network Connectivity Center as the hub, with a Shared VPC per environment as a spoke, so routing across the three regions is one policy, like Cloud WAN in AWS and Virtual WAN in Azure.
-- Inspection in the hub: Google Cloud NGFW Enterprise by default, or Palo Alto VM-Series, the bank’s choice, through Network Security Integration and managed from Panorama.
+- Inspection in the hub: Google Cloud NGFW Enterprise by default, or Palo Alto VM-Series, the group’s choice, through Network Security Integration and managed from Panorama.
 - Dedicated Interconnect from Sydney and Melbourne, encrypted with MACsec, with HA VPN as backup. Links to AWS and Azure follow docs/spec/network.md.
 - Address ranges come from GCP’s block of the IP plan, reserved per Shared VPC and handed out at vending.
 - Cloud DNS with forwarding to on-premises and the other clouds; Private Service Connect for Google APIs and shared services.
@@ -146,14 +146,14 @@ Done when: the AML agents can call an approved model privately in Australia, and
 
 Done when: patch status shows for every server, and a platform fault raises an alert.
 
-## 13. Bank controls
+## 13. Group controls
 
 - Approved services: an organization policy that limits which services can be used, extended by request once a service is risk-assessed.
-- Key custody: Cloud KMS customer-managed keys by default; restricted data on Cloud External Key Manager with keys held in the bank’s Thales HSMs, one crypto space per company ([0069](../decisions/0069-company-keys.md)).
+- Key custody: Cloud KMS customer-managed keys by default; restricted data on Cloud External Key Manager with keys held in the group’s Thales HSMs, one crypto space per company ([0069](../decisions/0069-company-keys.md)).
 - Retention: seven years, in locked log buckets and backup vaults.
 - Disaster recovery by tier, using Sydney and Melbourne; each tier tested yearly.
 - Liens on platform projects so they can’t be deleted by mistake.
 - Incident response: runbooks in docs/runbooks/, evidence copied to sec-forensics, and Sentinel for triage.
-- Commercial: the bank’s Google agreement, with committed use discounts bought centrally.
+- Commercial: the group’s Google agreement, with committed use discounts bought centrally.
 
 Done when: an unapproved service is refused, and a DR test for one critical workload passes.

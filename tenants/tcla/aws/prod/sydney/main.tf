@@ -20,8 +20,8 @@ module "account" {
   customer_data      = true
   ticket             = "RITM0012420"
   monthly_budget_usd = 3250 # 5000 AUD at 0.65
-  budget_emails      = ["tcla@bank.example.com", "cc-4810-owner@bank.example.com"]
-  contacts           = { security = "tcla@bank.example.com", billing = "cc-4810-owner@bank.example.com", operations = "tcla@bank.example.com", phone = "+61 2 5550 0100" }
+  budget_emails      = ["tcla@reef.example.com", "cc-4810-owner@reef.example.com"]
+  contacts           = { security = "tcla@reef.example.com", billing = "cc-4810-owner@reef.example.com", operations = "tcla@reef.example.com", phone = "+61 2 5550 0100" }
   commit             = var.commit
 }
 
@@ -41,7 +41,7 @@ module "workload" {
   }
   account_name      = "tcla-prod"
   repo              = "travel-claims"
-  github_owner      = "bank"
+  github_owner      = "reef"
   environment       = "prod"
   region            = "sydney"
   regions           = ["sydney"]

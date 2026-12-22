@@ -2,7 +2,7 @@
 
 ## Context
 
-The bank wants each workload on its best-fit cloud and has to manage concentration risk under APRA CPS 230.
+The group wants each workload on its best-fit cloud and has to manage concentration risk under APRA CPS 230.
 
 ## Decision
 

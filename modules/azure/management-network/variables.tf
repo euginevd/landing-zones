@@ -13,7 +13,7 @@ variable "vnet_prefix" {
   type        = string
 }
 
-variable "bank_range" {
+variable "reef_range" {
   description = "Addresses allowed to reach the private endpoints. Spelled out because the VirtualNetwork tag isn't documented to cover networks behind a Virtual WAN hub."
   type        = string
   default     = "10.0.0.0/8"

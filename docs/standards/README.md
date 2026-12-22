@@ -2,7 +2,7 @@
 
 The rules every cloud build must meet. Each standard traces to the [Information Security Policy](../policies/information-security-policy.md), has an owner (in the table below), says how it's enforced, and points to the [exceptions register](../../policies/exceptions/README.md) for anything that can't comply. Enforcement in code lives in `policies/`; the [control matrix](control-matrix.md) maps each guardrail to frameworks and evidence.
 
-The bank’s cloud standards live in the repo as markdown in docs/standards/, with the enforced version of each in policies/. AGENTS.md tells every agent to read them before changing anything, so anyone who clones the repo and starts an agent gets the enterprise rules with it.
+The group’s cloud standards live in the repo as markdown in docs/standards/, with the enforced version of each in policies/. AGENTS.md tells every agent to read them before changing anything, so anyone who clones the repo and starts an agent gets the enterprise rules with it.
 
 Documents follow the usual policy, standard, procedure split:
 

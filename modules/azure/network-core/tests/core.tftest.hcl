@@ -18,7 +18,7 @@ run "core" {
     ip_plan                 = run.ip_plan.plan.azure
     azure_block             = run.ip_plan.cloud_blocks.azure
     regions                 = { sydney = "australiaeast", melbourne = "australiasoutheast", singapore = "southeastasia" }
-    landing_zones_mg_id     = "/providers/Microsoft.Management/managementGroups/bank"
+    landing_zones_mg_id     = "/providers/Microsoft.Management/managementGroups/reef"
   }
 
   assert {
@@ -30,7 +30,7 @@ run "core" {
     error_message = "One pool for Azure, one per region and one per region-environment."
   }
   assert {
-    condition     = contains(keys(output.private_dns_zone_ids), "privatelink.blob.core.windows.net") && contains(keys(output.private_dns_zone_ids), "azure.bank.internal")
+    condition     = contains(keys(output.private_dns_zone_ids), "privatelink.blob.core.windows.net") && contains(keys(output.private_dns_zone_ids), "azure.reef.internal")
     error_message = "Central Private Link zones and the internal zone must exist."
   }
   assert {

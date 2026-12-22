@@ -8,7 +8,7 @@ Central logs for every project, and the feed to Microsoft Sentinel. Spec: docs/s
 | --- | --- |
 | Org log sinks | Audit, VPC flow, DNS, firewall and Cloud Identity sign-in logs from every project to `lz-audit` in sec-log-archive: seven years, locked, CMEK, with Log Analytics on |
 | Data Access logs | On for services that hold customer data |
-| Sentinel feed | A second org sink, and Security Command Center findings, go to Pub/Sub. Sentinel's GCP connector signs in through a workload identity pool that trusts only the bank's Entra tenant; no keys |
+| Sentinel feed | A second org sink, and Security Command Center findings, go to Pub/Sub. Sentinel's GCP connector signs in through a workload identity pool that trusts only the group's Entra tenant; no keys |
 | Deny policy | An IAM deny policy stops anyone but the deploy service account changing or deleting sinks and log buckets |
 | Break-glass alert | Break-glass sign-ins raise a critical alert to SecOps |
 

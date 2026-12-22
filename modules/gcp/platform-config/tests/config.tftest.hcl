@@ -6,7 +6,7 @@ run "config" {
   }
   assert {
     condition     = output.dns_inbound.sydney == "10.132.0.2" && output.dns_inbound.melbourne == "10.140.0.2"
-    error_message = "Inbound DNS IPs must match what AWS and Azure forward gcp.bank.internal to."
+    error_message = "Inbound DNS IPs must match what AWS and Azure forward gcp.reef.internal to."
   }
   assert {
     condition     = output.environments.test.folder == "nonproduction" && output.environments.sbx.host == null

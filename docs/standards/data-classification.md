@@ -7,7 +7,7 @@ Four classes. Customer data is always `restricted`.
 | `public` | Marketing pages, published rates | Any approved | Yes | Cloud-managed allowed |
 | `internal` | Internal docs, non-customer telemetry | Any approved | Yes | Customer-managed |
 | `confidential` | Staff data, contracts, unreleased results | Sydney, Melbourne, Singapore | Yes, read-only | Customer-managed |
-| `restricted` | Customer data, transaction data, SMRs | Sydney and Melbourne only | No | Bank-held (external key store) |
+| `restricted` | Customer data, transaction data, SMRs | Sydney and Melbourne only | No | Group-held (external key store) |
 
 The class on each request drives:
 

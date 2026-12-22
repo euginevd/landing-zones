@@ -4,7 +4,7 @@ Each cloud runs its own hub, set out in its cloud spec. This spec sets the rules
 
 ## 1. IP plan
 
-One address plan across all four places, so nothing ever overlaps. It’s a starting allocation, checked against the bank’s existing ranges before any build.
+One address plan across all four places, so nothing ever overlaps. It’s a starting allocation, checked against the group’s existing ranges before any build.
 
 | Place | Range | Split |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ The same standards apply in every cloud; each cloud spec says how.
 | Flow | Standard |
 | --- | --- |
 | Ingress | Central through each cloud’s edge with a web application firewall: CloudFront in AWS, Front Door in Azure, Cloud Load Balancing with Cloud Armor in GCP |
-| Egress | Central through an inspection hub in each region, running the native firewall by default or Palo Alto as the bank’s choice (see docs/spec/tooling.md) |
+| Egress | Central through an inspection hub in each region, running the native firewall by default or Palo Alto as the group’s choice (see docs/spec/tooling.md) |
 | East-west | Inspected between accounts, including two in the same environment ([aws/0027](../decisions/aws/0027-inspect-inside-segments.md)) |
 | Platform services | Private endpoints only, no public endpoints |
 
@@ -52,7 +52,7 @@ Not everything goes through the inspection hubs, by design:
 - Calls to cloud APIs through private endpoints (VPC endpoints, Private Link, Private Service Connect) and gateway endpoints for S3 stay in the spoke. They're controlled by endpoint policies and GR-12, not the firewall.
 - Traffic inside one VPC, VNet or subnet, and between zones in one region, isn't inspected unless it crosses a trust zone.
 - Managed services replicate and back up over the provider's network (cross-region replication, backup copies, managed database replicas).
-- Control-plane traffic, the console and provider telemetry never touch the bank's network.
+- Control-plane traffic, the console and provider telemetry never touch the group's network.
 - DNS queries go to the cloud's resolver and are filtered there (section 5), not at the firewall.
 
 Inspection needs symmetric routing. AWS sets appliance mode on the inspection hub's transit gateway attachment, Azure uses routing intent on the virtual hub, and GCP inspects in place, through Cloud NGFW Enterprise endpoints in each zone or the Palo Alto intercept endpoint group, so routing symmetry doesn't arise there.
@@ -61,7 +61,7 @@ Exceptions follow the same rule everywhere: same trust zone, heavy traffic, appr
 
 ## 5. DNS
 
-- One internal namespace, bank.internal, with a subdomain per cloud: aws, azure and gcp.
+- One internal namespace, reef.internal, with a subdomain per cloud: aws, azure and gcp.
 - Resolvers forward between clouds and on-premises: Route 53 Resolver endpoints, Azure DNS Private Resolver and Cloud DNS forwarding zones.
 - DNS filtering on every network: Route 53 DNS Firewall, Azure Firewall DNS proxy and Cloud DNS response policies.
 

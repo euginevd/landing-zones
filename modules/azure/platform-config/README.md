@@ -1,6 +1,6 @@
 # azure/platform-config
 
-Constants for the Azure platform: tenant, platform subscriptions, regions, management group IDs (live or `bank-canary`) and the state backend. No resources, so every layer reads the same values without remote state.
+Constants for the Azure platform: tenant, platform subscriptions, regions, management group IDs (live or `reef-canary`) and the state backend. No resources, so every layer reads the same values without remote state.
 
 ```hcl
 module "config" {
@@ -15,7 +15,7 @@ The IDs are fictional. Swap them when adopting the repo (see [docs/guides/produc
 
 | Name | Description | Type | Default | Required |
 | --- | --- | --- | --- | --- |
-| `canary` | Return the bank-canary copy of the hierarchy instead of the live one. | `bool` | `false` | no |
+| `canary` | Return the reef-canary copy of the hierarchy instead of the live one. | `bool` | `false` | no |
 
 ## Outputs
 

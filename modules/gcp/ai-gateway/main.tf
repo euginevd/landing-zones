@@ -44,7 +44,7 @@ resource "google_kms_crypto_key_iam_member" "apigee" {
   member        = "serviceAccount:${google_project_service_identity.apigee.email}"
 }
 
-# PSC-only Apigee: no VPC peering, runtime data and disks on bank keys.
+# PSC-only Apigee: no VPC peering, runtime data and disks on group keys.
 resource "google_apigee_organization" "this" {
   project_id                           = var.project_id
   analytics_region                     = local.primary
@@ -170,7 +170,7 @@ resource "google_apigee_api_product" "team" {
   }
 }
 
-# PSC endpoint for the gateway in the hub, at ai.gcp.bank.internal.
+# PSC endpoint for the gateway in the hub, at ai.gcp.reef.internal.
 resource "google_compute_subnetwork" "ai" {
   for_each                 = var.regions
   project                  = var.network.project

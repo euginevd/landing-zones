@@ -27,7 +27,7 @@
 
 ## Verify
 
-Pass if the measured RTO and RPO are within the tier's targets and the business checks pass. Record the evidence against CPS 230: in the GRC tool, or on AWS in Audit Manager if the bank already uses it, otherwise on the change record.
+Pass if the measured RTO and RPO are within the tier's targets and the business checks pass. Record the evidence against CPS 230: in the GRC tool, or on AWS in Audit Manager if the group already uses it, otherwise on the change record.
 
 ## Rollback
 

@@ -13,7 +13,7 @@ The base overview is in [../../README.md](../../README.md).
 | `readonly_group` | Entra group given read-only access (from the account part). | `string` | n/a | yes |
 | `decommission` | True removes the team's access (step 2 of decommissioning). | `bool` | `false` | no |
 | `home_region` | Home region. | `string` | `"ap-southeast-2"` | no |
-| `state_bucket` | Platform state bucket. | `string` | `"bank-lz-tfstate-syd"` | no |
+| `state_bucket` | Platform state bucket. | `string` | `"reef-lz-tfstate-syd"` | no |
 
 ## Outputs
 

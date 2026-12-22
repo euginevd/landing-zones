@@ -33,12 +33,12 @@ variables {
   }
 }
 
-# Issue 215 done when (part): a data-platform request vends a private lake with a bank-owned key.
+# Issue 215 done when (part): a data-platform request vends a private lake with a group-owned key.
 run "private_lake" {
   command = apply
   assert {
     condition     = output.lake.hns && output.lake.public_access == "Disabled" && !output.lake.shared_keys && output.lake.cmk
-    error_message = "The lake is ADLS Gen2, private, keyless for people and encrypted with the bank's key (GR-04)."
+    error_message = "The lake is ADLS Gen2, private, keyless for people and encrypted with the group's key (GR-04)."
   }
   assert {
     condition     = join(",", output.lake.zones) == "curated,raw" && toset(output.lake.endpoints) == toset(["dfs", "blob", "vault"])

@@ -19,7 +19,7 @@ permissions:
 jobs:
   plan:
     name: plan
-    # Azure state is private, so its jobs need a runner inside the bank's network. Never on a public repo.
+    # Azure state is private, so its jobs need a runner inside the group's network. Never on a public repo.
     runs-on: ${{ inputs.cloud == 'azure' && github.event.repository.private && vars.LZ_AZURE_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 45
     environment: ${{ format('{0}-plan', inputs.cloud) }}
@@ -81,7 +81,7 @@ jobs:
         with:
           app-id: ${{ vars.LZ_VENDING_APP_ID }}
           private-key: ${{ secrets.LZ_VENDING_APP_KEY }}
-          owner: bank # zizmor: ignore[github-app] repo doesn't exist until vended
+          owner: reef # zizmor: ignore[github-app] repo doesn't exist until vended
           permission-administration: read
           permission-contents: read
           permission-environments: read
@@ -235,7 +235,7 @@ jobs:
         with:
           app-id: ${{ vars.LZ_VENDING_APP_ID }}
           private-key: ${{ secrets.LZ_VENDING_APP_KEY }}
-          owner: bank # zizmor: ignore[github-app] repo doesn't exist until vended
+          owner: reef # zizmor: ignore[github-app] repo doesn't exist until vended
           permission-administration: write
           permission-contents: write
           permission-environments: write

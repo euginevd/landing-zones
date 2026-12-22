@@ -49,18 +49,18 @@ variables {
   criticality    = "critical"
   ticket         = "RITM0012345"
   monthly_budget = 8000
-  budget_emails  = ["frda@bank.example.com"]
-  contacts       = { security = "frda@bank.example.com", billing = "frda@bank.example.com", operations = "frda@bank.example.com", phone = "+61 2 5550 1234" }
+  budget_emails  = ["frda@reef.example.com"]
+  contacts       = { security = "frda@reef.example.com", billing = "frda@reef.example.com", operations = "frda@reef.example.com", phone = "+61 2 5550 1234" }
 }
 
 run "vend" {
   command = apply
   assert {
-    condition     = output.management_group == "bank-corp" && output.lifecycle.hub_connected
+    condition     = output.management_group == "reef-corp" && output.lifecycle.hub_connected
     error_message = "One request gives a Corp subscription connected to the hub."
   }
   assert {
-    condition     = one(output.deploy_identity.subjects) == "repo:bank/frda:environment:prod"
+    condition     = one(output.deploy_identity.subjects) == "repo:reef/frda:environment:prod"
     error_message = "The deploy identity trusts only the team's repo."
   }
   assert {

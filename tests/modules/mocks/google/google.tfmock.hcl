@@ -8,7 +8,7 @@ mock_data "google_storage_project_service_account" {
 mock_data "google_project" {
   defaults = {
     number     = "100000000101"
-    project_id = "bank-mock"
+    project_id = "reef-mock"
   }
 }
 
@@ -27,13 +27,13 @@ mock_resource "google_folder" {
 
 mock_resource "google_kms_key_ring" {
   defaults = {
-    id = "projects/bank-mock/locations/australia-southeast1/keyRings/mock"
+    id = "projects/reef-mock/locations/australia-southeast1/keyRings/mock"
   }
 }
 
 mock_resource "google_kms_crypto_key" {
   defaults = {
-    id = "projects/bank-mock/locations/australia-southeast1/keyRings/mock/cryptoKeys/mock"
+    id = "projects/reef-mock/locations/australia-southeast1/keyRings/mock/cryptoKeys/mock"
   }
 }
 
@@ -51,8 +51,8 @@ mock_resource "google_iam_workload_identity_pool_provider" {
 
 mock_resource "google_service_account" {
   defaults = {
-    name  = "projects/bank-mock/serviceAccounts/sa-mock@bank-mock.iam.gserviceaccount.com"
-    email = "sa-mock@bank-mock.iam.gserviceaccount.com"
+    name  = "projects/reef-mock/serviceAccounts/sa-mock@reef-mock.iam.gserviceaccount.com"
+    email = "sa-mock@reef-mock.iam.gserviceaccount.com"
   }
 }
 
@@ -64,7 +64,7 @@ mock_data "google_logging_project_cmek_settings" {
 
 mock_resource "google_logging_project_bucket_config" {
   defaults = {
-    id = "projects/bank-sec-log-archive/locations/australia-southeast1/buckets/lz-audit"
+    id = "projects/reef-sec-log-archive/locations/australia-southeast1/buckets/lz-audit"
   }
 }
 
@@ -76,27 +76,27 @@ mock_resource "google_logging_organization_sink" {
 
 mock_resource "google_pubsub_topic" {
   defaults = {
-    id = "projects/bank-sec-log-archive/topics/mock"
+    id = "projects/reef-sec-log-archive/topics/mock"
   }
 }
 
 mock_resource "google_monitoring_notification_channel" {
   defaults = {
-    id   = "projects/bank-mock/notificationChannels/100"
-    name = "projects/bank-mock/notificationChannels/100"
+    id   = "projects/reef-mock/notificationChannels/100"
+    name = "projects/reef-mock/notificationChannels/100"
   }
 }
 
 mock_resource "google_compute_network" {
   defaults = {
-    id        = "projects/bank-mock/global/networks/vpc-mock"
-    self_link = "https://www.googleapis.com/compute/v1/projects/bank-mock/global/networks/vpc-mock"
+    id        = "projects/reef-mock/global/networks/vpc-mock"
+    self_link = "https://www.googleapis.com/compute/v1/projects/reef-mock/global/networks/vpc-mock"
   }
 }
 
 mock_resource "google_network_connectivity_hub" {
   defaults = {
-    id = "projects/bank-infra-network/locations/global/hubs/ncc-lz"
+    id = "projects/reef-infra-network/locations/global/hubs/ncc-lz"
   }
 }
 
@@ -121,20 +121,20 @@ mock_resource "google_compute_firewall_policy" {
 
 mock_resource "google_compute_subnetwork" {
   defaults = {
-    id        = "projects/bank-mock/regions/australia-southeast1/subnetworks/snet-mock"
-    self_link = "https://www.googleapis.com/compute/v1/projects/bank-mock/regions/australia-southeast1/subnetworks/snet-mock"
+    id        = "projects/reef-mock/regions/australia-southeast1/subnetworks/snet-mock"
+    self_link = "https://www.googleapis.com/compute/v1/projects/reef-mock/regions/australia-southeast1/subnetworks/snet-mock"
   }
 }
 
 mock_resource "google_compute_router" {
   defaults = {
-    id = "projects/bank-mock/regions/australia-southeast1/routers/cr-mock"
+    id = "projects/reef-mock/regions/australia-southeast1/routers/cr-mock"
   }
 }
 
 mock_resource "google_compute_interconnect" {
   defaults = {
-    id = "projects/bank-mock/global/interconnects/ic-mock"
+    id = "projects/reef-mock/global/interconnects/ic-mock"
   }
 }
 
@@ -146,14 +146,14 @@ mock_resource "google_network_security_firewall_endpoint" {
 
 mock_resource "google_compute_security_policy" {
   defaults = {
-    id        = "projects/bank-infra-network/global/securityPolicies/ca-lz-edge"
-    self_link = "https://www.googleapis.com/compute/v1/projects/bank-infra-network/global/securityPolicies/ca-lz-edge"
+    id        = "projects/reef-infra-network/global/securityPolicies/ca-lz-edge"
+    self_link = "https://www.googleapis.com/compute/v1/projects/reef-infra-network/global/securityPolicies/ca-lz-edge"
   }
 }
 
 mock_resource "google_backup_dr_backup_vault" {
   defaults = {
-    id = "projects/bank-mock/locations/australia-southeast2/backupVaults/bv-mock"
+    id = "projects/reef-mock/locations/australia-southeast2/backupVaults/bv-mock"
   }
 }
 
@@ -165,7 +165,7 @@ mock_data "google_cloud_identity_group_lookup" {
 
 mock_resource "google_network_connectivity_internal_range" {
   defaults = {
-    id = "projects/bank-mock/locations/global/internalRanges/ir-mock"
+    id = "projects/reef-mock/locations/global/internalRanges/ir-mock"
   }
 }
 
@@ -178,6 +178,6 @@ mock_data "google_bigquery_default_service_account" {
 
 mock_resource "google_bigquery_dataset" {
   defaults = {
-    id = "projects/bank-mock/datasets/mock"
+    id = "projects/reef-mock/datasets/mock"
   }
 }

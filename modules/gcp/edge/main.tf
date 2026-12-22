@@ -126,7 +126,7 @@ resource "google_compute_url_map" "edge" {
     }
   }
   default_url_redirect {
-    host_redirect          = "www.bank.example.com"
+    host_redirect          = "www.reef.example.com"
     https_redirect         = true
     redirect_response_code = "FOUND"
     strip_query            = true

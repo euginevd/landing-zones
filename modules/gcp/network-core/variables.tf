@@ -34,7 +34,7 @@ variable "dns_forwarders" {
 variable "internal_zone" {
   description = "GCP's subdomain of the internal namespace."
   type        = string
-  default     = "gcp.bank.internal"
+  default     = "gcp.reef.internal"
 }
 
 variable "firewall" {

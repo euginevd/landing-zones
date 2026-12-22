@@ -29,11 +29,11 @@ mock_provider "random" {}
 # The alz provider needs Azure to resolve built-in policies, so the ALZ modules are stubbed.
 override_module {
   target  = module.alz
-  outputs = { policy_assignment_resource_ids = { "bank/Deploy-MDFC-Bank" = "/providers/Microsoft.Management/managementGroups/bank/providers/Microsoft.Authorization/policyAssignments/Deploy-MDFC-Bank" } }
+  outputs = { policy_assignment_resource_ids = { "reef/Deploy-MDFC-Reef" = "/providers/Microsoft.Management/managementGroups/reef/providers/Microsoft.Authorization/policyAssignments/Deploy-MDFC-Reef" } }
 }
 override_module {
   target  = module.amba
-  outputs = { policy_assignment_resource_ids = { "bank/Deploy-AMBA-Res-SvcHlth" = "/providers/Microsoft.Management/managementGroups/bank/providers/Microsoft.Authorization/policyAssignments/Deploy-AMBA-Res-SvcHlth" } }
+  outputs = { policy_assignment_resource_ids = { "reef/Deploy-AMBA-Res-SvcHlth" = "/providers/Microsoft.Management/managementGroups/reef/providers/Microsoft.Authorization/policyAssignments/Deploy-AMBA-Res-SvcHlth" } }
 }
 override_module {
   target  = module.alz_canary
@@ -70,7 +70,7 @@ run "guardrails" {
     error_message = "Day-one guardrails must be enforced live."
   }
   assert {
-    condition     = output.guardrail_assignments["live/GR-02"].scope == "/providers/Microsoft.Management/managementGroups/bank-corp"
+    condition     = output.guardrail_assignments["live/GR-02"].scope == "/providers/Microsoft.Management/managementGroups/reef-corp"
     error_message = "No public IPs applies to Corp."
   }
   assert {
@@ -79,19 +79,19 @@ run "guardrails" {
   }
 
   assert {
-    condition     = contains(azurerm_management_group_policy_assignment.guardrail["live/GR-01"].not_scopes, "/providers/Microsoft.Management/managementGroups/bank-transitional")
+    condition     = contains(azurerm_management_group_policy_assignment.guardrail["live/GR-01"].not_scopes, "/providers/Microsoft.Management/managementGroups/reef-transitional")
     error_message = "Transitional is left out of the enforced root guardrails."
   }
 
-  # Day one: GR-10, GR-11 and GR-14 are on the bank in DoNotEnforce and enforced on the canary until promoted.
+  # Day one: GR-10, GR-11 and GR-14 are on the group in DoNotEnforce and enforced on the canary until promoted.
   assert {
     condition = alltrue([for gr in ["GR-10", "GR-11", "GR-14"] : !output.guardrail_assignments["live/${gr}"].enforce && output.guardrail_assignments["canary/${gr}"].enforce
-    && !strcontains(output.guardrail_assignments["live/${gr}"].scope, "bank-canary")])
-    error_message = "GR-10, GR-11 and GR-14 must cover the bank from day one in audit, and be enforced on the canary."
+    && !strcontains(output.guardrail_assignments["live/${gr}"].scope, "reef-canary")])
+    error_message = "GR-10, GR-11 and GR-14 must cover the group from day one in audit, and be enforced on the canary."
   }
   assert {
-    condition     = alltrue([for k, a in output.guardrail_assignments : strcontains(a.scope, "bank-canary") if startswith(k, "canary/")])
-    error_message = "Canary assignments must sit on bank-canary."
+    condition     = alltrue([for k, a in output.guardrail_assignments : strcontains(a.scope, "reef-canary") if startswith(k, "canary/")])
+    error_message = "Canary assignments must sit on reef-canary."
   }
 
   # ALZ defaults come from the logging layer; Defender for Endpoint stays off for Cortex XDR.
@@ -105,7 +105,7 @@ run "guardrails" {
     error_message = "Defender for Endpoint auto-deploy must stay off."
   }
   assert {
-    condition     = jsondecode(output.alz_settings.modify.root.policy_assignments["Deploy-MDFC-Bank"].parameters.enableAscForContainers).value == "DeployIfNotExists"
+    condition     = jsondecode(output.alz_settings.modify.root.policy_assignments["Deploy-MDFC-Reef"].parameters.enableAscForContainers).value == "DeployIfNotExists"
     error_message = "Defender plans must be switched on by policy."
   }
   assert {
@@ -113,7 +113,7 @@ run "guardrails" {
     error_message = "Every subscription's activity log must go to the Sentinel workspace."
   }
   assert {
-    condition     = !contains(keys(output.alz_settings.modify.root.policy_assignments["Deploy-MDFC-Bank"].parameters), "enableAscForCspm") && output.cspm_subscriptions.security == "Standard" && !contains(keys(output.cspm_subscriptions), "billing_scope")
+    condition     = !contains(keys(output.alz_settings.modify.root.policy_assignments["Deploy-MDFC-Reef"].parameters), "enableAscForCspm") && output.cspm_subscriptions.security == "Standard" && !contains(keys(output.cspm_subscriptions), "billing_scope")
     error_message = "CSPM is set in code on every platform subscription, not by the Owner-needing policy (#220)."
   }
 
@@ -135,19 +135,19 @@ run "guardrails" {
 
   # Step 11 done when (part): a global model deployment is refused everywhere.
   assert {
-    condition = (output.guardrail_assignments["live/GR-13"].enforce && output.guardrail_assignments["live/GR-13"].scope == "/providers/Microsoft.Management/managementGroups/bank"
+    condition = (output.guardrail_assignments["live/GR-13"].enforce && output.guardrail_assignments["live/GR-13"].scope == "/providers/Microsoft.Management/managementGroups/reef"
       && !contains(jsondecode(azurerm_policy_definition.custom["GR-13-approved-ai-models"].parameters).allowedSkus.defaultValue, "GlobalStandard")
     && !contains(jsondecode(azurerm_policy_definition.custom["GR-13-approved-ai-models"].parameters).allowedSkus.defaultValue, "DataZoneStandard"))
-    error_message = "GR-13 must refuse Global and Data Zone deployments across the bank."
+    error_message = "GR-13 must refuse Global and Data Zone deployments across the group."
   }
   assert {
-    condition     = jsondecode(output.alz_settings.modify.root.policy_assignments["Deploy-MDFC-Bank"].parameters.enableAscForAI).value == "DeployIfNotExists"
+    condition     = jsondecode(output.alz_settings.modify.root.policy_assignments["Deploy-MDFC-Reef"].parameters.enableAscForAI).value == "DeployIfNotExists"
     error_message = "Defender for AI services must be on for every subscription that uses Foundry."
   }
 
   # Step 13 done when (part): an unapproved service is refused, on the canary first.
   assert {
-    condition = (output.guardrail_assignments["canary/GR-11"].enforce && output.guardrail_assignments["canary/GR-11"].scope == "/providers/Microsoft.Management/managementGroups/bank-canary-landingzones"
+    condition = (output.guardrail_assignments["canary/GR-11"].enforce && output.guardrail_assignments["canary/GR-11"].scope == "/providers/Microsoft.Management/managementGroups/reef-canary-landingzones"
     && !contains(output.approved_resource_types, "Microsoft.Databricks/workspaces") && contains(output.approved_resource_types, "Microsoft.CognitiveServices/accounts"))
     error_message = "Only risk-assessed resource types can be created in landing zones."
   }
@@ -166,16 +166,16 @@ run "audit_first" {
 run "operations" {
   command = apply
   assert {
-    condition     = join(",", output.operations.patch_rings) == "ring0,ring1,ring2" && alltrue([for s in values(output.operations.patch_scopes) : s == "/providers/Microsoft.Management/managementGroups/bank"])
-    error_message = "Every Azure VM and Arc server across the bank is on a patch ring."
+    condition     = join(",", output.operations.patch_rings) == "ring0,ring1,ring2" && alltrue([for s in values(output.operations.patch_scopes) : s == "/providers/Microsoft.Management/managementGroups/reef"])
+    error_message = "Every Azure VM and Arc server across the group is on a patch ring."
   }
   assert {
     condition     = !contains(keys(output.alz_settings.modify.root.policy_assignments), "Enable-AUM-CheckUpdates")
     error_message = "ALZ's update assessment must stay as shipped, so patch status shows for every server."
   }
   assert {
-    condition     = output.operations.amba_architecture == "bank-amba" && contains(keys(output.operations.amba_assignments), "bank/Deploy-AMBA-Res-SvcHlth")
-    error_message = "AMBA service and resource health alerts must cover the bank."
+    condition     = output.operations.amba_architecture == "reef-amba" && contains(keys(output.operations.amba_assignments), "reef/Deploy-AMBA-Res-SvcHlth")
+    error_message = "AMBA service and resource health alerts must cover the group."
   }
   assert {
     condition     = one(output.operations.amba_action_groups) == azurerm_monitor_action_group.platform.id && one(azurerm_monitor_action_group.platform.event_hub_receiver).event_hub_name == "alerts"
@@ -183,7 +183,7 @@ run "operations" {
   }
   assert {
     condition     = contains(azurerm_monitor_activity_log_alert.service_health.criteria[0].service_health[0].events, "Incident")
-    error_message = "A service incident in the bank's regions raises an alert."
+    error_message = "A service incident in the group's regions raises an alert."
   }
   assert {
     condition     = one(azurerm_consumption_budget_management_group.cost_centre["cc-4521"].filter[0].tag).name == "cost-centre"
@@ -192,18 +192,18 @@ run "operations" {
 }
 
 # Step 13: key custody, evidence and the tenant boundary. Approved services are asserted in "guardrails".
-run "bank_controls" {
+run "reef_controls" {
   command = apply
   assert {
-    condition     = !output.bank_controls.hsm_public && length(output.bank_controls.byok_keks) == 0
+    condition     = !output.reef_controls.hsm_public && length(output.reef_controls.byok_keks) == 0
     error_message = "The Managed HSM is private, and the Thales KEK waits for the security domain ceremony."
   }
   assert {
-    condition     = output.bank_controls.forensics_lock == "Locked" && output.bank_controls.forensics_days == 2557
+    condition     = output.reef_controls.forensics_lock == "Locked" && output.reef_controls.forensics_days == 2557
     error_message = "Evidence is kept write-once for seven years."
   }
   assert {
-    condition     = output.bank_controls.block_moves_in && output.bank_controls.block_moves_out && length(output.bank_controls.exempt_principals) == 1
+    condition     = output.reef_controls.block_moves_in && output.reef_controls.block_moves_out && length(output.reef_controls.exempt_principals) == 1
     error_message = "Subscriptions can't be moved into or out of the tenant except by vending."
   }
 }
@@ -215,7 +215,7 @@ run "keys_split_by_company" {
     hsm_activated = true
   }
   assert {
-    condition     = output.bank_controls.byok_keks == { bank = "kek-bank", travel = "kek-travel", health = "kek-health" }
+    condition     = output.reef_controls.byok_keks == { bank = "kek-bank", travel = "kek-travel", health = "kek-health" }
     error_message = "Every company needs its own key exchange key."
   }
 }
@@ -239,7 +239,7 @@ run "clean_recovery_isolated" {
   assert {
     condition = alltrue([for t in ["Microsoft.Network/virtualNetworks/virtualNetworkPeerings", "Microsoft.Network/virtualNetworkGateways", "Microsoft.Network/connections"] :
     contains(jsondecode(azurerm_policy_definition.recovery_isolation.policy_rule).if.in, t)])
-    error_message = "sec-recovery can't peer, add gateways or connect to the bank's networks."
+    error_message = "sec-recovery can't peer, add gateways or connect to the group's networks."
   }
   assert {
     condition     = azurerm_pim_eligible_role_assignment.recovery["restore_into"].principal_id == var.recovery_group_id && endswith(azurerm_pim_eligible_role_assignment.recovery["restore_from"].role_definition_id, "00c29273-979b-4161-815c-10b084fb9324")

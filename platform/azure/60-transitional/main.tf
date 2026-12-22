@@ -39,7 +39,7 @@ locals {
   }
 }
 
-# The bank's guardrails watch Transitional without blocking, so teams see what to fix.
+# The group's guardrails watch Transitional without blocking, so teams see what to fix.
 resource "azurerm_management_group_policy_assignment" "audit" {
   for_each             = { for gr, s in local.sets : gr => s if s.stage == "live" && s.scope == "root" }
   name                 = "tr-${lower(each.key)}"

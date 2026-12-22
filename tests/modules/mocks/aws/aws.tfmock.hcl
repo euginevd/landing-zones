@@ -23,12 +23,12 @@ mock_data "aws_partition" {
 
 mock_data "aws_organizations_organization" {
   defaults = {
-    id                = "o-bank000001"
-    arn               = "arn:aws:organizations::111111111111:organization/o-bank000001"
+    id                = "o-reef000001"
+    arn               = "arn:aws:organizations::111111111111:organization/o-reef000001"
     master_account_id = "111111111111"
     roots = [{
       id           = "r-abcd"
-      arn          = "arn:aws:organizations::111111111111:root/o-bank000001/r-abcd"
+      arn          = "arn:aws:organizations::111111111111:root/o-reef000001/r-abcd"
       name         = "Root"
       policy_types = []
     }]
@@ -37,7 +37,7 @@ mock_data "aws_organizations_organization" {
 
 mock_data "aws_ssoadmin_instances" {
   defaults = {
-    arns               = ["arn:aws:sso:::instance/ssoins-bank000000000001"]
+    arns               = ["arn:aws:sso:::instance/ssoins-reef000000000001"]
     identity_store_ids = ["d-9767000001"]
   }
 }
@@ -77,12 +77,12 @@ mock_resource "aws_s3_bucket" {
 
 mock_resource "aws_organizations_organization" {
   defaults = {
-    id                = "o-bank000001"
-    arn               = "arn:aws:organizations::111111111111:organization/o-bank000001"
+    id                = "o-reef000001"
+    arn               = "arn:aws:organizations::111111111111:organization/o-reef000001"
     master_account_id = "111111111111"
     roots = [{
       id           = "r-abcd"
-      arn          = "arn:aws:organizations::111111111111:root/o-bank000001/r-abcd"
+      arn          = "arn:aws:organizations::111111111111:root/o-reef000001/r-abcd"
       name         = "Root"
       policy_types = []
     }]
@@ -92,26 +92,26 @@ mock_resource "aws_organizations_organization" {
 mock_resource "aws_organizations_organizational_unit" {
   defaults = {
     id  = "ou-abcd-mock0001"
-    arn = "arn:aws:organizations::111111111111:ou/o-bank000001/ou-abcd-mock0001"
+    arn = "arn:aws:organizations::111111111111:ou/o-reef000001/ou-abcd-mock0001"
   }
 }
 
 mock_resource "aws_organizations_account" {
   defaults = {
     id  = "222222222222"
-    arn = "arn:aws:organizations::111111111111:account/o-bank000001/222222222222"
+    arn = "arn:aws:organizations::111111111111:account/o-reef000001/222222222222"
   }
 }
 
 mock_resource "aws_organizations_policy" {
   defaults = {
-    arn = "arn:aws:organizations::111111111111:policy/o-bank000001/service_control_policy/p-mock0001"
+    arn = "arn:aws:organizations::111111111111:policy/o-reef000001/service_control_policy/p-mock0001"
   }
 }
 
 mock_resource "aws_ssoadmin_permission_set" {
   defaults = {
-    arn = "arn:aws:sso:::permissionSet/ssoins-bank000000000001/ps-mock000000000001"
+    arn = "arn:aws:sso:::permissionSet/ssoins-reef000000000001/ps-mock000000000001"
   }
 }
 

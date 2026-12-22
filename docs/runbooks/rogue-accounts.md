@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Use when | Finance, expense checks or a Wiz scan find an AWS account outside the organisation that's paid by the bank or holds its data |
+| Use when | Finance, expense checks or a Wiz scan find an AWS account outside the organisation that's paid by the group or holds its data |
 | Who | CloudOps with security engineering |
 
 ## Steps

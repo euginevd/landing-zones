@@ -21,7 +21,7 @@ class Attestation(unittest.TestCase):
         os.environ.pop("LZ_TODAY", None)
 
     def state(self, attested, today, cmdb=None):
-        text = (ROOT / "requests/teams/doca.yaml").read_text()
+        text = (ROOT / "tests/requests/doca.yaml").read_text()
         line = "  attestedOn: '2026-12-19'\n"
         self.assertIn(line, text)
         self.f.write_text(text.replace(line, f"  attestedOn: '{attested}'\n" if attested else ""))

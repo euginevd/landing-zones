@@ -21,7 +21,7 @@ override_data {
   target = data.terraform_remote_state.bootstrap
   values = {
     outputs = {
-      organization_id  = "o-bank000001"
+      organization_id  = "o-reef000001"
       root_id          = "r-abcd"
       core_account_ids = { "sec-log-archive" = "200000000001" }
     }
@@ -54,7 +54,7 @@ run "metrics_logs_and_traces_reach_observability" {
   command = plan
 
   assert {
-    condition     = jsondecode(aws_oam_sink_policy.this.policy).Statement[0].Condition.StringEquals["aws:PrincipalOrgID"] == "o-bank000001"
+    condition     = jsondecode(aws_oam_sink_policy.this.policy).Statement[0].Condition.StringEquals["aws:PrincipalOrgID"] == "o-reef000001"
     error_message = "Only accounts in the org can link to the sink."
   }
   assert {

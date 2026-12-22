@@ -11,7 +11,7 @@ locals {
 
 resource "google_access_context_manager_access_policy" "org" {
   parent = local.org
-  title  = "bank"
+  title  = "reef"
 }
 
 resource "google_access_context_manager_service_perimeter" "customer_data" {

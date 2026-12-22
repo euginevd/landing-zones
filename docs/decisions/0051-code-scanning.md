@@ -8,7 +8,7 @@ Every repo needs secret, dependency and code scanning.
 
 GitHub Advanced Security on every repo.
 
-Built into GitHub, which the bank already uses.
+Built into GitHub, which the group already uses.
 
 ## Consequences
 

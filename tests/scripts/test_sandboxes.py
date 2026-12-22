@@ -22,7 +22,7 @@ sandboxes = load("check_sandboxes", "scripts/check-sandboxes.py")
 
 
 def sandbox_request(expires):
-    text = (ROOT / "requests/teams/doca.yaml").read_text()
+    text = (ROOT / "tests/requests/doca.yaml").read_text()
     text = text.replace("environments: [dev, prod]", f"environments: [sbx, dev, prod]\n  sandboxExpires: '{expires}'")
     return text.replace("    dev: 1000", "    sbx: 500\n    dev: 1000")
 
@@ -67,7 +67,7 @@ class Expiry(unittest.TestCase):
         self.assertEqual({k: req["decommission"][k] for k in ("environments", "closeAfter")}, {"environments": ["sbx"], "closeAfter": "2027-02-10"})
         self.assertTrue(req["decommission"]["reason"].startswith("Sandbox expired") and req["decommission"]["finalBackup"].startswith("none:"))
         self.assertEqual(req["kind"], "Modify")
-        self.assertTrue(self.f.read_text().startswith("# Lending document agents"))
+        self.assertTrue(self.f.read_text().startswith("# Test request for Google Cloud"))
         self.assertTrue(vend.validate(str(self.f)), "a raised decommission must still pass the schema")
         self.assertEqual(sandboxes.report([str(self.f)]), [], "a decommissioning sandbox is no longer reported")
 

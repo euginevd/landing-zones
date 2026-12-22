@@ -23,8 +23,8 @@ spec:
     dev: 1500
     prod: 8000
   contacts:
-    team: frda@bank.example.com
-    budget: [frda@bank.example.com]
+    team: frda@reef.example.com
+    budget: [frda@reef.example.com]
   techStack: [dotnet, containers]
   aiServices: []
   agents: [scorer]

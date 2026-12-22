@@ -1,8 +1,8 @@
 # Connecting ServiceNow
 
-How a "Request a cloud account" form in ServiceNow becomes a pull request here, and how the ticket closes itself when the account exists. The repo side is built; the ServiceNow side is a design for the bank's ServiceNow team to build. Nothing here is switched on.
+How a "Request a cloud account" form in ServiceNow becomes a pull request here, and how the ticket closes itself when the account exists. The repo side is built; the ServiceNow side is a design for the group's ServiceNow team to build. Nothing here is switched on.
 
-ServiceNow is the bank’s service management platform ([decision 0065](../decisions/0065-itsm.md)). For this repo it is optional: anyone can raise the same request by hand as a pull request with a file in `requests/teams/`, and that's how the repo works today.
+ServiceNow is the group’s service management platform ([decision 0065](../decisions/0065-itsm.md)). For this repo it is optional: anyone can raise the same request by hand as a pull request with a file in `requests/teams/`, and that's how the repo works today.
 
 The whole round trip, as the target state:
 
@@ -90,13 +90,13 @@ When the schema changes, bump `apiVersion` and update the form in the same relea
 
 ## 2. Approval
 
-The request's flow asks the app owner from the CMDB record to approve before anything reaches GitHub. Add the bank's usual extra approvers by data class and criticality (for example security for restricted data, or the risk team for a critical workload on a material provider). A rejected request never becomes a pull request.
+The request's flow asks the app owner from the CMDB record to approve before anything reaches GitHub. Add the group's usual extra approvers by data class and criticality (for example security for restricted data, or the risk team for a critical workload on a material provider). A rejected request never becomes a pull request.
 
 ## 3. ServiceNow to GitHub
 
 Use ServiceNow's GitHub spoke (IntegrationHub) and a GitHub App, not a personal token:
 
-1. Create a GitHub App owned by the bank's GitHub organisation, installed on this repo only, with Contents read and write and Pull requests read and write. Nothing else.
+1. Create a GitHub App owned by the group's GitHub organisation, installed on this repo only, with Contents read and write and Pull requests read and write. Nothing else.
 2. Add it as the spoke's connection in ServiceNow, with the App's private key in the credential store.
 3. After approval, the flow: renders the request as YAML, creates a branch `request/<ticket>`, commits `requests/teams/<app>.yaml` (or edits the existing file for Modify and Decommission), and opens a pull request titled with the ticket number and app code. Check the spoke's action names in your instance's release.
 4. The flow stores the pull request URL on the requested item.

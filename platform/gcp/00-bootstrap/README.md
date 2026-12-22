@@ -7,8 +7,8 @@ Terraform state and the pipeline's service accounts, following the enterprise fo
 | Piece | What it does |
 | --- | --- |
 | Bootstrap folder, `sec-tf-seed` | The seed project, with a deletion lien |
-| State bucket | `bank-lz-tfstate-syd`: versioned, uniform access, public access prevention, HSM-protected CMK |
-| Workload Identity Federation | A pool that accepts only the bank's GitHub owners |
+| State bucket | `reef-lz-tfstate-syd`: versioned, uniform access, public access prevention, HSM-protected CMK |
+| Workload Identity Federation | A pool that accepts only the group's GitHub owners |
 | `sa-lz-plan` | Read-only at the organisation, trusted for pull requests and the `gcp-plan` environment |
 | `sa-lz-deploy` | Builds folders, projects, policy, logging and networks, trusted only for the `gcp-prod` environment |
 
@@ -16,7 +16,7 @@ No service account keys exist. The pipeline impersonates the service accounts th
 
 ## State and regions
 
-One state. It starts local and moves into the bucket it creates. `backend.hcl` (not committed) holds `bucket = "bank-lz-tfstate-syd"` and `prefix = "platform/gcp/00-bootstrap"`.
+One state. It starts local and moves into the bucket it creates. `backend.hcl` (not committed) holds `bucket = "reef-lz-tfstate-syd"` and `prefix = "platform/gcp/00-bootstrap"`.
 
 ## By hand
 

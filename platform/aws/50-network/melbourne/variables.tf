@@ -7,7 +7,7 @@ variable "home_region" {
 variable "state_bucket" {
   description = "State bucket from 00-bootstrap."
   type        = string
-  default     = "bank-lz-tfstate-syd"
+  default     = "reef-lz-tfstate-syd"
 }
 
 variable "commit" {
@@ -32,8 +32,8 @@ variable "dns_forwarders" {
   description = "Domain => DNS servers: on-premises, and the Azure and GCP inbound resolvers."
   type        = map(list(string))
   default = {
-    "corp.bank.example.com" = ["10.0.0.10", "10.16.0.10"]
-    "azure.bank.internal"   = ["10.100.2.4", "10.108.2.4"]
-    "gcp.bank.internal"     = ["10.132.0.2", "10.140.0.2"]
+    "corp.reef.example.com" = ["10.0.0.10", "10.16.0.10"]
+    "azure.reef.internal"   = ["10.100.2.4", "10.108.2.4"]
+    "gcp.reef.internal"     = ["10.132.0.2", "10.140.0.2"]
   }
 }

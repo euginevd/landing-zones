@@ -9,6 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("verify_tenant", ROOT / "scripts/pipeline/verify-tenant.py")
 vt = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vt)
+vt.REQUESTS = [ROOT / "requests/teams", ROOT / "tests/requests"]  # no real tenant runs on Azure or Google Cloud
 
 
 def state(*resources):
@@ -26,19 +27,19 @@ AWS = state(
     ("aws_organizations_account", "managed", {"parent_id": "ou-abcd-prod0001", "tags": tags("amla", "prod", "amla-owners", "cc-4521", "restricted", "important")}),
     ("aws_organizations_policy_attachment", "managed", {"policy_id": "p-gr08mock"}),
     ("aws_iam_role", "managed", {"name": "amla-prod-deploy", "assume_role_policy": json.dumps({"Statement": [{"Condition": {"StringEquals": {
-        "token.actions.githubusercontent.com:aud": "sts.amazonaws.com", "token.actions.githubusercontent.com:sub": ["repo:bank/aml-agents:environment:prod"]}}}]})}),
+        "token.actions.githubusercontent.com:aud": "sts.amazonaws.com", "token.actions.githubusercontent.com:sub": ["repo:reef/aml-agents:environment:prod"]}}}]})}),
     ("aws_budgets_budget", "managed", {"limit_amount": "6500"}),
 )
 AZURE = state(
-    ("azapi_resource_action", "managed", {"type": "Microsoft.Management/managementGroups/subscriptions@2021-04-01", "resource_id": "/providers/Microsoft.Management/managementGroups/bank-corp/subscriptions/00000000-0000-0000-0000-000000000201"}),
+    ("azapi_resource_action", "managed", {"type": "Microsoft.Management/managementGroups/subscriptions@2021-04-01", "resource_id": "/providers/Microsoft.Management/managementGroups/reef-corp/subscriptions/00000000-0000-0000-0000-000000000201"}),
     ("azapi_update_resource", "managed", {"type": "Microsoft.Resources/tags@2022-09-01", "body": {"properties": {"tags": tags("frda", "prod", "frda-owners", "cc-4610", "restricted", "important")}}}),
-    ("azapi_resource", "managed", {"type": "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2023-01-31", "body": {"properties": {"subject": "repo:bank/frda:environment:prod"}}}),
+    ("azapi_resource", "managed", {"type": "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2023-01-31", "body": {"properties": {"subject": "repo:reef/frda:environment:prod"}}}),
     ("azapi_resource", "managed", {"type": "Microsoft.Consumption/budgets@2021-10-01", "body": {"properties": {"amount": 5000}}}),
 )
 GCP = state(
     ("terraform_remote_state", "data", {"outputs": {"folders": {"value": {"production": "folders/200000000003", "decommissioned": "folders/200000000009"}}}}),
-    ("google_project", "managed", {"folder_id": "200000000003", "labels": tags("doca", "prod", "doca-owners", "cc-4630", "confidential", "standard")}),
-    ("google_service_account_iam_member", "managed", {"role": "roles/iam.workloadIdentityUser", "member": "principal://iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/github/subject/repo:bank/doca:environment:prod"}),
+    ("google_project", "managed", {"folder_id": "200000000003", "labels": tags("doca", "prod", "doca-owners", "cc-4630", "restricted", "standard")}),
+    ("google_service_account_iam_member", "managed", {"role": "roles/iam.workloadIdentityUser", "member": "principal://iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/github/subject/repo:reef/doca:environment:prod"}),
     ("google_billing_budget", "managed", {}),
 )
 
@@ -60,7 +61,7 @@ class Verify(unittest.TestCase):
         st = copy.deepcopy(AWS)
         values(st, "aws_organizations_account")[0]["parent_id"] = "ou-abcd-nonp0001"
         values(st, "aws_organizations_account")[0]["tags"].pop("cost-centre")
-        values(st, "aws_iam_role")[0]["assume_role_policy"] = json.dumps({"Statement": [{"Condition": {"StringLike": {"token.actions.githubusercontent.com:sub": "repo:bank/*"}}}]})
+        values(st, "aws_iam_role")[0]["assume_role_policy"] = json.dumps({"Statement": [{"Condition": {"StringLike": {"token.actions.githubusercontent.com:sub": "repo:reef/*"}}}]})
         st["values"]["root_module"]["child_modules"][0]["resources"] = [r for r in st["values"]["root_module"]["child_modules"][0]["resources"] if r["type"] not in ("aws_organizations_policy_attachment", "aws_budgets_budget")]
         self.assertEqual(self.failed("tenants/amla/aws/prod/sydney", st), [
             "Account in its OU", "Budget", "Deploy identity trusts only the team repo", "Guardrails attached", "Mandatory tags"])
@@ -68,13 +69,13 @@ class Verify(unittest.TestCase):
     def test_deploy_role_must_trust_the_repo_in_the_request(self):
         st = copy.deepcopy(AWS)
         role = values(st, "aws_iam_role")[0]
-        role["assume_role_policy"] = role["assume_role_policy"].replace("bank/aml-agents", "bank/amla")
+        role["assume_role_policy"] = role["assume_role_policy"].replace("reef/aml-agents", "reef/amla")
         self.assertEqual(self.failed("tenants/amla/aws/prod/sydney", st), ["Deploy identity trusts only the team repo"])
 
     def test_broken_azure(self):
         st = copy.deepcopy(AZURE)
-        values(st, "azapi_resource_action")[0]["resource_id"] = "/providers/Microsoft.Management/managementGroups/bank-sandbox/subscriptions/00000000-0000-0000-0000-000000000201"
-        values(st, "azapi_resource")[0]["body"]["properties"]["subject"] = "repo:bank/other:environment:prod"
+        values(st, "azapi_resource_action")[0]["resource_id"] = "/providers/Microsoft.Management/managementGroups/reef-sandbox/subscriptions/00000000-0000-0000-0000-000000000201"
+        values(st, "azapi_resource")[0]["body"]["properties"]["subject"] = "repo:reef/other:environment:prod"
         self.assertEqual(self.failed("tenants/frda/azure/prod/sydney", st), ["Deploy identity trusts only the team repo", "Subscription in its management group"])
 
     def test_broken_gcp(self):

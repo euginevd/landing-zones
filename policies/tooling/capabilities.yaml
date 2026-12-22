@@ -52,10 +52,10 @@ capabilities:
     gcp: { status: built, evidence: [platform/gcp/20-identity/main.tf] }
   keys:
     need: required
-    done_when: Restricted data in every cloud is encrypted with a key that never leaves the bank's HSMs, and revoking it blocks access.
+    done_when: Restricted data in every cloud is encrypted with a key that never leaves the group's HSMs, and revoking it blocks access.
     aws: { status: built, evidence: [modules/aws/external-key-store/main.tf] }
-    azure: { status: built, evidence: [platform/azure/40-security/bank_controls.tf, docs/runbooks/azure-managed-hsm.md] }
-    gcp: { status: built, evidence: [platform/gcp/40-security/bank_controls.tf] }
+    azure: { status: built, evidence: [platform/azure/40-security/reef_controls.tf, docs/runbooks/azure-managed-hsm.md] }
+    gcp: { status: built, evidence: [platform/gcp/40-security/reef_controls.tf] }
   backup:
     need: required
     done_when: Every critical app has a tested restore from the immutable copy.

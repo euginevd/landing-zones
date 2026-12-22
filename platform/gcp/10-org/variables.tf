@@ -2,10 +2,10 @@ variable "essential_contacts" {
   description = "Who Google notifies, by category. Fictional."
   type        = map(list(string))
   default = {
-    "platform-ops@bank.example.com"    = ["TECHNICAL", "PRODUCT_UPDATES", "SUSPENSION"]
-    "secops@bank.example.com"          = ["SECURITY"]
-    "platform-finops@bank.example.com" = ["BILLING"]
-    "legal@bank.example.com"           = ["LEGAL"]
+    "platform-ops@reef.example.com"    = ["TECHNICAL", "PRODUCT_UPDATES", "SUSPENSION"]
+    "secops@reef.example.com"          = ["SECURITY"]
+    "platform-finops@reef.example.com" = ["BILLING"]
+    "legal@reef.example.com"           = ["LEGAL"]
   }
 }
 

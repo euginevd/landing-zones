@@ -7,7 +7,7 @@ Brownfield intake: existing subscriptions come in here and move to Corp or Onlin
 | Piece | What it does |
 | --- | --- |
 | Wave files | `requests/migrations` files with `cloud: azure` list existing subscriptions, their target (Corp or Online) and readiness from Wiz, Defender for Cloud and the IaC adoption report |
-| Transitional group | The bank's live guardrails are assigned in DoNotEnforce, and `40-security` leaves Transitional out of its enforced root assignments, so teams see findings without being blocked |
+| Transitional group | The group's live guardrails are assigned in DoNotEnforce, and `40-security` leaves Transitional out of its enforced root assignments, so teams see findings without being blocked |
 | Move | Setting `status: moved` moves the subscription to its target |
 | Move check | The move is refused, with each blocker named, until IaC adoption is at least 95%, there are no client secrets, local accounts or critical findings, logs reach the central workspaces, and every exception is in the register and current |
 

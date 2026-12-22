@@ -1,4 +1,4 @@
-# Bank guardrails (docs/standards/guardrails.md): custom definitions from policies/guardrails/azure plus built-ins, one policy set per GR.
+# Group guardrails (docs/standards/guardrails.md): custom definitions from policies/guardrails/azure plus built-ins, one policy set per GR.
 locals {
   tenant_root = "/providers/Microsoft.Management/managementGroups/${module.config.tenant_id}"
   policy_dir  = "${path.module}/../../../policies/guardrails/azure"
@@ -43,7 +43,7 @@ locals {
       policies = [{ ref = "storage-public", id = local.builtin.storage_no_public, parameters = { effect = { value = "Deny" } } }]
     }
     "GR-04" = {
-      title    = "Encryption with bank-owned keys", scope = "root", modify = false
+      title    = "Encryption with group-owned keys", scope = "root", modify = false
       policies = [{ ref = "storage-cmk", id = local.builtin.storage_cmk, parameters = { effect = { value = "Audit" } } }]
     }
     "GR-06" = {
@@ -91,7 +91,7 @@ locals {
   }
 
   # Transitional is left out of root assignments; 60-transitional assigns the same sets there in DoNotEnforce.
-  # Canary always gets every GR; the bank gets it in DoNotEnforce at live-audit and enforced at live.
+  # Canary always gets every GR; the group gets it in DoNotEnforce at live-audit and enforced at live.
   all_guardrails = merge(local.guardrails, local.guardrails_phase_two)
   assignments = merge(
     { for gr, g in local.all_guardrails : "canary/${gr}" => merge(g, { gr = gr, mg = local.cmg_id[g.scope], enforce = var.guardrail_stages[gr] != "canary-audit", not_scopes = g.scope == "root" ? [local.cmg_id.transitional] : [] }) },

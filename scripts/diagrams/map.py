@@ -150,7 +150,7 @@ x=vcard(1,['python','opa'],'Vending script','scripts/vend.py')
 body(x,['Validates each request','against the schema','Evaluates OPA','placement policy','Generates tenant folders'],2)
 x=vcard(2,['aws','azure','google-cloud'],'Tenants','tenants/',hl=True)
 text(x+16,cy+118,'One folder per app, cloud,',16,500); text(x+16,cy+143,'environment and region',16,500)
-for j,(nm,c) in enumerate([('amla/','AWS'),('frda/','Azure'),('doca/','Google Cloud')]):
+for j,(nm,c) in enumerate([('amla/','AWS'),('tcla/','AWS')]):
     yy=cy+170+j*25; text(x+16,yy,nm,16,600,mono=True); text(x+80,yy,c,16,500,SUB)
 gate(x+12,cy+ch-46,cw-24,'Reviewed pull request')
 x=vcard(3,['terraform'],'Blueprints','blueprints/ai-agent/')

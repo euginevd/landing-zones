@@ -1,7 +1,7 @@
 variable "github_owners" {
-  description = "GitHub owners allowed to use the pool: the platform repo's owner and the bank's org for team repos."
+  description = "GitHub owners allowed to use the pool: the platform repo's owner and the group's org for team repos."
   type        = list(string)
-  default     = ["euginevd", "bank"]
+  default     = ["euginevd", "reef"]
 }
 
 variable "commit" {

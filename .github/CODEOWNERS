@@ -1,18 +1,18 @@
 # Who approves what (AGENTS.md section 2, docs/standards/github.md, docs/standards/repo-layout.md).
-# In a bank each section maps to the GitHub team named above it. In this public reference they all resolve to the repo owner.
+# In the group each section maps to the GitHub team named above it. In this public reference they all resolve to the repo owner.
 # The last matching pattern wins.
 
-# In a bank: @bank/platform
+# In the group: @reef/platform
 *                               @euginevd
 
 # Intent and the rules everyone follows: owner only
-# In a bank: @bank/platform-owner
+# In the group: @reef/platform-owner
 /docs/intent.md                 @euginevd
 /AGENTS.md                      @euginevd
 /docs/decisions/                @euginevd
 
 # Platform team: layers, modules, blueprints, vending
-# In a bank: @bank/platform
+# In the group: @reef/platform
 /platform/                      @euginevd
 /modules/                       @euginevd
 /blueprints/                    @euginevd
@@ -20,7 +20,7 @@
 /scripts/                       @euginevd
 
 # Security engineering: guardrails, policies, pipeline and hooks
-# In a bank: @bank/security-engineering
+# In the group: @reef/security-engineering
 /policies/                      @euginevd
 /docs/standards/                @euginevd
 /.github/                       @euginevd
@@ -30,10 +30,10 @@
 /.trivyignore.yaml              @euginevd
 
 # SRE: runbooks and operations
-# In a bank: @bank/sre
+# In the group: @reef/sre
 /docs/runbooks/                 @euginevd
 
 # Team requests and the tenants generated from them
-# In a bank: @bank/platform
+# In the group: @reef/platform
 /requests/                      @euginevd
 /tenants/                       @euginevd

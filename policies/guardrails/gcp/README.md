@@ -1,6 +1,6 @@
 # GCP guardrails
 
-Organization Policy for the bank's guardrails (docs/standards/guardrails.md). `org-policies.yaml` lists each GR's managed constraints, and `custom-constraints.yaml` the custom ones, each carrying its GR ID. `platform/gcp/40-security` reads both.
+Organization Policy for the group's guardrails (docs/standards/guardrails.md). `org-policies.yaml` lists each GR's managed constraints, and `custom-constraints.yaml` the custom ones, each carrying its GR ID. `platform/gcp/40-security` reads both.
 
 | GR | Constraints |
 | --- | --- |

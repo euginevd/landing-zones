@@ -6,7 +6,7 @@ mock_provider "google" {
 run "bootstrap" {
   command = apply
   assert {
-    condition     = output.state_backend.bucket == "bank-lz-tfstate-syd" && output.state_protection.cmk && output.state_protection.versioning
+    condition     = output.state_backend.bucket == "reef-lz-tfstate-syd" && output.state_protection.cmk && output.state_protection.versioning
     error_message = "State goes to the versioned, CMK-encrypted bucket."
   }
   assert {

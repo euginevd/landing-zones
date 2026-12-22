@@ -19,11 +19,11 @@ override_data {
 run "ready_subscription_moves_to_corp" {
   command = apply
   assert {
-    condition     = output.placement["legacy-trading-prod"] == "/providers/Microsoft.Management/managementGroups/bank-corp"
+    condition     = output.placement["legacy-trading-prod"] == "/providers/Microsoft.Management/managementGroups/reef-corp"
     error_message = "A ready subscription moves to Corp."
   }
   assert {
-    condition     = output.placement["legacy-loans-dev"] == "/providers/Microsoft.Management/managementGroups/bank-transitional"
+    condition     = output.placement["legacy-loans-dev"] == "/providers/Microsoft.Management/managementGroups/reef-transitional"
     error_message = "A subscription still remediating stays in Transitional."
   }
   assert {

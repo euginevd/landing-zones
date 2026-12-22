@@ -4,7 +4,7 @@ mock_provider "aws" {
 
 variables {
   name    = "amla-prod-dns"
-  records = [{ zone_id = "Z0MOCK000000000000001", name = "aml.bank.example.com", type = "A" }]
+  records = [{ zone_id = "Z0MOCK000000000000001", name = "aml.reef.example.com", type = "A" }]
 }
 
 run "prod_records_protected" {

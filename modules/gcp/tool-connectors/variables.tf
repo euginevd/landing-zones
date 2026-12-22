@@ -16,7 +16,7 @@ variable "connectors" {
 }
 
 variable "server_agents" {
-  description = "Agent => Linux and Windows package names, from the bank's Artifactory mirror."
+  description = "Agent => Linux and Windows package names, from the group's Artifactory mirror."
   type = map(object({
     linux   = string
     windows = string
@@ -38,8 +38,8 @@ variable "artifactory" {
     goo = string
   })
   default = {
-    apt = "https://artifactory.bank.internal/artifactory/debian-agents"
-    yum = "https://artifactory.bank.internal/artifactory/rpm-agents"
-    goo = "https://artifactory.bank.internal/artifactory/api/nuget/googet-agents"
+    apt = "https://artifactory.reef.internal/artifactory/debian-agents"
+    yum = "https://artifactory.reef.internal/artifactory/rpm-agents"
+    goo = "https://artifactory.reef.internal/artifactory/api/nuget/googet-agents"
   }
 }

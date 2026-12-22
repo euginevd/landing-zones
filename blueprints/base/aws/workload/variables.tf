@@ -80,7 +80,7 @@ variable "template_values" {
 variable "state_bucket" {
   description = "Platform state bucket."
   type        = string
-  default     = "bank-lz-tfstate-syd"
+  default     = "reef-lz-tfstate-syd"
 }
 
 variable "home_region" {

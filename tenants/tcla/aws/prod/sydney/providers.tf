@@ -24,5 +24,5 @@ provider "aws" {
 provider "azuread" {}
 
 provider "github" {
-  owner = "bank"
+  owner = "reef"
 }

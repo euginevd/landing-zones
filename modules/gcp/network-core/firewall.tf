@@ -40,7 +40,7 @@ resource "google_network_security_security_profile_group" "this" {
 resource "google_compute_firewall_policy" "org" {
   parent      = local.org
   short_name  = "lz-org"
-  description = "Bank-wide rules; team rules can't override them"
+  description = "Group-wide rules; team rules can't override them"
 }
 
 resource "google_compute_firewall_policy_association" "org" {

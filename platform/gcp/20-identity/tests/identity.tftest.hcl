@@ -14,7 +14,7 @@ run "identity" {
   }
   assert {
     condition     = output.sso_profile == "https://sts.windows.net/00000000-0000-0000-0000-00000000a7e0/"
-    error_message = "Sign-in goes through the bank's Entra tenant."
+    error_message = "Sign-in goes through the group's Entra tenant."
   }
   assert {
     condition = alltrue(flatten([for g, roles in output.standing_roles : [for r in roles :

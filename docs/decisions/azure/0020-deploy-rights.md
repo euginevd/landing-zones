@@ -8,7 +8,7 @@
 
 The deploy identity gets Contributor, Resource Policy Contributor, a custom `lz-role-definition-writer` role for ALZ's custom roles, and Role Based Access Control Administrator with a condition. The condition lets it write or delete role assignments only for an allow-list of roles (`deploy_grantable_roles` in 00-bootstrap: what layers 10 to 60, vending and the ALZ policy identities hand out) and only to service principals and groups. Owner and User Access Administrator are never on the list; a test fails if they appear.
 
-Defender CSPM leaves the policy. The bank library swaps the root archetype for `root_bank`, which assigns `Deploy-MDFC-Bank`: the same policy set without its CSPM member. CSPM is set in code instead, as a `CloudPosture` pricing on every platform subscription (40-security) and every vended subscription (subscription vending).
+Defender CSPM leaves the policy. The group library swaps the root archetype for `root_reef`, which assigns `Deploy-MDFC-Reef`: the same policy set without its CSPM member. CSPM is set in code instead, as a `CloudPosture` pricing on every platform subscription (40-security) and every vended subscription (subscription vending).
 
 `cld-platform-admin`'s Owner grant moves to 00-bootstrap, which a person applies by hand.
 

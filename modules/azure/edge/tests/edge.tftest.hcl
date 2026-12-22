@@ -5,8 +5,8 @@ mock_provider "azurerm" {
 variables {
   resource_group_name        = "rg-lz-edge-syd"
   location                   = "australiaeast"
-  bank_mg_id                 = "/providers/Microsoft.Management/managementGroups/bank"
-  online_mg_id               = "/providers/Microsoft.Management/managementGroups/bank-online"
+  reef_mg_id                 = "/providers/Microsoft.Management/managementGroups/reef"
+  online_mg_id               = "/providers/Microsoft.Management/managementGroups/reef-online"
   log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-management-syd/providers/Microsoft.OperationalInsights/workspaces/law-lz-ops-syd"
 }
 
@@ -25,7 +25,7 @@ run "edge" {
     error_message = "WAF on Application Gateway is forced, and unprotected critical public IPs are flagged."
   }
   assert {
-    condition     = endswith(output.edge_policies.online, "bank-online")
+    condition     = endswith(output.edge_policies.online, "reef-online")
     error_message = "Online public IPs are limited to Application Gateway."
   }
 }

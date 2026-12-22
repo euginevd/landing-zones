@@ -112,7 +112,7 @@ deny contains msg if {
 	msg := sprintf("GR-03 %s grants public access", [rc.address])
 }
 
-# GR-04 Encryption with bank-owned keys (detective: flagged, not blocked)
+# GR-04 Encryption with group-owned keys (detective: flagged, not blocked)
 warn contains msg if {
 	some rc in plan.changes
 	rc.type == "aws_s3_bucket_server_side_encryption_configuration"

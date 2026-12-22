@@ -1,4 +1,4 @@
-# Data platform blueprint, workload part: the shared base plus a BigQuery and Cloud Storage lake under a bank-owned key.
+# Data platform blueprint, workload part: the shared base plus a BigQuery and Cloud Storage lake under a group-owned key.
 
 module "naming" {
   source      = "../../../../modules/shared/naming"

@@ -1,5 +1,5 @@
 # Control Tower landing zone 4.0 with its CloudTrail, Config and AWS Backup integrations on.
-# 4.0 lets the bank define its own OUs; layer 10 creates and registers them.
+# 4.0 lets the group define its own OUs; layer 10 creates and registers them.
 
 data "aws_partition" "current" {}
 

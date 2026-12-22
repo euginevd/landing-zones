@@ -12,7 +12,7 @@ locals {
   }
 }
 
-# Bank key for the firewall's configuration and its logs (GR-04).
+# Group key for the firewall's configuration and its logs (GR-04).
 data "aws_caller_identity" "this" {}
 
 resource "aws_kms_key" "firewall" {

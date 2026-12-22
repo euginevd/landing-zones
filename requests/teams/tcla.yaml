@@ -26,8 +26,8 @@ spec:
     test: 1000
     prod: 5000
   contacts:
-    team: tcla@bank.example.com
-    budget: [tcla@bank.example.com, cc-4810-owner@bank.example.com]
+    team: tcla@reef.example.com
+    budget: [tcla@reef.example.com, cc-4810-owner@reef.example.com]
   techStack: [python, typescript, containers]
   aiServices: [bedrock-agentcore, claude]
   agents: [claims, copilot]

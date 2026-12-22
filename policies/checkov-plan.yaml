@@ -37,8 +37,8 @@ skip-check:
   - CKV_AZURE_206    # ZRS where the tier doesn't need a second region
   - CKV_AZURE_174    # API Management runs inside the VNet (Internal)
   - CKV_AZURE_183    # The domain controllers are the DNS servers here
-  - CKV_GCP_80       # Flags a BigQuery view, which holds no data of its own; the dataset has the bank's key
-  - CKV_GCP_43       # External keys rotate in the bank's HSMs, so Cloud KMS takes no rotation period
+  - CKV_GCP_80       # Flags a BigQuery view, which holds no data of its own; the dataset has the group's key
+  - CKV_GCP_43       # External keys rotate in the group's HSMs, so Cloud KMS takes no rotation period
   # Not useful for these stores
   - CKV_AWS_18       # S3 access is logged by CloudTrail data events
   - CKV2_AWS_62      # Nothing consumes bucket events

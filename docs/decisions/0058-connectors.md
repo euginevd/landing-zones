@@ -6,7 +6,7 @@ Each security and ops tool needs access to every cloud, and hand-made access dri
 
 ## Decision
 
-Every tool connector comes from `policies/tooling/connectors.yaml`: one identity per tool per cloud, trusted only by that vendor and given read roles (or the narrow write a tool needs, such as Artifactory pushing to a native registry). AWS gets a role in every account through a StackSet with an external ID per vendor; Azure gets the vendor's multi-tenant app with roles at the bank's root management group; GCP gets the vendor's service account with roles at the organisation. Connectors never get Owner, Contributor, editor or organisation admin; the modules refuse them.
+Every tool connector comes from `policies/tooling/connectors.yaml`: one identity per tool per cloud, trusted only by that vendor and given read roles (or the narrow write a tool needs, such as Artifactory pushing to a native registry). AWS gets a role in every account through a StackSet with an external ID per vendor; Azure gets the vendor's multi-tenant app with roles at the group's root management group; GCP gets the vendor's service account with roles at the organisation. Connectors never get Owner, Contributor, editor or organisation admin; the modules refuse them.
 
 Cortex XDR and Qualys agents are installed on every server by Systems Manager Distributor (AWS) and VM Manager from the Artifactory mirror (GCP). On Azure they ship in the approved images and through Azure Arc, with Defender for Servers as the fallback, because Azure has no org-wide package install as code that also covers Arc servers.
 

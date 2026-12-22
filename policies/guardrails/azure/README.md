@@ -1,6 +1,6 @@
 # Azure guardrails
 
-Custom Azure Policy definitions for the bank's guardrails (docs/standards/guardrails.md). Each file is a policy definition named `GR-xx-<name>.json`, with the GR ID in `metadata.grId`. `platform/azure/40-security` loads every file here, adds the built-in policies listed in its `guardrails.tf`, and groups them into one policy set per GR, so each assignment and every non-compliance message carries its GR ID.
+Custom Azure Policy definitions for the group's guardrails (docs/standards/guardrails.md). Each file is a policy definition named `GR-xx-<name>.json`, with the GR ID in `metadata.grId`. `platform/azure/40-security` loads every file here, adds the built-in policies listed in its `guardrails.tf`, and groups them into one policy set per GR, so each assignment and every non-compliance message carries its GR ID.
 
 | GR | Custom | Built-in |
 | --- | --- | --- |
@@ -18,4 +18,4 @@ Custom Azure Policy definitions for the bank's guardrails (docs/standards/guardr
 | GR-13 | `GR-13-approved-ai-models` (regional SKUs and approved models) | |
 | GR-14 | Tag-based backup per subscription (`modules/azure/backup-vault`) | Azure Backup should be enabled for VMs (audit) |
 
-New or changed guardrails run on the `bank-canary` hierarchy first, in DoNotEnforce, then enforced on the canary, then live (decision azure/0004). The stage of each GR is the `guardrail_stages` variable in `40-security`.
+New or changed guardrails run on the `reef-canary` hierarchy first, in DoNotEnforce, then enforced on the canary, then live (decision azure/0004). The stage of each GR is the `guardrail_stages` variable in `40-security`.

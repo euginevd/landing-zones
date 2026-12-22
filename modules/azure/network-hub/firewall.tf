@@ -119,7 +119,7 @@ resource "azurerm_monitor_diagnostic_setting" "firewall" {
   }
 }
 
-# Palo Alto Cloud NGFW in the hub, managed from Panorama: the bank's choice where it wants one firewall vendor everywhere.
+# Palo Alto Cloud NGFW in the hub, managed from Panorama: the group's choice where it wants one firewall vendor everywhere.
 data "azurerm_key_vault_secret" "panorama" {
   count        = local.azure_fw ? 0 : 1
   name         = element(split("/", var.firewall.panorama_config_secret_id), length(split("/", var.firewall.panorama_config_secret_id)) - 1)

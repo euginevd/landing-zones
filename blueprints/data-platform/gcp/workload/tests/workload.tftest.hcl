@@ -7,8 +7,8 @@ variables {
   app                        = "doca"
   environment                = "prod"
   region                     = "sydney"
-  project_id                 = "bank-doca-prod"
-  deploy_service_account     = "sa-deploy@bank-doca-prod.iam.gserviceaccount.com"
+  project_id                 = "reef-doca-prod"
+  deploy_service_account     = "sa-deploy@reef-doca-prod.iam.gserviceaccount.com"
   workload_identity_provider = "projects/100000000101/locations/global/workloadIdentityPools/github/providers/github"
   labels                     = { app-code = "doca", owner = "doca-owners", "backup-tier" = "tier-important" }
   owns_repo                  = true
@@ -20,16 +20,16 @@ variables {
   }
 }
 
-# Issue 215 done when (part): a data-platform request vends a lake under the bank's key, in Sydney.
-run "lake_under_bank_key" {
+# Issue 215 done when (part): a data-platform request vends a lake under the group's key, in Sydney.
+run "lake_under_reef_key" {
   command = apply
   assert {
-    condition     = join(",", output.lake.datasets) == "doca_prod_curated,doca_prod_raw" && output.lake.bucket == "bank-doca-prod-lake"
+    condition     = join(",", output.lake.datasets) == "doca_prod_curated,doca_prod_raw" && output.lake.bucket == "reef-doca-prod-lake"
     error_message = "Each zone is a dataset, with one lake bucket beside them."
   }
   assert {
     condition     = output.lake.cmek && output.lake.hsm && !output.lake.public && output.lake.location == "australia-southeast1"
-    error_message = "Datasets and bucket use the bank's HSM key, stay in Sydney and can't be made public (GR-04)."
+    error_message = "Datasets and bucket use the group's HSM key, stay in Sydney and can't be made public (GR-04)."
   }
   assert {
     condition     = google_kms_crypto_key_iam_member.services["bigquery"].role == "roles/cloudkms.cryptoKeyEncrypterDecrypter"

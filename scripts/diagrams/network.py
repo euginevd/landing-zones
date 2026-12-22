@@ -262,7 +262,7 @@ rect(rx,ry2,RPW,rh2,'#fff',BOR,8,None,1.3); nic('shield',rx+16,ry2+16,26); text(
 for j,l in enumerate(['Prod, nonprod, shared, hybrid.','No direct route between prod','and nonprod. Approved cross-','zone traffic is inspected.']): text(rx+16,ry2+66+j*20,l,15,500,SUB if j else INK)
 ry3=ry2+rh2+16; rh3=136
 rect(rx,ry3,RPW,rh3,'#fff',BOR,8,None,1.3); nic('decision',rx+16,ry3+16,26); text(rx+54,ry3+37,'DNS',18,700)
-dl=['One bank.internal namespace.','Resolvers forward between','clouds and on-premises, with','DNS filtering.']
+dl=['One reef.internal namespace.','Resolvers forward between','clouds and on-premises, with','DNS filtering.']
 for j,l in enumerate(dl): text(rx+16,ry3+66+j*20,l,15,500,SUB if j>1 else INK)
 ry4=ry3+rh3+16; rh4=138
 rect(rx,ry4,RPW,rh4,'#fff',BOR,8,None,1.3); nic('plug',rx+16,ry4+16,26); text(rx+54,ry4+37,'Private endpoints',18,700)

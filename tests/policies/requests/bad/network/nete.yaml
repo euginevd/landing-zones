@@ -22,8 +22,8 @@ spec:
   budgetMonthlyAud:
     dev: 500
   contacts:
-    team: net-egress@bank.example.com
-    budget: [net-egress@bank.example.com]
+    team: net-egress@reef.example.com
+    budget: [net-egress@reef.example.com]
   techStack: [python]
   aiServices: [claude]
   network: { vpc: true, internet: egress }

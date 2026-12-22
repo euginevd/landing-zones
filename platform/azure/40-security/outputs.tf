@@ -52,7 +52,7 @@ output "operations" {
   value = {
     patch_rings        = sort(keys(azurerm_maintenance_configuration.ring))
     patch_scopes       = { for k, a in azurerm_management_group_policy_assignment.patch_ring : k => a.management_group_id }
-    amba_architecture  = "bank-amba"
+    amba_architecture  = "reef-amba"
     amba_assignments   = module.amba.policy_assignment_resource_ids
     amba_action_groups = jsondecode(local.amba_defaults.amba_alz_byo_action_group).value
   }

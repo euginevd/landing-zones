@@ -4,7 +4,7 @@
 
 ## Context
 
-Restricted data in each cloud used one area in the bank's key hardware. Revoking it to cut off one company would have cut off every company.
+Restricted data in each cloud used one area in the group's key hardware. Revoking it to cut off one company would have cut off every company.
 
 ## Decision
 

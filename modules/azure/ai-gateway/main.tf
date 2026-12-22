@@ -61,7 +61,7 @@ resource "azurerm_subnet" "pe" {
   private_endpoint_network_policies = "Enabled"
 }
 
-# The model accounts and key vault take HTTPS from the bank's network only.
+# The model accounts and key vault take HTTPS from the group's network only.
 resource "azurerm_network_security_group" "pe" {
   name                = "nsg-${local.name}-pe"
   resource_group_name = azurerm_resource_group.this.name
@@ -75,7 +75,7 @@ resource "azurerm_network_security_group" "pe" {
     access                     = "Allow"
     protocol                   = "Tcp"
     source_port_range          = "*"
-    source_address_prefix      = var.bank_range
+    source_address_prefix      = var.reef_range
     destination_port_range     = "443"
     destination_address_prefix = cidrsubnet(var.vnet_prefix, 3, 1)
   }
@@ -211,7 +211,7 @@ resource "azurerm_private_endpoint" "kv" {
 resource "azurerm_cognitive_account" "this" {
   for_each                           = var.model_locations
   name                               = "ais-lz-ai-${each.key}"
-  custom_subdomain_name              = "bank-lz-ai-${each.key}"
+  custom_subdomain_name              = "reef-lz-ai-${each.key}"
   resource_group_name                = azurerm_resource_group.this.name
   location                           = each.value
   kind                               = "AIServices"
@@ -302,7 +302,7 @@ resource "azurerm_api_management" "this" {
   name                 = "apim-${local.name}"
   resource_group_name  = azurerm_resource_group.this.name
   location             = var.location
-  publisher_name       = "Bank AI platform"
+  publisher_name       = "Group AI platform"
   publisher_email      = var.publisher_email
   sku_name             = "Premium_2"
   zones                = ["1", "2"]

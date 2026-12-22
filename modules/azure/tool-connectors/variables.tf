@@ -11,6 +11,6 @@ variable "connectors" {
 }
 
 variable "scope" {
-  description = "Management group the roles are granted at (the bank's root, so every subscription is covered)."
+  description = "Management group the roles are granted at (the group's root, so every subscription is covered)."
   type        = string
 }

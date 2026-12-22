@@ -11,9 +11,9 @@ variable "dns_forwarders" {
   description = "Domain => DNS servers: on-premises, and the AWS and Azure inbound resolvers."
   type        = map(list(string))
   default = {
-    "corp.bank.example.com" = ["10.0.0.10", "10.16.0.10"]
-    "aws.bank.internal"     = ["10.68.0.10", "10.76.0.10"]
-    "azure.bank.internal"   = ["10.100.2.4", "10.108.2.4"]
+    "corp.reef.example.com" = ["10.0.0.10", "10.16.0.10"]
+    "aws.reef.internal"     = ["10.68.0.10", "10.76.0.10"]
+    "azure.reef.internal"   = ["10.100.2.4", "10.108.2.4"]
   }
 }
 
