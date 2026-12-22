@@ -9,6 +9,7 @@ metadata:
 spec:
   app: amla
   appName: AML agents
+  repo: aml-agents
   owner: amla-owners
   costCentre: cc-4521
   workloadType: ai-agent
@@ -20,9 +21,9 @@ spec:
     recovery: melbourne
   environments: [dev, test, prod]
   budgetMonthlyAud:
-    dev: 2000
-    test: 2000
-    prod: 10000
+    dev: 3100    # US$2,000 at the rate in scripts/vend.py
+    test: 3100   # US$2,000
+    prod: 15400  # US$10,000
   contacts:
     team: amla@bank.example.com
     budget: [amla@bank.example.com, cc-4521-owner@bank.example.com]
@@ -31,9 +32,13 @@ spec:
   agents: [triage, diligence, transactions, screening, drafter, checker]
   dependsOn:
     - { system: transaction-monitoring, cloud: onprem, volume: high }
+    - { system: case-management, cloud: onprem, volume: low }
+    - { system: core-banking, cloud: onprem, volume: low }
+    - { system: customer-kyc, cloud: onprem, volume: low }
+    - { system: screening, cloud: onprem, volume: low }
   network: { vpc: true, internet: none, onPrem: true }
   materialProvider: true
-  exitPlan: docs/exit-plans/amla.md in the team repo
+  exitPlan: docs/runbooks/aws-exit.md in the team repo
 placement:
   cloud: aws
   decidedBy: platform

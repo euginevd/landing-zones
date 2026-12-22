@@ -69,6 +69,45 @@ class Requests(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stderr)
 
 
+class TeamRepo(unittest.TestCase):
+    """spec.repo names a repo the team already has: trusted, never created, one app each (decision 0067)."""
+
+    def request(self, app, **spec):
+        req = yaml.safe_load((ROOT / f"requests/teams/{app}.yaml").read_text())
+        req["spec"].pop("repo", None)
+        req["spec"].update(spec)
+        return req
+
+    def mains(self, req, cloud="aws"):
+        return {str(f): c["main.tf"] for f, c in vend.tenant_files(req, f"requests/teams/{req['spec']['app']}.yaml", cloud)}
+
+    def test_existing_repo_is_trusted_and_never_created(self):
+        for f, main in self.mains(self.request("amla", repo="aml-agents")).items():
+            with self.subTest(folder=f):
+                self.assertRegex(main, r'\n  repo +  *= "aml-agents"')
+                self.assertRegex(main, r"owns_repo +  *= false")
+                self.assertRegex(main, r'team_slug +  *= "amla"')
+
+    def test_without_one_vending_makes_a_repo_named_after_the_app(self):
+        mains = self.mains(self.request("amla"))
+        self.assertEqual(sum("owns_repo         = true" in m for m in mains.values()), 1)
+        self.assertTrue(all('  repo              = "amla"' in m for m in mains.values()))
+
+    def test_azure_and_gcp_refuse_it(self):
+        for app, cloud in (("frda", "azure"), ("doca", "gcp")):
+            with self.subTest(cloud=cloud):
+                self.assertRaises(vend.VendError, self.mains, self.request(app, repo="some-repo"), cloud)
+
+    def test_shared_platform_or_malformed_repo_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            (pathlib.Path(d) / "tcla.yaml").write_text(yaml.safe_dump(self.request("tcla", repo="travel-claims"), sort_keys=False))
+            f = pathlib.Path(d) / "amla.yaml"
+            for repo, ok in (("aml-agents", True), ("travel-claims", False), ("landing-zones", False), ("bank/aml-agents", False), ("*", False), ("Aml", False)):
+                with self.subTest(repo=repo):
+                    f.write_text(yaml.safe_dump(self.request("amla", repo=repo), sort_keys=False))
+                    self.assertEqual(vend.validate(str(f)), ok)
+
+
 def decommissioned(app, envs, close_after="2027-03-31"):
     req = yaml.safe_load((ROOT / f"requests/teams/{app}.yaml").read_text())
     req["kind"] = "Decommission"

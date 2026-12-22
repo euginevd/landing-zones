@@ -26,7 +26,7 @@ AWS = state(
     ("aws_organizations_account", "managed", {"parent_id": "ou-abcd-prod0001", "tags": tags("amla", "prod", "amla-owners", "cc-4521", "restricted", "important")}),
     ("aws_organizations_policy_attachment", "managed", {"policy_id": "p-gr08mock"}),
     ("aws_iam_role", "managed", {"name": "amla-prod-deploy", "assume_role_policy": json.dumps({"Statement": [{"Condition": {"StringEquals": {
-        "token.actions.githubusercontent.com:aud": "sts.amazonaws.com", "token.actions.githubusercontent.com:sub": ["repo:bank/amla:environment:prod"]}}}]})}),
+        "token.actions.githubusercontent.com:aud": "sts.amazonaws.com", "token.actions.githubusercontent.com:sub": ["repo:bank/aml-agents:environment:prod"]}}}]})}),
     ("aws_budgets_budget", "managed", {"limit_amount": "6500"}),
 )
 AZURE = state(
@@ -64,6 +64,12 @@ class Verify(unittest.TestCase):
         st["values"]["root_module"]["child_modules"][0]["resources"] = [r for r in st["values"]["root_module"]["child_modules"][0]["resources"] if r["type"] not in ("aws_organizations_policy_attachment", "aws_budgets_budget")]
         self.assertEqual(self.failed("tenants/amla/aws/prod/sydney", st), [
             "Account in its OU", "Budget", "Deploy identity trusts only the team repo", "Guardrails attached", "Mandatory tags"])
+
+    def test_deploy_role_must_trust_the_repo_in_the_request(self):
+        st = copy.deepcopy(AWS)
+        role = values(st, "aws_iam_role")[0]
+        role["assume_role_policy"] = role["assume_role_policy"].replace("bank/aml-agents", "bank/amla")
+        self.assertEqual(self.failed("tenants/amla/aws/prod/sydney", st), ["Deploy identity trusts only the team repo"])
 
     def test_broken_azure(self):
         st = copy.deepcopy(AZURE)

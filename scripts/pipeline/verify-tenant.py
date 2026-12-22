@@ -60,8 +60,8 @@ def check_tags(tags, req, env):
     return not wrong, "all six match the request" if not wrong else f"missing or wrong: {', '.join(wrong)}"
 
 
-def check_subjects(subjects, app, env):
-    want = f"repo:{GITHUB_OWNER}/{app}:environment:{env}"
+def check_subjects(subjects, spec, env):
+    want = f"repo:{GITHUB_OWNER}/{spec.get('repo', spec['app'])}:environment:{env}"
     ok = bool(subjects) and all(s == want for s in subjects)
     return ok, f"only {want}" if ok else f"trusts {sorted(set(subjects)) or 'nothing'}, want only {want}"
 
@@ -91,7 +91,7 @@ def verify_aws(state, req, env, decom):
                     for cond in st.get("Condition", {}).values():
                         sub = cond.get("token.actions.githubusercontent.com:sub")
                         subjects += sub if isinstance(sub, list) else [sub] if sub else []
-        checks["Deploy identity trusts only the team repo"] = check_subjects(subjects, spec["app"], env)
+        checks["Deploy identity trusts only the team repo"] = check_subjects(subjects, spec, env)
     budgets = of_type(state, "aws_budgets_budget")
     checks["Budget"] = (any(float(b.get("limit_amount") or 0) > 0 for b in budgets), f"{len(budgets)} budget(s)")
     return checks
@@ -108,7 +108,7 @@ def verify_azure(state, req, env, decom):
     checks["Mandatory tags"] = check_tags(tags, req, env)
     if not decom:
         subjects = [(c.get("body") or {}).get("properties", {}).get("subject") for c in azapi(state, "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials")]
-        checks["Deploy identity trusts only the team repo"] = check_subjects([s for s in subjects if s], spec["app"], env)
+        checks["Deploy identity trusts only the team repo"] = check_subjects([s for s in subjects if s], spec, env)
     budgets = azapi(state, "Microsoft.Consumption/budgets")
     checks["Budget"] = (any((b.get("body") or {}).get("properties", {}).get("amount", 0) > 0 for b in budgets), f"{len(budgets)} budget(s)")
     return checks
@@ -127,7 +127,7 @@ def verify_gcp(state, req, env, decom):
         checks["Project in its folder"] = (False, "no project in state")
     if not decom:
         members = [m.get("member", "") for m in of_type(state, "google_service_account_iam_member") if m.get("role") == "roles/iam.workloadIdentityUser"]
-        checks["Deploy identity trusts only the team repo"] = check_subjects([m.split("/subject/", 1)[-1] for m in members], spec["app"], env)
+        checks["Deploy identity trusts only the team repo"] = check_subjects([m.split("/subject/", 1)[-1] for m in members], spec, env)
     budgets = of_type(state, "google_billing_budget")
     checks["Budget"] = (bool(budgets), f"{len(budgets)} budget(s)")
     return checks

@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- `spec.repo` in a request (AWS): the deploy role trusts a repo the team already has, and vending doesn't create one. amla uses `aml-agents` and tcla `travel-claims` (decision 0067).
 - GR-13 plan check: a Bedrock application inference profile must be named `<app>-<env>-*` (decision aws/0026).
 - The Companion project section links to aml-agents' enterprise view: both repos, what each owns and how each deploys.
 - The platform overview's enterprise services show CyberArk for PAM and secrets (decision 0062), replacing the Vault card with ITSM: ServiceNow (decision 0065).
@@ -72,6 +73,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - The ServiceNow form is short: app code, workload type, environments and budgets, with the rest read from the CMDB record. `x-source` in the request schema says who fills each field.
 
 ### Fixed
+- amla's request: budgets that were agreed in US dollars are now in Australian dollars, all five systems it depends on are listed, and the exit plan path is right.
 - The OPA tag helper reads `default_tags` when a plan has `tags` as null, so GR-07 no longer skips those resources.
 - Policy tests: the sandbox network fixture carries `sandboxExpires` and is checked on a fixed date, so it passes the schema again after #212.
 - CPS 230 paragraph numbers in the control matrix now match the July 2026 standard (#231): offshoring notice 60(b), change management risk 23 and 25, service providers 47 and 52, tolerance levels 37, testing 42 and 43.

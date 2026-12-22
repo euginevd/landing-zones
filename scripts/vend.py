@@ -158,6 +158,18 @@ def dependants_error(doc, path):
     return f"decommission: {', '.join(users)} still list {app} in spec/dependsOn; retire or repoint them first" if users else None
 
 
+def repo_error(doc, path):
+    """Why a request can't use the repo it names, or None. One repo deploys one app: a shared repo could deploy into both apps' accounts."""
+    repo, app = doc["spec"].get("repo"), doc["spec"]["app"]
+    for other in sorted(pathlib.Path(path).resolve().parent.glob("*.yaml")):
+        spec = (load_request(other)[0] or {}).get("spec")
+        if not isinstance(spec, dict) or spec.get("app") in (None, app):
+            continue
+        if (repo or app) == spec.get("repo", spec["app"]):
+            return f"spec/repo: {repo or app} is already the team repo of {spec['app']}"
+    return None
+
+
 def validate(path):
     doc, err = load_request(path)
     if err:
@@ -174,6 +186,9 @@ def validate(path):
         print(f"{path}: file must be named after spec/app ({doc['spec']['app']}.yaml), so one app has one request", file=sys.stderr)
         return False
     if "wave" not in doc and (err := sandbox_error(doc)):
+        print(f"{path}: {err}", file=sys.stderr)
+        return False
+    if "wave" not in doc and (err := repo_error(doc, path)):
         print(f"{path}: {err}", file=sys.stderr)
         return False
     if "wave" not in doc and (err := dependants_error(doc, path)):
@@ -227,8 +242,8 @@ def aws_files(req, request_path, env, region, primary, env_regions):
     src = f"{SOURCE}/{spec['workloadType']}/aws"
     base = base_source(spec["workloadType"], "aws", ref)
     account_name = f"{app}-{env}"
-    repo = app
-    owns_repo = primary and env == spec["environments"][0]
+    repo = spec.get("repo", app)  # a repo the team already has, else one vended under the app code (decision 0067)
+    owns_repo = primary and env == spec["environments"][0] and "repo" not in spec
     tenant_key = f"tenants/{app}/aws/{env}"
     hdr = HEADER.format(request=request_path)
     envs = spec["environments"]
@@ -354,7 +369,7 @@ module "workload" {{
   environments      = {hcl(envs)}
   tags              = {tags}
   backup_tier       = "tier-{spec['criticality']}"
-  team_slug         = "{repo}"
+  team_slug         = "{app}"
 {decommission_line(req, env, 17)}{network}  template_values = {{
 {tv}
   }}
@@ -621,6 +636,8 @@ def decommission_line(req, env, width=14, value=None):
 def common(req, request_path, env, cloud):
     spec = req["spec"]
     app = spec["app"]
+    if "repo" in spec:
+        raise VendError(f"spec/repo is built for AWS only so far; leave it out for {cloud}")
     repo = app
     envs = spec["environments"]
     template_values = {

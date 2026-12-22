@@ -9,6 +9,7 @@ metadata:
 spec:
   app: tcla
   appName: Travel claims agents
+  repo: travel-claims
   owner: tcla-owners
   costCentre: cc-4810
   workloadType: ai-agent
