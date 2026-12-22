@@ -119,7 +119,7 @@ All workflows are built and switched off (`.yml.disabled`). Until they're on, th
 
 | On | Workflow | What it does |
 | --- | --- | --- |
-| Pull request touching `requests/` | [vend](../../.github/workflows/vend.yml.disabled) | `validate`, `place` (posted as a comment) and `generate --check` on the changed requests |
+| Pull request touching `requests/` | [vend](../../.github/workflows/vend.yml) | `validate`, `place` (posted as a comment) and `generate --check` on the changed requests |
 | Every pull request | `terraform`, `policy`, `security`, `codeql`, `workflows` | fmt, validate, `terraform test` with mocked providers, tflint, OPA and Checkov tests, Trivy, Gitleaks, Semgrep, CodeQL, actionlint and zizmor |
 | Every pull request | [plan](../../.github/workflows/plan.yml.disabled) | Plans each affected root in layer order, then runs the OPA guardrails ([plan-policy.sh](../../scripts/pipeline/plan-policy.sh)) and Checkov on the plan |
 | Merge to `main` | [apply](../../.github/workflows/apply.yml.disabled) and `apply-root` | Same roots one at a time: plan, wait for approval in the cloud's prod environment, apply that exact plan |

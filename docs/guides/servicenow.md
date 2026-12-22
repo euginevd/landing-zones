@@ -17,7 +17,7 @@ The whole round trip, as the target state:
 | 1. Form | ServiceNow catalog item | Not built. Build it from the schema (below) |
 | 2. Approval | App owner, in ServiceNow | Not built |
 | 3. Pull request | ServiceNow flow, through the GitHub spoke | Not built. Today: write the file and open the PR by hand |
-| 4. Checks | `vend.yml`: schema, placement recommendation, tenant folders | Built, switched off. By hand: `scripts/vend.py validate`, `place`, `generate` |
+| 4. Checks | `vend.yml`: schema, placement recommendation, tenant folders | On. By hand: `scripts/vend.py validate`, `place`, `generate` |
 | 5. Review and merge | Platform team | Works today (the main ruleset is on) |
 | 6. Apply | `apply.yml`: account, team repo, deploy identity, access, budgets | Built, switched off. Needs the vending GitHub App and cloud credentials |
 | 7. Callback | Pipeline to ServiceNow, closes the ticket | Not built |
@@ -122,7 +122,7 @@ Production changes raise a standard change in ServiceNow before they apply ([del
 In this order, each through its own issue and the owner's sign-off:
 
 1. Build and test the catalog item and flow against a non-production ServiceNow instance and a fork of this repo.
-2. Switch on `vend.yml`, so request pull requests get checked and placed automatically.
+2. Nothing to do for checks: `vend.yml` is on, so request pull requests are checked and placed automatically.
 3. Create the vending GitHub App and cloud credentials, then switch on `apply.yml` ([taking it to production](production.md)).
 4. Add the callback step and test it end to end with one real request.
 
