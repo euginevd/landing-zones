@@ -13,5 +13,6 @@ Step-by-step procedures for SRE, CloudOps and security. Each one opens with when
 | [Clean recovery](clean-recovery.md) | Recovering a workload after ransomware or a destructive event |
 | [Azure Managed HSM and Thales BYOK](azure-managed-hsm.md) | Activating the Managed HSM and importing Thales keys |
 | [Rogue AWS accounts](rogue-accounts.md) | An AWS account turns up outside the organisation |
+| [Break-glass](break-glass.md) | Normal admin access is gone in a cloud, and the quarterly break-glass test |
 
 New runbooks start from [template.md](template.md).

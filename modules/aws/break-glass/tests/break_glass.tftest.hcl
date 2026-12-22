@@ -24,6 +24,16 @@ run "break_glass" {
     error_message = "Only the two break-glass users may assume the role."
   }
   assert {
+    condition = alltrue([for u in aws_iam_user_policy.break_glass : anytrue([for st in jsondecode(u.policy).Statement :
+    st.Effect == "Deny" && st.Action == "*" && try(st.Condition.BoolIfExists["aws:MultiFactorAuthPresent"], "") == "false"])])
+    error_message = "Break-glass users can do nothing without MFA."
+  }
+  assert {
+    condition = alltrue([for u in aws_iam_user_policy.break_glass : anytrue([for st in jsondecode(u.policy).Statement :
+    try(st.Effect == "Deny" && st.Condition == null, true) && try(length(setsubtract(["iam:CreateAccessKey", "iam:EnableMFADevice", "iam:DeactivateMFADevice"], st.Action)) == 0, false)])])
+    error_message = "Break-glass users can't create access keys or change their own MFA keys."
+  }
+  assert {
     condition     = length(aws_cloudformation_stack_set_instance.break_glass) == 3
     error_message = "Alarms must cover all three regions."
   }

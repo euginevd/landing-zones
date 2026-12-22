@@ -8,6 +8,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 
 ### Added
 - Sentinel rules as code in `detections/`, each with samples that must and mustn't fire, checked by `scripts/check-detections.py` and a `detections` workflow (off until switched on). New rules alert on a log source silent for an hour, Sentinel health failures, and a monthly canary event from each cloud; Sentinel health events are on (decision 0075, #224).
+- Break-glass works with Entra and CyberArk both down (#221, decision 0077): Azure accounts sign in with passkeys (a hardware-key profile for the new `cld-break-glass` group), AWS break-glass users can do nothing without MFA, GCP super admins accept only hardware security keys, and keys, PINs and split passwords live in two dual-control safes. New [break-glass runbook](docs/runbooks/break-glass.md) with the quarterly test.
 - While the repo has one maintainer, the owner may tell an agent to merge a named Sensitive pull request once its required checks pass (decision 0074).
 - The `vend` workflow is on, checking every request in a pull request and posting where it should run, and so is `sbom`, listing what the repo is built from on every merge.
 - The `policy`, `security`, `codeql` and `workflows` checks are on for every pull request: OPA and Checkov, Trivy, Gitleaks and Semgrep, CodeQL, and actionlint with zizmor.

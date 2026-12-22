@@ -13,6 +13,21 @@ output "break_glass_upns" {
   value       = [for u in azuread_user.break_glass : u.user_principal_name]
 }
 
+output "break_glass_group" {
+  description = "Emergency access group: its members and whether it is role-assignable."
+  value       = { name = azuread_group.break_glass.display_name, members = azuread_group.break_glass.members, role_assignable = azuread_group.break_glass.assignable_to_role }
+}
+
+output "passkey_policy" {
+  description = "Passkey (FIDO2) method policy: state, targets with their profiles, exclusions and profiles."
+  value = {
+    state    = msgraph_update_resource.passkey_policy.body.state
+    targets  = { for t in msgraph_update_resource.passkey_policy.body.includeTargets : t.id => t.allowedPasskeyProfiles }
+    excluded = [for t in msgraph_update_resource.passkey_policy.body.excludeTargets : t.id]
+    profiles = { for p in msgraph_update_resource.passkey_policy.body.passkeyProfiles : p.id => { types = p.passkeyTypes, attestation = p.attestationEnforcement } }
+  }
+}
+
 output "conditional_access" {
   description = "Conditional access policies and who they leave out."
   value = {

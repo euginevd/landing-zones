@@ -73,7 +73,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0058 | [Tool connectors](0058-connectors.md) | One connector catalogue | accepted | all | security engineering |
 | 0059 | [Apply the approved plan](0059-apply.md) | Apply the plan that was approved | accepted | all | platform team |
 | 0060 | [App codes and tags](0060-appcode.md) | Four-letter app codes, six mandatory tags, a short request form | accepted, partly superseded | all | platform team |
-| 0061 | [PAM](0061-pam.md) | CyberArk | accepted | all | security engineering |
+| 0061 | [PAM](0061-pam.md) | CyberArk | accepted, partly superseded | all | security engineering |
 | 0062 | [Secrets](0062-secrets.md) | CyberArk, synced into each cloud's store | accepted | all | security engineering |
 | 0063 | [WAF and DDoS](0063-waf-ddos.md) | Cloudflare in front of all three clouds | accepted | all | network team |
 | 0064 | [Data loss prevention](0064-dlp.md) | Microsoft Purview | accepted | all | security engineering |
@@ -88,6 +88,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0073 | [Platform team](0073-platform-team.md) | About 20 engineers for three clouds | accepted | all | cloud centre of excellence |
 | 0074 | [Solo Sensitive merges](0074-solo-sensitive-merges.md) | The owner may tell an agent to merge a named Sensitive PR while the repo has one maintainer | accepted | all | platform SRE |
 | 0075 | [Detections as code](0075-detections-as-code.md) | Sentinel rules as YAML in detections/, each with samples that must and mustn't fire | accepted | all | security operations |
+| 0077 | [Break-glass without PAM](0077-break-glass-without-pam.md) | Passkeys on hardware keys and sealed, split passwords in two dual-control safes; nothing in CyberArk | accepted | all | identity engineering |
 | aws/0001 | [Base](aws/0001-base.md) | Control Tower 4.0 | accepted | aws | platform team |
 | aws/0002 | [Vending (first version)](aws/0002-vending-aft.md) | Patterned on AFT | superseded | aws | platform team |
 | aws/0003 | [Org structure](aws/0003-org.md) | Security, Infrastructure, Workloads and more | accepted | aws | platform team |

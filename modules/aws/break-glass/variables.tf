@@ -5,7 +5,7 @@ variable "role_name" {
 }
 
 variable "user_names" {
-  description = "The two emergency IAM users in the management account. Passwords are set by hand and vaulted in CyberArk; hardware keys are held in a safe."
+  description = "The two emergency IAM users in the management account. Passwords and FIDO2 keys are set by hand and kept in the break-glass safes (docs/runbooks/break-glass.md)."
   type        = list(string)
   default     = ["breakglass-1", "breakglass-2"]
   validation {

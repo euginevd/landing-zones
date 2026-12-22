@@ -9,11 +9,12 @@ Microsoft Entra ID is the single identity provider. The full design is in docs/s
 | Pipelines | Write in one account | OIDC from one repo to one deploy role, managed identity or service account |
 | AI agents | Their own identity | An IAM role and AgentCore workload identity per agent, made by the team repo inside the vended boundary; Entra Agent ID; Agent Identity |
 | App roles (AWS) | What the app's services need, inside the account's boundary | The team repo, through `modules/aws/app-role` |
-| Break-glass | Emergency admin | Two accounts per cloud, outside Entra, vaulted in CyberArk, alarmed |
+| Break-glass | Emergency admin | Two accounts per cloud, independent of Entra and CyberArk, signing in with FIDO2 security keys kept in two dual-control safes, alarmed, tested quarterly ([runbook](../runbooks/break-glass.md)) |
 
 Rules:
 
 - Phishing-resistant MFA on every human sign-in.
+- Break-glass credentials (keys, PINs, passwords) live only in the break-glass safes, never in CyberArk or any other store (decision 0077).
 - No access keys, client secrets or service account keys anywhere (GR-09).
 - Group membership comes from SailPoint with manager approval; the platform team never adds members.
 - Human sessions last at most 8 hours; admin elevation at most 4.
