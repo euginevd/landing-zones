@@ -9,6 +9,7 @@
 #     tests/policies/insecure/terraform and pass the secure Terraform.
 #  6. The plan gate (scripts/pipeline/plan-policy.sh), and no expired exceptions.
 #  7. The Azure ALZ library: archetypes exist and the canary hierarchy mirrors the live one.
+#  8. Sentinel detection rules and their samples (scripts/check-detections.py).
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || exit 1
 fail=0
@@ -77,6 +78,8 @@ done
 python3 scripts/check-capabilities.py >/tmp/caps.log 2>&1 && pass "$(cat /tmp/caps.log)" || { bad "tooling capabilities"; cat /tmp/caps.log; }
 python3 scripts/check-controls.py >/tmp/controls.log 2>&1 && pass "$(cat /tmp/controls.log)" || { bad "control matrix"; cat /tmp/controls.log; }
 python3 scripts/check-trust-boundaries.py >/tmp/trust.log 2>&1 && pass "$(cat /tmp/trust.log)" || { bad "trust boundaries"; cat /tmp/trust.log; }
+python3 scripts/check-detections.py >/tmp/detections.log 2>&1 && pass "$(cat /tmp/detections.log)" || { bad "detection rules"; cat /tmp/detections.log; }
+python3 tests/scripts/test_detections.py >/tmp/test-detections.log 2>&1 && pass "detection checker refuses broken rules and missed samples" || { bad "detection checker tests"; cat /tmp/test-detections.log; }
 python3 scripts/readme-counts.py >/tmp/readme-counts.log 2>&1 && pass "$(cat /tmp/readme-counts.log)" || { bad "README test counts"; cat /tmp/readme-counts.log; }
 wf_ok=1
 wb=tests/policies/workflows/bad

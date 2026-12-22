@@ -1,0 +1,39 @@
+# Fictional object IDs and names; the real IDs come from 20-identity's remote state at plan time.
+evaluate: offline
+vars:
+  break_glass_object_ids: ["00000000-0000-0000-0000-000000000021", "00000000-0000-0000-0000-000000000022"]
+tables:
+  SigninLogs:
+    TimeGenerated: datetime
+    UserId: string
+    UserPrincipalName: string
+    IPAddress: string
+    Location: string
+    ResultType: string
+    AppDisplayName: string
+fire:
+  - table: SigninLogs
+    TimeGenerated: now-2m
+    UserId: "00000000-0000-0000-0000-000000000021"
+    UserPrincipalName: bg-01@example.com
+    IPAddress: 192.0.2.10
+    Location: AU
+    ResultType: "0"
+    AppDisplayName: Azure Portal
+  - table: SigninLogs
+    TimeGenerated: now-3m
+    UserId: "00000000-0000-0000-0000-000000000022"
+    UserPrincipalName: bg-02@example.com
+    IPAddress: 192.0.2.11
+    Location: AU
+    ResultType: "50126"
+    AppDisplayName: Azure Portal
+quiet:
+  - table: SigninLogs
+    TimeGenerated: now-2m
+    UserId: "00000000-0000-0000-0000-000000000099"
+    UserPrincipalName: someone@example.com
+    IPAddress: 192.0.2.12
+    Location: AU
+    ResultType: "0"
+    AppDisplayName: Azure Portal

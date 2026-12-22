@@ -1,0 +1,53 @@
+# Fictional account, subscription and project IDs.
+evaluate: offline
+tables:
+  AWSCloudTrail:
+    TimeGenerated: datetime
+    EventSource: string
+    EventName: string
+    RequestParameters: string
+    RecipientAccountId: string
+  AzureActivity:
+    TimeGenerated: datetime
+    OperationNameValue: string
+    ResourceGroup: string
+    SubscriptionId: string
+  GCPAuditLogs:
+    TimeGenerated: datetime
+    MethodName: string
+    GCPResourceName: string
+    ProjectId: string
+fire:
+  - table: AWSCloudTrail
+    TimeGenerated: now-10m
+    EventSource: ssm.amazonaws.com
+    EventName: PutParameter
+    RequestParameters: '{"name":"/lz/lz-detection-canary","type":"String","overwrite":true}'
+    RecipientAccountId: "111111111111"
+  - table: AzureActivity
+    TimeGenerated: now-10m
+    OperationNameValue: MICROSOFT.RESOURCES/SUBSCRIPTIONS/RESOURCEGROUPS/WRITE
+    ResourceGroup: RG-LZ-DETECTION-CANARY
+    SubscriptionId: "00000000-0000-0000-0000-000000000001"
+  - table: GCPAuditLogs
+    TimeGenerated: now-10m
+    MethodName: google.pubsub.v1.Publisher.CreateTopic
+    GCPResourceName: projects/lz-sample-project/topics/lz-detection-canary
+    ProjectId: lz-sample-project
+quiet:
+  - table: AWSCloudTrail
+    TimeGenerated: now-10m
+    EventSource: ssm.amazonaws.com
+    EventName: PutParameter
+    RequestParameters: '{"name":"/app/db-endpoint","type":"String"}'
+    RecipientAccountId: "111111111111"
+  - table: AzureActivity
+    TimeGenerated: now-10m
+    OperationNameValue: MICROSOFT.RESOURCES/SUBSCRIPTIONS/RESOURCEGROUPS/WRITE
+    ResourceGroup: rg-app-dev
+    SubscriptionId: "00000000-0000-0000-0000-000000000001"
+  - table: GCPAuditLogs
+    TimeGenerated: now-10m
+    MethodName: google.pubsub.v1.Publisher.DeleteTopic
+    GCPResourceName: projects/lz-sample-project/topics/lz-detection-canary
+    ProjectId: lz-sample-project

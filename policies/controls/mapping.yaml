@@ -98,7 +98,7 @@ controls:
       azure: [policies/guardrails/azure/GR-06-deny-diag-delete.json, platform/azure/30-logging/archive.tf]
       gcp: [platform/gcp/30-logging/main.tf]
     tests: [policies/opa/guardrails/guardrails_test.rego, tests/policies/insecure/azure/GR-06.json, platform/gcp/30-logging/tests/logging.tftest.hcl]
-    limits: Protects configuration, not delivery. Delivery health, coverage and integrity checks are in docs/runbooks/log-delivery-health.md.
+    limits: Protects configuration, not delivery. Sentinel rules in detections/ alert on a silent source or a failing connector; coverage and integrity checks are in docs/runbooks/log-delivery-health.md.
     owner: Security operations
   GR-07:
     name: Required tags

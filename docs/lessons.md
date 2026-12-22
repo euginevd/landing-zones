@@ -2,6 +2,11 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first.
 
+## 2026-12-23: detections as code
+
+- `scripts/affected.py` finds the files a folder reads only from a plain quoted path like `"${path.module}/../../../detections"`; a path with a second `${...}` in it is invisible, so a change to the files wouldn't rerun that folder's tests. Put the folder in a local and build file paths from it.
+- In `terraform test`, `keys(map) == sort([...])` and `sort(list) == [...]` fail with "LHS and RHS values are of different types" (list against tuple) even when the values match. Compare `jsonencode()` of both sides.
+
 ## 2026-12-22: switching on the checks
 
 - An Actions allow-list built from the `uses:` lines misses the actions those actions call (`zizmor-action` calls `upload-sarif` at another SHA; `trivy-action` calls `setup-trivy` and `actions/cache`). Run each workflow once after setting the list, and add what its log says is blocked.

@@ -10,6 +10,7 @@
 | `check-capabilities.py` | Every tooling capability is hooked in per cloud, and every evidence path exists (`policies/tooling/`) |
 | `check-attestation.py` | Apps due, overdue, escalated or orphaned for yearly owner attestation (`--cmdb` for retired apps) |
 | `check-exceptions.py` | Every exception has an owner, approvers and an expiry date that hasn't passed (`policies/exceptions/`) |
+| `check-detections.py` | Sentinel rules in `detections/`: schema, MITRE mapping, owner, and each rule against its fire and quiet samples (`--render`, `--live` for a test workspace) |
 | `pipeline/change.py` | ServiceNow standard change for a production apply: raise it from the plan, wait until authorised, close it |
 | `pipeline/verify-tenant.py` | After a tenant apply: checks the state (with a drift-free refresh) for OU or folder, guardrails, deploy trust, budget and tags |
 | `retire.py` | Environments whose decommission `closeAfter` has passed; `--archive`, after the closing apply, removes their tenant folders and trims the request or moves it to `requests/archive/` |
