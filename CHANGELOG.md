@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- A test that a critical workload on a material provider is refused unless its request names an exit plan (CPS 230).
 - [Context](docs/context.md) for the group and its three companies, the group's principles and AI policy in the intent, and [requirements](docs/requirements.md) REQ-01 to REQ-10 with evidence levels and service levels (decision 0070).
 - Rules for AI data (prompts, memory, embeddings, evaluation sets) in the AI agent standard, and a yearly kill switch drill in its runbook.
 - `expiry` on a temporary resource: a plan that keeps it past its date fails with GR-07.

@@ -82,6 +82,15 @@ class Requests(unittest.TestCase):
                 bad["spec"]["dataClass"] = data_class
                 self.check(yaml.safe_dump(bad, sort_keys=False))
 
+    def test_critical_on_a_material_provider_names_its_exit_plan(self):
+        """CPS 230: a critical workload can't rest on a material provider without a way out."""
+        req = yaml.safe_load((ROOT / "requests/teams/amla.yaml").read_text())
+        req["spec"].update(criticality="critical", materialProvider=True)
+        req["spec"]["regions"]["recovery"] = "melbourne"
+        self.check(yaml.safe_dump(req, sort_keys=False), expect_ok=True)
+        req["spec"].pop("exitPlan")
+        self.check(yaml.safe_dump(req, sort_keys=False))
+
     def test_unsafe_email_is_encoded_in_generated_hcl(self):
         req = yaml.safe_load((ROOT / "requests/teams/amla.yaml").read_text())
         bad = copy.deepcopy(req)
