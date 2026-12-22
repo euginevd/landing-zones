@@ -110,6 +110,8 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | aws/0026 | [Teams make their own model profiles](aws/0026-team-model-profiles.md) | One per model, cost tags enforced in IAM, name checked on the plan | accepted | aws | ai platform |
 | aws/0027 | [Inspect inside a segment](aws/0027-inspect-inside-segments.md) | Accounts in one segment meet only through the firewall | accepted | aws | network team |
 | aws/0028 | [Company perimeter](aws/0028-company-perimeter.md) | One RCP per company on its Restricted accounts | accepted | aws | security engineering |
+| aws/0029 | [What app teams get](aws/0029-services-for-app-teams.md) | Services, key policy, endpoints and API logging for every tenant | accepted | aws | platform team |
+| aws/0030 | [AI spending cap](aws/0030-ai-spending-cap.md) | The kill switch goes on at 100% of the budget; a person approves in prod | accepted | aws | ai platform |
 | azure/0001 | [Base](azure/0001-base.md) | AVM for Platform Landing Zone | accepted, partly superseded | azure | platform team |
 | azure/0002 | [Vending](azure/0002-vending.md) | Subscription vending module | accepted | azure | platform team |
 | azure/0003 | [Org structure](azure/0003-org.md) | ALZ hierarchy | accepted | azure | platform team |

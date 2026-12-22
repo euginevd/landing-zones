@@ -32,6 +32,7 @@ Hub VPCs are carved from the region's `shared` range in the IP plan: inspection 
 | Name | Description |
 | --- | --- |
 | `dns_profile_id` | Route 53 Profile shared with every VPC (endpoint zones and forwarding rules). |
+| `execute_api_endpoint_id` | Shared execute-api endpoint: a team's private API Gateway API allows calls through this one only. |
 | `firewall_vendor` | Inspection firewall in use. |
 | `resolver_inbound_endpoint_id` | Inbound Resolver endpoint, for on-premises and other clouds to forward to. |
 | `vpc_cidrs` | Hub VPC CIDRs. |

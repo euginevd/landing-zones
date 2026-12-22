@@ -71,6 +71,7 @@ variable "interface_endpoints" {
     "sts", "kms", "logs", "monitoring", "ssm", "ssmmessages", "ec2messages", "secretsmanager", "ecr.api", "ecr.dkr",
     "bedrock-runtime", "bedrock-agent", "bedrock-agent-runtime", "bedrock-agentcore", "bedrock-agentcore.gateway",
     "bedrock-agentcore-control", "execute-api", "states", "events", "appconfigdata",
+    "cognito-idp", "textract",
   ]
 }
 

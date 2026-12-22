@@ -82,3 +82,13 @@ variable "suspended_ou_id" {
   description = "Suspended OU, for decommissioned accounts."
   type        = string
 }
+
+variable "ai_cap" {
+  description = "Stops the account's AI calls at 100% of its budget: the kill switch SCP, the role AWS Budgets attaches it with, and whether that happens without approval. Null for none."
+  type = object({
+    policy_id = string
+    role_arn  = string
+    automatic = bool
+  })
+  default = null
+}

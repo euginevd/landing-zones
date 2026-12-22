@@ -75,6 +75,33 @@ resource "aws_budgets_budget" "this" {
   }
 }
 
+# GR-13: at 100% of the budget the AI kill switch goes on this account. In prod a person approves it first (decision aws/0030).
+resource "aws_budgets_budget_action" "ai_cap" {
+  count              = var.ai_cap == null || local.close_now ? 0 : 1
+  budget_name        = aws_budgets_budget.this[0].name
+  action_type        = "APPLY_SCP_POLICY"
+  approval_model     = var.ai_cap.automatic ? "AUTOMATIC" : "MANUAL"
+  notification_type  = "ACTUAL"
+  execution_role_arn = var.ai_cap.role_arn
+  action_threshold {
+    action_threshold_type  = "PERCENTAGE"
+    action_threshold_value = 100
+  }
+  definition {
+    scp_action_definition {
+      policy_id  = var.ai_cap.policy_id
+      target_ids = [aws_organizations_account.this[0].id]
+    }
+  }
+  dynamic "subscriber" {
+    for_each = toset(var.budget_emails)
+    content {
+      address           = subscriber.value
+      subscription_type = "EMAIL"
+    }
+  }
+}
+
 # Security, billing and operations notices from AWS go to the owning team, not only the root mailbox.
 resource "aws_account_alternate_contact" "this" {
   for_each = local.close_now ? {} : {

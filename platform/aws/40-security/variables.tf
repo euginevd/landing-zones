@@ -64,11 +64,11 @@ variable "approved_services" {
   default = [
     "access-analyzer", "acm", "acm-pca", "apigateway", "appconfig", "application-autoscaling", "athena", "autoscaling",
     "backup", "bedrock", "bedrock-agentcore", "budgets", "ce", "cloudformation", "cloudfront", "cloudtrail",
-    "cloudwatch", "config", "detective", "dynamodb", "ec2", "ecr", "ecs", "eks", "elasticfilesystem",
+    "cloudwatch", "cognito-idp", "config", "detective", "dsql", "dynamodb", "ec2", "ecr", "ecs", "eks", "elasticfilesystem",
     "elasticloadbalancing", "events", "fms", "glue", "guardduty", "iam", "inspector2", "kms", "lambda", "logs",
     "macie2", "network-firewall", "networkmanager", "organizations", "ram", "rds", "route53", "route53resolver",
-    "s3", "secretsmanager", "securityhub", "securitylake", "shield", "sns", "sqs", "ssm", "sso", "states", "sts",
-    "support", "tag", "wafv2", "xray", "health", "account", "controltower", "servicecatalog", "identitystore",
+    "s3", "s3vectors", "secretsmanager", "securityhub", "securitylake", "shield", "sns", "sqs", "ssm", "sso", "states", "sts",
+    "support", "tag", "textract", "wafv2", "xray", "health", "account", "controltower", "servicecatalog", "identitystore",
     "auditmanager", "ds", "ram", "resource-groups", "cloudshell", "trustedadvisor", "pricing", "cur",
   ]
 }

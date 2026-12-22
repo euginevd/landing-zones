@@ -19,7 +19,7 @@ override_data {
 override_data {
   target = data.terraform_remote_state.platform["40-security"]
   values = {
-    outputs = { policy_ids = { "lz-scp-data-residency" = "p-gr08mock" } }
+    outputs = { policy_ids = { "lz-scp-data-residency" = "p-gr08mock", "lz-scp-ai-kill-switch" = "p-gr13mock" }, budget_action_role_arn = "arn:aws:iam::111122223333:role/lz-budget-action" }
   }
 }
 

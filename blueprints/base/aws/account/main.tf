@@ -58,4 +58,9 @@ module "account" {
   contacts                 = var.contacts
   data_residency_policy_id = local.restricted ? local.security.policy_ids["lz-scp-data-residency"] : null
   decommission             = var.decommission
+  ai_cap = {
+    policy_id = local.security.policy_ids["lz-scp-ai-kill-switch"]
+    role_arn  = local.security.budget_action_role_arn
+    automatic = var.environment != "prod"
+  }
 }

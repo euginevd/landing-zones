@@ -12,6 +12,7 @@ Guardrails, security services, backup and operations. Spec: docs/spec/aws.md sec
 | `airgap.tf` | A logically air-gapped vault in Melbourne for tier-critical copies, tied to the multi-party approval team (`mpa_approval_team_arn`), so restoring from it or detaching the team needs approvers. The team itself is made by hand in the recovery organisation |
 | `break_glass_alarms.tf` | An event bus per region that emails the security team when the break-glass role is used |
 | `ai.tf` | The org-wide Bedrock guardrail and the agent registry in infra-ai-platform |
+| `budget_action.tf` | The role AWS Budgets uses to put the AI kill switch on an account that has spent its budget |
 | `operations.tf` | Session Manager and patching org-wide, audit evidence, Private CA and quotas |
 | `tooling.tf` | Vendor connector roles and server agents, from `policies/tooling/connectors.yaml` |
 

@@ -79,6 +79,10 @@ run "endpoint_names_resolve" {
     condition     = aws_route53_zone.endpoint["execute-api"].name == "execute-api.ap-southeast-2.amazonaws.com" && aws_route53_record.endpoint["execute-api"].name == "*"
     error_message = "Private API Gateway APIs resolve as <api-id>.execute-api through the shared endpoint."
   }
+  assert {
+    condition     = alltrue([for s in ["cognito-idp", "textract"] : aws_route53_zone.endpoint[s].name == "${s}.ap-southeast-2.amazonaws.com"])
+    error_message = "Apps check sign-in tokens and read documents without leaving the network."
+  }
 }
 
 run "paloalto_hub" {
