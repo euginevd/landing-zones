@@ -39,7 +39,8 @@ output "protection" {
     activity_targets    = keys(azurerm_monitor_diagnostic_setting.activity)
     activity_workspace  = distinct([for d in azurerm_monitor_diagnostic_setting.activity : d.log_analytics_workspace_id])
     archive_export      = azurerm_log_analytics_data_export_rule.archive.table_names
-    break_glass_query   = azurerm_sentinel_alert_rule_scheduled.break_glass.query
+    detections          = { for k, r in azurerm_sentinel_alert_rule_scheduled.rule : k => { query = r.query, severity = r.severity, display_name = r.display_name, query_frequency = r.query_frequency, query_period = r.query_period, trigger_operator = r.trigger_operator, tactics = r.tactics, techniques = r.techniques } }
+    sentinel_health     = [for l in azurerm_monitor_diagnostic_setting.sentinel_health.enabled_log : l.category]
   }
 }
 
