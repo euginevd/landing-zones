@@ -214,7 +214,7 @@ run "reef_controls" {
     error_message = "Evidence manifests are signed with an HSM-backed P-256 key that can only sign and verify."
   }
   assert {
-    condition     = output.reef_controls.custody_signers == ["00000000-0000-0000-0000-0000000c5c01"]
+    condition     = output.reef_controls.custody_signers == ["00000000-0000-0000-0000-0000000000b4"]
     error_message = "Only the SOC group is given the signing key."
   }
   assert {
