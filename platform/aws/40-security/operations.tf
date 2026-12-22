@@ -316,6 +316,7 @@ locals {
 }
 
 # Signs evidence manifests, so each signature is a CloudTrail event naming the signer. Only the forensics group may sign.
+# nosemgrep: terraform.aws.security.aws-kms-no-rotation.aws-kms-no-rotation -- KMS rotates only symmetric encryption keys automatically; this is an asymmetric signing key, and a rotated key would no longer verify past manifests
 resource "aws_kms_key" "custody" {
   provider                 = aws.forensics
   description              = "Evidence custody manifests: signing"
