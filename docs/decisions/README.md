@@ -87,6 +87,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0072 | [ASD Essentials](0072-asd-essentials.md) | Replaces the Essential Eight, no maturity target | accepted | all | security engineering |
 | 0073 | [Platform team](0073-platform-team.md) | About 20 engineers for three clouds | accepted | all | cloud centre of excellence |
 | 0074 | [Solo Sensitive merges](0074-solo-sensitive-merges.md) | The owner may tell an agent to merge a named Sensitive PR while the repo has one maintainer | accepted | all | platform SRE |
+| 0076 | [Evidence custody](0076-evidence-custody.md) | Signed manifests and a custody log for incident evidence, keys in sec-forensics | accepted | all | security engineering |
 | aws/0001 | [Base](aws/0001-base.md) | Control Tower 4.0 | accepted | aws | platform team |
 | aws/0002 | [Vending (first version)](aws/0002-vending-aft.md) | Patterned on AFT | superseded | aws | platform team |
 | aws/0003 | [Org structure](aws/0003-org.md) | Security, Infrastructure, Workloads and more | accepted | aws | platform team |

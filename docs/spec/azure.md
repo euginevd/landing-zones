@@ -167,6 +167,6 @@ Done when: patch status shows for every server, and a platform fault raises an a
 - Disaster recovery by tier, using Australia East and Southeast as the region pair; each tier tested yearly.
 - Resource locks on platform resources, and tenant policies that stop subscriptions being created outside vending or moved in from other tenants.
 - Commercial: the group’s Microsoft agreement, reservations and savings plans bought centrally.
-- Incident response: runbooks in docs/runbooks/, evidence copied to sec-forensics, and Sentinel for triage.
+- Incident response: runbooks in docs/runbooks/, evidence copied to sec-forensics with a signed custody manifest, and Sentinel for triage.
 
 Done when: an unapproved service is refused, and a DR test for one critical workload passes.

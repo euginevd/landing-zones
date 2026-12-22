@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- Chain of custody for incident evidence: `scripts/custody.py` hashes each item and signs its manifest with a forensics key in each cloud that only the forensics group can use, logs every hand-off, and `verify` fails after one changed byte. Reads of the evidence stores go to Sentinel, which alerts on a reader outside the forensics group.
 - While the repo has one maintainer, the owner may tell an agent to merge a named Sensitive pull request once its required checks pass (decision 0074).
 - The `vend` workflow is on, checking every request in a pull request and posting where it should run, and so is `sbom`, listing what the repo is built from on every merge.
 - The `policy`, `security`, `codeql` and `workflows` checks are on for every pull request: OPA and Checkov, Trivy, Gitleaks and Semgrep, CodeQL, and actionlint with zizmor.
