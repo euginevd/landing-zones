@@ -29,4 +29,30 @@ run "identity" {
     condition     = output.managed_ad.trust == "BIDIRECTIONAL" && google_active_directory_domain_trust.onprem[0].selective_authentication
     error_message = "Managed AD trusts on-premises with selective authentication."
   }
+
+  # Break-glass super admins sign in only with hardware security keys (#221).
+  assert {
+    condition     = output.break_glass_passkeys.setting == "settings/security.passkeys_restriction" && output.break_glass_passkeys.allowed == "HARDWARE_SECURITY_KEYS_ONLY"
+    error_message = "Only hardware security keys count as passkeys for the break-glass accounts."
+  }
+  assert {
+    condition     = output.break_glass_passkeys.org_unit == "orgUnits/03reefbg00"
+    error_message = "The passkey setting applies to the break-glass OU."
+  }
+}
+
+run "break_glass_ou_is_an_id" {
+  command = plan
+  variables {
+    break_glass_org_unit = "/Break-glass"
+  }
+  expect_failures = [var.break_glass_org_unit]
+}
+
+run "exactly_two_break_glass_accounts" {
+  command = plan
+  variables {
+    break_glass_accounts = ["bg-01@reef.example.com"]
+  }
+  expect_failures = [var.break_glass_accounts]
 }

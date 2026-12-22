@@ -53,6 +53,19 @@ resource "google_cloud_identity_inbound_saml_sso_profile" "entra" {
   }
 }
 
+# Break-glass super admins sit in their own OU, where only hardware security keys count as passkeys (#221).
+# 2SV enforcement and "only security key" are read-only in the Policy API, so they're set in the Admin console.
+resource "google_cloud_identity_policy" "break_glass_passkeys" {
+  customer = "customers/${module.config.customer_id}"
+  policy_query {
+    org_unit = var.break_glass_org_unit
+  }
+  setting {
+    type       = "settings/security.passkeys_restriction"
+    value_json = jsonencode({ allowed_passkeys_type = "HARDWARE_SECURITY_KEYS_ONLY" })
+  }
+}
+
 resource "google_organization_iam_member" "standing" {
   for_each = local.standing_members
   org_id   = module.config.org_id

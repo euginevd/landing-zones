@@ -46,7 +46,7 @@ capabilities:
     gcp: { status: built, evidence: [modules/gcp/tool-connectors/main.tf, platform/gcp/40-security/operations.tf] }
   pam:
     need: required
-    done_when: Break-glass credentials sit only in the vault, and every server admin session in every cloud is recorded and kept as long as the logs (decision 0061).
+    done_when: Every server admin session in every cloud is recorded and kept as long as the logs (decision 0061), and no break-glass credential is in the vault (decision 0077).
     aws: { status: built, evidence: [modules/aws/break-glass/main.tf, platform/aws/40-security/operations.tf] }
     azure: { status: built, evidence: [platform/azure/20-identity/break_glass.tf] }
     gcp: { status: built, evidence: [platform/gcp/20-identity/main.tf] }
