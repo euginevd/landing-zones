@@ -22,7 +22,7 @@ Three rules hold the repo together:
 | `templates/team-repo/` | Starter files copied into each vended team repo, including a keyless deploy workflow per cloud | [templates/team-repo/TEMPLATE.md](../../templates/team-repo/TEMPLATE.md) |
 | `tests/` | Sample plans (secure and insecure), bad requests and shared mocks for the policy tests | [tests/README.md](../../tests/README.md) |
 | `docs/` | The why: intent, cloud specs, decision records, standards, runbooks and guides | [docs/intent.md](../intent.md) |
-| `.github/` | Eleven workflows, all `.disabled`, plus CODEOWNERS and templates | [.github/workflows/README.md](../../.github/workflows/README.md) |
+| `.github/` | Workflows (the checks are on, the ones that need a cloud are `.disabled`), plus CODEOWNERS and templates | [.github/workflows/README.md](../../.github/workflows/README.md) |
 | `agents/`, `AGENTS.md`, `.claude/` | Rules, skills and prompts for AI coding agents, Claude Code deny rules and hooks | [AGENTS.md](../../AGENTS.md) |
 
 ## 2. The request
@@ -115,7 +115,7 @@ That's what PRs like #196 and #199 ("Re-pin the AWS ai-agent blueprint") are. It
 
 ## 6. The pipeline
 
-All workflows are built and switched off (`.yml.disabled`). Until they're on, the steps below are run by hand. When they're on:
+The checks run on every pull request. The workflows that plan and apply are built and wait for cloud accounts (`.yml.disabled`), so nothing here reaches a cloud yet.
 
 | On | Workflow | What it does |
 | --- | --- | --- |
@@ -196,7 +196,7 @@ Exceptions are files in [policies/exceptions/](../../policies/exceptions/README.
 
 | What | State | Switch on with |
 | --- | --- | --- |
-| All eleven workflows | Committed as `.yml.disabled` | [switch-on runbook](../runbooks/switch-on-guardrails.md), one per pull request |
+| Workflows that plan, apply and retire, plus `infracost`, `attestation` and `sandbox-expiry` | Committed as `.yml.disabled` | [switch-on runbook](../runbooks/switch-on-guardrails.md), once there are cloud accounts to run them against |
 | Git hooks (lefthook) and Claude Code hooks | Written, not active. The Claude Code deny rules in `.claude/settings.json` are on | `lefthook install`; merge `.claude/settings.hooks.disabled.json` |
 | Dependabot or Renovate | `.disabled` | Same runbook, step 5 |
 | GitHub environments with required reviewers | Scripted, not applied | `scripts/github/apply-environments.sh` |

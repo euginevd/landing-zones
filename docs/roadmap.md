@@ -4,7 +4,7 @@ The build steps, what is day one and what is phase two, and where things stand. 
 
 ## Status
 
-All fifteen steps are built in code and tested with mocked providers. The repo's own guardrails are built but switched off until the owner says so ([switch-on runbook](runbooks/switch-on-guardrails.md)); the remaining repo setting is tracked in issue #2. Release history is in the [changelog](../CHANGELOG.md).
+All fifteen steps are built in code and tested with mocked providers. The repo's own checks run on every pull request. The workflows that plan and apply wait for cloud accounts ([switch-on runbook](runbooks/switch-on-guardrails.md)). Release history is in the [changelog](../CHANGELOG.md).
 
 ## Build order
 

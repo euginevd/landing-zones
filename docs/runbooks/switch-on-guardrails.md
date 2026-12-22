@@ -22,7 +22,7 @@ Switch each piece on in this order, and fix what it finds before the next.
 
 From step 6 on, a person approves every merge.
 
-On this public repo, steps 3 and 6 are on in a form that suits its single maintainer: `DEPENDABOT=0 apply-security-settings.sh` and `SOLO=1 apply-ruleset.sh`. Changes to `main` need a pull request but no second approver, and Dependabot stays off. A bank runs both scripts without those options.
+On this public repo, the checks in step 4 are on, with `vend` and `sbom`. The rest of step 4 waits for cloud accounts. Steps 3 and 6 are on in a form that suits its single maintainer: `DEPENDABOT=0 apply-security-settings.sh` and `SOLO=1 apply-ruleset.sh`. Changes to `main` need a pull request but no second approver, and Dependabot stays off. A bank runs both scripts without those options.
 
 ## Verify
 

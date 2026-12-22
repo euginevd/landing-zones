@@ -62,6 +62,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - Per-cloud platform READMEs with layer, network and identity diagrams, and a guide for connecting ServiceNow.
 
 ### Changed
+- The README, walkthrough, roadmap and delivery spec say which checks are on and which workflows wait for cloud accounts.
 - Guardrails map to ASD Essentials for enterprise IT in place of the Essential Eight, with no maturity target (decision 0072).
 - An important prod workload gets a Melbourne folder when its request names a recovery region. amla and tcla run in Sydney only, an accepted risk (decision 0071).
 - `confidential` data is Sydney and Melbourne only, as the placement policy already had it. The production guide, roadmap and AI wording now match the code.
