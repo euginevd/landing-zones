@@ -134,6 +134,14 @@ run "reef_controls" {
     condition     = output.reef_controls.evidence_locked && output.reef_controls.evidence_days == 2557
     error_message = "Forensic evidence is locked for seven years."
   }
+  assert {
+    condition     = output.reef_controls.custody_key == { purpose = "ASYMMETRIC_SIGN", algorithm = "EC_SIGN_P256_SHA256", protection = "HSM" }
+    error_message = "Evidence manifests are signed with an HSM-backed asymmetric P-256 key."
+  }
+  assert {
+    condition     = output.reef_controls.custody_signers == { role = "roles/cloudkms.signerVerifier", members = toset(["group:cld-secops@reef.example.com"]) }
+    error_message = "Only the SecOps group may sign, set authoritatively on the key."
+  }
 }
 
 # Step 13 done when (part): an unapproved service is refused.

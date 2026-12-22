@@ -13,7 +13,7 @@ Guardrails, security services, backup and operations. Spec: docs/spec/aws.md sec
 | `break_glass_alarms.tf` | An event bus per region that emails the security team when the break-glass role is used |
 | `ai.tf` | The org-wide Bedrock guardrail and the agent registry in infra-ai-platform |
 | `budget_action.tf` | The role AWS Budgets uses to put the AI kill switch on an account that has spent its budget |
-| `operations.tf` | Session Manager and patching org-wide, audit evidence, Private CA and quotas |
+| `operations.tf` | Session Manager and patching org-wide, audit evidence, Private CA, quotas, and the evidence store in sec-forensics with its custody signing key and a trail of every read |
 | `tooling.tf` | Vendor connector roles and server agents, from `policies/tooling/connectors.yaml` |
 
 ## State and regions
