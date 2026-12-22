@@ -19,7 +19,7 @@ module "account" {
   criticality        = "important"
   customer_data      = true
   ticket             = "RITM0012345"
-  monthly_budget_usd = 10010 # 15400 AUD at 0.65
+  monthly_budget_usd = 6500 # 10000 AUD at 0.65
   budget_emails      = ["amla@bank.example.com", "cc-4521-owner@bank.example.com"]
   contacts           = { security = "amla@bank.example.com", billing = "cc-4521-owner@bank.example.com", operations = "amla@bank.example.com", phone = "+61 2 5550 0100" }
   commit             = var.commit
