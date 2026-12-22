@@ -1,5 +1,7 @@
 # 0060. App codes and tags
 
+> Partly superseded by [0067](0067-team-repo-names.md) (a team can bring a repo with its own name).
+
 ## Context
 
 App names like `aml-agents` ran up against cloud name limits: Azure storage accounts and Key Vaults stop at 24 characters and GCP project IDs at 30, before environment and region are added. The request form also asked people to type values the CMDB already holds.

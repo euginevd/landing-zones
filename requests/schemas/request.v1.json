@@ -86,7 +86,16 @@
         "app": {
           "type": "string",
           "pattern": "^[a-z]{4}$",
-          "description": "App code from the CMDB: exactly four lowercase letters, unique and never reused. Picked on the form, not typed. Names the account, subscription or project (app-env), the team repo and the app-code tag",
+          "description": "App code from the CMDB: exactly four lowercase letters, unique and never reused. Picked on the form, not typed. Names the account, subscription or project (app-env), the team repo unless spec.repo names one, and the app-code tag",
+          "x-source": "requester"
+        },
+        "repo": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,99}$",
+          "not": {
+            "const": "landing-zones"
+          },
+          "description": "A GitHub repo the team already has, for example aml-agents. The deploy role trusts it, and vending adds its environments and variables but never creates it or changes its files. Leave it out and vending makes a repo named after the app code. One app per repo. Built for AWS so far",
           "x-source": "requester"
         },
         "appName": {

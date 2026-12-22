@@ -19,7 +19,7 @@ module "account" {
   criticality        = "important"
   customer_data      = true
   ticket             = "RITM0012345"
-  monthly_budget_usd = 1300 # 2000 AUD at 0.65
+  monthly_budget_usd = 2015 # 3100 AUD at 0.65
   budget_emails      = ["amla@bank.example.com", "cc-4521-owner@bank.example.com"]
   contacts           = { security = "amla@bank.example.com", billing = "cc-4521-owner@bank.example.com", operations = "amla@bank.example.com", phone = "+61 2 5550 0100" }
   commit             = var.commit
@@ -40,13 +40,13 @@ module "workload" {
     aws = aws.account
   }
   account_name      = "amla-dev"
-  repo              = "amla"
+  repo              = "aml-agents"
   github_owner      = "bank"
   environment       = "dev"
   region            = "sydney"
   regions           = ["sydney"]
   account_level     = true
-  owns_repo         = true
+  owns_repo         = false
   first_environment = "dev"
   environments      = ["dev", "test", "prod"]
   tags              = module.account.tags
@@ -58,7 +58,7 @@ module "workload" {
     on_prem  = true
   }
   template_values = {
-    repo         = "amla"
+    repo         = "aml-agents"
     app          = "amla"
     app_name     = "AML agents"
     ticket       = "RITM0012345"

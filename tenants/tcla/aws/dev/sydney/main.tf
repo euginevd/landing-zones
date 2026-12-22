@@ -40,13 +40,13 @@ module "workload" {
     aws = aws.account
   }
   account_name      = "tcla-dev"
-  repo              = "tcla"
+  repo              = "travel-claims"
   github_owner      = "bank"
   environment       = "dev"
   region            = "sydney"
   regions           = ["sydney"]
   account_level     = true
-  owns_repo         = true
+  owns_repo         = false
   first_environment = "dev"
   environments      = ["dev", "test", "prod"]
   tags              = module.account.tags
@@ -58,7 +58,7 @@ module "workload" {
     on_prem  = true
   }
   template_values = {
-    repo         = "tcla"
+    repo         = "travel-claims"
     app          = "tcla"
     app_name     = "Travel claims agents"
     ticket       = "RITM0012420"

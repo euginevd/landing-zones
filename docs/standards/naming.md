@@ -15,7 +15,7 @@ Every app has an app code: exactly four lowercase letters, from its CMDB record,
 | Team account, subscription or project | `app-env` | `amla-prod` |
 | Platform account | `sec-` or `infra-` plus its job | `sec-log-archive` |
 | Resource | `app-env-region-type` | `amla-prod-syd-bucket` |
-| Team repo | `app` | `amla` |
+| Team repo | `app`, or the name of a repo the team already has ([decision 0067](../decisions/0067-team-repo-names.md)) | `amla`, `aml-agents` |
 | Tenant folder | `tenants/app/cloud/env/region` | `tenants/amla/aws/prod/sydney` |
 | Entra group | `cld-app-env-role` | `cld-amla-prod-readonly` |
 

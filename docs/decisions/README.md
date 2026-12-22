@@ -72,13 +72,14 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0057 | [Crypto readiness](0057-post-quantum.md) | Inventory, hybrid PQC, dated plan | accepted | all | security engineering |
 | 0058 | [Tool connectors](0058-connectors.md) | One connector catalogue | accepted | all | security engineering |
 | 0059 | [Apply the approved plan](0059-apply.md) | Apply the plan that was approved | accepted | all | platform team |
-| 0060 | [App codes and tags](0060-appcode.md) | Four-letter app codes, six mandatory tags, a short request form | accepted | all | platform team |
+| 0060 | [App codes and tags](0060-appcode.md) | Four-letter app codes, six mandatory tags, a short request form | accepted, partly superseded | all | platform team |
 | 0061 | [PAM](0061-pam.md) | CyberArk | accepted | all | security engineering |
 | 0062 | [Secrets](0062-secrets.md) | CyberArk, synced into each cloud's store | accepted | all | security engineering |
 | 0063 | [WAF and DDoS](0063-waf-ddos.md) | Cloudflare in front of all three clouds | accepted | all | network team |
 | 0064 | [Data loss prevention](0064-dlp.md) | Microsoft Purview | accepted | all | security engineering |
 | 0065 | [ITSM](0065-itsm.md) | ServiceNow for service management, CMDB and risk | accepted | all | security engineering |
 | 0066 | [Log retention](0066-log-retention.md) | Seven years locked in the archives, one year searchable | accepted | all | security engineering |
+| 0067 | [Team repo names](0067-team-repo-names.md) | A request can name a repo the team already has | accepted | aws | platform team |
 | aws/0001 | [Base](aws/0001-base.md) | Control Tower 4.0 | accepted | aws | platform team |
 | aws/0002 | [Vending (first version)](aws/0002-vending-aft.md) | Patterned on AFT | superseded | aws | platform team |
 | aws/0003 | [Org structure](aws/0003-org.md) | Security, Infrastructure, Workloads and more | accepted | aws | platform team |

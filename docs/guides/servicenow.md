@@ -33,7 +33,7 @@ One catalog item per request type: "Request a cloud account" (Create), "Change a
 
 | Form field | Request file | Type |
 | --- | --- | --- |
-| App code | `spec.app` | Pick from the CMDB, searchable by code or name: typing "aml" finds `amla`. Four lowercase letters, unique and never reused. It names the account (`amla-prod`), the team repo and the `app-code` tag |
+| App code | `spec.app` | Pick from the CMDB, searchable by code or name: typing "aml" finds `amla`. Four lowercase letters, unique and never reused. It names the account (`amla-prod`), the `app-code` tag and, unless the team already has a repo, the team repo |
 | Workload type | `spec.workloadType` | Drop-down: ai-agent, data-platform, web-app. Picks the blueprint |
 | Environments | `spec.environments` | Tick boxes: sbx, dev, test, prod |
 | Sandbox expiry | `spec.sandboxExpires` | Shown when sbx is ticked. Date, defaults to 90 days from today and can't be later. Quote it in YAML (`'2027-03-20'`) |
@@ -48,6 +48,7 @@ One catalog item per request type: "Request a cloud account" (Create), "Change a
 | Agents | `spec.agents` | Workload type is ai-agent |
 | AI services | `spec.aiServices` | Workload type is ai-agent |
 | Private network, on-premises route | `spec.network` | "Needs private connectivity" is ticked. AWS only so far |
+| Existing repo | `spec.repo` | "The team already has a GitHub repo" is ticked. AWS only so far |
 | Depends on | `spec.dependsOn` | "Talks to other systems" is ticked |
 | Tech stack | `spec.techStack` | Optional, under "More" |
 

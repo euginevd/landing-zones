@@ -41,12 +41,13 @@ None of the ServiceNow side is built. Today someone writes the file and opens th
 | --- | --- | --- |
 | `kind` | `Modify` | Create, Modify or Decommission |
 | `metadata.ticket` | `RITM0012345` | Stamped on the account so it traces back to the ticket |
-| `spec.app` | `amla` | Names everything: `amla-prod`, the repo `amla`, the `app-code` tag. The file must be called `amla.yaml` |
+| `spec.app` | `amla` | Names everything: `amla-prod`, the roles, the `app-code` tag. The file must be called `amla.yaml` |
+| `spec.repo` | `aml-agents` | The repo the team already has, which the deploy role trusts. Leave it out and vending makes one called `amla` |
 | `spec.workloadType` | `ai-agent` | Picks the blueprint |
 | `spec.dataClass`, `customerData` | `restricted`, `true` | Keeps it in Australia (placement rule 1, GR-08) |
 | `spec.criticality` | `important` | Backup tier, and whether prod gets a second region |
 | `spec.environments` | `dev, test, prod` | One tenant folder each |
-| `spec.budgetMonthlyAud` | 2000, 2000, 10000 | Budgets with 80% and 100% alerts |
+| `spec.budgetMonthlyAud` | 3100, 3100, 15400 | Budgets with 80% and 100% alerts |
 | `spec.network` | `vpc: true, internet: none, onPrem: true` | A private VPC, AWS only so far |
 | `placement.cloud` | `aws` | Set by the platform team in review, never by the form |
 
