@@ -7,6 +7,8 @@ Things that went wrong or surprised us, so the next person or agent doesn't repe
 - An Actions allow-list built from the `uses:` lines misses the actions those actions call (`zizmor-action` calls `upload-sarif` at another SHA; `trivy-action` calls `setup-trivy` and `actions/cache`). Run each workflow once after setting the list, and add what its log says is blocked.
 - `terraform init $(backend.sh ...)` relied on word splitting and ran `init` with no backend if the script failed. Read the flags into an array from a separate assignment, so `bash -e` stops on a bad root.
 - Semgrep's Terraform rules flag Key Vault keys without a fixed `expiration_date`, XKS keys without rotation and buckets without usage logs, even where `rotation_policy`, the external key manager or org-wide Data Access logs cover it. Each suppression names the rule and the reason on the line above the resource.
+- `trivy-action` with `format: sarif` drops `severity` and reports every level unless `limit-severities-for-sarif: true`, so `exit-code: 1` failed on LOW findings that a local `trivy config --severity HIGH,CRITICAL` never shows. When the action and the CLI disagree, read the action's log line ("Building SARIF report with all severities").
+- `retire.yml` passed `--whole` through an unquoted `$(...)`; it is now an array set from `jq -e`, the same fix as the backend flags.
 
 ## 2026-12-22: model profiles
 

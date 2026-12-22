@@ -24,6 +24,7 @@ jobs:
           skip-dirs: "**/.terraform,tests/policies" # the insecure samples are meant to fail
           trivyignores: .trivyignore.yaml
           severity: HIGH,CRITICAL
+          limit-severities-for-sarif: true # without it, a SARIF report takes every severity and exit-code fails on LOW
           exit-code: "1"
           format: sarif
           output: trivy.sarif
