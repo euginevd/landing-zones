@@ -9,6 +9,8 @@ spec:
   app: frda
   appName: Example app
   owner: frda-owners
+  company: bank
+  businessCapability: Fraud management
   costCentre: cc-4610
   workloadType: ai-agent
   dataClass: restricted

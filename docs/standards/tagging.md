@@ -1,12 +1,13 @@
 # Tagging standard
 
-Six tags are mandatory on every resource ([decision 0060](../decisions/0060-appcode.md)). Each one drives a control on its own. The requester picks the app code and environments on the form; the rest come from the app's CMDB record.
+Seven tags are mandatory on every resource ([0060](../decisions/0060-appcode.md), [0068](../decisions/0068-company.md)). Each one drives a control on its own. The requester picks the app code and environments on the form; the rest come from the app's CMDB record.
 
 | Tag | Comes from | Allowed values | Example | What it drives |
 | --- | --- | --- | --- | --- |
 | `app-code` | Form, picked from the CMDB | exactly four lowercase letters | `amla` | Join key to the CMDB, names and cost reports |
 | `environment` | Form | `sbx`, `dev`, `test`, `prod` | `prod` | Policies that differ between prod and non-prod |
 | `owner` | CMDB | the owning team's group ID, never an email | `amla-owners` | Who gets paged and who's accountable |
+| `company` | CMDB | `bank`, `travel`, `health`; `group` for the platform's own resources | `bank` | Whose identities reach Restricted data, key areas and spend per company |
 | `cost-centre` | CMDB | `cc-` and 4 digits | `cc-4521` | Chargeback and budgets |
 | `data-classification` | CMDB | `public`, `internal`, `confidential`, `restricted` | `restricted` | Encryption, DLP and placement rules |
 | `criticality` | CMDB | `critical`, `important`, `standard` | `critical` | Backup and DR policy |
@@ -33,6 +34,8 @@ The `app-code` value must be a four-letter app code ([decision 0060](../decision
 - AWS: an AWS Config Guard rule (`policies/guardrails/aws/app-code.guard`). Detective only, because tag policies can't match a pattern.
 - Azure: `GR-07-app-code.json`, added to the GR-07 set on resource groups; resources inherit the tag.
 - GCP: the `lzBucketAppCodeLabel` custom constraint on buckets. Like every custom constraint, it also runs in dry-run on Transitional.
+
+Tenants pin their blueprint, so `company` reaches a tenant when it moves to a blueprint version that takes it. The plan check and the clouds' own required-tag policies refuse a missing `company` once every tenant has moved.
 
 ## Exceptions
 

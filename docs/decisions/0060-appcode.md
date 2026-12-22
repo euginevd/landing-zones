@@ -1,6 +1,6 @@
 # 0060. App codes and tags
 
-> Partly superseded by [0067](0067-team-repo-names.md) (a team can bring a repo with its own name).
+> Partly superseded by [0067](0067-team-repo-names.md) (a team can bring a repo with its own name) and [0068](0068-company.md) (a seventh tag, `company`).
 
 ## Context
 

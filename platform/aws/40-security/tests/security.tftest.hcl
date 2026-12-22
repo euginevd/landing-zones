@@ -515,3 +515,58 @@ run "clean_recovery_isolated" {
     error_message = "The recovery vault takes copies from the central vault account only."
   }
 }
+
+# GR-12 per company: a travel role is refused by a bank bucket, while the bank's own accounts and the platform get through.
+run "company_perimeter" {
+  command = apply
+  variables {
+    enforce_company_perimeter = true
+  }
+  override_data {
+    target = data.aws_organizations_organization.this
+    values = {
+      arn               = "arn:aws:organizations::111111111111:organization/o-bank000001"
+      master_account_id = "111111111111"
+      accounts = [
+        { name = "amla-prod", id = "300000000001" },
+        { name = "amla-dev", id = "300000000002" },
+        { name = "tcla-prod", id = "300000000011" },
+      ]
+    }
+  }
+  assert {
+    condition = (
+      jsondecode(aws_organizations_policy.this["lz-rcp-perimeter-bank"].content).Statement[0].Effect == "Deny" &&
+      contains(jsondecode(aws_organizations_policy.this["lz-rcp-perimeter-bank"].content).Statement[0].Action, "s3:*") &&
+      !contains(jsondecode(aws_organizations_policy.this["lz-rcp-perimeter-bank"].content).Statement[0].Condition.StringNotEqualsIfExists["aws:PrincipalAccount"], "300000000011")
+    )
+    error_message = "A role from another company must be refused by a bank bucket."
+  }
+  assert {
+    condition = alltrue([
+      for id in ["300000000001", "300000000002", "200000000001", "111111111111"] :
+      contains(jsondecode(aws_organizations_policy.this["lz-rcp-perimeter-bank"].content).Statement[0].Condition.StringNotEqualsIfExists["aws:PrincipalAccount"], id)
+    ])
+    error_message = "The company's own accounts and the platform accounts must stay trusted."
+  }
+  assert {
+    condition = (
+      aws_organizations_policy_attachment.this["lz-rcp-perimeter-bank|amla-prod"].target_id == "300000000001" &&
+      aws_organizations_policy_attachment.this["lz-rcp-perimeter-travel|tcla-prod"].target_id == "300000000011" &&
+      !contains(keys(aws_organizations_policy_attachment.this), "lz-rcp-perimeter-bank|tcla-prod")
+    )
+    error_message = "Each perimeter attaches only to its own company's Restricted accounts."
+  }
+}
+
+run "company_perimeter_starts_unattached" {
+  command = plan
+  override_data {
+    target = data.aws_organizations_organization.this
+    values = { arn = "arn:aws:organizations::111111111111:organization/o-bank000001", master_account_id = "111111111111", accounts = [{ name = "amla-prod", id = "300000000001" }] }
+  }
+  assert {
+    condition     = length([for k in keys(aws_organizations_policy_attachment.this) : k if startswith(k, "lz-rcp-perimeter-")]) == 0
+    error_message = "The company perimeter must wait for enforce_company_perimeter."
+  }
+}

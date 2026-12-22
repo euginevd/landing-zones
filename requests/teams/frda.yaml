@@ -10,6 +10,8 @@ spec:
   app: frda
   appName: Fraud agents
   owner: frda-owners
+  company: bank
+  businessCapability: Fraud management
   costCentre: cc-4610
   workloadType: ai-agent
   dataClass: restricted

@@ -149,7 +149,7 @@ Done when: patch status shows for every server, and a platform fault raises an a
 ## 13. Bank controls
 
 - Approved services: an organization policy that limits which services can be used, extended by request once a service is risk-assessed.
-- Key custody: Cloud KMS customer-managed keys by default; restricted data on Cloud External Key Manager with keys held in the bank’s Thales HSMs.
+- Key custody: Cloud KMS customer-managed keys by default; restricted data on Cloud External Key Manager with keys held in the bank’s Thales HSMs, one crypto space per company ([0069](../decisions/0069-company-keys.md)).
 - Retention: seven years, in locked log buckets and backup vaults.
 - Disaster recovery by tier, using Sydney and Melbourne; each tier tested yearly.
 - Liens on platform projects so they can’t be deleted by mistake.

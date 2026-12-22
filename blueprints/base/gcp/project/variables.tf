@@ -13,6 +13,11 @@ variable "region" {
   type        = string
 }
 
+variable "company" {
+  description = "Company in the group that owns the app, from the request: bank, travel or health. Becomes the company tag."
+  type        = string
+}
+
 variable "cost_centre" {
   description = "Cost centre, cc- and four digits."
   type        = string

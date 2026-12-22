@@ -68,6 +68,8 @@ Retiring every environment is refused while another app's request still lists th
 | Shown as | Request file |
 | --- | --- |
 | App name | `spec.appName` |
+| Company in the group | `spec.company`, the `company` tag |
+| Business capability | `spec.businessCapability` |
 | Cost centre | `spec.costCentre` |
 | Data classification | `spec.dataClass` |
 | Holds Australian customer data | `spec.customerData` |

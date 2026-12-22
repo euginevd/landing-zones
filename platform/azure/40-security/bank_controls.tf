@@ -1,6 +1,11 @@
 # Bank controls (docs/spec/azure.md section 13): key custody, forensics evidence and tenant subscription policy.
 # Approved services are GR-11 in guardrails.tf; retention is the archive (30-logging) and locked vaults (backup.tf).
 
+locals {
+  # The one list of companies in the group, kept in the request schema (decision 0068).
+  companies = jsondecode(file("${path.module}/../../../requests/schemas/request.v1.json")).properties.spec.properties.company.enum
+}
+
 # Restricted data keys: Managed HSM in sec-security-tooling, keys imported from the bank's Thales HSMs (BYOK).
 resource "azurerm_resource_group" "keys" {
   provider = azurerm.security
@@ -35,10 +40,11 @@ resource "azurerm_key_vault_managed_hardware_security_module" "restricted" {
   tags = merge(module.tags.tags, { "data-classification" = "restricted" })
 }
 
-# Key exchange key for Thales BYOK. Created only after the security domain ceremony activates the HSM (runbook).
+# One key exchange key per company for Thales BYOK, so each company imports and revokes its own keys (decision 0069).
+# Created only after the security domain ceremony activates the HSM (runbook).
 resource "azurerm_key_vault_managed_hardware_security_module_key" "thales_kek" {
-  count          = var.hsm_activated ? 1 : 0
-  name           = "kek-thales-byok"
+  for_each       = toset(var.hsm_activated ? local.companies : [])
+  name           = "kek-${each.key}"
   managed_hsm_id = azurerm_key_vault_managed_hardware_security_module.restricted.id
   key_type       = "RSA-HSM"
   key_size       = 4096
@@ -134,7 +140,7 @@ output "bank_controls" {
   description = "Key custody, evidence store and tenant subscription policy."
   value = {
     hsm_public        = azurerm_key_vault_managed_hardware_security_module.restricted.public_network_access_enabled
-    byok_kek          = var.hsm_activated
+    byok_keks         = { for c, k in azurerm_key_vault_managed_hardware_security_module_key.thales_kek : c => k.name }
     forensics_lock    = azurerm_storage_account.forensics.immutability_policy[0].state
     forensics_cmk     = length(azurerm_storage_account.forensics.customer_managed_key) == 1
     forensics_days    = azurerm_storage_account.forensics.immutability_policy[0].period_since_creation_in_days

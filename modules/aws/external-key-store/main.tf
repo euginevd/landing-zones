@@ -1,4 +1,4 @@
-# KMS external key store for restricted data: key material stays in the bank's Thales HSMs (docs/spec/aws.md section 13).
+# KMS external key store for restricted data: key material stays in the bank's Thales HSMs, in the company's own area (decision 0069, docs/spec/aws.md section 13).
 
 resource "aws_kms_custom_key_store" "this" {
   region                              = var.region

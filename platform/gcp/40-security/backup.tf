@@ -4,7 +4,7 @@ module "central_backup" {
   project_id = module.config.project_ids.shared_services
   name       = "lz-central"
   tiers      = yamldecode(file("${path.module}/../../../policies/backup/tiers.yaml")).tiers
-  labels     = { "app-code" = "plat", environment = "prod", owner = "plat-owners", "cost-centre" = "cc-1000", "data-classification" = "internal", criticality = "critical" }
+  labels     = { "app-code" = "plat", environment = "prod", owner = "plat-owners", company = "group", "cost-centre" = "cc-1000", "data-classification" = "internal", criticality = "critical" }
 }
 
 # Only backup admins, the deploy service account and break-glass may restore from or weaken the central vault.

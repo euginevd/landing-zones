@@ -1,22 +1,39 @@
 variables {
   app         = "amla"
   owner       = "amla-owners"
+  company     = "bank"
   cost_centre = "cc-4521"
   environment = "prod"
   data_class  = "restricted"
   criticality = "critical"
 }
 
-run "builds_the_six_required_tags" {
+run "builds_the_seven_required_tags" {
   command = plan
   assert {
-    condition     = length(output.keys) == 6 && length(output.tags) == 8
-    error_message = "Expected six required tags, plus repo and commit."
+    condition     = length(output.keys) == 7 && length(output.tags) == 9
+    error_message = "Expected seven required tags, plus repo and commit."
   }
   assert {
     condition     = output.tags["cost-centre"] == "cc-4521" && output.tags["data-classification"] == "restricted" && output.tags["app-code"] == "amla"
     error_message = "Tag keys must be lowercase with dashes."
   }
+}
+
+run "company_split" {
+  command = plan
+  assert {
+    condition     = output.tags["company"] == "bank"
+    error_message = "The company tag must carry the owning company."
+  }
+}
+
+run "rejects_bad_company" {
+  command = plan
+  variables {
+    company = "Bank Co"
+  }
+  expect_failures = [var.company]
 }
 
 run "adds_expiry_when_set" {

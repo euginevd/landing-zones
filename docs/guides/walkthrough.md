@@ -43,6 +43,7 @@ None of the ServiceNow side is built. Today someone writes the file and opens th
 | `metadata.ticket` | `RITM0012345` | Stamped on the account so it traces back to the ticket |
 | `spec.app` | `amla` | Names everything: `amla-prod`, the roles, the `app-code` tag. The file must be called `amla.yaml` |
 | `spec.repo` | `aml-agents` | The repo the team already has, which the deploy role trusts. Leave it out and vending makes one called `amla` |
+| `spec.company`, `businessCapability` | `bank`, `Financial crime` | The `company` tag, whose identities reach its Restricted data, and reports by company and capability |
 | `spec.workloadType` | `ai-agent` | Picks the blueprint |
 | `spec.dataClass`, `customerData` | `restricted`, `true` | Keeps it in Australia (placement rule 1, GR-08) |
 | `spec.criticality` | `important` | Backup tier, and whether prod gets a second region |
@@ -177,7 +178,7 @@ An account (or subscription or project), read-only console access through single
 
 ### Tags
 
-[modules/shared/tags](../../modules/shared/tags/main.tf) builds one map used as AWS tags, Azure tags and GCP labels. Six are mandatory: `app-code`, `environment`, `owner`, `cost-centre`, `data-classification` and `criticality`. The pipeline adds `repo` and `commit`, so anything in the cloud maps back to its code. Values come straight from the request, which is why the form pulls most of them from the CMDB. Full rules are in the [tagging standard](../standards/tagging.md).
+[modules/shared/tags](../../modules/shared/tags/main.tf) builds one map used as AWS tags, Azure tags and GCP labels. Seven are mandatory: `app-code`, `environment`, `owner`, `company`, `cost-centre`, `data-classification` and `criticality`. The pipeline adds `repo` and `commit`, so anything in the cloud maps back to its code. Values come straight from the request, which is why the form pulls most of them from the CMDB. Full rules are in the [tagging standard](../standards/tagging.md).
 
 ### Guardrails
 

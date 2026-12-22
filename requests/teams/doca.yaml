@@ -10,6 +10,8 @@ spec:
   app: doca
   appName: Lending document agents
   owner: doca-owners
+  company: bank
+  businessCapability: Lending
   costCentre: cc-4630
   workloadType: ai-agent
   dataClass: confidential

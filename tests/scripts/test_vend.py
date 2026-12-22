@@ -58,6 +58,17 @@ class Requests(unittest.TestCase):
                 bad["spec"]["app"] = code
                 self.check(yaml.safe_dump(bad, sort_keys=False), name=code)
 
+    def test_company_and_capability_are_required(self):
+        """Without a company nobody could report on an account or keep other companies out of it (decision 0068)."""
+        req = yaml.safe_load((ROOT / "requests/teams/amla.yaml").read_text())
+        for field, value in (("company", None), ("businessCapability", None), ("company", "group"), ("company", "Bank")):
+            with self.subTest(field=field, value=value):
+                bad = copy.deepcopy(req)
+                bad["spec"].pop(field)
+                if value:
+                    bad["spec"][field] = value
+                self.check(yaml.safe_dump(bad, sort_keys=False))
+
     def test_unsafe_email_is_encoded_in_generated_hcl(self):
         req = yaml.safe_load((ROOT / "requests/teams/amla.yaml").read_text())
         bad = copy.deepcopy(req)
@@ -183,10 +194,15 @@ class WorkloadTypes(unittest.TestCase):
                     files = dict(vend.tenant_files(r, "requests/teams/doca.yaml", cloud))[main]
                     self.assertIn(f"blueprints/base/{cloud}/{part}?ref=", files["main.tf"])
                     self.assertIn(f"blueprints/{t}/{cloud}/workload?ref=", files["main.tf"])
+                    self.assertRegex(files["main.tf"], r'company += "bank"')
                     self.assertNotIn("agents ", files["main.tf"].split('module "workload"')[1])
                     for name in ("main.tf",):
                         out = subprocess.run(["terraform", "fmt", "-check", "-"], input=files[name], capture_output=True, text=True)
                         self.assertEqual(out.returncode, 0, name + out.stdout)
+
+    def test_old_pins_take_no_company(self):
+        for ref in vend.PRE_COMPANY:
+            self.assertEqual(vend.company_line({"company": "bank"}, ref, 18), "")
 
     def test_old_pins_keep_the_old_paths(self):
         for ref in vend.PRE_BASE:

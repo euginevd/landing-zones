@@ -43,6 +43,7 @@ variables {
   app            = "frda"
   environment    = "prod"
   region         = "sydney"
+  company        = "bank"
   cost_centre    = "cc-4610"
   data_class     = "restricted"
   criticality    = "critical"
@@ -72,6 +73,7 @@ run "aml_agents" {
   command = apply
   variables {
     app         = "amla"
+    company     = "bank"
     cost_centre = "cc-4521"
     agents      = ["triage", "smr-drafter"]
   }

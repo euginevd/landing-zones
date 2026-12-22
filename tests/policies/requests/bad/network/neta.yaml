@@ -9,6 +9,8 @@ spec:
   app: neta
   appName: Example app
   owner: neta-owners
+  company: bank
+  businessCapability: Payments
   costCentre: cc-4610
   workloadType: ai-agent
   dataClass: internal

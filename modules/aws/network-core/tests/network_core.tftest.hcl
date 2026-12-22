@@ -66,6 +66,27 @@ run "segments_stay_isolated" {
   }
 }
 
+# tcla (travel) can't reach amla (bank) without passing inspection: both sit in prod, so it's prod to prod.
+run "accounts_in_a_segment_meet_only_through_inspection" {
+  command = plan
+
+  assert {
+    condition = alltrue([
+      for s in output.core_network_policy.segments : s["isolate-attachments"] if contains(["prod", "nonprod"], s.name)
+    ])
+    error_message = "Team attachments must have no direct route to each other."
+  }
+  assert {
+    condition = alltrue([
+      for s in ["prod", "nonprod"] : length([
+        for a in output.core_network_policy["segment-actions"] : a
+        if a.action == "send-via" && a.segment == s && contains(a["when-sent-to"].segments, s) && a.via["network-function-groups"] == ["inspection"]
+      ]) == 1
+    ])
+    error_message = "Traffic between accounts in one segment must go through inspection."
+  }
+}
+
 run "pools_shared_to_matching_ou" {
   command = plan
 
