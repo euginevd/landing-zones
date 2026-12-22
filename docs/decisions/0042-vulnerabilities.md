@@ -1,5 +1,7 @@
 # 0042. Vulnerabilities
 
+> Partly superseded by [0072](0072-asd-essentials.md): patch reports follow ASD Essentials.
+
 ## Context
 
 Auditors expect a server scan and patch report against the Essential Eight.

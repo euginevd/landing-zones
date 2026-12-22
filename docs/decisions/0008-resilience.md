@@ -1,5 +1,7 @@
 # 0008. Resilience
 
+> Added to by [0071](0071-important-tier.md): what the important tier gets, and who goes without.
+
 ## Context
 
 Workloads differ in how much downtime the business can take, and recovery data must stay in Australia.

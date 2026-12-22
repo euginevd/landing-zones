@@ -4,11 +4,11 @@
 
 ## 1. Approach
 
-Each control is written once, given an ID and mapped to APRA, the Essential Eight, CIS and the ISM. Each control then has a native build in each cloud. The intent stays the same everywhere; only the how differs. A new control gets its ID here before any cloud code is written.
+Each control is written once, given an ID and mapped to APRA, ASD Essentials, CIS and the ISM. Each control then has a native build in each cloud. The intent stays the same everywhere; only the how differs. A new control gets its ID here before any cloud code is written.
 
 ## 2. Catalogue
 
-All 14 controls are in place from day one, before any team arrives. GR-10 to GR-14 start in audit where the cloud allows it and are promoted to deny once their findings are clean: Azure assigns them to the group in DoNotEnforce and enforced on the canary (`live-audit` stage), Google Cloud runs them as a dry run at the organisation and enforced on Policy Staging, and AWS, whose SCPs and RCPs have no audit mode, keeps the GR-12 data perimeter RCP on Policy Staging while Security Hub and IAM Access Analyzer report across the organisation. Promotion is a one-line stage change, made with the guardrail owner's approval. How each is enforced differs by cloud, so that lives in one place only: the table in section 3.
+All 14 controls are in place from day one, before any team arrives. GR-10, GR-11, GR-12 and GR-14 start in audit where the cloud allows it and are promoted to deny once their findings are clean: Azure assigns them to the group in DoNotEnforce and enforced on the canary (`live-audit` stage), Google Cloud runs them as a dry run at the organisation and enforced on Policy Staging, and AWS, whose SCPs and RCPs have no audit mode, keeps the GR-12 data perimeter RCP on Policy Staging while Security Hub and IAM Access Analyzer report across the organisation. Promotion is a one-line stage change, made with the guardrail owner's approval. How each is enforced differs by cloud, so that lives in one place only: the table in section 3.
 
 | ID | Control | Domain | Phase |
 | --- | --- | --- | --- |
@@ -59,7 +59,7 @@ Every native control exempts some principals so the platform can run and be reco
 
 ### Residual risks and accepted risks
 
-The gaps above are **documented residual risks**: what the design doesn't cover. Writing them down isn't accepting them. A bank accepts a risk formally through its own risk process, and in this repo that acceptance takes one of two forms:
+The gaps above are **documented residual risks**: what the design doesn't cover. Writing them down isn't accepting them. An organisation accepts a risk formally through its own risk process, and in this repo that acceptance takes one of two forms:
 
 - A row in its risk register, referenced from the decision record that chose the design.
 - An exception in `policies/exceptions/` for a specific scope that breaks a control.
@@ -80,7 +80,7 @@ Security engineering reviews the residual risks with the controls each year and 
 
 - Before a control goes live anywhere, the findings for existing resources are cleared or covered by exceptions, and the owning teams are told the date. A deny applies to new changes, so a non-compliant resource left in place stays until it's fixed, and an update to it will fail. That's where a switch-on breaks deploys, so it goes one control and one area at a time, through the pipeline, with the rollback above ready.
 - Each control has policy tests, including a deliberately insecure sample that must fail.
-- The control mapping to APRA, the ISM, the Essential Eight, ASD's AI guidance and CIS, with each control's location, enforcement, tests, limits and owner, lives in policies/controls/mapping.yaml and is rendered as [control-matrix.md](control-matrix.md).
+- The control mapping to APRA, the ISM, ASD Essentials, ASD's AI guidance and CIS, with each control's location, enforcement, tests, limits and owner, lives in policies/controls/mapping.yaml and is rendered as [control-matrix.md](control-matrix.md).
 
 ## 5. Exceptions
 

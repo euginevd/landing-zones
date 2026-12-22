@@ -180,9 +180,9 @@ text(px+16,py+70,'Common control objectives,',16,600,INK); text(px+16,py+90,'clo
 text(px+16,py+112,'Applies to platform and tenants',14,500,SUB)
 o.append(f'<line x1="{px+16}" y1="{py+128}" x2="{px+pw-16}" y2="{py+128}" stroke="{TBOR}"/>')
 pol=[('shield','guardrails/','14 guardrails, GR-01 to GR-14'),('opa','opa/','Guardrail checks on applicable plans'),
-('check','checkov/','Custom IaC rules'),('scale','controls/','APRA, ISM, Essential Eight'),
+('check','checkov/','Custom IaC rules'),('scale','controls/','APRA, ISM, ASD Essentials'),
 ('clock','exceptions/','Owner and expiry, in Git'),('plug','tooling/','Read-only hooks for bank tools'),
-('archive','backup/','Backup tiers'),('tag','tagging/','Six required tags')]
+('archive','backup/','Backup tiers'),('tag','tagging/','Seven required tags')]
 for j,(k,a,b) in enumerate(pol):
     yy=py+146+j*56; nic(k,px+16,yy,24); text(px+52,yy+11,a,16,600,mono=True); text(px+52,yy+32,b,16,500,SUB)
 ty=py+146+5*56

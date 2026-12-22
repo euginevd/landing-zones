@@ -161,13 +161,13 @@ resource "aws_accessanalyzer_analyzer" "unused" {
   }
 }
 
-# --- AWS Config conformance packs: APRA CPS 234 and the Essential Eight, with GR-04 and GR-14 ---
-resource "aws_config_organization_conformance_pack" "apra_e8" {
+# --- AWS Config conformance packs: APRA CPS 234 and ASD Essentials, with GR-04 and GR-14 ---
+resource "aws_config_organization_conformance_pack" "apra_asd" {
   provider      = aws.security
   for_each      = local.regions
   region        = each.value
-  name          = "lz-apra-essential-eight"
-  template_body = file("${local.guardrails}/conformance/apra-essential-eight.yaml")
+  name          = "lz-apra-asd-essentials"
+  template_body = file("${local.guardrails}/conformance/apra-asd-essentials.yaml")
 }
 
 # GR-07 app-code check, detective: tag policies can't match a pattern. Off until var.enforce_app_code_tag is on (decision 0060).

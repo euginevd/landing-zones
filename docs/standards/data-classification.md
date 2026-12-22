@@ -6,19 +6,19 @@ Four classes. Customer data is always `restricted`.
 | --- | --- | --- | --- | --- |
 | `public` | Marketing pages, published rates | Any approved | Yes | Cloud-managed allowed |
 | `internal` | Internal docs, non-customer telemetry | Any approved | Yes | Customer-managed |
-| `confidential` | Staff data, contracts, unreleased results | Sydney, Melbourne, Singapore | Yes, read-only | Customer-managed |
+| `confidential` | Staff data, contracts, unreleased results | Sydney and Melbourne only | Yes, read-only | Customer-managed |
 | `restricted` | Customer data, transaction data, SMRs | Sydney and Melbourne only | No | Group-held (external key store) |
 
 The class on each request drives:
 
-- Region: `restricted` can't be placed in Singapore (GR-08).
+- Region: `confidential` and `restricted` can't be placed or recovered in Singapore. The placement policy refuses both, and GR-08 also refuses `restricted` in the cloud itself.
 - Placement: the first hard rule in requests/placement/.
 - Offshore access: engineers in Bengaluru get no role in accounts tagged `restricted` and `prod`.
 - Keys: see keys-and-secrets.md.
 
 ## Enforcement
 
-the request schema, the placement policy, GR-08 in each cloud and the `data-classification` tag.
+The request schema, the placement policy, GR-08 in each cloud and the `data-classification` tag.
 
 ## Exceptions
 

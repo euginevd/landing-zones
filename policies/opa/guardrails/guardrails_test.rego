@@ -69,3 +69,14 @@ test_model_profile_without_tags_is_denied if {
 	some m in guardrails.deny with input as profile("amla-dev-syd-haiku", {})
 	startswith(m, "GR-07")
 }
+
+temporary(date) := {"resource_changes": [{"address": "aws_s3_bucket.b", "type": "aws_s3_bucket", "change": {"actions": ["no-op"], "after": {"region": "ap-southeast-2", "tags": null, "tags_all": object.union(tags, {"expiry": date})}}}]}
+
+test_temporary_resource_past_its_date_is_denied if {
+	some m in guardrails.deny with input as temporary("2027-03-31") with time.now_ns as time.parse_rfc3339_ns("2027-04-01T00:00:00Z")
+	contains(m, "expired on 2027-03-31")
+}
+
+test_temporary_resource_on_its_last_day_passes if {
+	count(guardrails.deny) == 0 with input as temporary("2027-03-31") with time.now_ns as time.parse_rfc3339_ns("2027-03-31T12:00:00Z")
+}

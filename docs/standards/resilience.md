@@ -18,9 +18,13 @@ The RTO, RPO and retention below are group-defined targets, not CPS 230 threshol
 - Each tier's DR test is recorded as evidence for APRA CPS 230.
 - Between DR tests, readiness checks catch drift. AWS critical and important workloads are registered with Resilience Hub by their blueprint, against their tier's RTO and RPO. Azure Resiliency goals and the Google Cloud Backup and DR view are checked by hand for now.
 
+## Important apps in Sydney only
+
+An important workload gets a Melbourne home when its request names a recovery region. `amla` and `tcla` don't name one: AWS doesn't offer everything they use in Melbourne, so a standby there couldn't run them. They're restored from the Melbourne backups instead, or wait for Sydney, and may miss the 4-hour target if the whole region is lost. The group accepts that risk until the services arrive ([decision 0071](../decisions/0071-important-tier.md)), and reviews it each year.
+
 ## What the landing zone provides, and what the app must build
 
-The landing zone gives a critical workload a second region (a Melbourne tenant folder or region), the network to reach it, backup policies by tag and cross-region backup copies. Active-active and warm standby are app designs: the team builds the replication, traffic steering and data consistency, and only a passed DR test shows the tier is met.
+The landing zone gives a critical workload, or an important one that asks, a second region (a Melbourne tenant folder or region), the network to reach it, backup policies by tag and cross-region backup copies. Active-active and warm standby are app designs: the team builds the replication, traffic steering and data consistency, and only a passed DR test shows the tier is met.
 
 ## Platform failure scenarios
 

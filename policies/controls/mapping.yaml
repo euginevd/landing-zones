@@ -8,7 +8,7 @@ frameworks:
   cps234: APRA CPS 234 Information Security
   cps230: APRA CPS 230 Operational Risk Management
   ism: ASD Information Security Manual
-  essential_eight: ASD Essential Eight
+  asd_essentials: ASD Essentials for enterprise IT (2026), by principle
   asd_ai: ASD Careful adoption of agentic AI services (2026) and Deploying AI systems securely (2024)
   cis: CIS Foundations Benchmarks for AWS, Azure and GCP
   cpg235: APRA CPG 235 Managing Data Risk (guidance, not a standard)
@@ -31,6 +31,7 @@ controls:
     owner: Security engineering
   GR-02:
     name: No direct internet
+    asd_essentials: [PRO-18 network segmentation and segregation]
     cps234: [para 21]
     ism: [ISM-1528, ISM-1182]
     cis: [AWS 5.x, Azure 6.x, GCP 3.x]
@@ -44,6 +45,7 @@ controls:
     owner: Network engineering
   GR-03:
     name: No public storage
+    asd_essentials: [PRO-04 secure configuration management]
     cpg235: [data security]
     cps234: [para 21]
     ism: [ISM-1182]
@@ -64,7 +66,7 @@ controls:
     cis: [AWS 2.2.1, Azure 3.12, GCP 1.9]
     enforcement: { aws: detective, azure: native, gcp: native, pipeline: true }
     implementation:
-      aws: [platform/aws/40-security/security_services.tf, policies/guardrails/aws/conformance/apra-essential-eight.yaml]
+      aws: [platform/aws/40-security/security_services.tf, policies/guardrails/aws/conformance/apra-asd-essentials.yaml]
       azure: [platform/azure/40-security/guardrails.tf, modules/azure/storage-key/main.tf]
       gcp: [policies/guardrails/gcp/org-policies.yaml]
     tests: [policies/opa/guardrails/guardrails_test.rego, tests/policies/insecure/aws/GR-04.json]
@@ -74,7 +76,7 @@ controls:
     name: Only the pipeline writes
     cps234: [para 21]
     cps230: [para 23 change management risk, para 25 new technology]
-    essential_eight: [Restrict administrative privileges]
+    asd_essentials: [PRO-05 secure administration, PRO-12 least privilege access]
     ism: [ISM-1507, ISM-1508, ISM-1649, ISM-2212, ISM-2225, ISM-2227]
     enforcement: { aws: native, azure: detective, gcp: native, pipeline: true }
     implementation:
@@ -86,6 +88,7 @@ controls:
     owner: Identity engineering
   GR-06:
     name: Logs can't be turned off
+    asd_essentials: [DET-01 centralised event logging]
     cps234: [para 23, para 24]
     ism: [ISM-1405, ISM-1815, ISM-1985]
     cis: [AWS 3.x, Azure 5.x, GCP 2.x]
@@ -99,6 +102,7 @@ controls:
     owner: Security operations
   GR-07:
     name: Required tags
+    asd_essentials: [IDE-01 asset identification]
     cpg235: [data classification]
     cps234: [para 20]
     ism: [ISM-1637]
@@ -127,6 +131,7 @@ controls:
     owner: Data governance
   GR-09:
     name: No long-lived keys
+    asd_essentials: ["PRO-13 identity, credential and access management"]
     cps234: [para 21]
     ism: [ISM-2142, ISM-1590, ISM-2228]
     cis: [AWS 1.12, GCP 1.4]
@@ -153,6 +158,7 @@ controls:
     owner: Network engineering
   GR-11:
     name: Approved services only
+    asd_essentials: [GOV-11 supplier cyber security assurance]
     cps230: [para 47 service provider policy, para 52 due diligence]
     ism: [ISM-1452, ISM-1637]
     enforcement: { aws: native, azure: native, gcp: native, pipeline: false }
@@ -165,19 +171,21 @@ controls:
     owner: Cloud Centre of Excellence
   GR-12:
     name: Trusted identities and networks only
+    asd_essentials: [PRO-18 network segmentation and segregation]
     cpg235: [data security]
     cps234: [para 21]
     ism: [ISM-1181, ISM-1182, ISM-1577]
     enforcement: { aws: native, azure: native, gcp: native, pipeline: false }
     implementation:
       aws: [platform/aws/40-security/org_policies.tf, policies/guardrails/aws/rcp-data-perimeter.json.tftpl]
-      azure: [platform/azure/40-security/reef_controls.tf, modules/azure/ai-gateway/main.tf]
+      azure: [platform/azure/lib/reef.alz_architecture_definition.json, platform/azure/40-security/reef_controls.tf, modules/azure/ai-gateway/main.tf]
       gcp: [platform/gcp/40-security/perimeter.tf]
-    tests: [platform/aws/40-security/tests/security.tftest.hcl, platform/gcp/40-security/tests/security.tftest.hcl]
+    tests: [platform/aws/40-security/tests/security.tftest.hcl, platform/azure/40-security/tests/security.tftest.hcl, platform/gcp/40-security/tests/security.tftest.hcl]
     limits: Three different boundaries. Azure has no tenant-wide data perimeter; VPC Service Controls covers supported Google APIs only.
     owner: Security engineering
   GR-13:
     name: Approved AI models only
+    asd_essentials: [GOV-11 supplier cyber security assurance]
     cps234: [para 21]
     cps230: [para 47 service provider policy, para 52 due diligence]
     ism: [ISM-2169]
@@ -194,7 +202,7 @@ controls:
     name: Backups on by tier
     cpg235: [data backup]
     cps230: [para 37 tolerance levels, para 42 testing program, para 43 provider disruption]
-    essential_eight: [Regular backups]
+    asd_essentials: [PRO-10 regular and proven backups]
     ism: [ISM-1511, ISM-1515, ISM-2151]
     enforcement: { aws: native, azure: native, gcp: detective, pipeline: false }
     implementation:

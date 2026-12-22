@@ -20,9 +20,10 @@ override_data {
     policy_staging = "folders/200000000007", transitional = "folders/200000000008", decommissioned = "folders/200000000009"
     }
     projects = {
-      ai_platform     = { id = "reef-infra-ai-platform", number = "300000000006", folder = "common" }
-      shared_services = { id = "reef-infra-shared-services", number = "300000000007", folder = "common" }
-      network         = { id = "reef-infra-network", number = "300000000008", folder = "network" }
+      ai_platform      = { id = "reef-infra-ai-platform", number = "300000000006", folder = "common" }
+      security_tooling = { id = "reef-sec-security-tooling", number = "300000000003", folder = "common" }
+      shared_services  = { id = "reef-infra-shared-services", number = "300000000007", folder = "common" }
+      network          = { id = "reef-infra-network", number = "300000000008", folder = "network" }
     }
   } }
 }
@@ -104,6 +105,16 @@ run "operations" {
   assert {
     condition     = contains(output.operations.budgets, "cc-1000")
     error_message = "Every cost centre has a budget."
+  }
+}
+
+# Customer data in the wrong place is found, in both Australian regions.
+run "sensitive_data_discovery" {
+  command = apply
+  assert {
+    condition = (output.discovery.regions == { sydney = "australia-southeast1", melbourne = "australia-southeast2" }
+    && alltrue([for d in google_data_loss_prevention_discovery_config.group : d.status == "RUNNING" && length(d.targets) == 2 && length(d.actions) == 1]))
+    error_message = "Buckets and BigQuery tables must be profiled in Sydney and Melbourne, with results in Security Command Center."
   }
 }
 

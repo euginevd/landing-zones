@@ -23,11 +23,11 @@ locals {
     "roles/resourcemanager.organizationAdmin", "roles/resourcemanager.folderAdmin", "roles/resourcemanager.projectCreator",
     "roles/resourcemanager.projectDeleter", "roles/resourcemanager.lienModifier", "roles/orgpolicy.policyAdmin", "roles/iam.organizationRoleAdmin",
     "roles/iam.denyAdmin", "roles/iam.securityAdmin", "roles/logging.configWriter", "roles/compute.xpnAdmin", "roles/compute.orgSecurityPolicyAdmin",
-    "roles/compute.orgSecurityResourceAdmin", "roles/securitycenter.admin", "roles/accesscontextmanager.policyAdmin", "roles/billing.user",
+    "roles/compute.orgSecurityResourceAdmin", "roles/securitycenter.admin", "roles/dlp.admin", "roles/accesscontextmanager.policyAdmin", "roles/billing.user",
     "roles/serviceusage.serviceUsageAdmin", "roles/pubsub.admin", "roles/privilegedaccessmanager.admin",
   ]
   apis = ["cloudresourcemanager", "cloudbilling", "iam", "iamcredentials", "sts", "serviceusage", "cloudkms", "storage", "orgpolicy",
-  "logging", "accesscontextmanager", "securitycenter", "billingbudgets", "cloudidentity", "privilegedaccessmanager"]
+  "logging", "accesscontextmanager", "securitycenter", "dlp", "billingbudgets", "cloudidentity", "privilegedaccessmanager"]
 }
 
 resource "google_folder" "bootstrap" {

@@ -14,7 +14,7 @@ Seven tags are mandatory on every resource ([0060](../decisions/0060-appcode.md)
 
 The pipeline also stamps `repo` and `commit` on everything it deploys, so every resource maps back to its code and IaC adoption can be measured ([iac.md](iac.md)). They aren't mandatory and no guardrail checks them. Anything else about the app, such as its readable name or support contact, stays on the CMDB record and is found through the app code.
 
-Phase two adds `expiry` (a date, `YYYY-MM-DD`) for temporary resources.
+A temporary resource also carries `expiry`, the last day it's needed (`YYYY-MM-DD`). Once that day has passed, every plan that still keeps the resource fails with GR-07 until it's removed or given a later date. Sandbox accounts have their own date on the request ([environments](environments.md)).
 
 Keys are lowercase with dashes in every cloud, so the same keys work as AWS tags, Azure tags and GCP labels. GCP label values can't hold every character a tag can, so values are kept to lowercase letters, digits and dashes everywhere.
 

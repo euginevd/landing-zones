@@ -30,7 +30,7 @@ locals {
   projects = { for k, p in module.config.projects : k => p if k != "seed" }
   apis = {
     log_archive      = ["logging", "storage", "pubsub", "bigquery", "cloudkms"]
-    security_tooling = ["securitycenter", "pubsub", "cloudkms", "cloudasset"]
+    security_tooling = ["securitycenter", "dlp", "pubsub", "cloudkms", "cloudasset"]
     forensics        = ["storage", "compute", "cloudkms"]
     recovery         = ["backupdr", "compute", "storage", "cloudkms"]
     identity         = ["managedidentities", "dns", "compute", "privilegedaccessmanager"]

@@ -19,8 +19,7 @@ spec:
   customerData: true
   criticality: important
   regions:
-    primary: sydney
-    recovery: melbourne
+    primary: sydney   # important tier, Sydney only: accepted risk, decision 0071
   environments: [dev, test, prod]
   budgetMonthlyAud:
     dev: 3100    # US$2,000 at the rate in scripts/vend.py

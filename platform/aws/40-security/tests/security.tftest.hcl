@@ -458,7 +458,7 @@ run "existing_audit_manager" {
   }
   assert {
     condition     = aws_auditmanager_assessment_report.monthly[0].name == "lz-evidence-report" && length(aws_auditmanager_control.this) == 6
-    error_message = "The evidence report must run against the CPS 234 and Essential Eight controls."
+    error_message = "The evidence report must run against the CPS 234 and ASD Essentials controls."
   }
 }
 

@@ -10,6 +10,8 @@ allowed_regions := {"sydney", "melbourne", "singapore", "global", "australia"}
 
 australian_regions := {"sydney", "melbourne", "australia"}
 
+day_ns := ((24 * 60) * 60) * 1000000000
+
 required_tags := {"app-code", "environment", "owner", "company", "cost-centre", "data-classification", "criticality"}
 
 # Resource types that carry tags or labels and must have all seven.
@@ -206,6 +208,15 @@ deny contains msg if {
 	app := plan.tags(rc)["app-code"]
 	not regex.match(`^[a-z]{4}$`, app)
 	msg := sprintf("GR-07 %s has app-code tag %q, not a four-letter app code", [rc.address, app])
+}
+
+# GR-07 A temporary resource goes, or gets a later date, once its expiry has passed
+deny contains msg if {
+	some rc in input.resource_changes # unchanged resources too
+	rc.change.after != null
+	expiry := plan.tags(rc).expiry
+	time.parse_ns("2006-01-02", expiry) + day_ns <= time.now_ns()
+	msg := sprintf("GR-07 %s expired on %s: remove it or set a later date", [rc.address, expiry])
 }
 
 # GR-08 Customer data stays in Australia

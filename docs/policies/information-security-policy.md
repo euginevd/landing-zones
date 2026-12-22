@@ -12,5 +12,5 @@
 8. **Logging.** Security-relevant events are logged centrally, protected from alteration, and kept for seven years.
 9. **Resilience.** Critical services have tested recovery within Australia, matched to their business impact.
 10. **Third parties.** Material service providers are risk-assessed before use and have a tested exit plan.
-11. **Vulnerabilities.** Systems are scanned and patched within the Essential Eight timeframes.
+11. **Vulnerabilities.** Systems are scanned and patched within the timeframes the group sets by risk, following ASD Essentials.
 12. **Exceptions.** Exceptions are approved by the asset owner and security, recorded, and expire.

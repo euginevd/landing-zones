@@ -81,7 +81,7 @@ Layer 40.
 - Amazon Inspector scanning EC2, container images and Lambda.
 - Amazon Macie finding customer data in S3.
 - Amazon Detective for investigations, and IAM Access Analyzer for external and unused access.
-- AWS Config conformance packs mapped to APRA CPS 234 and the Essential Eight.
+- AWS Config conformance packs mapped to APRA CPS 234 and ASD Essentials.
 - Encryption in transit: TLS 1.2 or higher only, enforced on S3 and other services through RCP and SCP conditions.
 - New guardrails go to Policy Staging first.
 - AWS Continuum, for continuous penetration testing and threat modelling, considered once the platform is live.
@@ -250,8 +250,8 @@ Done when: the AML agents’ account can call an approved model privately, and a
 
 ## 12. Operations
 
-- AWS Systems Manager: Session Manager instead of SSH or bastions, Patch Manager for the Essential Eight patching targets, and inventory. Qualys reports patch status across clouds.
-- AWS Assurance (generally available at re:Invent 2026) collecting evidence for APRA CPS 234 and the Essential Eight. Audit Manager only where the group already uses it (decision aws/0018).
+- AWS Systems Manager: Session Manager instead of SSH or bastions, Patch Manager for the group's patching targets, and inventory. Qualys reports patch status across clouds.
+- AWS Assurance (generally available at re:Invent 2026) collecting evidence for APRA CPS 234 and ASD Essentials. Audit Manager only where the group already uses it (decision aws/0018).
 - AWS Budgets, Cost Anomaly Detection and the cost and usage report, split by the cost centre tag.
 - AWS Private CA for internal certificates, and ACM’s org-wide view of AWS certificates, run from infra-shared-services; Venafi keeps the inventory across clouds.
 - CloudWatch cross-account observability into infra-observability, with shared dashboards and alarms for the SREs, fed on to Datadog.

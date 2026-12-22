@@ -222,7 +222,7 @@ for i,(k,t,pth_,ls,badge) in enumerate(gc):
     if badge: chip(x+cw3-16-(len(badge)*7.6+18),y+12,badge,fill='#FFF6E8',stroke='#EDC27E',col='#8A5A00',mono=False,size=14)
     text(x+16,y+56,pth_,14,600,TEAL,mono=True)
     if k=='scale':
-        text(x+16,y+82,'Mapped to ISM Dec 2026, CPS 234,',16,500); text(x+16,y+103,'CPS 230, Essential Eight and CIS.',16,500,SUB); text(x+16,y+124,'No compliance certification implied.',16,500,SUB)
+        text(x+16,y+82,'Mapped to ISM Dec 2026, CPS 234,',16,500); text(x+16,y+103,'CPS 230, ASD Essentials and CIS.',16,500,SUB); text(x+16,y+124,'No compliance certification implied.',16,500,SUB)
     else:
         for j,l in enumerate([l for l in ls if l]): text(x+16,y+82+j*21,l,16,500,INK if j==0 else SUB)
 
@@ -257,7 +257,7 @@ text(x4+78,yy+hh/2-3,'On-premises data centres',16,700); text(x4+78,yy+hh/2+17,'
 
 H=y3+h3+46
 text(W-M,H-18,'github.com/euginevd/landing-zones',14,400,TEAL,'end',mono=True)
-svg=wrap(W,H,'Multi-cloud landing zones: platform overview','Secure by design landing zones. 1 Governed delivery pipeline: a ServiceNow request with business approval, a pull request with one YAML file per app, policy checks, review and merge with platform approval, then Terraform plan and apply through GitHub Actions after production approval, deploying keyless through OIDC. 2 Cloud landing zones in AWS, Azure and Google Cloud, each with the same building blocks built on native services: hierarchy and guardrails, identity and access with Entra, hub and spoke connectivity with hybrid links, security logs, detection and keys, the workload landing zone, and an optional AI and agents blueprint. 3 Common governance and security applied to every cloud: guardrails as code, control mappings to APRA CPS 234 and CPS 230, the ISM, Essential Eight and CIS, exceptions in Git, shared Entra identity, Australian data residency, and tags and cost. 4 Enterprise shared services connected to every cloud but not deployed here: security operations, platform tools and on-premises data centres.')
+svg=wrap(W,H,'Multi-cloud landing zones: platform overview','Secure by design landing zones. 1 Governed delivery pipeline: a ServiceNow request with business approval, a pull request with one YAML file per app, policy checks, review and merge with platform approval, then Terraform plan and apply through GitHub Actions after production approval, deploying keyless through OIDC. 2 Cloud landing zones in AWS, Azure and Google Cloud, each with the same building blocks built on native services: hierarchy and guardrails, identity and access with Entra, hub and spoke connectivity with hybrid links, security logs, detection and keys, the workload landing zone, and an optional AI and agents blueprint. 3 Common governance and security applied to every cloud: guardrails as code, control mappings to APRA CPS 234 and CPS 230, the ISM, ASD Essentials and CIS, exceptions in Git, shared Entra identity, Australian data residency, and tags and cost. 4 Enterprise shared services connected to every cloud but not deployed here: security operations, platform tools and on-premises data centres.')
 svg=svg.replace("format('woff2');}</style>","format('woff2');}@font-face{font-family:'Geist';font-weight:500;src:url(data:font/woff2;base64,"+font('Geist-Medium.woff2')+") format('woff2');}@font-face{font-family:'Geist';font-weight:700;src:url(data:font/woff2;base64,"+font('Geist-Bold.woff2')+") format('woff2');}</style>",1)
 out=sys.argv[1] if len(sys.argv)>1 else str(HERE.parents[1]/'docs/images/overview.svg')
 open(out,'w').write(svg)
