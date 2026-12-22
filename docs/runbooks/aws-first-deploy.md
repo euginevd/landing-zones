@@ -23,4 +23,4 @@
 
 ## Verify
 
-Each layer plans clean after its apply. A later layer fails to plan until the earlier ones are applied, because it reads them through remote state.
+Each layer plans clean after its apply. A later layer fails to plan until the earlier ones are applied, because it reads them through remote state. Then run the AWS rows of [First deploy checks](first-deploy-checks.md).

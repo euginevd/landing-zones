@@ -85,6 +85,8 @@ Never start with production. A sensible order:
 4. **Brownfield intake.** Bring existing accounts in through `60-transitional`, a wave at a time, in audit until each is clean.
 5. **Phase two guardrails and tools**, each through staging, as the teams are ready.
 
+Each stage runs its rows of [First deploy checks](../runbooks/first-deploy-checks.md), the controls only a live cloud can prove, and records the evidence before the next stage starts.
+
 Keep a person on every apply to production, and keep the first months of change small.
 
 ## 8. Keep it current

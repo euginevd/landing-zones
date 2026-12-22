@@ -333,7 +333,7 @@ Every layer, module, blueprint and tenant is built and tested offline, on Reef F
 | Switched on | On every pull request: Terraform tests, tflint, OPA and Checkov, Trivy, Gitleaks, Semgrep, CodeQL, actionlint and zizmor, and request checks when a request changes. A signed SBOM on every merge. Secret scanning, push protection and the main branch ruleset |
 | Built but switched off | Git and agent hooks, and the workflows for plan, apply, retirement, cost estimates, attestation and sandbox expiry. The [switch-on runbook](docs/runbooks/switch-on-guardrails.md) turns them on one at a time |
 | Designed, not built | The ServiceNow request form, approval, pull request integration and ticket callback ([guide](docs/guides/servicenow.md)) |
-| Not yet proven live | That each cloud honours the controls at runtime, and the DR tests. The [production guide](docs/guides/production.md) sets out what each stage has to prove |
+| Not yet proven live | That each cloud honours the controls at runtime, and the DR tests. The [production guide](docs/guides/production.md) sets out what each stage has to prove, and [First deploy checks](docs/runbooks/first-deploy-checks.md) lists each check |
 | Next | The sandbox rollout, then the phase-two tools connected ([roadmap](docs/roadmap.md), [changelog](CHANGELOG.md)) |
 
 ## Diagram library
