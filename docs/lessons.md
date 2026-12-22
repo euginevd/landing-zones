@@ -2,6 +2,12 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first.
 
+## 2026-12-23: Sentinel feeds
+
+- S3 event notifications filter by prefix and suffix only. Logs written at the bucket root (`AWSLogs/<account>/vpcflowlogs/...`) can't be told apart from DNS query logs in the same tree, so each feed needs its own top-level prefix.
+- A Defender for Cloud automation (continuous export) only applies inside its own subscription, and `azurerm_security_center_automation` is tied to one provider's subscription. Export from many subscriptions goes through `azapi_resource` per subscription, or a policy.
+- Runs in a `.tftest.hcl` file share state: a run-level `override_resource` doesn't change a resource an earlier run already created. The shared mocks also give every Log Analytics workspace the same ID, so a test that one thing targets the Sentinel workspace passed when it pointed at the operations one. Give the resource its own ID at file level, and break the code once to see the test fail.
+
 ## 2026-12-23: detections as code
 
 - `scripts/affected.py` finds the files a folder reads only from a plain quoted path like `"${path.module}/../../../detections"`; a path with a second `${...}` in it is invisible, so a change to the files wouldn't rerun that folder's tests. Put the folder in a local and build file paths from it.

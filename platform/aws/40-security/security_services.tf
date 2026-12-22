@@ -181,3 +181,29 @@ resource "aws_config_organization_custom_policy_rule" "app_code" {
   policy_text    = file("${local.guardrails}/app-code.guard")
   trigger_types  = ["ConfigurationItemChangeNotification"]
 }
+
+# --- GuardDuty findings to the log archive, read by Sentinel (decision 0040) ---
+locals {
+  region_folders = { "ap-southeast-2" = "sydney", "ap-southeast-4" = "melbourne", "ap-southeast-1" = "singapore" }
+}
+
+data "terraform_remote_state" "logging" {
+  for_each = var.guardduty_export ? local.regions : toset([])
+  backend  = "s3"
+  config = {
+    bucket       = var.state_bucket
+    key          = "platform/aws/30-logging/${local.region_folders[each.value]}.tfstate"
+    region       = var.home_region
+    use_lockfile = true
+  }
+}
+
+resource "aws_guardduty_publishing_destination" "log_archive" {
+  provider         = aws.security
+  for_each         = data.terraform_remote_state.logging
+  region           = each.key
+  detector_id      = aws_guardduty_detector.this[each.key].id
+  destination_type = "S3"
+  destination_arn  = "arn:aws:s3:::${each.value.outputs.log_bucket_name}/guardduty"
+  kms_key_arn      = each.value.outputs.log_kms_key_arn
+}

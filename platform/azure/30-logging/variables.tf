@@ -32,6 +32,23 @@ variable "setup_ips" {
   }
 }
 
+variable "aws_feeds" {
+  description = "AWS feeds for Sentinel's S3 connector, copied from each AWS 30-logging region's sentinel_feed output: region code (syd, mel, sgp) => role ARN and queue URL per log type. Empty for none."
+  type = map(object({
+    role_arn = string
+    sqs_urls = map(string)
+  }))
+  default = {}
+  validation {
+    condition     = alltrue([for f in values(var.aws_feeds) : alltrue([for t in keys(f.sqs_urls) : contains(["vpc_flow", "guardduty", "cloudtrail"], t)])])
+    error_message = "Log types are vpc_flow, guardduty and cloudtrail."
+  }
+  validation {
+    condition     = alltrue([for f in values(var.aws_feeds) : can(regex("^arn:aws:iam::[0-9]{12}:role/OIDC_", f.role_arn))])
+    error_message = "Sentinel's connector needs an IAM role whose name starts with OIDC_."
+  }
+}
+
 variable "evidence_readers" {
   description = "Who may read incident evidence without an alert: the forensics group's Entra groups (matched through UEBA's IdentityInfo) and its AWS permission set role."
   type = object({

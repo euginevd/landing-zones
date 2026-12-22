@@ -70,6 +70,16 @@ output "private_endpoint_targets" {
   }
 }
 
+output "defender_export" {
+  description = "Continuous export per platform subscription: its scope, sources and target workspace."
+  value = { for k, r in azapi_resource.defender_export : k => {
+    scope     = one(r.body.properties.scopes).scopePath
+    sources   = [for s in r.body.properties.sources : s.eventSource]
+    workspace = one(r.body.properties.actions).workspaceResourceId
+    type      = one(r.body.properties.actions).actionType
+  } }
+}
+
 output "cspm_subscriptions" {
   description = "Platform subscriptions with Defender CSPM set in code."
   value       = { for k, r in azapi_resource.cspm : k => r.body.properties.pricingTier }

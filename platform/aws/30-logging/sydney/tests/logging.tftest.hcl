@@ -62,3 +62,37 @@ run "metrics_logs_and_traces_reach_observability" {
     error_message = "Every account, including new ones, links to the sink."
   }
 }
+
+run "sentinel_feed_off_by_default" {
+  command = apply
+  assert {
+    condition     = output.sentinel_feed == null
+    error_message = "Nothing is fed to Sentinel until sentinel is set."
+  }
+}
+
+run "sydney_feeds_sentinel_and_creates_its_provider" {
+  command = apply
+  variables {
+    guardduty_export = true
+    sentinel         = { workspace_id = "00000000-0000-0000-0000-00000000a001" }
+  }
+  override_data {
+    target = data.terraform_remote_state.bootstrap
+    values = {
+      outputs = {
+        organization_id  = "o-reef000001"
+        root_id          = "r-abcd"
+        core_account_ids = { "sec-log-archive" = "200000000001", "sec-security-tooling" = "200000000002" }
+      }
+    }
+  }
+  assert {
+    condition     = keys(output.sentinel_feed.sqs_urls) == ["guardduty", "vpc_flow"]
+    error_message = "Sydney feeds flow logs and GuardDuty findings, one queue each."
+  }
+  assert {
+    condition     = local.sentinel.oidc_provider_arn == null
+    error_message = "Sydney creates the Sentinel OIDC provider when none is given."
+  }
+}
