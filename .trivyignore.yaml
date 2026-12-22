@@ -8,3 +8,7 @@ misconfigurations:
     paths: ["platform/aws/10-org/cost.tf"]
     statement: Cost exports stay on S3-managed keys, because AWS writes them that way (decision aws/0019). Review yearly.
     expired_at: 2027-12-31
+  - id: GIT-0003
+    paths: ["modules/shared/team-repo/main.tf"]
+    statement: Alerts are on, in their own github_repository_vulnerability_alerts resource, which Trivy doesn't read. Review yearly.
+    expired_at: 2027-12-31

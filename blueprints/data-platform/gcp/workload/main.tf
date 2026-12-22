@@ -41,7 +41,7 @@ resource "google_kms_key_ring" "data" {
 resource "google_kms_crypto_key" "data" {
   name            = "data"
   key_ring        = google_kms_key_ring.data.id
-  rotation_period = "31536000s"
+  rotation_period = "7776000s"
   version_template {
     algorithm        = "GOOGLE_SYMMETRIC_ENCRYPTION"
     protection_level = "HSM"

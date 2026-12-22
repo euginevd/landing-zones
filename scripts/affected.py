@@ -3,13 +3,15 @@
 
 A folder is affected when a file in it changes, when a local module it calls is affected, or when a
 non-Terraform file it reads changes (policies, templates, migrations, test mocks). Deleted and renamed
-files count on both sides. scripts/vend.py affects every tenant it generates."""
+files count on both sides. scripts/vend.py affects every tenant it generates, and a change to the check
+itself affects every folder."""
 import pathlib
 import re
 import subprocess
 import sys
 
 ROOT = pathlib.Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip())
+CHECK = {"scripts/check.sh", "scripts/affected.py", ".github/workflows/terraform.yml"}
 TREES = ("modules", "blueprints", "platform", "tenants")
 REF = re.compile(r'"((?:\$\{path\.(?:module|root)\}/)?(?:\.\./)+[^"$]*)"')
 SOURCE = re.compile(r'source\s*=\s*"(\.{1,2}/[^"]+)"')
@@ -62,6 +64,8 @@ def main(base):
         for d in tf:
             if any(c == r or c.startswith(r.rstrip("/") + "/") for r in reads[d] | calls[d]):
                 hit.add(d)
+        if c in CHECK:
+            hit |= tf
         if c == "scripts/vend.py":
             hit |= {d for d in tf if d.startswith("tenants/")}
     while True:

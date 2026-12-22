@@ -1,6 +1,6 @@
 # Workflows
 
-All built and switched off (`.disabled`) until the owner says so; see [docs/runbooks/switch-on-guardrails.md](../../docs/runbooks/switch-on-guardrails.md). Every action is pinned to a commit SHA, every job starts with a read-only token, and cloud access is OIDC only.
+A workflow is on once its file ends in `.yml`. The ones ending in `.disabled` are built and wait for the owner; see [docs/runbooks/switch-on-guardrails.md](../../docs/runbooks/switch-on-guardrails.md). Every action is pinned to a commit SHA, every job starts with a read-only token, and cloud access is OIDC only.
 
 | Workflow | Runs on | Does |
 | --- | --- | --- |

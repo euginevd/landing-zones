@@ -4,8 +4,8 @@
 
 | Data class | Key | Rotation |
 | --- | --- | --- |
-| `public`, `internal` | Customer-managed key per account (KMS, Key Vault, Cloud KMS) | Yearly, automatic |
-| `confidential` | Customer-managed key per account and data store | Yearly, automatic |
+| `public`, `internal` | Customer-managed key per account (KMS, Key Vault, Cloud KMS) | Yearly, automatic. Every 90 days on Google Cloud, as Google advises |
+| `confidential` | Customer-managed key per account and data store | Yearly, automatic. Every 90 days on Google Cloud |
 | `restricted` | Group-held key in Thales HSMs through the external key store (KMS XKS, Managed HSM BYOK, Cloud EKM) | Yearly, through CipherTrust Manager |
 
 Root keys live in Thales Luna HSMs in the Sydney and Melbourne data centres. Revoking a group-held key blocks access to the data. Each company in the group has its own area and keys, so one can be cut off without touching the others ([decision 0069](../decisions/0069-company-keys.md)).
