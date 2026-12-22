@@ -100,7 +100,7 @@ Done when: Wiz sees every account, subscription and project, and flags an insecu
 *A security information and event management (SIEM) tool collects security logs in one place and raises alerts.*
 
 - Microsoft Sentinel is the standard. It sits with Entra ID and Defender, which the group already runs, and has connectors for AWS, GCP, Wiz and Palo Alto.
-- AWS sends logs and findings through Security Lake in the open OCSF format, Azure through Log Analytics, and GCP through log sinks.
+- AWS sends VPC flow logs and GuardDuty findings through Sentinel's AWS S3 connector (S3 notifications to SQS, read by an `OIDC_` role), with CloudTrail opt-in; Security Lake keeps the OCSF copy for Wiz and investigation. Azure sends through Log Analytics, Defender XDR and Defender for Cloud export, and GCP through log sinks.
 - Detection rules are kept as code alongside the landing zone.
 
 Need: required. Splunk is the other common pick. Fallback: Security Lake with OpenSearch, or Wazuh.

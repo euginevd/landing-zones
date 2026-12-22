@@ -2,6 +2,12 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first.
 
+## 2026-12-23: Sentinel feeds
+
+- S3 event notifications filter by prefix and suffix only. Logs written at the bucket root (`AWSLogs/<account>/vpcflowlogs/...`) can't be told apart from DNS query logs in the same tree, so each feed needs its own top-level prefix.
+- A Defender for Cloud automation (continuous export) only applies inside its own subscription, and `azurerm_security_center_automation` is tied to one provider's subscription. Export from many subscriptions goes through `azapi_resource` per subscription, or a policy.
+- Runs in a `.tftest.hcl` file share state: a run-level `override_resource` doesn't change a resource an earlier run already created. The shared mocks also give every Log Analytics workspace the same ID, so a test that one thing targets the Sentinel workspace passed when it pointed at the operations one. Give the resource its own ID at file level, and break the code once to see the test fail.
+
 ## 2026-12-22: switching on the checks
 
 - An Actions allow-list built from the `uses:` lines misses the actions those actions call (`zizmor-action` calls `upload-sarif` at another SHA; `trivy-action` calls `setup-trivy` and `actions/cache`). Run each workflow once after setting the list, and add what its log says is blocked.
