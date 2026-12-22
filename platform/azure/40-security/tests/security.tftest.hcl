@@ -253,3 +253,19 @@ run "clean_recovery_isolated" {
     error_message = "Only the recovery group, through PIM, can restore from the central vault into sec-recovery."
   }
 }
+
+run "defender_alerts_and_recommendations_reach_sentinel" {
+  command = plan
+  assert {
+    condition     = length(output.defender_export) == 8 && !contains(keys(output.defender_export), "billing_scope")
+    error_message = "Every platform subscription exports Defender for Cloud data."
+  }
+  assert {
+    condition     = alltrue([for e in values(output.defender_export) : e.workspace == "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-sentinel-syd/providers/Microsoft.OperationalInsights/workspaces/law-lz-sentinel-syd" && e.type == "Workspace"])
+    error_message = "Defender for Cloud exports to the Sentinel workspace."
+  }
+  assert {
+    condition     = alltrue([for k, e in output.defender_export : toset(e.sources) == toset(["Alerts", "Assessments"]) && e.scope == "/subscriptions/${module.config.subscriptions[k]}"])
+    error_message = "Each export covers alerts and recommendations for its own whole subscription."
+  }
+}
