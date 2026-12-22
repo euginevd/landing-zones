@@ -32,6 +32,7 @@ The base overview is in [../../README.md](../../README.md).
 | `dr` | DR pattern and targets for this workload's tier. |
 | `location` | Google Cloud region for the region folder. |
 | `patching` | Patch ring day and rollout. |
+| `readiness` | Readiness checks for the tier: the alert on failed scheduled backups (primary folder only). |
 | `repo` | Team repo and the Actions variables for this environment. |
 | `state_backend` | The team's own state bucket. |
 <!-- END_TF_DOCS -->

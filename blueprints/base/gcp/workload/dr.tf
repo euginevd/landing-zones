@@ -30,6 +30,21 @@ resource "terraform_data" "dr_guard" {
   }
 }
 
+# Readiness between DR tests, once per project from the primary region folder.
+module "readiness" {
+  count      = var.region == var.regions[0] ? 1 : 0
+  source     = "../../../../modules/gcp/resilience-readiness"
+  project_id = var.project_id
+  name       = module.naming.account
+  tier       = local.tier
+  labels     = var.labels
+}
+
+output "readiness" {
+  description = "Readiness checks for the tier: the alert on failed scheduled backups (primary folder only)."
+  value       = one([for m in module.readiness : { enabled = m.enabled, failed_backup_alert = m.failed_backup_alert }])
+}
+
 output "dr" {
   description = "DR pattern and targets for this workload's tier."
   value       = merge(local.dr, { tier = local.tier, regions = var.regions, recovery_locations = local.recovery_locations })

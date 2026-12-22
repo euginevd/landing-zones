@@ -16,7 +16,20 @@ The RTO, RPO and retention below are group-defined targets, not CPS 230 threshol
 - After ransomware or a destructive event, recover through a clean recovery environment ([clean recovery](../runbooks/clean-recovery.md)), not straight back into production.
 - Recovery stays in Australia for any `confidential` or `restricted` data.
 - Each tier's DR test is recorded as evidence for APRA CPS 230.
-- Between DR tests, readiness checks catch drift. AWS critical and important workloads are registered with Resilience Hub by their blueprint, against their tier's RTO and RPO. Azure Resiliency goals and the Google Cloud Backup and DR view are checked by hand for now.
+- Between DR tests, readiness checks catch drift (see below).
+
+## Readiness between DR tests
+
+Every blueprint registers critical and important workloads with its cloud's readiness view and adds a detective check, through `modules/<cloud>/resilience-readiness` in the shared base ([decision 0079](../decisions/0079-readiness-by-tier.md)). Standard workloads get neither.
+
+| | AWS | Azure | Google Cloud |
+| --- | --- | --- | --- |
+| Readiness view | Resilience Hub: a policy with the tier's RTO, RPO, backup interval and availability target, and a service that finds resources by `app-code` | Resiliency in Azure: a service group holding the subscription, with a zonal resiliency goal | Backup and DR: the vault and a backup plan per tier, attached by `backup-tier` label |
+| Detective check | Config rules flag a `backup`-tagged resource with no recovery point in the last 2 hours (critical) or 25 hours (important) | An audit of the built-in "Resources should be Zone Resilient" initiative on the subscription | A log-based alert on a failed scheduled backup |
+| Where it lands | Security Hub CSPM, aggregated in sec-security-tooling | Azure Policy compliance, and Sentinel through the activity log | The project's Cloud Monitoring; Security Command Center flags plans removed or weakened, and its findings go to Sentinel |
+| What it can't check | Resilience Hub assessment results raise no event; they're read in the console | RTO and RPO goals (preview-only, with no 5-minute RPO) | RTO (backup plans have none) |
+
+Gaps still open: the Azure workload identity needs rights to create service groups, no Sentinel rule raises an incident on the Azure audit events, and team projects have no security channel for the Google Cloud alert.
 
 ## Important apps in Sydney only
 
