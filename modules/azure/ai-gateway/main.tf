@@ -173,6 +173,7 @@ resource "azurerm_role_assignment" "cmk" {
   principal_type       = "ServicePrincipal"
 }
 
+# nosemgrep: terraform.azure.security.azure-key-no-expiration-date.azure-key-no-expiration-date, terraform.azure.security.keyvault.keyvault-ensure-key-expires.keyvault-ensure-key-expires -- rotation_policy expires and rotates it; a fixed date would fight rotation
 resource "azurerm_key_vault_key" "cmk" {
   for_each     = var.model_locations
   name         = "cmk-ai-${each.key}"

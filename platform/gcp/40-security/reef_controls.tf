@@ -76,6 +76,7 @@ resource "google_kms_crypto_key" "restricted" {
 }
 
 # Evidence store in sec-forensics: write-once for seven years.
+# nosemgrep: terraform.gcp.security.gcp-cloud-storage-logging.gcp-cloud-storage-logging -- access is logged by the organisation's Data Access audit logs (platform/gcp/30-logging)
 resource "google_storage_bucket" "forensics" {
   project                     = module.config.project_ids.forensics
   name                        = "${module.config.prefix}-sec-forensics-evidence"
