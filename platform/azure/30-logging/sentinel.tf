@@ -59,3 +59,29 @@ resource "azurerm_sentinel_alert_rule_scheduled" "break_glass" {
     }
   }
 }
+
+# Defender XDR incidents and alerts (Defender for Endpoint, Identity, Office 365, Cloud Apps and Defender for Cloud) into Sentinel.
+resource "azurerm_sentinel_data_connector_microsoft_threat_protection" "defender_xdr" {
+  provider                   = azurerm.security
+  name                       = "defender-xdr"
+  log_analytics_workspace_id = azurerm_sentinel_log_analytics_workspace_onboarding.this.workspace_id
+}
+
+# AWS logs through Sentinel's AWS S3 connector, one per region and log type (decision 0040). The role ARNs and
+# queue URLs come from each AWS 30-logging region's sentinel_feed output, passed in rather than read across clouds.
+locals {
+  aws_tables = { vpc_flow = "AWSVPCFlow", guardduty = "AWSGuardDuty", cloudtrail = "AWSCloudTrail" }
+  aws_connectors = merge({}, [for region, feed in var.aws_feeds : {
+    for type, url in feed.sqs_urls : "${region}-${replace(type, "_", "-")}" => { role_arn = feed.role_arn, table = local.aws_tables[type], url = url }
+  }]...)
+}
+
+resource "azurerm_sentinel_data_connector_aws_s3" "aws" {
+  provider                   = azurerm.security
+  for_each                   = local.aws_connectors
+  name                       = "aws-s3-${each.key}"
+  log_analytics_workspace_id = azurerm_sentinel_log_analytics_workspace_onboarding.this.workspace_id
+  aws_role_arn               = each.value.role_arn
+  destination_table          = each.value.table
+  sqs_urls                   = [each.value.url]
+}

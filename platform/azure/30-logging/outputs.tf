@@ -8,6 +8,11 @@ output "sentinel_workspace_id" {
   value       = azurerm_log_analytics_workspace.sentinel.id
 }
 
+output "sentinel_workspace_guid" {
+  description = "Sentinel workspace ID (GUID), for the sentinel input of each AWS 30-logging region."
+  value       = azurerm_log_analytics_workspace.sentinel.workspace_id
+}
+
 output "archive_storage_id" {
   description = "Immutable log archive storage account ID."
   value       = azurerm_storage_account.archive.id
@@ -40,6 +45,8 @@ output "protection" {
     activity_workspace  = distinct([for d in azurerm_monitor_diagnostic_setting.activity : d.log_analytics_workspace_id])
     archive_export      = azurerm_log_analytics_data_export_rule.archive.table_names
     break_glass_query   = azurerm_sentinel_alert_rule_scheduled.break_glass.query
+    defender_xdr        = azurerm_sentinel_data_connector_microsoft_threat_protection.defender_xdr.log_analytics_workspace_id
+    aws_connectors      = { for k, c in azurerm_sentinel_data_connector_aws_s3.aws : k => { table = c.destination_table, sqs_urls = c.sqs_urls, role_arn = c.aws_role_arn, workspace = c.log_analytics_workspace_id } }
   }
 }
 

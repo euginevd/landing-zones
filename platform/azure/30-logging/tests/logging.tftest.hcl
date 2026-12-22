@@ -13,6 +13,15 @@ override_data {
   }
 }
 
+# The Sentinel workspace gets its own ID, so anything pointed at the operations workspace instead fails.
+override_resource {
+  target = azurerm_log_analytics_workspace.sentinel
+  values = {
+    id           = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-sentinel-syd/providers/Microsoft.OperationalInsights/workspaces/law-lz-sentinel-syd"
+    workspace_id = "00000000-0000-0000-0000-0000000000c2"
+  }
+}
+
 run "logging" {
   command = apply
 
@@ -44,4 +53,51 @@ run "logging" {
     condition     = strcontains(output.protection.break_glass_query, "00000000-0000-0000-0000-000000000022")
     error_message = "The break-glass alert must watch both accounts."
   }
+}
+
+run "defender_xdr_and_aws_reach_sentinel" {
+  command = apply
+  variables {
+    aws_feeds = {
+      syd = {
+        role_arn = "arn:aws:iam::200000000001:role/OIDC_lz-sentinel-syd"
+        sqs_urls = {
+          vpc_flow  = "https://sqs.ap-southeast-2.amazonaws.com/200000000001/lz-sentinel-syd-vpc-flow"
+          guardduty = "https://sqs.ap-southeast-2.amazonaws.com/200000000001/lz-sentinel-syd-guardduty"
+        }
+      }
+      mel = {
+        role_arn = "arn:aws:iam::200000000001:role/OIDC_lz-sentinel-mel"
+        sqs_urls = { guardduty = "https://sqs.ap-southeast-4.amazonaws.com/200000000001/lz-sentinel-mel-guardduty" }
+      }
+    }
+  }
+  assert {
+    condition     = output.protection.defender_xdr == output.sentinel_workspace_id
+    error_message = "Defender XDR incidents and alerts must reach the Sentinel workspace."
+  }
+  assert {
+    condition = jsonencode(output.protection.aws_connectors) == jsonencode({
+      "syd-vpc-flow"  = { table = "AWSVPCFlow", sqs_urls = ["https://sqs.ap-southeast-2.amazonaws.com/200000000001/lz-sentinel-syd-vpc-flow"], role_arn = "arn:aws:iam::200000000001:role/OIDC_lz-sentinel-syd", workspace = output.sentinel_workspace_id }
+      "syd-guardduty" = { table = "AWSGuardDuty", sqs_urls = ["https://sqs.ap-southeast-2.amazonaws.com/200000000001/lz-sentinel-syd-guardduty"], role_arn = "arn:aws:iam::200000000001:role/OIDC_lz-sentinel-syd", workspace = output.sentinel_workspace_id }
+      "mel-guardduty" = { table = "AWSGuardDuty", sqs_urls = ["https://sqs.ap-southeast-4.amazonaws.com/200000000001/lz-sentinel-mel-guardduty"], role_arn = "arn:aws:iam::200000000001:role/OIDC_lz-sentinel-mel", workspace = output.sentinel_workspace_id }
+    })
+    error_message = "One AWS S3 connector per region and log type, each into its own table with its own queue and role."
+  }
+}
+
+run "no_aws_connectors_without_feeds" {
+  command = plan
+  assert {
+    condition     = length(azurerm_sentinel_data_connector_aws_s3.aws) == 0
+    error_message = "AWS connectors wait for the AWS feeds."
+  }
+}
+
+run "aws_role_must_start_with_oidc" {
+  command = plan
+  variables {
+    aws_feeds = { syd = { role_arn = "arn:aws:iam::200000000001:role/lz-sentinel-syd", sqs_urls = { guardduty = "https://sqs.ap-southeast-2.amazonaws.com/200000000001/q" } } }
+  }
+  expect_failures = [var.aws_feeds]
 }
