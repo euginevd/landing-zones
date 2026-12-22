@@ -582,3 +582,35 @@ run "company_perimeter_starts_unattached" {
     error_message = "The company perimeter must wait for enforce_company_perimeter."
   }
 }
+
+run "guardduty_findings_reach_the_log_archive_for_sentinel" {
+  command = plan
+  variables {
+    guardduty_export = true
+  }
+  override_data {
+    target = data.terraform_remote_state.logging
+    values = {
+      outputs = {
+        log_bucket_name = "lz-log-archive-syd-200000000001"
+        log_kms_key_arn = "arn:aws:kms:ap-southeast-2:200000000001:key/00000000-0000-0000-0000-0000000010a1"
+      }
+    }
+  }
+  assert {
+    condition     = toset(keys(aws_guardduty_publishing_destination.log_archive)) == toset(var.regions)
+    error_message = "Every region's detector must export its findings."
+  }
+  assert {
+    condition     = alltrue([for d in aws_guardduty_publishing_destination.log_archive : d.destination_arn == "arn:aws:s3:::lz-log-archive-syd-200000000001/guardduty" && d.kms_key_arn == "arn:aws:kms:ap-southeast-2:200000000001:key/00000000-0000-0000-0000-0000000010a1"])
+    error_message = "Findings go under guardduty/ in the log archive, encrypted with the archive key, where Sentinel's queue is notified."
+  }
+}
+
+run "guardduty_export_off_by_default" {
+  command = plan
+  assert {
+    condition     = length(aws_guardduty_publishing_destination.log_archive) == 0
+    error_message = "GuardDuty export waits for guardduty_export."
+  }
+}
