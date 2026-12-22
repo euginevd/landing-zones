@@ -125,9 +125,9 @@ variable "hsm_activated" {
 }
 
 variable "soc_group_id" {
-  description = "SOC group that copies evidence to sec-forensics. Fictional."
+  description = "The forensics group, cld-security (security engineering and SecOps, platform/shared/entra): copies evidence to sec-forensics and alone signs its manifests. Fictional ID."
   type        = string
-  default     = "00000000-0000-0000-0000-0000000c5c01"
+  default     = "00000000-0000-0000-0000-0000000000b4"
 }
 
 variable "subscription_policy_exempt_ids" {
