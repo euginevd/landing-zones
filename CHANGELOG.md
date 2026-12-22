@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- The `vend` workflow is on, checking every request in a pull request and posting where it should run, and so is `sbom`, listing what the repo is built from on every merge.
 - The `policy`, `security`, `codeql` and `workflows` checks are on for every pull request: OPA and Checkov, Trivy, Gitleaks and Semgrep, CodeQL, and actionlint with zizmor.
 - The `terraform` workflow is on: fmt, validate, mocked tests and tflint on every pull request. A change to the check itself runs every folder.
 - A test that a critical workload on a material provider is refused unless its request names an exit plan (CPS 230).

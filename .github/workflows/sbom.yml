@@ -1,4 +1,4 @@
-# SBOM for the repo (providers, modules, Python tools) on every merge, attested so a release can be traced. Rename to sbom.yml to switch on.
+# SBOM for the repo (providers, modules, Python tools) on every merge, attested so a release can be traced.
 name: sbom
 on:
   push:
