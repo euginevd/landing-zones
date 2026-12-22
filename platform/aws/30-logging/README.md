@@ -9,6 +9,8 @@ Central logs for every account. Spec: docs/spec/aws.md section 4.
 | Organisation CloudTrail, Config aggregator | Come from Control Tower, not this layer |
 | Log archive bucket | In sec-log-archive, per region, Object Lock for seven years |
 | Amazon Security Lake | Collects every account's logs and findings in OCSF |
+| Sentinel feed | Off until `sentinel` is set: one KMS-encrypted SQS queue per log type with a dead-letter queue, S3 notifications on the archive bucket, and an `OIDC_lz-sentinel-<region>` role that Microsoft Sentinel's AWS S3 connector assumes. Sydney creates the Sentinel OIDC provider; the other regions trust it (decision 0040) |
+| GuardDuty export grant | Off until `guardduty_export` is set: GuardDuty in sec-security-tooling may write findings under `guardduty/` with the archive key |
 
 ## State and regions
 
@@ -16,7 +18,9 @@ One folder per region (`sydney`, `melbourne`, `singapore`), each its own state. 
 
 ## By hand
 
-None.
+Feeding Sentinel takes values from Azure: set `sentinel` to `{ workspace_id = <sentinel_workspace_guid from platform/azure/30-logging> }`, apply Sydney first, then copy each region's `sentinel_feed` output into `aws_feeds` there. If Defender for Cloud already made the `sts.windows.net/33e01921-.../` provider, pass its ARN as `oidc_provider_arn` and add Sentinel's audience to it instead of creating a second one.
+
+VPC flow logs are read from `vpcflowlogs/`. Flow logs written by `team-vpc` today go to the bucket root (`AWSLogs/`), next to DNS query logs, so the flow log feed only fills once flow logs are written under that prefix. CloudTrail is opt-in (`sentinel.cloudtrail`, Sydney only): it lives in Control Tower's bucket, whose notifications and key policy this layer doesn't change, and Microsoft's guide doesn't cover Control Tower's bucket.
 
 ## Done when
 

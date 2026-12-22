@@ -28,6 +28,12 @@ locals {
   org_id           = data.terraform_remote_state.bootstrap.outputs.organization_id
   meta_store_role  = "arn:aws:iam::${local.log_archive}:role/AmazonSecurityLakeMetaStoreManagerV2"
   replication_role = "arn:aws:iam::${local.log_archive}:role/AmazonSecurityLakeS3ReplicationRole"
+
+  # Sentinel's OIDC provider is global: Sydney creates it unless one exists, and the other regions use it.
+  sentinel_provider = "arn:aws:iam::${local.log_archive}:oidc-provider/sts.windows.net/33e01921-4d64-4f8c-a055-5bdaffd5e33d/"
+  sentinel = var.sentinel == null ? null : merge(var.sentinel, {
+    oidc_provider_arn = var.sentinel.oidc_provider_arn != null || local.create_global ? var.sentinel.oidc_provider_arn : local.sentinel_provider
+  })
 }
 
 resource "aws_iam_role" "meta_store" {
@@ -63,5 +69,7 @@ module "log_archive" {
   meta_store_manager_role_arn = local.meta_store_role
   replicate_to                = local.replicate_to
   replication_role_arn        = length(local.replicate_to) > 0 ? local.replication_role : null
+  guardduty_account_id        = var.guardduty_export ? data.terraform_remote_state.bootstrap.outputs.core_account_ids["sec-security-tooling"] : null
+  sentinel                    = local.sentinel
   depends_on                  = [aws_iam_role_policy_attachment.meta_store]
 }

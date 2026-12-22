@@ -54,3 +54,14 @@ run "metrics_logs_and_traces_reach_observability" {
     error_message = "Every account, including new ones, links to the sink."
   }
 }
+
+run "region_uses_the_global_sentinel_provider" {
+  command = plan
+  variables {
+    sentinel = { workspace_id = "00000000-0000-0000-0000-00000000a001" }
+  }
+  assert {
+    condition     = local.sentinel.oidc_provider_arn == "arn:aws:iam::200000000001:oidc-provider/sts.windows.net/33e01921-4d64-4f8c-a055-5bdaffd5e33d/"
+    error_message = "Only Sydney creates the Sentinel OIDC provider; other regions trust it."
+  }
+}
