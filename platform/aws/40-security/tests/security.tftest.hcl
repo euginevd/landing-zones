@@ -599,3 +599,47 @@ run "company_perimeter_starts_unattached" {
     error_message = "The company perimeter must wait for enforce_company_perimeter."
   }
 }
+
+# Chain of custody (issue 223): an ECC signing key only the forensics group can sign with, and a trail of every evidence read.
+run "evidence_custody" {
+  command = plan
+
+  assert {
+    condition     = aws_kms_key.custody.key_usage == "SIGN_VERIFY" && aws_kms_key.custody.customer_master_key_spec == "ECC_NIST_P256"
+    error_message = "Manifests are signed with an asymmetric ECC P-256 key."
+  }
+  assert {
+    condition = jsonencode({ for s in jsondecode(aws_kms_key.custody.policy).Statement : s.Sid => s }["NobodyElseSigns"]) == jsonencode({
+      Sid       = "NobodyElseSigns", Effect = "Deny", Principal = { AWS = "*" }, Action = "kms:Sign", Resource = "*"
+      Condition = { ArnNotLike = { "aws:PrincipalArn" = ["arn:aws:iam::*:role/aws-reserved/sso.amazonaws.com/*/AWSReservedSSO_lz-security_*"] } }
+    })
+    error_message = "Everyone outside the forensics group is denied kms:Sign, whatever their IAM policies say."
+  }
+  assert {
+    condition = jsonencode({ for s in jsondecode(aws_kms_key.custody.policy).Statement : s.Sid => s }["ForensicsSignAndVerify"].Condition) == jsonencode({
+      ArnLike = { "aws:PrincipalArn" = ["arn:aws:iam::*:role/aws-reserved/sso.amazonaws.com/*/AWSReservedSSO_lz-security_*"] }
+    })
+    error_message = "The forensics group (SecOps through lz-security) signs and verifies."
+  }
+  assert {
+    condition = (jsonencode({ for f in one(aws_cloudtrail.evidence_reads.advanced_event_selector).field_selector : f.field => coalesce(f.equals, f.starts_with) }) == jsonencode({
+      "eventCategory"  = ["Data"]
+      "readOnly"       = ["true"]
+      "resources.ARN"  = ["arn:aws:s3:::lz-forensics-200000000005/"]
+      "resources.type" = ["AWS::S3::Object"]
+    }) && aws_cloudtrail.evidence_reads.enable_log_file_validation)
+    error_message = "A validated trail records every read of the evidence bucket, and only that bucket."
+  }
+  assert {
+    condition     = one(aws_s3_bucket_notification.evidence_reads.queue).filter_prefix == "AWSLogs/"
+    error_message = "New trail files reach Sentinel's AWS S3 connector through the queue."
+  }
+}
+
+run "forensics_principals_never_deploy_roles" {
+  command = plan
+  variables {
+    forensics_principals = ["arn:aws:iam::*:role/team-deploy"]
+  }
+  expect_failures = [var.forensics_principals]
+}

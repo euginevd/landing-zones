@@ -51,10 +51,12 @@ A new account, subscription or project inherits logging from the organisation, m
 
 Run monthly.
 
-- AWS: `aws cloudtrail validate-logs` over the month, and Object Lock still on the archive buckets in compliance mode.
+- AWS: `aws cloudtrail validate-logs` over the month, for the organisation trail and the `lz-evidence-reads` trail in sec-forensics, and Object Lock still on the archive buckets in compliance mode.
 - Azure: the archive storage immutability policy is still locked, with retention unchanged.
 - GCP: the log bucket retention lock is still set, with retention unchanged.
 
 ## Access to the archive
 
 Nobody can delete from the archives within retention (Object Lock in compliance mode, locked immutability policies, locked buckets). Read access should be limited to security operations and break-glass. Review who holds it each quarter with the other privileged access reviews, and remove a security tool's access when it's offboarded (`policies/tooling/connectors.yaml`).
+
+A log export used as incident evidence carries the same check for its window, and is collected with a custody manifest ([preserve evidence](incident-response.md#preserve-evidence)).

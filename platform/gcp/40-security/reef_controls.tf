@@ -103,3 +103,32 @@ resource "google_storage_bucket_iam_member" "forensics" {
   role   = "roles/storage.objectCreator"
   member = "group:${var.secops_group}"
 }
+
+# Chain of custody (scripts/custody.py): SecOps signs evidence manifests with an HSM key; Data Access logs record each signature.
+resource "google_kms_key_ring" "custody" {
+  project  = module.config.project_ids.forensics
+  name     = "kr-evidence-custody-syd"
+  location = "australia-southeast1"
+}
+
+# No rotation period: Cloud KMS rotates only symmetric keys automatically. Old versions stay to verify old manifests.
+resource "google_kms_crypto_key" "custody" {
+  name     = "evidence-custody"
+  key_ring = google_kms_key_ring.custody.id
+  purpose  = "ASYMMETRIC_SIGN"
+  labels   = local.ops_labels
+  version_template {
+    algorithm        = "EC_SIGN_P256_SHA256"
+    protection_level = "HSM"
+  }
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+# Authoritative for this role on this key: only the forensics group signs.
+resource "google_kms_crypto_key_iam_binding" "custody" {
+  crypto_key_id = google_kms_crypto_key.custody.id
+  role          = "roles/cloudkms.signerVerifier"
+  members       = ["group:${var.secops_group}"]
+}

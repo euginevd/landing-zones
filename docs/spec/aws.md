@@ -264,7 +264,7 @@ Done when: an instance can be reached without SSH, and an audit evidence report 
 - Key custody: KMS customer-managed keys by default. Restricted data uses a KMS external key store backed by the group’s Thales HSMs, with a separate area for each company ([0069](../decisions/0069-company-keys.md), see docs/spec/tooling.md).
 - Retention: logs and backups kept for seven years, in Log Archive with Object Lock and in the central vaults with Vault Lock.
 - Disaster recovery by tier: active-active across Sydney and Melbourne for critical, warm standby in Melbourne for important, backup and restore for standard. Each tier is tested at least once a year.
-- Incident response: runbooks in docs/runbooks/, evidence copied to sec-forensics, and AWS Security Incident Response for triage support.
+- Incident response: runbooks in docs/runbooks/, evidence copied to sec-forensics with a signed custody manifest, and AWS Security Incident Response for triage support.
 - Commercial: Enterprise Support, Savings Plans bought centrally in org-management and shared across the org, and service quota templates applied at vending.
 - Rogue accounts: AWS accounts can now be created with one command outside the org. Finance and expense checks find them, and they’re brought into Transitional.
 - Route 53 record set protection on prod DNS records.

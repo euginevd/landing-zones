@@ -210,6 +210,19 @@ run "reef_controls" {
     error_message = "Evidence is kept write-once for seven years."
   }
   assert {
+    condition     = output.reef_controls.custody_key.type == "EC-HSM" && output.reef_controls.custody_key.curve == "P-256" && jsonencode(sort(output.reef_controls.custody_key.opts)) == jsonencode(["sign", "verify"])
+    error_message = "Evidence manifests are signed with an HSM-backed P-256 key that can only sign and verify."
+  }
+  assert {
+    condition     = output.reef_controls.custody_signers == ["00000000-0000-0000-0000-0000000c5c01"]
+    error_message = "Only the SOC group is given the signing key."
+  }
+  assert {
+    condition = (contains(output.reef_controls.evidence_logs.reads, "StorageRead") && output.reef_controls.evidence_logs.signing == ["AuditEvent"]
+    && output.reef_controls.evidence_logs.workspace == "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-sentinel-syd/providers/Microsoft.OperationalInsights/workspaces/law-lz-sentinel-syd")
+    error_message = "Every evidence read and every signature goes to Sentinel."
+  }
+  assert {
     condition     = output.reef_controls.block_moves_in && output.reef_controls.block_moves_out && length(output.reef_controls.exempt_principals) == 1
     error_message = "Subscriptions can't be moved into or out of the tenant except by vending."
   }

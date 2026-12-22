@@ -123,6 +123,60 @@ resource "azurerm_management_lock" "forensics" {
   notes      = "Incident evidence: docs/runbooks/incident-response.md."
 }
 
+# Chain of custody (scripts/custody.py): the SOC signs evidence manifests with an HSM key in the forensics vault.
+# nosemgrep: terraform.azure.security.azure-key-no-expiration-date.azure-key-no-expiration-date, terraform.azure.security.keyvault.keyvault-ensure-key-expires.keyvault-ensure-key-expires -- rotation_policy expires and rotates it; old versions stay to verify old manifests
+resource "azurerm_key_vault_key" "custody" {
+  provider     = azurerm.forensics
+  name         = "evidence-custody"
+  key_vault_id = module.forensics_key.key_vault_id
+  key_type     = "EC-HSM"
+  curve        = "P-256"
+  key_opts     = ["sign", "verify"]
+  rotation_policy {
+    expire_after         = "P2Y"
+    notify_before_expiry = "P30D"
+    automatic {
+      time_after_creation = "P1Y"
+    }
+  }
+}
+
+# Only the SOC group may use the key, on this key alone.
+resource "azurerm_role_assignment" "custody_soc" {
+  provider             = azurerm.forensics
+  scope                = azurerm_key_vault_key.custody.resource_versionless_id
+  role_definition_name = "Key Vault Crypto User"
+  principal_id         = var.soc_group_id
+  principal_type       = "Group"
+}
+
+# Every blob read and every signature goes to Sentinel, which alerts on a read from outside the forensics group.
+resource "azurerm_monitor_diagnostic_setting" "forensics_reads" {
+  provider                   = azurerm.forensics
+  name                       = "lz-evidence-reads"
+  target_resource_id         = "${azurerm_storage_account.forensics.id}/blobServices/default"
+  log_analytics_workspace_id = local.logging.sentinel_workspace_id
+  enabled_log {
+    category = "StorageRead"
+  }
+  enabled_log {
+    category = "StorageWrite"
+  }
+  enabled_log {
+    category = "StorageDelete"
+  }
+}
+
+resource "azurerm_monitor_diagnostic_setting" "forensics_vault" {
+  provider                   = azurerm.forensics
+  name                       = "lz-evidence-signing"
+  target_resource_id         = module.forensics_key.key_vault_id
+  log_analytics_workspace_id = local.logging.sentinel_workspace_id
+  enabled_log {
+    category = "AuditEvent"
+  }
+}
+
 # Tenant subscription policy: no subscriptions moved in or out of the tenant, except by the vending identity.
 resource "azapi_resource_action" "subscription_policy" {
   type        = "Microsoft.Subscription@2021-10-01"
@@ -144,6 +198,9 @@ output "reef_controls" {
     forensics_lock    = azurerm_storage_account.forensics.immutability_policy[0].state
     forensics_cmk     = length(azurerm_storage_account.forensics.customer_managed_key) == 1
     forensics_days    = azurerm_storage_account.forensics.immutability_policy[0].period_since_creation_in_days
+    custody_key       = { type = azurerm_key_vault_key.custody.key_type, curve = azurerm_key_vault_key.custody.curve, opts = azurerm_key_vault_key.custody.key_opts }
+    custody_signers   = [azurerm_role_assignment.custody_soc.principal_id]
+    evidence_logs     = { reads = [for l in azurerm_monitor_diagnostic_setting.forensics_reads.enabled_log : l.category], signing = [for l in azurerm_monitor_diagnostic_setting.forensics_vault.enabled_log : l.category], workspace = azurerm_monitor_diagnostic_setting.forensics_reads.log_analytics_workspace_id }
     block_moves_in    = azapi_resource_action.subscription_policy.body.blockSubscriptionsIntoTenant
     block_moves_out   = azapi_resource_action.subscription_policy.body.blockSubscriptionsLeavingTenant
     exempt_principals = azapi_resource_action.subscription_policy.body.exemptedPrincipals

@@ -91,6 +91,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0077 | [Break-glass without PAM](0077-break-glass-without-pam.md) | Passkeys on hardware keys and sealed, split passwords in two dual-control safes; nothing in CyberArk | accepted | all | identity engineering |
 | 0078 | [Clean recovery](0078-clean-recovery.md) | One empty, isolated recovery environment per cloud in Melbourne; restores from the central copy, just-in-time access | accepted | all | platform SRE |
 | 0079 | [Readiness by tier](0079-readiness-by-tier.md) | Critical and important workloads registered with each cloud's readiness view, with a detective check | accepted | all | platform team |
+| 0076 | [Evidence custody](0076-evidence-custody.md) | Signed manifests and a custody log for incident evidence, keys in sec-forensics | accepted | all | security engineering |
 | aws/0001 | [Base](aws/0001-base.md) | Control Tower 4.0 | accepted | aws | platform team |
 | aws/0002 | [Vending (first version)](aws/0002-vending-aft.md) | Patterned on AFT | superseded | aws | platform team |
 | aws/0003 | [Org structure](aws/0003-org.md) | Security, Infrastructure, Workloads and more | accepted | aws | platform team |

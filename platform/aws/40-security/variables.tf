@@ -179,3 +179,13 @@ variable "enforce_company_perimeter" {
   type        = bool
   default     = false
 }
+
+variable "forensics_principals" {
+  description = "Role ARN patterns of the forensics group, the only principals that may sign evidence manifests: SecOps through the lz-security permission set."
+  type        = list(string)
+  default     = ["arn:aws:iam::*:role/aws-reserved/sso.amazonaws.com/*/AWSReservedSSO_lz-security_*"]
+  validation {
+    condition     = length(var.forensics_principals) > 0 && alltrue([for p in var.forensics_principals : startswith(p, "arn:aws:iam::") && !strcontains(p, "deploy") && !endswith(p, ":role/*")])
+    error_message = "forensics_principals takes IAM role ARN patterns: never empty, never a deploy role, never every role."
+  }
+}

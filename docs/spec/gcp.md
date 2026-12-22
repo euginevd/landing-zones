@@ -153,7 +153,7 @@ Done when: patch status shows for every server, and a platform fault raises an a
 - Retention: seven years, in locked log buckets and backup vaults.
 - Disaster recovery by tier, using Sydney and Melbourne; each tier tested yearly.
 - Liens on platform projects so they can’t be deleted by mistake.
-- Incident response: runbooks in docs/runbooks/, evidence copied to sec-forensics, and Sentinel for triage.
+- Incident response: runbooks in docs/runbooks/, evidence copied to sec-forensics with a signed custody manifest, and Sentinel for triage.
 - Commercial: the group’s Google agreement, with committed use discounts bought centrally.
 
 Done when: an unapproved service is refused, and a DR test for one critical workload passes.

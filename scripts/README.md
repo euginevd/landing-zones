@@ -16,6 +16,7 @@
 | `retire.py` | Environments whose decommission `closeAfter` has passed; `--archive`, after the closing apply, removes their tenant folders and trims the request or moves it to `requests/archive/` |
 | `pipeline/cmdb.py` | CMDB callback after a close: tells ServiceNow which environments are gone and retires the app when all are |
 | `check-sandboxes.py` | Sandboxes due to expire within 14 days or past their date; `--raise` adds them to the request's decommission block |
+| `custody.py` | Chain of custody for incident evidence: `collect` hashes a file or records a snapshot and writes a manifest signed by the cloud's forensics key, `handoff` logs each hand-off and signs again, `verify` checks every signature and re-hashes |
 | `pipeline/plan-policy.sh` | Fails a plan that breaks an OPA guardrail; prints warnings |
 | `pipeline/roots.py` | Terraform roots a change touches, in apply order, as a workflow matrix |
 | `pipeline/backend.sh` | Backend settings for a root: one state file per folder, named after its path |

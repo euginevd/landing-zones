@@ -35,5 +35,7 @@ output "reef_controls" {
     restricted_keys = { for c, k in google_kms_crypto_key.restricted : c => { protection = one(k.version_template).protection_level, crypto_space = google_kms_ekm_connection.thales[c].crypto_space_path } }
     evidence_locked = one(google_storage_bucket.forensics.retention_policy).is_locked
     evidence_days   = one(google_storage_bucket.forensics.retention_policy).retention_period / 86400
+    custody_key     = { purpose = google_kms_crypto_key.custody.purpose, algorithm = one(google_kms_crypto_key.custody.version_template).algorithm, protection = one(google_kms_crypto_key.custody.version_template).protection_level }
+    custody_signers = { role = google_kms_crypto_key_iam_binding.custody.role, members = google_kms_crypto_key_iam_binding.custody.members }
   }
 }
