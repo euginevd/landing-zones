@@ -2,6 +2,12 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first.
 
+## 2026-12-23: clean recovery
+
+- A restore path needs more than an isolated target. The first build gave Google Cloud's recovery group Restore User while the GR-14 deny policy on the central vault blocked it, gave the vault's service agent no role in the target project, and left AWS with no restore role in `sec-recovery`. Walk each restore through the cloud's documented roles on both sides, and test the grants.
+- Every guardrail exempts break-glass, but the people restoring into `sec-recovery` use break-glass, so the same exemption would hand them the network path the account exists to remove. Ask who the exemption is for before copying it.
+- Denying public IPs and NAT doesn't stop Azure VMs reaching the internet: subnets with default outbound access still do. Require private subnets too.
+
 ## 2026-12-22: switching on the checks
 
 - An Actions allow-list built from the `uses:` lines misses the actions those actions call (`zizmor-action` calls `upload-sarif` at another SHA; `trivy-action` calls `setup-trivy` and `actions/cache`). Run each workflow once after setting the list, and add what its log says is blocked.

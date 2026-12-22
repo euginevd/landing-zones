@@ -14,6 +14,7 @@ One ransomware-proof backup across clouds and on-premises.
 
 - One backup tool across clouds and on-premises.
 - The immutable copy can't be deleted by a compromised admin.
+- 23 December 2026: clean restores after ransomware land in an isolated recovery environment per cloud ([decision 0078](0078-clean-recovery.md)).
 
 ## Alternatives
 

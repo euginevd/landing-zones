@@ -1,10 +1,11 @@
 output "vault" {
-  description = "Vault location and enforced minimum retention."
+  description = "Vault location, enforced minimum retention and the service agent that restores from it."
   value = {
-    id        = google_backup_dr_backup_vault.this.id
-    location  = google_backup_dr_backup_vault.this.location
-    minimum   = google_backup_dr_backup_vault.this.backup_minimum_enforced_retention_duration
-    locked_at = google_backup_dr_backup_vault.this.effective_time
+    id              = google_backup_dr_backup_vault.this.id
+    service_account = google_backup_dr_backup_vault.this.service_account
+    location        = google_backup_dr_backup_vault.this.location
+    minimum         = google_backup_dr_backup_vault.this.backup_minimum_enforced_retention_duration
+    locked_at       = google_backup_dr_backup_vault.this.effective_time
   }
 }
 
