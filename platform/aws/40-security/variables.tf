@@ -180,6 +180,12 @@ variable "enforce_company_perimeter" {
   default     = false
 }
 
+variable "guardduty_export" {
+  description = "Export GuardDuty findings to each region's log archive bucket under guardduty/, for Sentinel's AWS S3 connector (decision 0040). Set guardduty_export in 30-logging first, so the bucket lets GuardDuty write."
+  type        = bool
+  default     = false
+}
+
 variable "forensics_principals" {
   description = "Role ARN patterns of the forensics group, the only principals that may sign evidence manifests: SecOps through the lz-security permission set."
   type        = list(string)

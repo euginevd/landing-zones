@@ -58,3 +58,41 @@ variable "replication_role_arn" {
   type        = string
   default     = null
 }
+
+variable "guardduty_account_id" {
+  description = "GuardDuty delegated admin (sec-security-tooling). Set, its detectors may export findings under guardduty/ in this bucket. Null for none."
+  type        = string
+  default     = null
+  validation {
+    condition     = var.guardduty_account_id == null || can(regex("^[0-9]{12}$", var.guardduty_account_id))
+    error_message = "guardduty_account_id takes a 12-digit account ID."
+  }
+}
+
+variable "sentinel" {
+  description = "Microsoft Sentinel's AWS S3 connector (decision 0040): the workspace ID (GUID), an existing Sentinel OIDC provider ARN (null creates it; create it once per account), the log types read from this bucket, and an opt-in CloudTrail bucket. Null builds nothing."
+  type = object({
+    workspace_id      = string
+    oidc_provider_arn = optional(string)
+    log_types         = optional(set(string), ["vpc_flow", "guardduty"])
+    prefixes          = optional(map(string), {})
+    cloudtrail = optional(object({
+      bucket_arn  = string
+      prefix      = string
+      kms_key_arn = string
+    }))
+  })
+  default = null
+  validation {
+    condition     = var.sentinel == null || can(regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", var.sentinel.workspace_id))
+    error_message = "sentinel.workspace_id is the Log Analytics workspace ID, a lower-case GUID."
+  }
+  validation {
+    condition     = var.sentinel == null || alltrue([for t in try(var.sentinel.log_types, []) : contains(["vpc_flow", "guardduty"], t)])
+    error_message = "sentinel.log_types takes vpc_flow and guardduty; CloudTrail is the separate cloudtrail input."
+  }
+  validation {
+    condition     = var.sentinel == null || alltrue([for p in values(try(var.sentinel.prefixes, {})) : can(regex("^[a-z0-9][a-z0-9/_-]*/$", p))])
+    error_message = "Each sentinel prefix is a folder ending in /."
+  }
+}
