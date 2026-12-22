@@ -1,4 +1,4 @@
-# Terraform checks on every pull request. Built but switched off: rename to terraform.yml (docs/runbooks/switch-on-guardrails.md).
+# Terraform checks on every pull request. A change to the checks themselves runs every folder.
 name: terraform
 on:
   pull_request:
