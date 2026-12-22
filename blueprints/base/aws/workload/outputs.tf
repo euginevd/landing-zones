@@ -66,3 +66,8 @@ output "boundary_actions" {
   description = "Actions the workload type lets this environment's app roles use."
   value       = var.boundary_actions
 }
+
+output "readiness" {
+  description = "Readiness checks for the tier: Resilience Hub registration (primary folder) and recovery point rules."
+  value       = { enabled = module.readiness.enabled, resilience_hub = module.readiness.resilience_hub, recovery_point_rules = module.readiness.recovery_point_rules }
+}

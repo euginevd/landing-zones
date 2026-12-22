@@ -32,6 +32,7 @@ The base overview is in [../../README.md](../../README.md).
 | `dr` | DR pattern and targets for this workload's tier. |
 | `location` | Azure region name for the region folder. |
 | `private_endpoints` | Private endpoint names, by service. |
+| `readiness` | Readiness checks for the tier: service group with its zonal goal, and the zone resilience audit (primary folder only). |
 | `repo` | Team repo and the Actions variables for this environment. |
 | `resource_group` | The workload's platform resource group. |
 | `state_backend` | The team's own state backend. |

@@ -4,9 +4,9 @@ What every workload type gets, whichever blueprint the request names. A type's f
 
 | Cloud | Account-level part | Workload base |
 | --- | --- | --- |
-| AWS | `aws/account` (account in its OU, budget, SCPs, contacts, decommission) and `aws/access` (read-only permission set) | `aws/workload`: account baseline (state, OIDC plan and deploy roles, KMS key), backup role and `lz-local` vault, optional private VPC, DR targets and Resilience Hub, the permissions boundary for app roles, and the team repo |
-| Azure | `azure/subscription` (subscription in Corp or Online, VNet from IPAM, deploy identity, budget, agent identities when asked) | `azure/workload`: state storage, backup vaults, DR checks, the team repo, and private endpoints in a `snet-pe` subnet for whatever the type asks for |
-| GCP | `gcp/project` (project in its folder, Shared VPC subnet, deploy service account, budget, perimeter) | `gcp/workload`: state bucket, Backup and DR vault, patch rings, DR checks and the team repo |
+| AWS | `aws/account` (account in its OU, budget, SCPs, contacts, decommission) and `aws/access` (read-only permission set) | `aws/workload`: account baseline (state, OIDC plan and deploy roles, KMS key), backup role and `lz-local` vault, optional private VPC, DR targets and readiness checks (Resilience Hub and recovery point rules), the permissions boundary for app roles, and the team repo |
+| Azure | `azure/subscription` (subscription in Corp or Online, VNet from IPAM, deploy identity, budget, agent identities when asked) | `azure/workload`: state storage, backup vaults, DR checks and readiness (a Resiliency in Azure goal and a zone resilience audit), the team repo, and private endpoints in a `snet-pe` subnet for whatever the type asks for |
+| GCP | `gcp/project` (project in its folder, Shared VPC subnet, deploy service account, budget, perimeter) | `gcp/workload`: state bucket, Backup and DR vault, patch rings, DR checks, a readiness alert on failed backups and the team repo |
 
 A type calls the workload base as `module "base"` and passes in what differs:
 
