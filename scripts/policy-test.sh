@@ -122,6 +122,7 @@ if [ ${#reqs[@]} -gt 0 ]; then
     python3 tests/scripts/test_vend.py >/tmp/test-vend.log 2>&1 && pass "vending encodes unsafe values and refuses malformed requests" || { bad "vending regression tests"; cat /tmp/test-vend.log; }
     python3 tests/scripts/test_retire.py >/tmp/test-retire.log 2>&1 && pass "closed environments leave the repo and a retired app is archived and reported to the CMDB" || { bad "retire tests"; cat /tmp/test-retire.log; }
     python3 tests/scripts/test_sandboxes.py >/tmp/test-sbx.log 2>&1 && pass "sandboxes need an expiry, past dates are refused, expired ones are decommissioned" || { bad "sandbox expiry tests"; cat /tmp/test-sbx.log; }
+    python3 tests/scripts/test_custody.py >/tmp/test-custody.log 2>&1 && pass "evidence manifests verify, and fail after one changed byte or a rewritten hand-off" || { bad "custody tests"; cat /tmp/test-custody.log; }
   fi
 fi
 
