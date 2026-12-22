@@ -15,6 +15,7 @@ Why: signing in the cloud's key service puts every signature in the cloud's own 
 ## Consequences
 
 - Each cloud has one more key and a few log settings to keep. AWS also has a small trail for data events on the evidence bucket, because the Control Tower trail logs management events only.
+- The forensics group is `cld-security` (security engineering and SecOps) in every cloud: the AWS `lz-security` permission set, and the same group's Entra ID and Google group for the Azure and GCP keys and stores (23 Dec 2026).
 - The read alert needs Sentinel UEBA to know who is in the forensics group. Without UEBA, every read alerts.
 - Verifiers must get the public key from somewhere other than the manifest: the runbook keeps it in the forensics store and gives it to legal separately.
 - The ServiceNow work note is pasted by hand from the script's output; it isn't automated.

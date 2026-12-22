@@ -139,8 +139,8 @@ run "reef_controls" {
     error_message = "Evidence manifests are signed with an HSM-backed asymmetric P-256 key."
   }
   assert {
-    condition     = output.reef_controls.custody_signers == { role = "roles/cloudkms.signerVerifier", members = toset(["group:cld-secops@reef.example.com"]) }
-    error_message = "Only the SecOps group may sign, set authoritatively on the key."
+    condition     = output.reef_controls.custody_signers == { role = "roles/cloudkms.signerVerifier", members = toset(["group:cld-security@reef.example.com"]) }
+    error_message = "Only the forensics group (cld-security) may sign, set authoritatively on the key."
   }
 }
 

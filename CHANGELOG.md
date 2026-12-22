@@ -8,6 +8,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 
 ### Added
 - Resiliency in Azure is an approved service: the intent names each cloud's readiness view (decision 0079).
+- The forensics group is `cld-security` in every cloud: Azure and Google Cloud evidence and signing rights moved from placeholder SOC and SecOps groups to it, matching AWS and the Sentinel alert (decision 0076).
 - [First deploy checks](docs/runbooks/first-deploy-checks.md): every control only a live cloud can prove, by stage, each with how to check it and a result to record. New live-only steps go there instead of keeping their issue open.
 - AWS logs and Defender alerts reach Sentinel: VPC flow logs and GuardDuty findings through Sentinel's AWS S3 connector (SQS per log type, an `OIDC_` role, CloudTrail opt-in), Defender XDR through its connector, and Defender for Cloud alerts and recommendations through continuous export, all off on AWS until `sentinel` and `guardduty_export` are set (#222).
 - Sentinel rules as code in `detections/`, each with samples that must and mustn't fire, checked by `scripts/check-detections.py` and a `detections` workflow (off until switched on). New rules alert on a log source silent for an hour, Sentinel health failures, and a monthly canary event from each cloud; Sentinel health events are on (decision 0075, #224).
@@ -124,6 +125,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 
 ### Added
 - Resiliency in Azure is an approved service: the intent names each cloud's readiness view (decision 0079).
+- The forensics group is `cld-security` in every cloud: Azure and Google Cloud evidence and signing rights moved from placeholder SOC and SecOps groups to it, matching AWS and the Sentinel alert (decision 0076).
 - Exceptions must be scoped, time-bound, traceable and revocable.
 - Runbooks for log delivery health and tool offboarding; resilience targets kept apart from demonstrated results.
 - Vending refuses unsafe placements, missing recovery for critical apps, duplicate apps and orphaned tenants.
@@ -136,6 +138,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 
 ### Added
 - Resiliency in Azure is an approved service: the intent names each cloud's readiness view (decision 0079).
+- The forensics group is `cld-security` in every cloud: Azure and Google Cloud evidence and signing rights moved from placeholder SOC and SecOps groups to it, matching AWS and the Sentinel alert (decision 0076).
 - OPA and Checkov on every real plan, and apply uses the plan the reviewer approved.
 - Control matrix, AI agent standard with a kill switch and eval gate, trust-boundary checks, five architecture diagrams and a compatibility matrix.
 
@@ -152,4 +155,5 @@ This file keeps the current and previous year. Older years move to `docs/changel
 
 ### Added
 - Resiliency in Azure is an approved service: the intent names each cloud's readiness view (decision 0079).
+- The forensics group is `cld-security` in every cloud: Azure and Google Cloud evidence and signing rights moved from placeholder SOC and SecOps groups to it, matching AWS and the Sentinel alert (decision 0076).
 - AWS, Azure and GCP landing zones, vending, brownfield intake, AI agent blueprints, a cross-cloud pipeline built and switched off, and tooling hooks.

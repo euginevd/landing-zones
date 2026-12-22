@@ -68,9 +68,9 @@ variable "thales_server_certificate" {
 }
 
 variable "secops_group" {
-  description = "SecOps group that copies evidence to sec-forensics. Fictional."
+  description = "The forensics group, cld-security (security engineering and SecOps, the same group as in 20-identity): copies evidence to sec-forensics and alone signs its manifests. Fictional."
   type        = string
-  default     = "cld-secops@reef.example.com"
+  default     = "cld-security@reef.example.com"
 }
 
 variable "enforce_app_code_tag" {
