@@ -10,9 +10,9 @@ allowed_regions := {"sydney", "melbourne", "singapore", "global", "australia"}
 
 australian_regions := {"sydney", "melbourne", "australia"}
 
-required_tags := {"app-code", "environment", "owner", "cost-centre", "data-classification", "criticality"}
+required_tags := {"app-code", "environment", "owner", "company", "cost-centre", "data-classification", "criticality"}
 
-# Resource types that carry tags or labels and must have all eight.
+# Resource types that carry tags or labels and must have all seven.
 taggable(rc) if {
 	plan.cloud(rc) == "aws"
 	"tags" in object.keys(plan.after(rc))

@@ -1,6 +1,6 @@
 metadata:
   id: "CKV_LZ_7"
-  name: "GR-07: AWS resources carry the six required tags"
+  name: "GR-07: AWS resources carry the seven required tags"
   category: "CONVENTION"
   guideline: "docs/standards/tagging.md"
 definition:
@@ -8,6 +8,10 @@ definition:
     - cond_type: attribute
       resource_types: ["aws_s3_bucket", "aws_instance", "aws_vpc", "aws_kms_key", "aws_lambda_function", "aws_db_instance"]
       attribute: tags.app-code
+      operator: exists
+    - cond_type: attribute
+      resource_types: ["aws_s3_bucket", "aws_instance", "aws_vpc", "aws_kms_key", "aws_lambda_function", "aws_db_instance"]
+      attribute: tags.company
       operator: exists
     - cond_type: attribute
       resource_types: ["aws_s3_bucket", "aws_instance", "aws_vpc", "aws_kms_key", "aws_lambda_function", "aws_db_instance"]

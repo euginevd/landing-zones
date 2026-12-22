@@ -14,7 +14,7 @@ Runs in the management account. Creates a team account in a Control Tower regist
 | `name` | Account name, app-env (from shared/naming). | `string` | n/a | yes |
 | `ou_id` | OU the account is created in. It must be registered with Control Tower, so the account is enrolled on arrival. | `string` | n/a | yes |
 | `suspended_ou_id` | Suspended OU, for decommissioned accounts. | `string` | n/a | yes |
-| `tags` | The six mandatory tags, plus backup. | `map(string)` | n/a | yes |
+| `tags` | The seven mandatory tags, plus backup. | `map(string)` | n/a | yes |
 | `data_residency_policy_id` | GR-08 data residency SCP, attached when the account holds Australian customer data. Null to skip. | `string` | `null` | no |
 | `ai_cap` | Stops the account's AI calls at 100% of its budget: the kill switch SCP, the role AWS Budgets attaches it with, and whether that happens without approval. Null for none. | `object(…)` | `null` | no |
 | `decommission` | Date (YYYY-MM-DD) decommissioning starts, or null. The account moves to Suspended, then closes after the hold. | `string` | `null` | no |

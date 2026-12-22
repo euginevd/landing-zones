@@ -2,13 +2,13 @@
   "name": "require-tags",
   "properties": {
     "displayName": "GR-07 Required tags on resource groups",
-    "description": "Every resource group carries the six required tags (docs/standards/tagging.md); resources inherit them.",
+    "description": "Every resource group carries the seven required tags (docs/standards/tagging.md); resources inherit them.",
     "policyType": "Custom",
     "mode": "All",
     "metadata": {
       "category": "Guardrails",
       "grId": "GR-07",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "source": "https://github.com/euginevd/landing-zones"
     },
     "parameters": {
@@ -30,6 +30,7 @@
           "app-code",
           "environment",
           "owner",
+          "company",
           "cost-centre",
           "data-classification",
           "criticality"

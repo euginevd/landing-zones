@@ -5,7 +5,7 @@ plan per cloud (which must pass clean). Run it after changing a sample; commit t
 import json, os, pathlib
 
 root = pathlib.Path(__file__).resolve().parent.parent / "tests" / "policies"
-TAGS = {"app-code": "amla", "environment": "prod", "owner": "amla-owners", "cost-centre": "cc-4521",
+TAGS = {"app-code": "amla", "environment": "prod", "owner": "amla-owners", "company": "bank", "cost-centre": "cc-4521",
         "data-classification": "restricted", "criticality": "critical", "repo": "amla",
         "commit": "0123456789abcdef0123456789abcdef01234567"}
 

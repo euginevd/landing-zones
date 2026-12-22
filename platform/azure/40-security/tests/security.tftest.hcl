@@ -74,8 +74,8 @@ run "guardrails" {
     error_message = "No public IPs applies to Corp."
   }
   assert {
-    condition     = length(output.guardrail_sets["GR-07"]) == 7
-    error_message = "GR-07 requires the six tags on resource groups and inherits each one; the app-code check is off by default."
+    condition     = length(output.guardrail_sets["GR-07"]) == 8
+    error_message = "GR-07 requires the seven tags on resource groups and inherits each one; the app-code check is off by default."
   }
 
   assert {

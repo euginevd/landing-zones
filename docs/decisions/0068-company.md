@@ -18,7 +18,7 @@ Every request carries `spec.company` and `spec.businessCapability`, both from th
 
 - Spend, accounts and findings split by company.
 - The network, data perimeter and key decisions ([aws/0027](aws/0027-inspect-inside-segments.md), [aws/0028](aws/0028-company-perimeter.md), [0069](0069-company-keys.md)) build on it.
-- Tenants pin their blueprint, so the tag reaches them when they're re-pinned. The checks that refuse a missing tag start requiring `company` after that, or every existing tenant's plan would fail.
+- Tenants pin their blueprint, so the tag reached them when they were re-pinned. From then on, the plan check, the clouds' required-tag policies and the verify step all refuse a resource without `company`.
 - A new company is one line in the schema and its own key area.
 
 ## Alternatives

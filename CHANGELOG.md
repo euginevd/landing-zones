@@ -53,6 +53,8 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - Per-cloud platform READMEs with layer, network and identity diagrams, and a guide for connecting ServiceNow.
 
 ### Changed
+- Tenants amla and tcla move to the current blueprint: the `company` tag, the shared base, no vended model profile (each app makes its own), private API and Cognito access, and AI calls that stop at the account's budget. The plan check and every cloud's required-tag policy now refuse a resource with no `company`.
+- One exchange rate: AWS budgets convert at A$1.55 to the US dollar, the rate aml-agents costs with.
 - Only real tenants stay under `tenants/`: `amla` and `tcla`. The sample teams `frda` and `doca` are now test requests for Azure and Google Cloud under `tests/requests/`, and `rska` and `brpt` are gone.
 - Names that started with `bank` now start with `reef`, for the fictional Reef Financial Group: accounts, projects, management groups, state buckets, domains and addresses. `bank` is left only as the code for Reef Bank, one of the three companies.
 - GR-13 on AWS approves models by exact version (#282): Claude Haiku, Sonnet and Opus 5.5 through the `au.` profiles, and Titan Text Embeddings V2. Wildcards are refused (decision aws/0025).

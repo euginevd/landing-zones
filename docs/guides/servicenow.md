@@ -37,7 +37,7 @@ One catalog item per request type: "Request a cloud account" (Create), "Change a
 | Workload type | `spec.workloadType` | Drop-down: ai-agent, data-platform, web-app. Picks the blueprint |
 | Environments | `spec.environments` | Tick boxes: sbx, dev, test, prod |
 | Sandbox expiry | `spec.sandboxExpires` | Shown when sbx is ticked. Date, defaults to 90 days from today and can't be later. Quote it in YAML (`'2027-03-20'`) |
-| Monthly budget (AUD) | `spec.budgetMonthlyAud` | One box per environment ticked. AWS budgets are in USD, so vending converts at one fixed rate (`AUD_TO_USD` in `scripts/vend.py`) |
+| Monthly budget (AUD) | `spec.budgetMonthlyAud` | One box per environment ticked. AWS budgets are in USD, so vending converts at one fixed rate (`AUD_PER_USD` in `scripts/vend.py`) |
 
 ### Shown only when relevant
 
@@ -111,7 +111,7 @@ After apply, the pipeline tells ServiceNow what was built and closes the ticket.
 2. Give the pipeline an OAuth client for that endpoint only, stored as a GitHub environment secret on the prod environment.
 3. Add a final step to `apply.yml` that reads `metadata.ticket` from the merged request file and calls the endpoint once every tenant folder for that app has applied **and verified** (the `verify` step in `apply-root.yml`, below). It posts each folder's verify table to the ticket. On any failure it posts the failed check instead, so the ticket stays open with a reason.
 
-The verify step runs after each tenant apply: a refresh-only plan must show no drift, then `scripts/pipeline/verify-tenant.py` checks the state for the account, subscription or project in its environment's OU, management group or folder; GR-08 attached where the data needs it; a deploy identity that trusts only the team repo's environment; a budget; and the six mandatory tags matching the request.
+The verify step runs after each tenant apply: a refresh-only plan must show no drift, then `scripts/pipeline/verify-tenant.py` checks the state for the account, subscription or project in its environment's OU, management group or folder; GR-08 attached where the data needs it; a deploy identity that trusts only the team repo's environment; a budget; and the seven mandatory tags matching the request.
 
 When a decommission closes, the daily `retire.yml` runs the closing apply for each folder past its `closeAfter`. Once they all succeed, `scripts/pipeline/cmdb.py` calls a second scripted REST endpoint with the app code, the closed environments, the ticket and whether the whole app is gone. The endpoint records the closed environments on the business application and, when every environment is gone, sets it to Retired and closes the Close a cloud account ticket. Give it its own OAuth client (`SN_RETIRE_TOKEN`) and set its path in `SN_RETIRE_PATH`. Only then does the workflow open a pull request that removes the closed tenant folders and moves a retired app's request to `requests/archive/`.
 
