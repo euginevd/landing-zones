@@ -11,7 +11,7 @@ The `subscription` part and the common workload pieces (state, backup, DR, repo)
 
 Decommissioning is the `decommission` date on the subscription part; see `modules/azure/subscription-vending`. ## Models
 
-Teams don't deploy models. They call the shared gateway (`platform/azure/50-network/sydney/ai.tf`), which admits the agents' runtime identity by Entra client ID, checks the deployment is approved for the team, caps tokens a minute and calls a regional deployment in Australia East or Southeast with its own managed identity. To give a team access, add its `gateway_client_id` (an output of the subscription part) and approved deployments to `ai_teams`. GR-13 refuses any Global or Data Zone deployment anywhere in the bank.
+Teams don't deploy models. They call the shared gateway (`platform/azure/50-network/sydney/ai.tf`), which admits the agents' runtime identity by Entra client ID, checks the deployment is approved for the team, caps tokens a minute and calls a regional deployment in Australia East or Southeast with its own managed identity. To give a team access, add its `gateway_client_id` (an output of the subscription part) and approved deployments to `ai_teams`. GR-13 refuses any Global or Data Zone deployment anywhere in the group.
 
 ## DR
 

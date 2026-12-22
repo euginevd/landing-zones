@@ -37,14 +37,14 @@ variable "regions" {
 }
 
 variable "landing_zones_mg_id" {
-  description = "Management group AVNM manages: the bank intermediate root."
+  description = "Management group AVNM manages: the group intermediate root."
   type        = string
 }
 
 variable "internal_zone" {
   description = "Azure's internal DNS zone."
   type        = string
-  default     = "azure.bank.internal"
+  default     = "azure.reef.internal"
 }
 
 variable "private_link_zones" {

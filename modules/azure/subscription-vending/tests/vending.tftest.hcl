@@ -16,7 +16,7 @@ variables {
   name              = "frda-prod"
   billing_scope     = "/providers/Microsoft.Billing/billingAccounts/0000000/enrollmentAccounts/000000"
   workload          = "Production"
-  management_groups = { corp = "bank-corp", online = "bank-online", decommissioned = "bank-decommissioned" }
+  management_groups = { corp = "reef-corp", online = "reef-online", decommissioned = "reef-decommissioned" }
   location          = "australiaeast"
   network = {
     ipam_pool_id  = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-connectivity-syd/providers/Microsoft.Network/networkManagers/avnm-lz/ipamPools/pool-sydney-prod"
@@ -25,20 +25,20 @@ variables {
     dns_servers   = ["10.100.2.4"]
   }
   team_group_object_id = "00000000-0000-0000-0000-000000000031"
-  github               = { owner = "bank", repository = "frda", environments = ["prod"] }
-  budget               = { amount = 5000, contacts = ["frda@bank.example.com"] }
-  contacts             = { security = "frda-security@bank.example.com", billing = "cc-7001-owner@bank.example.com", operations = "frda@bank.example.com", phone = "+61 2 5550 1234" }
+  github               = { owner = "reef", repository = "frda", environments = ["prod"] }
+  budget               = { amount = 5000, contacts = ["frda@reef.example.com"] }
+  contacts             = { security = "frda-security@reef.example.com", billing = "cc-7001-owner@reef.example.com", operations = "frda@reef.example.com", phone = "+61 2 5550 1234" }
   tags                 = { app = "frda", owner = "frda", "backup-tier" = "tier-critical" }
 }
 
 run "active" {
   command = apply
   assert {
-    condition     = output.management_group == "bank-corp" && output.lifecycle.hub_connected
+    condition     = output.management_group == "reef-corp" && output.lifecycle.hub_connected
     error_message = "A new private app lands in Corp, connected to the hub."
   }
   assert {
-    condition     = one(output.deploy_identity.subjects) == "repo:bank/frda:environment:prod"
+    condition     = one(output.deploy_identity.subjects) == "repo:reef/frda:environment:prod"
     error_message = "The deploy identity trusts only the team repo's environment."
   }
   assert {
@@ -54,7 +54,7 @@ run "active" {
 run "contacts" {
   command = plan
   assert {
-    condition     = azapi_resource.security_contact.body.properties.emails == "frda-security@bank.example.com;frda@bank.example.com;soc@bank.example.com"
+    condition     = azapi_resource.security_contact.body.properties.emails == "frda-security@reef.example.com;frda@reef.example.com;soc@reef.example.com"
     error_message = "Defender mails the team's security and operations mailboxes and keeps the SOC."
   }
   assert {
@@ -70,7 +70,7 @@ run "contacts" {
 run "bad_contact" {
   command = plan
   variables {
-    contacts = { security = "frda", billing = "b@bank.example.com", operations = "o@bank.example.com", phone = "+61 2 5550 1234" }
+    contacts = { security = "frda", billing = "b@reef.example.com", operations = "o@reef.example.com", phone = "+61 2 5550 1234" }
   }
   expect_failures = [var.contacts]
 }
@@ -79,7 +79,7 @@ run "online" {
   command = plan
   variables { internet_facing = true }
   assert {
-    condition     = output.management_group == "bank-online"
+    condition     = output.management_group == "reef-online"
     error_message = "Approved internet-facing apps go to Online."
   }
 }
@@ -88,7 +88,7 @@ run "decommission_hold" {
   command = plan
   variables { decommission = "2099-01-01" }
   assert {
-    condition = (output.management_group == "bank-decommissioned" && !output.lifecycle.hub_connected
+    condition = (output.management_group == "reef-decommissioned" && !output.lifecycle.hub_connected
     && length(output.lifecycle.team_access) == 0 && length(output.deploy_identity.roles) == 0 && !output.lifecycle.cancelled)
     error_message = "Decommissioning moves the subscription, disconnects it, strips access, and holds before cancelling."
   }

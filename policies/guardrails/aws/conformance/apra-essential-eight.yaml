@@ -1,5 +1,5 @@
 # Organization conformance pack: AWS Config rules mapped to APRA CPS 234 and the Essential Eight.
-# GR-04 (bank-owned keys) and GR-14 (backups by tier) are detective controls built here.
+# GR-04 (group-owned keys) and GR-14 (backups by tier) are detective controls built here.
 Resources:
   GR04S3DefaultEncryptionKms:
     Type: AWS::Config::ConfigRule

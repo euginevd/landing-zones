@@ -8,7 +8,7 @@ APRA CPS 230 expects a credible exit plan for material service providers.
 
 Workloads built to move between clouds: same blueprints, names and guardrails everywhere, containers and open standards first; cloud-specific services allowed with an exit plan (docs/intent.md).
 
-Keeps the bank’s options open and gives APRA CPS 230 a credible exit plan.
+Keeps the group’s options open and gives APRA CPS 230 a credible exit plan.
 
 ## Consequences
 

@@ -20,7 +20,7 @@ Decommissioning, from the `decommission` date: the project moves to Decommission
 | `folders` | Target environment folder and the Decommissioned folder (folders/<id>). | `object(…)` | n/a | yes |
 | `github` | Team repo and the environment its deploy SA trusts; pool is the seed's workload identity pool. | `object(…)` | n/a | yes |
 | `labels` | The eight labels plus backup-tier. | `map(string)` | n/a | yes |
-| `name` | Project name, <team>-<app>-<env>; the project ID adds the bank prefix. | `string` | n/a | yes |
+| `name` | Project name, <team>-<app>-<env>; the project ID adds the group prefix. | `string` | n/a | yes |
 | `org_id` | Organisation ID. | `string` | n/a | yes |
 | `prefix` | Project ID prefix. | `string` | n/a | yes |
 | `team_group` | Team's Entra read-only group email, provisioned to Cloud Identity by SCIM. | `string` | n/a | yes |
@@ -30,7 +30,7 @@ Decommissioning, from the `decommission` date: the project moves to Decommission
 | `grantable_roles` | Roles the team's deploy SA may grant inside its project. | `list(string)` | see `variables.tf` | no |
 | `hold_days` | Days in Decommissioned before the project is deleted. Google then keeps it recoverable for 30 more. | `number` | `30` | no |
 | `network` | Shared VPC host, VPC, reserved range for this environment and region, and subnet size. Null for Sandbox. | `object(…)` | `null` | no |
-| `pipeline_group` | Group of deploy service accounts exempt from GR-05. | `string` | `"cld-pipelines@bank.example.com"` | no |
+| `pipeline_group` | Group of deploy service accounts exempt from GR-05. | `string` | `"cld-pipelines@reef.example.com"` | no |
 
 ## Outputs
 

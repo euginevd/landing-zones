@@ -22,8 +22,8 @@ spec:
   budgetMonthlyAud:
     dev: 500
   contacts:
-    team: net-azure@bank.example.com
-    budget: [net-azure@bank.example.com]
+    team: net-azure@reef.example.com
+    budget: [net-azure@reef.example.com]
   techStack: [dotnet]
   aiServices: [claude]
   network: { vpc: true }

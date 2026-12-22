@@ -28,7 +28,7 @@ output "operations" {
   }
 }
 
-output "bank_controls" {
+output "reef_controls" {
   description = "Key custody and evidence settings the tests check."
   value = {
     autokey_folders = keys(google_kms_autokey_config.teams)

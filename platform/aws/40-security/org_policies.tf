@@ -102,7 +102,7 @@ locals {
     }
     "lz-ai-opt-out" = {
       type        = "AISERVICES_OPT_OUT_POLICY"
-      description = "AWS may not use the bank's data to improve its AI services"
+      description = "AWS may not use the group's data to improve its AI services"
       content     = file("${local.guardrails}/ai-opt-out.json")
       targets     = { root = local.root_id }
     }

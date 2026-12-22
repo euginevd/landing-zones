@@ -3,7 +3,7 @@ locals {
   region        = "sydney"
   create_global = true # VPCs, NCC hub, DNS, org firewall and the central load balancer, created once from Sydney.
   interconnect = {
-    location = "https://www.googleapis.com/compute/v1/projects/bank-infra-network/global/interconnectLocations/syd-zone1-1605"
+    location = "https://www.googleapis.com/compute/v1/projects/reef-infra-network/global/interconnectLocations/syd-zone1-1605"
     vlan_ids = [301, 302]
   }
   vpn_sites = {

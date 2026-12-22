@@ -19,7 +19,7 @@ variable "australian_regions" {
 variable "state_bucket" {
   description = "Terraform state bucket, from 00-bootstrap."
   type        = string
-  default     = "bank-lz-tfstate-syd"
+  default     = "reef-lz-tfstate-syd"
 }
 
 variable "deploy_role_patterns" {
@@ -139,7 +139,7 @@ variable "quota_template" {
 variable "break_glass_alert_email" {
   description = "Security team mailbox that break-glass alarms go to. Fictional."
   type        = string
-  default     = "security-alerts@bank.example.com"
+  default     = "security-alerts@reef.example.com"
 }
 
 variable "audit_manager" {

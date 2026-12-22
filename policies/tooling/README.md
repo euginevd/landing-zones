@@ -1,6 +1,6 @@
 # policies/tooling
 
-The landing zone builds the hooks for the bank's tools, never the tools themselves (docs/spec/tooling.md, decision 0058).
+The landing zone builds the hooks for the group's tools, never the tools themselves (docs/spec/tooling.md, decision 0058).
 
 | File | Holds |
 | --- | --- |

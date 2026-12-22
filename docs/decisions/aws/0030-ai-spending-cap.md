@@ -9,7 +9,7 @@ An account had a budget with alerts and nothing that stopped spending. A model l
 At 100% of an account's monthly budget, AWS Budgets puts the AI kill switch SCP (GR-13) on the account. Model, agent and tool calls stop. Nothing is deleted, and the rest of the app keeps running.
 
 - **Sandbox, dev and test:** automatic.
-- **Prod:** AWS Budgets asks, and a person approves. A budget line alone never stops a bank process.
+- **Prod:** AWS Budgets asks, and a person approves. A budget line alone never stops a business process.
 - **One role, one policy.** `lz-budget-action` can be used only by AWS Budgets and can attach only the kill switch.
 - The cap lifts when the new month starts, or when the budget goes up and the action is reversed.
 

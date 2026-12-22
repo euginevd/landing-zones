@@ -1,6 +1,6 @@
 {
   "placement_config": {
-    "note": "Illustrative figures for the fictional bank. Service availability must be checked against each provider's region tables before use.",
+    "note": "Illustrative figures for the fictional group. Service availability must be checked against each provider's region tables before use.",
     "clouds": ["aws", "azure", "gcp"],
     "australian_regions": ["sydney", "melbourne"],
     "services": {

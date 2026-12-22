@@ -15,24 +15,24 @@ def shape(mgs, root):
 
 errors = []
 local = {json.loads(p.read_text())["name"] for p in [*LIB.glob("*.alz_archetype_definition.json"), *LIB.glob("*.alz_archetype_override.json")]}
-for arch in ["bank-hierarchy", "bank-canary-hierarchy", "bank", "bank-canary"]:
+for arch in ["reef-hierarchy", "reef-canary-hierarchy", "reef", "reef-canary"]:
     for m in load(arch):
         for a in m["archetypes"]:
             if a not in local | ALZ_ARCHETYPES:
                 errors.append(f"{arch}: {m['id']} uses unknown archetype {a}")
-if shape(load("bank-hierarchy"), "bank") != shape(load("bank-canary-hierarchy"), "bank-canary"):
+if shape(load("reef-hierarchy"), "reef") != shape(load("reef-canary-hierarchy"), "reef-canary"):
     errors.append("canary hierarchy doesn't mirror live")
-if shape(load("bank"), "bank") != shape(load("bank-canary"), "bank-canary"):
+if shape(load("reef"), "reef") != shape(load("reef-canary"), "reef-canary"):
     errors.append("canary policy architecture doesn't mirror live")
-for live, pol in [("bank-hierarchy", "bank"), ("bank-canary-hierarchy", "bank-canary")]:
+for live, pol in [("reef-hierarchy", "reef"), ("reef-canary-hierarchy", "reef-canary")]:
     h = {m["id"]: m["parent_id"] for m in load(live)}
     p = {m["id"]: m["parent_id"] for m in load(pol)}
     if h != p or not all(m["exists"] for m in load(pol)):
         errors.append(f"{pol} must reuse every management group of {live} with exists: true")
 AMBA = {"amba_root", "amba_platform", "amba_landing_zones", "amba_management", "amba_connectivity", "amba_identity"}
-h = {m["id"]: m["parent_id"] for m in load("bank-hierarchy")}
-for m in load("bank-amba"):
+h = {m["id"]: m["parent_id"] for m in load("reef-hierarchy")}
+for m in load("reef-amba"):
     if h.get(m["id"], "missing") != m["parent_id"] or not m["exists"] or not set(m["archetypes"]) <= AMBA:
-        errors.append(f"bank-amba: {m['id']} must be an existing bank group with AMBA archetypes only")
+        errors.append(f"reef-amba: {m['id']} must be an existing group with AMBA archetypes only")
 print("\n".join(errors) or "ALZ library consistent")
 sys.exit(1 if errors else 0)

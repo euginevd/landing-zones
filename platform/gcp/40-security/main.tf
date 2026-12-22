@@ -26,7 +26,7 @@ locals {
   break_glass = data.terraform_remote_state.identity.outputs.break_glass_accounts
 }
 
-# Access Approval: Google staff access to bank data needs approval. Access Transparency is switched on with Support.
+# Access Approval: Google staff access to group data needs approval. Access Transparency is switched on with Support.
 resource "google_organization_access_approval_settings" "this" {
   organization_id     = module.config.org_id
   notification_emails = [var.secops_email]

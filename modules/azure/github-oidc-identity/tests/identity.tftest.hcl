@@ -8,7 +8,7 @@ variables {
   location            = "australiaeast"
   github_repository   = "euginevd/landing-zones"
   subjects            = ["environment:azure-prod", "ref:refs/heads/main"]
-  role_assignments    = { root = { scope = "/providers/Microsoft.Management/managementGroups/bank", role = "Owner" } }
+  role_assignments    = { root = { scope = "/providers/Microsoft.Management/managementGroups/reef", role = "Owner" } }
 }
 
 run "trusts_only_this_repo" {

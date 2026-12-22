@@ -4,7 +4,7 @@ mock_provider "azurerm" {
 
 variables {
   resource_group_name  = "rg-lz-tfstate-syd"
-  storage_account_name = "banklztfstatesyd"
+  storage_account_name = "reeflztfstatesyd"
   key_vault_name       = "kv-lz-tfstate-syd"
   location             = "australiaeast"
   tenant_id            = "00000000-0000-0000-0000-00000000a7e0"

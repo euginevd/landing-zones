@@ -25,7 +25,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCHEMA = ROOT / "requests/schemas/request.v1.json"
 MIGRATION_SCHEMA = ROOT / "requests/schemas/migration.v1.json"
 PLACEMENT = ROOT / "requests/placement"
-GITHUB_OWNER = "bank"
+GITHUB_OWNER = "reef"
 SOURCE = "git::https://github.com/euginevd/landing-zones.git//blueprints"
 
 # Blueprint versions tenants are pinned to, as commit SHAs (immutable; tags can move). Bump, regenerate, roll out.
@@ -285,7 +285,7 @@ def aws_files(req, request_path, env, region, primary, env_regions):
     variables = hdr + """variable "state_bucket" {
   description = "Platform state bucket."
   type        = string
-  default     = "bank-lz-tfstate-syd"
+  default     = "reef-lz-tfstate-syd"
 }
 
 variable "home_region" {
@@ -869,7 +869,7 @@ def gcp_files(req, request_path, env, region, env_regions):
     c = common(req, request_path, env, "gcp")
     spec, hdr, src, ref = c["spec"], c["hdr"], c["src"], c["ref"]
     agents = c["agents"]
-    project_id = f"bank-{c['app']}-{env}"[:30]
+    project_id = f"reef-{c['app']}-{env}"[:30]
     versions = hcl_versions(hdr, {
         "google": ("hashicorp/google", "8.12.0"), "google-beta": ("hashicorp/google-beta", "8.12.0"),
         "azuread": ("hashicorp/azuread", "3.10.0"), "github": ("integrations/github", "6.13.0"),
@@ -940,13 +940,13 @@ output "dr" {
     providers = hdr + f"""provider "google" {{
   region                = "{ {'sydney': 'australia-southeast1', 'melbourne': 'australia-southeast2', 'singapore': 'asia-southeast1'}[region] }"
   user_project_override = true
-  billing_project       = "bank-sec-tf-seed"
+  billing_project       = "reef-sec-tf-seed"
 }}
 
 provider "google-beta" {{
   region                = "{ {'sydney': 'australia-southeast1', 'melbourne': 'australia-southeast2', 'singapore': 'asia-southeast1'}[region] }"
   user_project_override = true
-  billing_project       = "bank-sec-tf-seed"
+  billing_project       = "reef-sec-tf-seed"
 }}
 
 provider "azuread" {{
@@ -989,8 +989,8 @@ override_data {{
 override_data {{
   target = module.project.data.terraform_remote_state.network[0]
   values = {{ outputs = {{ core = {{
-    networks        = {{ {vpc} = {{ id = "projects/bank-infra-vpc-{vpc}/global/networks/vpc-{vpc}" }} }}
-    internal_ranges = {{ "{region}/{vpc}" = {{ id = "projects/bank-infra-vpc-{vpc}/locations/global/internalRanges/ir-{vpc}-{region}", cidr = "10.128.0.0/15" }} }}
+    networks        = {{ {vpc} = {{ id = "projects/reef-infra-vpc-{vpc}/global/networks/vpc-{vpc}" }} }}
+    internal_ranges = {{ "{region}/{vpc}" = {{ id = "projects/reef-infra-vpc-{vpc}/locations/global/internalRanges/ir-{vpc}-{region}", cidr = "10.128.0.0/15" }} }}
   }} }} }}
 }}
 """
@@ -1006,8 +1006,8 @@ override_data {
 override_data {{
   target = module.workload.data.terraform_remote_state.network[0]
   values = {{ outputs = {{ ai_gateway = {{
-    url            = "https://ai.gcp.bank.internal"
-    agent_gateways = {{ "{region}/CLIENT_TO_AGENT" = "projects/bank-infra-ai-platform/locations/australia-southeast1/agentGateways/agw-client-to-agent-{region}", "{region}/AGENT_TO_ANYWHERE" = "projects/bank-infra-ai-platform/locations/australia-southeast1/agentGateways/agw-agent-to-anywhere-{region}" }}
+    url            = "https://ai.gcp.reef.internal"
+    agent_gateways = {{ "{region}/CLIENT_TO_AGENT" = "projects/reef-infra-ai-platform/locations/australia-southeast1/agentGateways/agw-client-to-agent-{region}", "{region}/AGENT_TO_ANYWHERE" = "projects/reef-infra-ai-platform/locations/australia-southeast1/agentGateways/agw-agent-to-anywhere-{region}" }}
   }} }} }}
 }}
 """

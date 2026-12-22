@@ -2,13 +2,13 @@
 
 ## Context
 
-CPS 230 expects each material service to be assessed before the bank relies on it.
+CPS 230 expects each material service to be assessed before the group relies on it.
 
 ## Decision
 
 Allow-list of cloud services, each risk-assessed before use.
 
-CPS 230 expects each material service to be assessed before the bank relies on it.
+CPS 230 expects each material service to be assessed before the group relies on it.
 
 ## Consequences
 

@@ -9,7 +9,7 @@ output "customer_id" {
 }
 
 output "domain" {
-  description = "The bank's domain, the only one allowed in IAM."
+  description = "The group's domain, the only one allowed in IAM."
   value       = local.domain
 }
 

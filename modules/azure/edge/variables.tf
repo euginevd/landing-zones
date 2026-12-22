@@ -8,8 +8,8 @@ variable "location" {
   type        = string
 }
 
-variable "bank_mg_id" {
-  description = "Bank root management group, where the edge policies are assigned."
+variable "reef_mg_id" {
+  description = "Group root management group, where the edge policies are assigned."
   type        = string
 }
 

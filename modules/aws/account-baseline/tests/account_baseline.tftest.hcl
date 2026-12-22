@@ -4,7 +4,7 @@ mock_provider "aws" {
 
 variables {
   name              = "amla-prod"
-  github_repository = "bank/amla"
+  github_repository = "reef/amla"
   environment       = "prod"
   regions           = ["ap-southeast-2", "ap-southeast-4"]
 }

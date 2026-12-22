@@ -38,7 +38,7 @@ class Retire(unittest.TestCase):
         os.environ.pop("LZ_TODAY", None)
 
     def write(self, envs):
-        text = (ROOT / "requests/teams/doca.yaml").read_text()
+        text = (ROOT / "tests/requests/doca.yaml").read_text()
         kind = "Decommission" if envs == "dev, prod" else "Modify"
         self.f.write_text(text.replace("kind: Create", f"kind: {kind}") + DECOMMISSION.format(envs=envs))
 
@@ -59,7 +59,7 @@ class Retire(unittest.TestCase):
         self.assertEqual((req["kind"], req["spec"]["environments"], list(req["spec"]["budgetMonthlyAud"])), ("Modify", ["prod"], ["prod"]))
         self.assertNotIn("decommission", req)
         self.assertEqual(req["metadata"]["history"], ["RITM0012402"])
-        self.assertTrue(self.f.read_text().startswith("# Lending document agents"))
+        self.assertTrue(self.f.read_text().startswith("# Test request for Google Cloud"))
         self.assertTrue(retire.vend.validate(str(self.f)), "a trimmed request must still pass the schema")
 
     def test_whole_app_moves_to_the_archive(self):
@@ -77,10 +77,10 @@ class Retire(unittest.TestCase):
 class Callback(unittest.TestCase):
     def test_retire_posts_the_app_code(self):
         calls = []
-        os.environ["SN_RETIRE_PATH"] = "/api/x_bank_lz/landing_zone/retire"
+        os.environ["SN_RETIRE_PATH"] = "/api/x_reef_lz/landing_zone/retire"
         cmdb.retire("doca", ["dev", "prod"], "RITM0012402", True, call=lambda *a: calls.append(a) or {}, today=datetime.date(2027, 2, 1))
         [(method, path, body)] = calls
-        self.assertEqual((method, path), ("POST", "/api/x_bank_lz/landing_zone/retire"))
+        self.assertEqual((method, path), ("POST", "/api/x_reef_lz/landing_zone/retire"))
         self.assertEqual(body["app_code"], "doca")
         self.assertTrue(body["retired"])
         self.assertEqual(body["closed_on"], "2027-02-01")

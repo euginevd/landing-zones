@@ -50,7 +50,7 @@ resource "aws_ssmquicksetup_configuration_manager" "patching" {
 }
 
 # ---- Audit evidence: AWS Assurance when the provider supports it. Audit Manager is closed to new accounts, so it is
-# off unless the bank already uses it (decision aws/0018) ----
+# off unless the group already uses it (decision aws/0018) ----
 
 resource "aws_auditmanager_organization_admin_account_registration" "this" {
   count            = var.audit_manager ? 1 : 0
@@ -84,7 +84,7 @@ resource "aws_auditmanager_control" "this" {
   }
 }
 
-resource "aws_auditmanager_framework" "bank" {
+resource "aws_auditmanager_framework" "reef" {
   count           = var.audit_manager ? 1 : 0
   provider        = aws.security
   name            = "lz-apra-cps234-essential-eight"
@@ -148,12 +148,12 @@ resource "aws_iam_role_policy_attachment" "audit_owner" {
   policy_arn = "arn:aws:iam::aws:policy/AWSAuditManagerAdministratorAccess"
 }
 
-resource "aws_auditmanager_assessment" "bank" {
+resource "aws_auditmanager_assessment" "reef" {
   count        = var.audit_manager ? 1 : 0
   provider     = aws.security
   name         = "lz-org-assessment"
   description  = "Org-wide evidence, reported monthly to risk"
-  framework_id = aws_auditmanager_framework.bank[0].id
+  framework_id = aws_auditmanager_framework.reef[0].id
   assessment_reports_destination {
     destination      = "s3://${aws_s3_bucket.evidence[0].bucket}/reports"
     destination_type = "S3"
@@ -184,7 +184,7 @@ resource "aws_auditmanager_assessment_report" "monthly" {
   provider      = aws.security
   name          = "lz-evidence-report"
   description   = "Evidence report for risk and internal audit"
-  assessment_id = aws_auditmanager_assessment.bank[0].id
+  assessment_id = aws_auditmanager_assessment.reef[0].id
 }
 
 # ---- Private CA in infra-shared-services, shared with the org ----
@@ -199,8 +199,8 @@ resource "aws_acmpca_certificate_authority" "root" {
     key_algorithm     = "EC_secp384r1"
     signing_algorithm = "SHA384WITHECDSA"
     subject {
-      common_name  = "Bank Internal Root CA"
-      organization = "Fictional Bank"
+      common_name  = "Reef Internal Root CA"
+      organization = "Reef Financial Group"
       country      = "AU"
     }
   }
@@ -216,8 +216,8 @@ resource "aws_acmpca_certificate_authority" "issuing" {
     key_algorithm     = "EC_prime256v1"
     signing_algorithm = "SHA256WITHECDSA"
     subject {
-      common_name  = "Bank Internal Issuing CA 1"
-      organization = "Fictional Bank"
+      common_name  = "Reef Internal Issuing CA 1"
+      organization = "Reef Financial Group"
       country      = "AU"
     }
   }

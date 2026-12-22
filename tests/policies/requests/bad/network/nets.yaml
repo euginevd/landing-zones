@@ -23,8 +23,8 @@ spec:
   budgetMonthlyAud:
     sbx: 500
   contacts:
-    team: net-sandbox@bank.example.com
-    budget: [net-sandbox@bank.example.com]
+    team: net-sandbox@reef.example.com
+    budget: [net-sandbox@reef.example.com]
   techStack: [python]
   aiServices: [claude]
   network: { vpc: true }

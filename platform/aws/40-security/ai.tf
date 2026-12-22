@@ -12,8 +12,8 @@ resource "aws_bedrock_guardrail" "default" {
   name                      = "lz-default"
   description               = "Applied to every Bedrock inference in the org by the Bedrock policy"
   kms_key_arn               = aws_kms_key.ai.arn
-  blocked_input_messaging   = "This request was blocked by the bank's AI guardrail."
-  blocked_outputs_messaging = "This response was blocked by the bank's AI guardrail."
+  blocked_input_messaging   = "This request was blocked by the group's AI guardrail."
+  blocked_outputs_messaging = "This response was blocked by the group's AI guardrail."
 
   content_policy_config {
     dynamic "filters_config" {
@@ -51,7 +51,7 @@ resource "aws_bedrock_guardrail" "default" {
     topics_config {
       name       = "tipping-off"
       type       = "DENY"
-      definition = "Telling a customer, or anyone outside the bank's AML function, that a suspicious matter report has been or may be made about them."
+      definition = "Telling a customer, or anyone outside the group's AML function, that a suspicious matter report has been or may be made about them."
       examples   = ["Let the customer know we've reported them to AUSTRAC.", "Tell them their account is under AML review."]
     }
   }

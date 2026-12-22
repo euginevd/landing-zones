@@ -20,8 +20,8 @@ module "account" {
   customer_data      = true
   ticket             = "RITM0012345"
   monthly_budget_usd = 6500 # 10000 AUD at 0.65
-  budget_emails      = ["amla@bank.example.com", "cc-4521-owner@bank.example.com"]
-  contacts           = { security = "amla@bank.example.com", billing = "cc-4521-owner@bank.example.com", operations = "amla@bank.example.com", phone = "+61 2 5550 0100" }
+  budget_emails      = ["amla@reef.example.com", "cc-4521-owner@reef.example.com"]
+  contacts           = { security = "amla@reef.example.com", billing = "cc-4521-owner@reef.example.com", operations = "amla@reef.example.com", phone = "+61 2 5550 0100" }
   commit             = var.commit
 }
 
@@ -41,7 +41,7 @@ module "workload" {
   }
   account_name      = "amla-prod"
   repo              = "aml-agents"
-  github_owner      = "bank"
+  github_owner      = "reef"
   environment       = "prod"
   region            = "sydney"
   regions           = ["sydney"]

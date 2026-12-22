@@ -5,7 +5,7 @@ mock_provider "aws" {
 variables {
   github_repository = "euginevd/landing-zones"
   name_prefix       = "lz"
-  state_bucket_arn  = "arn:aws:s3:::bank-tfstate-syd"
+  state_bucket_arn  = "arn:aws:s3:::reef-tfstate-syd"
 }
 
 run "roles_trust_only_this_repo" {
@@ -50,7 +50,7 @@ run "reuses_existing_provider" {
 run "plan_role_writes_only_the_lock" {
   command = apply
   assert {
-    condition     = jsondecode(aws_iam_role_policy.plan_state[0].policy).Statement[1].Resource == ["arn:aws:s3:::bank-tfstate-syd/*.tflock"] && !contains(jsondecode(aws_iam_role_policy.plan_state[0].policy).Statement[0].Action, "s3:PutObject")
+    condition     = jsondecode(aws_iam_role_policy.plan_state[0].policy).Statement[1].Resource == ["arn:aws:s3:::reef-tfstate-syd/*.tflock"] && !contains(jsondecode(aws_iam_role_policy.plan_state[0].policy).Statement[0].Action, "s3:PutObject")
     error_message = "The plan role may read state and take the lock, never write state."
   }
 }

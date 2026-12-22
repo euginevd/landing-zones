@@ -144,19 +144,19 @@ The blueprint is split into parts so each part runs with one set of credentials.
 | `access` | infra-identity | Read-only permission set for the team in IAM Identity Center |
 | `workload` | The team's new account | State bucket, OIDC plan and deploy roles trusting only the team repo, KMS key, backup vault, a permissions boundary for roles the team makes, the team repo and its GitHub environment, the AI pieces, and the private VPC |
 
-The AI pieces are AgentCore memory, a tool gateway with a Cedar policy engine (enforcing in prod and `LOG_ONLY` in dev and test, from #204; tenants get this once they're re-pinned past it), and model logs to Log Archive. The team repo makes its own Bedrock inference profiles, with cost tags the deploy role enforces. The VPC comes from [modules/aws/team-vpc](../../modules/aws/team-vpc/): a /22 from IPAM, no internet or NAT gateway, attached to Cloud WAN.
+The AI pieces are AgentCore memory, a tool gateway with a Cedar policy engine (enforcing in prod and `LOG_ONLY` in dev and test), and model logs to Log Archive. The team repo makes its own Bedrock inference profiles, with cost tags the deploy role enforces. The VPC comes from [modules/aws/team-vpc](../../modules/aws/team-vpc/): a /22 from IPAM, no internet or NAT gateway, attached to Cloud WAN.
 
-### Azure (frda)
+### Azure
 
-[blueprints/ai-agent/azure](../../blueprints/ai-agent/azure/README.md) has `subscription` (the subscription in Corp or Online, a VNet from IPAM on the Virtual WAN hub, a team deploy identity, Reader for the team, and an Entra Agent ID per agent) and `workload` (state, backup vaults, the team repo, and Foundry Agent Service behind private endpoints). Teams never deploy models; they call the shared AI gateway in `platform/azure/50-network`. See [tenants/frda](../../tenants/frda/).
+[blueprints/ai-agent/azure](../../blueprints/ai-agent/azure/README.md) has `subscription` (the subscription in Corp or Online, a VNet from IPAM on the Virtual WAN hub, a team deploy identity, Reader for the team, and an Entra Agent ID per agent) and `workload` (state, backup vaults, the team repo, and Foundry Agent Service behind private endpoints). Teams never deploy models; they call the shared AI gateway in `platform/azure/50-network`. No tenant runs here yet; [the test request](../../tests/requests/frda.yaml) proves vending for it.
 
-### GCP (doca)
+### GCP
 
-[blueprints/ai-agent/gcp](../../blueprints/ai-agent/gcp/README.md) has `project` (the project in its environment folder, a subnet in the Shared VPC, a deploy service account, Viewer for the team, and VPC Service Controls for confidential and restricted data) and `workload` (state bucket, Backup and DR vault, the team repo, and agents on Agent Runtime calling models through the Apigee gateway). See [tenants/doca](../../tenants/doca/).
+[blueprints/ai-agent/gcp](../../blueprints/ai-agent/gcp/README.md) has `project` (the project in its environment folder, a subnet in the Shared VPC, a deploy service account, Viewer for the team, and VPC Service Controls for confidential and restricted data) and `workload` (state bucket, Backup and DR vault, the team repo, and agents on Agent Runtime calling models through the Apigee gateway). No tenant runs here yet; [the test request](../../tests/requests/doca.yaml) proves vending for it.
 
 ### Other workload types
 
-[blueprints/data-platform](../../blueprints/data-platform/README.md) and [blueprints/web-app](../../blueprints/web-app/README.md) use the same base parts and swap in their own workload part. See [tenants/rska](../../tenants/rska/) (a data lake on GCP) and [tenants/brpt](../../tenants/brpt/) (a web app on AWS).
+[blueprints/data-platform](../../blueprints/data-platform/README.md) and [blueprints/web-app](../../blueprints/web-app/README.md) use the same base parts and swap in their own workload part. No tenant uses them yet; each has its own tests in all three clouds.
 
 ### What the tenant stands on
 

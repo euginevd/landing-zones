@@ -5,12 +5,12 @@ module "ip_plan" {
 locals {
   # Fictional organisation, billing account and project IDs. Replace when adopting (docs/guides/production.md).
   org_id          = "100000000001"
-  customer_id     = "C00bank01"
-  domain          = "bank.example.com"
+  customer_id     = "C00reef01"
+  domain          = "reef.example.com"
   billing_account = "0A0A0A-0B0B0B-0C0C0C"
-  prefix          = "bank"
+  prefix          = "reef"
 
-  # Platform projects by folder (docs/spec/gcp.md section 2). Project IDs carry the bank prefix.
+  # Platform projects by folder (docs/spec/gcp.md section 2). Project IDs carry the group prefix.
   projects = {
     seed             = { name = "sec-tf-seed", folder = "bootstrap" }
     log_archive      = { name = "sec-log-archive", folder = "common" }
@@ -73,6 +73,6 @@ locals {
     prefix = "platform/gcp"
   }
 
-  # Inbound DNS forwarder addresses in the hub VPC, which AWS and Azure forward gcp.bank.internal to.
+  # Inbound DNS forwarder addresses in the hub VPC, which AWS and Azure forward gcp.reef.internal to.
   dns_inbound = { for r in ["sydney", "melbourne"] : r => cidrhost(local.networks[r].hub, 2) }
 }

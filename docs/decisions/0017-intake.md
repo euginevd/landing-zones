@@ -8,7 +8,7 @@ Teams need one way to ask for, change and retire a cloud environment.
 
 ServiceNow catalog items for Create, Modify and Decommission, or a pull request raised by hand.
 
-ServiceNow ([0065](0065-itsm.md)) is the bank’s existing front door for requests and approvals; pull requests cover engineers and automation.
+ServiceNow ([0065](0065-itsm.md)) is the group’s existing front door for requests and approvals; pull requests cover engineers and automation.
 
 ## Consequences
 

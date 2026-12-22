@@ -4,7 +4,7 @@ A small VNet per region that keeps the platform's own stores private (GR-03):
 
 - Private endpoints for the Terraform state, log archive, forensics and cost accounts and the platform key vaults, registered in the central Private Link zones.
 - A subnet for the pipeline's runners. Nothing can connect in to it.
-- A security group on both subnets. Endpoints take HTTPS from the bank's network only.
+- A security group on both subnets. Endpoints take HTTPS from the group's network only.
 
 The caller connects the VNet to the regional hub, so traffic from other networks goes through the hub firewall. Used by each region of `platform/azure/50-network`.
 
@@ -20,7 +20,7 @@ The caller connects the VNet to the regional hub, so traffic from other networks
 | `tags` | Tags. | `map(string)` | n/a | yes |
 | `targets` | What to reach privately: name => resource ID and subresource (blob or vault). | `map(…)` | n/a | yes |
 | `vnet_prefix` | The region's management range from platform-config. | `string` | n/a | yes |
-| `bank_range` | Addresses allowed to reach the private endpoints. Spelled out because the VirtualNetwork tag isn't documented to cover networks behind a Virtual WAN hub. | `string` | `"10.0.0.0/8"` | no |
+| `reef_range` | Addresses allowed to reach the private endpoints. Spelled out because the VirtualNetwork tag isn't documented to cover networks behind a Virtual WAN hub. | `string` | `"10.0.0.0/8"` | no |
 
 ## Outputs
 

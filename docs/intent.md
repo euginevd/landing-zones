@@ -6,7 +6,7 @@ This is the short, stable statement of what the landing zones are for and the ru
 
 ## Purpose
 
-A fictional Australian bank needs one secure, compliant foundation in AWS, Azure and GCP that any team can land a workload on, without building anything by hand. Teams ask for what they need, not for a cloud. Vending gives them an account, subscription or project, their own repo, a deploy role and read-only console access, with the guardrails already on.
+Reef Financial Group, a fictional Australian financial group, needs one secure, compliant foundation in AWS, Azure and GCP that any team can land a workload on, without building anything by hand. Teams ask for what they need, not for a cloud. Vending gives them an account, subscription or project, their own repo, a deploy role and read-only console access, with the guardrails already on.
 
 *A landing zone is the pre-built, secured cloud foundation (accounts, identity, network, logging and guardrails) that every workload lands on.*
 
@@ -27,7 +27,7 @@ Not in scope:
 
 - Application code. It lives in each team's vended repo.
 - Running a real cloud. The repo is code only, validated and tested with mocked providers; a bank adds its own backends and credentials to deploy it ([decision 0026](decisions/0026-code-only.md)).
-- Tools the bank buys (SIEM, CNAPP, PAM and the rest). The repo connects them ([tooling spec](spec/tooling.md)).
+- Tools the group buys (SIEM, CNAPP, PAM and the rest). The repo connects them ([tooling spec](spec/tooling.md)).
 
 ## Principles
 
@@ -67,7 +67,7 @@ Not in scope:
 
 ### AI
 
-- Models are called only through the bank's AI gateway in each cloud, from approved lists, with regional processing in Australia for customer data.
+- Models are called only through the group's AI gateway in each cloud, from approved lists, with regional processing in Australia for customer data.
 - Every agent has its own identity, an owner in the inventory, and a kill switch ([AI agent standard](standards/ai-agents.md)).
 
 ### Portability
@@ -84,16 +84,16 @@ The landing zone makes the first two cheap; each team keeps its own app portable
 - Containers first: managed Kubernetes or serverless containers are the default runtime, with images in Artifactory rather than one cloud’s registry.
 - Open standards: Terraform, OCI images, OpenTelemetry, OCSF and OIDC, so tooling and telemetry don’t change when the cloud does.
 - Portable data: open formats and widely supported engines, such as PostgreSQL, by default.
-- AI through a gateway: apps call models through the bank’s AI gateway in each cloud, so the model provider can change underneath.
+- AI through a gateway: apps call models through the group’s AI gateway in each cloud, so the model provider can change underneath.
 - Cloud-specific services are allowed when they’re worth it, with an exit plan recorded on the request, as APRA CPS 230 expects.
 
 Moving is a Modify request that changes the cloud. The placement standard runs again, vending builds the new home, and the team follows its own migration runbook for data.
 
 ## Constraints
 
-- APRA CPS 234 and CPS 230, the Privacy Act 1988 and the bank's information security policy apply ([compliance](standards/compliance.md)).
+- APRA CPS 234 and CPS 230, the Privacy Act 1988 and the group's information security policy apply ([compliance](standards/compliance.md)).
 - Terraform for the platform, GitHub for code and pipelines, ServiceNow for requests and change records.
-- The bank's existing estate comes in over time through a Transitional area in each cloud, and must not break on the way ([delivery spec](spec/delivery.md#brownfield-intake)).
+- The group's existing estate comes in over time through a Transitional area in each cloud, and must not break on the way ([delivery spec](spec/delivery.md#brownfield-intake)).
 - A public reference: fictional names, IDs and data only.
 
 ## Success measures
@@ -108,7 +108,7 @@ Moving is a Modify request that changes the cloud. The placement standard runs a
 
 | | |
 | --- | --- |
-| Owner | Platform architecture (the repo owner here; `@bank/platform-owner` in a bank) |
+| Owner | Platform architecture (the repo owner here; `@reef/platform-owner` in the group) |
 | Who proposes | Anyone, SREs included, through an issue labelled Intent |
 | Who approves | The owner only, enforced by CODEOWNERS on this file |
 | Change class | Intent ([AGENTS.md](../AGENTS.md) section 2) |

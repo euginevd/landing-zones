@@ -25,7 +25,7 @@ VPCs also carry `segment` (`prod` or `nonprod`). It picks their Cloud WAN segmen
 ## Enforcement
 
 - AWS: tag policy (management policy) plus `default_tags` in every provider block.
-- Azure: the require-tags policy assignment at the `bank` management group.
+- Azure: the require-tags policy assignment at the `reef` management group.
 - GCP: labels checked by the OPA rule in `policies/tagging/` on every plan.
 - Everywhere: `modules/shared/tags` builds the map, and `policies/tagging/` holds the rule as code.
 

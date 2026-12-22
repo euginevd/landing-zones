@@ -48,7 +48,7 @@ resource "google_compute_shared_vpc_host_project" "this" {
 resource "google_network_connectivity_hub" "this" {
   project         = var.projects.network
   name            = "ncc-lz"
-  description     = "Bank hub: Shared VPC spokes, hybrid links"
+  description     = "Group hub: Shared VPC spokes, hybrid links"
   preset_topology = "MESH"
   export_psc      = false
   labels          = var.labels
@@ -79,13 +79,13 @@ resource "google_network_connectivity_internal_range" "reserved" {
   labels        = var.labels
 }
 
-# DNS: one private zone for gcp.bank.internal, forwarding to on-premises and the other clouds from the hub.
+# DNS: one private zone for gcp.reef.internal, forwarding to on-premises and the other clouds from the hub.
 resource "google_dns_managed_zone" "internal" {
   project     = var.projects.network
-  name        = "gcp-bank-internal"
+  name        = "gcp-reef-internal"
   dns_name    = "${var.internal_zone}."
   visibility  = "private"
-  description = "GCP's part of bank.internal"
+  description = "GCP's part of reef.internal"
   private_visibility_config {
     dynamic "networks" {
       for_each = google_compute_network.this

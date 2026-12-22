@@ -2,9 +2,9 @@
 
 ## 1. Overview
 
-Capability first, vendor second. These are the bank’s existing tool standards, set by its security and architecture teams, not by the landing zone. The landing zone builds only the hooks: connectors, identities, agents baked into machine images, and log feeds. It never deploys the tools themselves. The hooks live in platform/shared/, or in each cloud’s layers where they’re cloud-specific.
+Capability first, vendor second. These are the group’s existing tool standards, set by its security and architecture teams, not by the landing zone. The landing zone builds only the hooks: connectors, identities, agents baked into machine images, and log feeds. It never deploys the tools themselves. The hooks live in platform/shared/, or in each cloud’s layers where they’re cloud-specific.
 
-Each capability is rated by need, and the table runs from required to optional. Required means regulators such as APRA expect it and nearly every bank runs it. Common means most banks run it. Optional means nice to have. The typical choice is this bank’s. A bank that prefers to stay cloud-native, or use open source, can swap in the options on the right; they plug into the same hooks.
+Each capability is rated by need, and the table runs from required to optional. Required means regulators such as APRA expect it and nearly every bank runs it. Common means most banks run it. Optional means nice to have. The typical choice is this group’s. A bank that prefers to stay cloud-native, or use open source, can swap in the options on the right; they plug into the same hooks.
 
 | Capability | Need | Typical choice | AWS native | Azure native | GCP native | Open source |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -40,7 +40,7 @@ Done when: every required capability is in place in each cloud, through the typi
 
 *A next-generation firewall (NGFW) inspects traffic by app and user, not just by port and address. Security groups and network rules still handle basic filtering inside each network.*
 
-- Each hub has one inspection slot, and the firewall behind it is a switch. The repo deploys the native firewall by default (AWS Network Firewall, Azure Firewall Premium, Google Cloud NGFW), so anyone who clones it can run it. The bank switches on Palo Alto: Cloud NGFW in AWS and Azure, VM-Series in GCP. Routing is the same either way.
+- Each hub has one inspection slot, and the firewall behind it is a switch. The repo deploys the native firewall by default (AWS Network Firewall, Azure Firewall Premium, Google Cloud NGFW), so anyone who clones it can run it. The group switches on Palo Alto: Cloud NGFW in AWS and Azure, VM-Series in GCP. Routing is the same either way.
 - One rule base for on-premises and all three clouds, managed centrally in Panorama, which the security team already runs.
 - In AWS, Firewall Manager pushes the Cloud NGFW policies to every account.
 - Native tools still cover web application firewalls, DNS filtering and security groups.
@@ -99,7 +99,7 @@ Done when: Wiz sees every account, subscription and project, and flags an insecu
 
 *A security information and event management (SIEM) tool collects security logs in one place and raises alerts.*
 
-- Microsoft Sentinel is the standard. It sits with Entra ID and Defender, which the bank already runs, and has connectors for AWS, GCP, Wiz and Palo Alto.
+- Microsoft Sentinel is the standard. It sits with Entra ID and Defender, which the group already runs, and has connectors for AWS, GCP, Wiz and Palo Alto.
 - AWS sends logs and findings through Security Lake in the open OCSF format, Azure through Log Analytics, and GCP through log sinks.
 - Detection rules are kept as code alongside the landing zone.
 
@@ -136,7 +136,7 @@ Done when: every running server reports to Qualys, and critical findings past th
 - Wiz finds agents and AI services that aren’t registered, and flags risky ones; the inventory itself lives in ServiceNow alongside the application records.
 - An agent with no owner, or with access beyond its registered tools, raises a finding.
 
-Need: common in 2027, as banks run more agents. Fallback: each cloud’s registry, exported to the bank’s asset register.
+Need: common in 2027, as banks run more agents. Fallback: each cloud’s registry, exported to the group’s asset register.
 
 Done when: every agent in every cloud appears in one inventory with an owner, and an unregistered one is flagged within a day.
 
@@ -178,19 +178,19 @@ Done when: no app reads a secret from code, config or a variable, only from a st
 
 *A hardware security module (HSM) is tamper-proof hardware that creates and holds encryption keys, so they can’t be copied out.*
 
-- Thales Luna HSMs in the Sydney and Melbourne data centres hold the bank’s root keys.
+- Thales Luna HSMs in the Sydney and Melbourne data centres hold the group’s root keys.
 - Thales CipherTrust Manager manages key lifecycle across all three clouds: creating, rotating and revoking.
 - Restricted data uses keys held outside the cloud: AWS KMS External Key Store, Azure Managed HSM with keys brought from Thales, and Google Cloud External Key Manager.
 - Other data classes use each cloud’s key service with customer-managed keys, rotated every year.
 
 Need: required, since banks hold keys for payments and restricted data. Fallback: CloudHSM, Azure Managed HSM and Cloud HSM.
 
-Done when: restricted data in every cloud is encrypted with a key that never leaves the bank’s HSMs, and revoking it blocks access.
+Done when: restricted data in every cloud is encrypted with a key that never leaves the group’s HSMs, and revoking it blocks access.
 
 ### 5.2 Certificates
 
 - Venafi, now part of CyberArk, keeps one inventory of every certificate across all three clouds and on-premises, and renews them automatically.
-- Public certificates come from each cloud’s certificate service; private ones from AWS Private CA, chained to the bank’s root.
+- Public certificates come from each cloud’s certificate service; private ones from AWS Private CA, chained to the group’s root.
 - Short-lived certificates are the default, so renewal never depends on a person.
 
 Need: common. Fallback: each cloud’s certificate service, with cert-manager in Kubernetes.
@@ -224,7 +224,7 @@ Done when: every critical app has a tested restore from the immutable copy.
 
 ### 6.1 Terraform
 
-- The free Terraform CLI runs in GitHub Actions, with state in each cloud’s own storage, locked and encrypted with bank-owned keys.
+- The free Terraform CLI runs in GitHub Actions, with state in each cloud’s own storage, locked and encrypted with group-owned keys.
 - HCP Terraform is the optional upgrade. It adds remote runs, a private module registry, drift detection, single sign-on with team permissions, audit logs, and run tasks that call Wiz.
 - Its policy engine is also called Sentinel, and is unrelated to Microsoft Sentinel. Policy here stays in OPA and Checkov, so it works the same with or without the upgrade.
 - OpenTofu is the fallback if Terraform licensing ever changes.
@@ -255,8 +255,8 @@ Done when: every repo in the organisation has it switched on, and a pushed secre
 
 ### 6.4 Coding agents
 
-- GitHub Copilot is the baseline for every engineer. It’s covered by the bank’s GitHub and Microsoft contracts and comes with IP indemnity.
-- Claude Code is approved for agentic work, such as multi-step changes across a repo. It runs through Amazon Bedrock in Sydney, so code and prompts stay in Australia under the bank’s own account.
+- GitHub Copilot is the baseline for every engineer. It’s covered by the group’s GitHub and Microsoft contracts and comes with IP indemnity.
+- Claude Code is approved for agentic work, such as multi-step changes across a repo. It runs through Amazon Bedrock in Sydney, so code and prompts stay in Australia under the group’s own account.
 - Both run on enterprise plans with sign-in through Entra ID. Any other agent, such as Cursor, needs a security review first.
 - Settings are managed centrally: approved MCP servers only, no access to secrets, and every session logged to Sentinel.
 - Agents follow each repo’s AGENTS.md, open pull requests like anyone else, and never deploy; agent commits are labelled for review and audit.

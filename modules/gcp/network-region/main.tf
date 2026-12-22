@@ -29,7 +29,7 @@ resource "google_compute_subnetwork" "hub" {
   }
 }
 
-# The fixed inbound DNS address that AWS and Azure forward gcp.bank.internal to.
+# The fixed inbound DNS address that AWS and Azure forward gcp.reef.internal to.
 resource "google_compute_address" "dns_inbound" {
   project      = local.hub_project
   name         = "dns-inbound-${var.code}"
@@ -121,7 +121,7 @@ resource "google_compute_interconnect" "this" {
   link_type            = var.interconnect.link_type
   requested_link_count = var.interconnect.links
   location             = var.interconnect.location
-  customer_name        = "Bank"
+  customer_name        = "Reef Financial Group"
   noc_contact_email    = var.interconnect.noc_contact
   admin_enabled        = true
   macsec_enabled       = true

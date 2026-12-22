@@ -3,9 +3,9 @@
 
   cmdb.py retire --app amla --environments dev,prod --ticket RITM0012345 [--whole]
 
-Calls the bank's scripted REST endpoint (docs/guides/servicenow.md, step 4), which finds the business application by
+Calls the group's scripted REST endpoint (docs/guides/servicenow.md, step 4), which finds the business application by
 app code, records the closed environments and, with --whole, sets it to Retired. Needs SN_INSTANCE, SN_TOKEN (OAuth bearer
-for that endpoint only) and SN_RETIRE_PATH (the endpoint's path, for example /api/x_bank_lz/landing_zone/retire).
+for that endpoint only) and SN_RETIRE_PATH (the endpoint's path, for example /api/x_reef_lz/landing_zone/retire).
 """
 import argparse
 import datetime
@@ -30,7 +30,7 @@ def retire(app, environments, ticket, whole, run_url="", call=http, today=None):
         "app_code": app, "environments": environments, "ticket": ticket, "retired": whole,
         "closed_on": (today or datetime.date.today()).isoformat(), "run": run_url,
     }
-    return call("POST", os.environ.get("SN_RETIRE_PATH", "/api/x_bank_lz/landing_zone/retire"), body)
+    return call("POST", os.environ.get("SN_RETIRE_PATH", "/api/x_reef_lz/landing_zone/retire"), body)
 
 
 def main():

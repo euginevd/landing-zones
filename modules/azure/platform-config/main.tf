@@ -45,9 +45,9 @@ locals {
     management  = cidrsubnet(v.environments.shared, 7, 2)
   } }
 
-  root = var.canary ? "bank-canary" : "bank"
+  root = var.canary ? "reef-canary" : "reef"
 
-  # ALZ ids with the bank prefix; keys match the ALZ Library archetypes.
+  # ALZ ids with the group prefix; keys match the ALZ Library archetypes.
   management_groups = {
     root           = local.root
     platform       = "${local.root}-platform"
@@ -72,7 +72,7 @@ locals {
 
   state = {
     resource_group_name  = "rg-lz-tfstate-syd"
-    storage_account_name = "banklztfstatesyd"
+    storage_account_name = "reeflztfstatesyd"
     container_name       = "tfstate"
     subscription_id      = local.subscriptions.management
     tenant_id            = local.tenant_id

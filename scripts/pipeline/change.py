@@ -6,7 +6,7 @@
   change.py close  --sys-id ID --result success|failed
 
 Uses ServiceNow's Change Management REST API (sn_chg_rest, part of the base platform). Needs SN_INSTANCE
-(https://bank.service-now.com), SN_TOKEN (OAuth bearer for the change endpoint only) and, for create,
+(https://reef.service-now.com), SN_TOKEN (OAuth bearer for the change endpoint only) and, for create,
 SN_STANDARD_TEMPLATE (sys_id of the "Landing zone apply" standard change template).
 """
 import argparse

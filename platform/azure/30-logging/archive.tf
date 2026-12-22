@@ -10,7 +10,7 @@ module "archive_key" {
 }
 
 resource "azurerm_storage_account" "archive" {
-  name                              = "banklzlogarchsyd"
+  name                              = "reeflzlogarchsyd"
   resource_group_name               = azurerm_resource_group.management.name
   location                          = local.location
   account_kind                      = "StorageV2"

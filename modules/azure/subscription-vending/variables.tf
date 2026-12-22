@@ -101,7 +101,7 @@ variable "contacts" {
 variable "soc_contact" {
   description = "SOC mailbox; must match security_contact in platform/azure/40-security."
   type        = string
-  default     = "soc@bank.example.com"
+  default     = "soc@reef.example.com"
 }
 
 variable "decommission" {

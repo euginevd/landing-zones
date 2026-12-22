@@ -7,15 +7,15 @@ variables {
   app                        = "amla"
   environment                = "prod"
   region                     = "sydney"
-  project_id                 = "bank-amla-prod"
-  deploy_service_account     = "sa-deploy@bank-amla-prod.iam.gserviceaccount.com"
+  project_id                 = "reef-amla-prod"
+  deploy_service_account     = "sa-deploy@reef-amla-prod.iam.gserviceaccount.com"
   workload_identity_provider = "projects/100000000101/locations/global/workloadIdentityPools/github/providers/github"
   labels                     = { app = "amla", owner = "amla", "backup-tier" = "tier-critical" }
   owns_repo                  = true
   team_slug                  = "amla"
   environments               = ["dev", "prod"]
   regions                    = ["sydney", "melbourne"]
-  backup_protected           = { agent-host = { instance = "projects/bank-amla-prod/zones/australia-southeast1-a/instances/agent-host", tier = "tier-critical" } }
+  backup_protected           = { agent-host = { instance = "projects/reef-amla-prod/zones/australia-southeast1-a/instances/agent-host", tier = "tier-critical" } }
   template_values = {
     repo  = "amla", app = "amla", ticket = "RITM0012346"
     cloud = "gcp", environments = "dev, prod", cost_centre = "cc-4620", data_class = "restricted"
@@ -25,7 +25,7 @@ variables {
 run "workload" {
   command = apply
   assert {
-    condition     = output.repo.variables.GCP_SERVICE_ACCOUNT == var.deploy_service_account && output.repo.variables.STATE_BUCKET == "bank-amla-prod-tfstate"
+    condition     = output.repo.variables.GCP_SERVICE_ACCOUNT == var.deploy_service_account && output.repo.variables.STATE_BUCKET == "reef-amla-prod-tfstate"
     error_message = "The team repo gets what it needs to deploy with workload identity federation, and no key."
   }
   assert {

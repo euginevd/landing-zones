@@ -1,0 +1,37 @@
+# Test request for Google Cloud: no real tenant runs there. Lending document agents: read loan application documents and pre-fill the credit assessment.
+apiVersion: v1
+kind: Create
+metadata:
+  ticket: RITM0012402
+  requestedBy: lending-product-owner
+  approvedBy: cc-4630-owner
+  attestedOn: '2026-12-19'
+spec:
+  app: doca
+  appName: Lending document agents
+  owner: doca-owners
+  company: bank
+  businessCapability: Lending
+  costCentre: cc-4630
+  workloadType: ai-agent
+  dataClass: restricted
+  customerData: true
+  criticality: standard
+  regions:
+    primary: sydney
+  environments: [dev, prod]
+  budgetMonthlyAud:
+    dev: 1000
+    prod: 4000
+  contacts:
+    team: doca@reef.example.com
+    budget: [doca@reef.example.com]
+  techStack: [python, containers]
+  aiServices: [gemini]
+  agents: [reader]
+  dependsOn:
+    - { system: document-store, cloud: gcp, volume: high }
+placement:
+  cloud: gcp
+  decidedBy: platform
+  overrideReason: null

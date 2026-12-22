@@ -8,12 +8,12 @@ variables {
   suspended_ou_id          = "ou-abcd-susp0001"
   backup_tier              = "tier-critical"
   monthly_budget_usd       = 15000
-  budget_emails            = ["amla@bank.example.com"]
+  budget_emails            = ["amla@reef.example.com"]
   data_residency_policy_id = "p-gr08mock"
   contacts = {
-    security   = "amla@bank.example.com"
-    billing    = "cc-4521-owner@bank.example.com"
-    operations = "amla@bank.example.com"
+    security   = "amla@reef.example.com"
+    billing    = "cc-4521-owner@reef.example.com"
+    operations = "amla@reef.example.com"
     phone      = "+61 2 5550 1234"
   }
   tags = {
@@ -46,7 +46,7 @@ run "create" {
     error_message = "All three alternate contacts are set."
   }
   assert {
-    condition     = aws_account_alternate_contact.this["BILLING"].email_address == "cc-4521-owner@bank.example.com" && aws_account_alternate_contact.this["SECURITY"].name == "amla-owners"
+    condition     = aws_account_alternate_contact.this["BILLING"].email_address == "cc-4521-owner@reef.example.com" && aws_account_alternate_contact.this["SECURITY"].name == "amla-owners"
     error_message = "Contacts come from the request and are named after the owning team."
   }
 }
@@ -122,7 +122,7 @@ run "bad_tier" {
 run "bad_contact" {
   command = plan
   variables {
-    contacts = { security = "not-an-email", billing = "b@bank.example.com", operations = "o@bank.example.com", phone = "5550 1234" }
+    contacts = { security = "not-an-email", billing = "b@reef.example.com", operations = "o@reef.example.com", phone = "5550 1234" }
   }
   expect_failures = [var.contacts]
 }

@@ -12,7 +12,7 @@ variables {
     "privatelink.vaultcore.azure.net"   = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-dns-syd/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net"
   }
   targets = {
-    st-state = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-tfstate-syd/providers/Microsoft.Storage/storageAccounts/banklztfstatesyd", subresource = "blob" }
+    st-state = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-tfstate-syd/providers/Microsoft.Storage/storageAccounts/reeflztfstatesyd", subresource = "blob" }
     kv-state = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-tfstate-syd/providers/Microsoft.KeyVault/vaults/kv-lz-tfstate-syd", subresource = "vault" }
   }
   tags = {}

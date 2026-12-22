@@ -6,7 +6,7 @@ variables {
   target_ou_ids       = ["r-abcd"]
   regions             = ["ap-southeast-2", "ap-southeast-4", "ap-southeast-1"]
   security_account_id = "200000000002"
-  alert_email         = "security-alerts@bank.example.com"
+  alert_email         = "security-alerts@reef.example.com"
 }
 
 run "break_glass" {
@@ -28,7 +28,7 @@ run "break_glass" {
     error_message = "Alarms must cover all three regions."
   }
   assert {
-    condition     = aws_sns_topic_subscription.alarm.endpoint == "security-alerts@bank.example.com"
+    condition     = aws_sns_topic_subscription.alarm.endpoint == "security-alerts@reef.example.com"
     error_message = "Alarm goes to the security team."
   }
   assert {

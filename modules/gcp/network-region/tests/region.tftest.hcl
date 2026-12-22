@@ -13,10 +13,10 @@ variables {
   location = "australia-southeast1"
   code     = "syd"
   org_id   = "100000000001"
-  networks = { for k, p in { hub = "bank-infra-network", prod = "bank-infra-vpc-prod", nonprod = "bank-infra-vpc-nonprod", dev = "bank-infra-vpc-dev" } : k => {
+  networks = { for k, p in { hub = "reef-infra-network", prod = "reef-infra-vpc-prod", nonprod = "reef-infra-vpc-nonprod", dev = "reef-infra-vpc-dev" } : k => {
     id = "projects/${p}/global/networks/vpc-${k}", self_link = "https://www.googleapis.com/compute/v1/projects/${p}/global/networks/vpc-${k}", project = p
   } }
-  hub_id = "projects/bank-infra-network/locations/global/hubs/ncc-lz"
+  hub_id = "projects/reef-infra-network/locations/global/hubs/ncc-lz"
   labels = { app = "plat" }
 }
 
@@ -24,7 +24,7 @@ run "sydney" {
   command = apply
   variables {
     ranges       = run.config.networks.sydney
-    interconnect = { location = "https://www.googleapis.com/compute/v1/projects/bank-infra-network/global/interconnectLocations/syd-zone1-1605", vlan_ids = [301, 302] }
+    interconnect = { location = "https://www.googleapis.com/compute/v1/projects/reef-infra-network/global/interconnectLocations/syd-zone1-1605", vlan_ids = [301, 302] }
     vpn_sites    = { onprem = { peer_ips = ["203.0.113.21"], asn = 65010 } }
   }
   override_data {

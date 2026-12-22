@@ -2,7 +2,7 @@
 
 ![Multi-cloud landing zones: resilience](../images/resilience.svg)
 
-The RTO, RPO and retention below are bank-defined targets, not CPS 230 thresholds. CPS 230 asks the bank to set operational tolerance levels for its critical operations and test against them; these tiers are how the landing zone meets those levels. A workload has demonstrated a tier only once its DR test has hit it, and the test record is the evidence, not this table.
+The RTO, RPO and retention below are group-defined targets, not CPS 230 thresholds. CPS 230 asks the group to set operational tolerance levels for its critical operations and test against them; these tiers are how the landing zone meets those levels. A workload has demonstrated a tier only once its DR test has hit it, and the test record is the evidence, not this table.
 
 | Tier | Criticality tag | Pattern | RTO | RPO | DR test |
 | --- | --- | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ Recovery mustn't depend on the thing that failed. Each scenario below names the 
 | Central logging | New events may be lost or delayed; workloads keep running | Delivery alerts ([log-delivery-health.md](../runbooks/log-delivery-health.md)). Cloud-native logs (CloudTrail event history, Azure activity log, Cloud Audit Logs) keep a short local history while the sink is fixed. |
 | GitHub or the pipeline | No changes can be deployed | Wait if you can. For an emergency change, break-glass applies from the locked-down admin workstation with the same code and state, and the change is reconciled through a pull request afterwards. |
 | Terraform state | A root can't plan or apply | State is versioned and protected from deletion: restore the previous version. Keep the state stores out of the blast radius of the roots they hold (bootstrap creates them, nothing else changes them). |
-| Key management (KMS, Key Vault or Managed HSM, Cloud KMS, external key stores) | Encrypted data and backups can't be read | Keys have deletion windows and purge protection. External keys depend on the bank's HSMs, so their own DR and the key custodians must be part of every DR test (keys-and-secrets.md). |
+| Key management (KMS, Key Vault or Managed HSM, Cloud KMS, external key stores) | Encrypted data and backups can't be read | Keys have deletion windows and purge protection. External keys depend on the group's HSMs, so their own DR and the key custodians must be part of every DR test (keys-and-secrets.md). |
 
 ## Exceptions
 

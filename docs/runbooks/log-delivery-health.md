@@ -7,7 +7,7 @@
 | Why | GR-06 stops people turning logging off, but doesn't prove logs arrive |
 | If a check fails | A high-severity SOC ticket, escalated to the platform on-call if not fixed within four hours. A gap that covers a security incident is reported with it |
 
-The checks aren't in Terraform: the queries belong in the bank's SIEM, and their thresholds depend on its traffic.
+The checks aren't in Terraform: the queries belong in the group's SIEM, and their thresholds depend on its traffic.
 
 ## Delivery: are logs still arriving?
 

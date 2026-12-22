@@ -22,7 +22,7 @@ The base overview is in [../../README.md](../../README.md).
 | `commit` | Git commit SHA, stamped by the pipeline. | `string` | `"local"` | no |
 | `decommission` | Decommission request date, or null. | `string` | `null` | no |
 | `extra_apis` | Further APIs the team asked for; each must be on the GR-11 approved list. | `list(string)` | `[]` | no |
-| `github_owner` | GitHub organisation for team repos. | `string` | `"bank"` | no |
+| `github_owner` | GitHub organisation for team repos. | `string` | `"reef"` | no |
 | `owner` | Owning team's group ID from the CMDB, for the owner tag. Null means <app>-owners. | `string` | `null` | no |
 | `subnet_prefix_length` | Team subnet size from the environment range. | `number` | `22` | no |
 

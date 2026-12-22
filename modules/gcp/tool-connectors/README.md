@@ -11,7 +11,7 @@ Tool connectors (docs/spec/tooling.md): each vendor's service account, with narr
 | `org_id` | Organisation the roles are granted at. | `string` | n/a | yes |
 | `agent_folders` | Folders whose servers get the agents. | `list(string)` | `[]` | no |
 | `artifactory` | Artifactory mirror URLs for agent packages. | `object(…)` | see `variables.tf` | no |
-| `server_agents` | Agent => Linux and Windows package names, from the bank's Artifactory mirror. | `map(…)` | `{}` | no |
+| `server_agents` | Agent => Linux and Windows package names, from the group's Artifactory mirror. | `map(…)` | `{}` | no |
 
 ## Outputs
 

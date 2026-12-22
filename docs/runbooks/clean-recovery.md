@@ -9,7 +9,7 @@
 ## Prerequisites
 
 - The incident is open and the affected account, subscription or project is contained ([incident response](incident-response.md)).
-- The clean recovery environment, built empty by the platform's 40-security layer, with no network path to the bank:
+- The clean recovery environment, built empty by the platform's 40-security layer, with no network path to the group:
 
   | Cloud | Where restores land | Isolation | Access |
   | --- | --- | --- | --- |

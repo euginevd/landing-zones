@@ -1,4 +1,4 @@
-# Organization Policy for the bank's guardrails (docs/standards/guardrails.md), managed constraints first.
+# Organization Policy for the group's guardrails (docs/standards/guardrails.md), managed constraints first.
 # Each entry: constraint, then enforce (boolean) or allow/deny (list). scope: org (default) or a folder key.
 # platform/gcp/40-security assigns them by each GR's stage; custom constraints are in custom-constraints.yaml.
 guardrails:
@@ -28,7 +28,7 @@ guardrails:
       - constraint: storage.uniformBucketLevelAccess
         enforce: true
   GR-04:
-    title: Encryption with bank-owned keys
+    title: Encryption with group-owned keys
     policies:
       - constraint: gcp.restrictNonCmekServices
         deny: [storage.googleapis.com, bigquery.googleapis.com, sqladmin.googleapis.com, compute.googleapis.com, aiplatform.googleapis.com, pubsub.googleapis.com, secretmanager.googleapis.com]
@@ -89,4 +89,4 @@ guardrails:
       - constraint: compute.setNewProjectDefaultToZonalDNSOnly
         enforce: true
       - constraint: essentialcontacts.allowedContactDomains
-        allow: ["@bank.example.com"]
+        allow: ["@reef.example.com"]

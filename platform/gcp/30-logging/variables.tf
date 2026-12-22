@@ -7,5 +7,5 @@ variable "sentinel_app_id_uri" {
 variable "secops_email" {
   description = "SecOps mailbox. Fictional."
   type        = string
-  default     = "secops@bank.example.com"
+  default     = "secops@reef.example.com"
 }

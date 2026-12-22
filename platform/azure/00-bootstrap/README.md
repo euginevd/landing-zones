@@ -8,7 +8,7 @@ All in infra-management:
 
 | Piece | What it does |
 | --- | --- |
-| State storage | `banklztfstatesyd`: versioning, 90-day soft delete, an HSM-backed customer-managed key, Entra-only access and a delete lock. The azurerm backend locks state with blob leases |
+| State storage | `reeflztfstatesyd`: versioning, 90-day soft delete, an HSM-backed customer-managed key, Entra-only access and a delete lock. The azurerm backend locks state with blob leases |
 | `id-lz-plan` | Reader on the tenant root group, trusted for pull requests and the `azure-plan` environment |
 | `id-lz-deploy` | Contributor, Resource Policy Contributor, `lz-role-definition-writer` and a conditioned Role Based Access Control Administrator on the tenant root group, trusted only for the `azure-prod` environment. The condition lets it grant only the roles in `deploy_grantable_roles`, to service principals and groups, never Owner or User Access Administrator ([decision azure/0020](../../../docs/decisions/azure/0020-deploy-rights.md)) |
 | `cld-platform-admin` Owner | Owner on the tenant root group for the PIM-only platform admin group, from `platform_admin_group_object_id`. Here so the pipeline never grants Owner |

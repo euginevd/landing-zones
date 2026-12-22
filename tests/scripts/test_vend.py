@@ -15,10 +15,15 @@ vend = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vend)
 
 
+def request_file(app):
+    """An app's request: a real tenant's, or a test request for a cloud no real tenant runs on."""
+    return next(d / f"{app}.yaml" for d in (ROOT / "requests/teams", ROOT / "tests/requests") if (d / f"{app}.yaml").is_file())
+
+
 class Hcl(unittest.TestCase):
     def test_strings_cannot_interpolate_or_break_out(self):
         self.assertEqual(vend.hcl('a"b\\c\nd'), '"a\\"b\\\\c\\nd"')
-        self.assertEqual(vend.hcl("x${var.secret}@bank.example.com"), '"x$${var.secret}@bank.example.com"')
+        self.assertEqual(vend.hcl("x${var.secret}@reef.example.com"), '"x$${var.secret}@reef.example.com"')
         self.assertEqual(vend.hcl("%{ if true }x%{ endif }"), '"%%{ if true }x%%{ endif }"')
 
     def test_unicode_kept_and_controls_refused(self):
@@ -69,13 +74,21 @@ class Requests(unittest.TestCase):
                     bad["spec"][field] = value
                 self.check(yaml.safe_dump(bad, sort_keys=False))
 
+    def test_customer_data_is_always_restricted(self):
+        req = yaml.safe_load((ROOT / "requests/teams/amla.yaml").read_text())
+        for data_class in ("public", "internal", "confidential"):
+            with self.subTest(data_class=data_class):
+                bad = copy.deepcopy(req)
+                bad["spec"]["dataClass"] = data_class
+                self.check(yaml.safe_dump(bad, sort_keys=False))
+
     def test_unsafe_email_is_encoded_in_generated_hcl(self):
         req = yaml.safe_load((ROOT / "requests/teams/amla.yaml").read_text())
         bad = copy.deepcopy(req)
-        bad["spec"]["contacts"]["budget"] = ['x${file("/etc/passwd")}"@bank.example.com']
+        bad["spec"]["contacts"]["budget"] = ['x${file("/etc/passwd")}"@reef.example.com']
         files = dict(vend.tenant_files(bad, "requests/teams/amla.yaml", "aws"))
         main = next(iter(files.values()))["main.tf"]
-        self.assertIn('"x$${file(\\"/etc/passwd\\")}\\"@bank.example.com"', main)
+        self.assertIn('"x$${file(\\"/etc/passwd\\")}\\"@reef.example.com"', main)
         out = subprocess.run(["terraform", "fmt", "-check", "-"], input=main, capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stderr)
 
@@ -84,7 +97,7 @@ class TeamRepo(unittest.TestCase):
     """spec.repo names a repo the team already has: trusted, never created, one app each (decision 0067)."""
 
     def request(self, app, **spec):
-        req = yaml.safe_load((ROOT / f"requests/teams/{app}.yaml").read_text())
+        req = yaml.safe_load(request_file(app).read_text())
         req["spec"].pop("repo", None)
         req["spec"].update(spec)
         return req
@@ -113,14 +126,14 @@ class TeamRepo(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             (pathlib.Path(d) / "tcla.yaml").write_text(yaml.safe_dump(self.request("tcla", repo="travel-claims"), sort_keys=False))
             f = pathlib.Path(d) / "amla.yaml"
-            for repo, ok in (("aml-agents", True), ("travel-claims", False), ("landing-zones", False), ("bank/aml-agents", False), ("*", False), ("Aml", False)):
+            for repo, ok in (("aml-agents", True), ("travel-claims", False), ("landing-zones", False), ("reef/aml-agents", False), ("*", False), ("Aml", False)):
                 with self.subTest(repo=repo):
                     f.write_text(yaml.safe_dump(self.request("amla", repo=repo), sort_keys=False))
                     self.assertEqual(vend.validate(str(f)), ok)
 
 
 def decommissioned(app, envs, close_after="2027-03-31"):
-    req = yaml.safe_load((ROOT / f"requests/teams/{app}.yaml").read_text())
+    req = yaml.safe_load(request_file(app).read_text())
     req["kind"] = "Decommission"
     req["decommission"] = {"environments": envs, "closeAfter": close_after, "reason": "Replaced by the new platform",
                            "finalBackup": "RITM0012999 final snapshot"}
@@ -158,7 +171,7 @@ class Decommission(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             f = pathlib.Path(d) / "amla.yaml"
             f.write_text(yaml.safe_dump(decommissioned("amla", ["dev", "test", "prod"]), sort_keys=False))
-            user = yaml.safe_load((ROOT / "requests/teams/frda.yaml").read_text())
+            user = yaml.safe_load((ROOT / "tests/requests/frda.yaml").read_text())
             user["spec"]["dependsOn"].append({"system": "amla", "cloud": "aws", "volume": "low"})
             (pathlib.Path(d) / "frda.yaml").write_text(yaml.safe_dump(user, sort_keys=False))
             self.assertIn("frda", vend.dependants_error(yaml.safe_load(f.read_text()), str(f)))
@@ -183,15 +196,15 @@ class WorkloadTypes(unittest.TestCase):
         vend.BLUEPRINT_VERSIONS.update(self.saved)
 
     def test_types_use_the_shared_base(self):
-        req = yaml.safe_load((ROOT / "requests/teams/doca.yaml").read_text())
+        req = yaml.safe_load((ROOT / "tests/requests/doca.yaml").read_text())
         for t in ("data-platform", "web-app"):
             for cloud, part in (("aws", "account"), ("azure", "subscription"), ("gcp", "project")):
                 with self.subTest(type=t, cloud=cloud):
                     r = copy.deepcopy(req)
                     r["spec"]["workloadType"] = t
                     r["spec"].pop("agents", None)
-                    main = next(f for f, c in vend.tenant_files(r, "requests/teams/doca.yaml", cloud) if "/prod/" in str(f))
-                    files = dict(vend.tenant_files(r, "requests/teams/doca.yaml", cloud))[main]
+                    main = next(f for f, c in vend.tenant_files(r, "tests/requests/doca.yaml", cloud) if "/prod/" in str(f))
+                    files = dict(vend.tenant_files(r, "tests/requests/doca.yaml", cloud))[main]
                     self.assertIn(f"blueprints/base/{cloud}/{part}?ref=", files["main.tf"])
                     self.assertIn(f"blueprints/{t}/{cloud}/workload?ref=", files["main.tf"])
                     self.assertRegex(files["main.tf"], r'company += "bank"')
@@ -252,14 +265,14 @@ class Cli(unittest.TestCase):
                     self.assert_refused(cli(command, f))
 
     def test_invalid_request_aborts_the_whole_batch(self):
-        good = self.changed_request("a", "changed@bank.example.com")
+        good = self.changed_request("a", "changed@reef.example.com")
         bad = self.write("a", "bad.yaml", "apiVersion: v1\nspec: 3\n")
         out = cli("generate", good, bad)
         self.assert_refused(out)
         self.assertIn("no tenant files written", out.stderr)
 
     def test_duplicate_requests_write_nothing(self):
-        out = cli("generate", self.changed_request("a", "one@bank.example.com"), self.changed_request("b", "two@bank.example.com"))
+        out = cli("generate", self.changed_request("a", "one@reef.example.com"), self.changed_request("b", "two@reef.example.com"))
         self.assert_refused(out)
         self.assertIn("requested by more than one file", out.stderr)
 

@@ -8,7 +8,7 @@ An enterprise reference implementation for building, securing and operating clou
 
 One governance model, cloud-native security controls and automated workload provisioning, supporting traditional applications, data platforms and agentic AI workloads.
 
-Designed for regulated organisations and demonstrated through a fictional Australian bank, with Australian data residency, keyless cloud delivery, operational resilience and security guardrails built into the platform. The bank is fictional, and so are its names, IDs, policies and data.
+Designed for regulated organisations and demonstrated through Reef Financial Group, a fictional Australian financial group, with Australian data residency, keyless cloud delivery, operational resilience and security guardrails built into the platform. The group is fictional, and so are its names, IDs, policies and data.
 
 Assurance today is offline: every layer, module, blueprint and tenant is validated and tested against mocked providers and sample plans, and live cloud validation is still outstanding. [Status and evidence](#status-and-evidence) says what each kind of test proves.
 
@@ -16,7 +16,7 @@ Assurance today is offline: every layer, module, blueprint and tenant is validat
 [![AWS provider](https://img.shields.io/badge/aws-6.75.0-232F3E?logo=amazonwebservices&logoColor=white)](docs/compatibility.md)
 [![azurerm](https://img.shields.io/badge/azurerm-5.16.0-0078D4?logo=microsoftazure&logoColor=white)](docs/compatibility.md)
 [![google](https://img.shields.io/badge/google-8.12.0-4285F4?logo=googlecloud&logoColor=white)](docs/compatibility.md)<br>
-[![Offline tests](https://img.shields.io/badge/offline%20tests-103%20folders%2C%20314%20runs-2EA44F)](#status-and-evidence)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-95%20folders%2C%20302%20runs-2EA44F)](#status-and-evidence)
 [![Guardrails](https://img.shields.io/badge/guardrails-14%20defined%20in%20code-0B6B74)](docs/standards/guardrails.md)
 [![Runs locally](https://img.shields.io/badge/runs%20locally-no%20cloud%20account%20needed-0B6B74)](#run-it-locally)
 
@@ -154,12 +154,12 @@ Fourteen guardrails, `GR-01` to `GR-14`, are written once in [docs/standards/gua
 | --- | --- | --- |
 | Data residency | GR-01 approved regions, GR-08 customer data stays in Australia | GR-12 trusted identities and networks |
 | Change control | GR-05 only the pipeline writes, GR-09 no long-lived keys | GR-11 approved services only |
-| Data protection | GR-03 no public storage, GR-04 bank-owned keys | GR-10 encryption in transit, GR-14 backups by tier |
+| Data protection | GR-03 no public storage, GR-04 group-owned keys | GR-10 encryption in transit, GR-14 backups by tier |
 | Visibility | GR-06 logs can't be turned off, GR-07 required tags | |
 | AI governance | GR-13 approved AI models only | |
 | Network | GR-02 no direct internet | |
 
-The intended deployment sequence puts all fourteen in place in `40-security`, before the first team is vended. The audit ones report across the bank and are enforced on a canary until their findings are clean; new guardrails follow the same path, and each enforcement mechanism has its own rollback. The [control matrix](docs/standards/control-matrix.md) maps every guardrail to APRA CPS 234 and CPS 230, the ISM, the Essential Eight, ASD's AI guidance, CIS and the Privacy Act, as a starting point for a bank's own assessment, not as evidence of compliance.
+The intended deployment sequence puts all fourteen in place in `40-security`, before the first team is vended. The audit ones report across the group and are enforced on a canary until their findings are clean; new guardrails follow the same path, and each enforcement mechanism has its own rollback. The [control matrix](docs/standards/control-matrix.md) maps every guardrail to APRA CPS 234 and CPS 230, the ISM, the Essential Eight, ASD's AI guidance, CIS and the Privacy Act, as a starting point for a bank's own assessment, not as evidence of compliance.
 
 ### Threats and controls
 
@@ -256,7 +256,7 @@ Every cloud collects its logs centrally, keeps them locked, raises findings with
 
 ### Resilience
 
-Each workload gets a recovery tier with bank-defined targets. Critical and important tiers rest on replication to Melbourne, every tier keeps locked backups, and failover routes traffic to healthy recovery capacity. The [resilience standard](docs/standards/resilience.md) has the tiers.
+Each workload gets a recovery tier with group-defined targets. Critical and important tiers rest on replication to Melbourne, every tier keeps locked backups, and failover routes traffic to healthy recovery capacity. The [resilience standard](docs/standards/resilience.md) has the tiers.
 
 <p align="center">
   <img src="docs/images/resilience.svg" alt="Recovery tiers, failover from Sydney to Melbourne and clean recovery" width="100%">
@@ -264,7 +264,7 @@ Each workload gets a recovery tier with bank-defined targets. Critical and impor
 
 ### Enterprise tooling integration
 
-The bank's security and operations tools are not deployed by this repo. Built here: a read-only identity per tool per cloud from [one catalogue](policies/tooling/connectors.yaml), and log feeds to the SIEM. Designed but not built here: the agents themselves, such as Cortex XDR, which the [tooling spec](docs/spec/tooling.md) has baked into approved machine images and installed by each cloud's own agent manager, and connecting each tool, which is done in the tool and needs live validation.
+The group's security and operations tools are not deployed by this repo. Built here: a read-only identity per tool per cloud from [one catalogue](policies/tooling/connectors.yaml), and log feeds to the SIEM. Designed but not built here: the agents themselves, such as Cortex XDR, which the [tooling spec](docs/spec/tooling.md) has baked into approved machine images and installed by each cloud's own agent manager, and connecting each tool, which is done in the tool and needs live validation.
 
 <details>
 <summary><b>The eight tools</b> and what each one does</summary>
@@ -319,11 +319,11 @@ python3 scripts/vend.py place requests/teams/amla.yaml   # see where a sample te
 
 ## Status and evidence
 
-Every layer, module, blueprint and tenant is built and tested offline, on a fictional bank. Three kinds of evidence are kept separate so none is mistaken for another:
+Every layer, module, blueprint and tenant is built and tested offline, on Reef Financial Group, a fictional financial group. Three kinds of evidence are kept separate so none is mistaken for another:
 
 | Kind | What it proves | Status |
 | --- | --- | --- |
-| Terraform tests on mocked providers | Validates expected resource configuration and control assertions using mocked providers, for each layer, module, blueprint and tenant, including the [threat controls](#threats-and-controls) | 103 folders, 314 runs, pass |
+| Terraform tests on mocked providers | Validates expected resource configuration and control assertions using mocked providers, for each layer, module, blueprint and tenant, including the [threat controls](#threats-and-controls) | 95 folders, 302 runs, pass |
 | Policy tests on sample plans and requests | OPA and Checkov refuse insecure plans, placement and vending follow the rules, tenants match their requests, and every guardrail maps to a control | Pass |
 | Tests in a live cloud | The clouds honour the controls at runtime: the sandbox rollout, DR tests and the phase-two tools | Next stage, in the production guide |
 
@@ -343,7 +343,7 @@ Every layer, module, blueprint and tenant is built and tested offline, on a fict
 
 | Diagram | Shows |
 | --- | --- |
-| [Platform overview](docs/images/overview.svg) | Governed delivery, the landing zone in each cloud and the bank's shared services |
+| [Platform overview](docs/images/overview.svg) | Governed delivery, the landing zone in each cloud and the group's shared services |
 | [Identity and access](docs/images/identity.svg) | People, pipelines, AI agents and break-glass across the three clouds |
 | [Network](docs/images/network.svg) | Hubs in Sydney and Melbourne, inspection, ingress, egress and hybrid links |
 | [Logging and detection](docs/images/logging.svg) | Collection, locked retention and native detection through to Sentinel |

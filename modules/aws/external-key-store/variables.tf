@@ -40,7 +40,7 @@ variable "proxy_credential" {
 }
 
 variable "external_key_id" {
-  description = "ID of the key in the bank's HSM that backs the KMS key. Starts with the company."
+  description = "ID of the key in the group's HSM that backs the KMS key. Starts with the company."
   type        = string
   validation {
     condition     = startswith(var.external_key_id, "${var.company}-")

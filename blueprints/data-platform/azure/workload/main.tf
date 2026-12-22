@@ -1,4 +1,4 @@
-# Data platform blueprint, workload part: the shared base plus a private ADLS Gen2 lake with a bank-owned key.
+# Data platform blueprint, workload part: the shared base plus a private ADLS Gen2 lake with a group-owned key.
 
 module "config" {
   source = "../../../../modules/azure/platform-config"
@@ -41,7 +41,7 @@ module "base" {
   }
 }
 
-# GR-04: a bank-owned HSM key for the lake, in its own private vault.
+# GR-04: a group-owned HSM key for the lake, in its own private vault.
 module "key" {
   source              = "../../../../modules/azure/storage-key"
   name                = "${var.app}${var.environment}dl"

@@ -1,6 +1,6 @@
 # web-app
 
-An internal web app, reachable only from the bank's networks, on top of the [shared base](../base/README.md). The account-level part comes from the base; only the workload part is here. Nothing here faces the internet; that needs the platform edge and a decision of its own.
+An internal web app, reachable only from the group's networks, on top of the [shared base](../base/README.md). The account-level part comes from the base; only the workload part is here. Nothing here faces the internet; that needs the platform edge and a decision of its own.
 
 | Cloud | Workload part adds |
 | --- | --- |

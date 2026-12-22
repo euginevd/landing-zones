@@ -91,7 +91,7 @@ resource "google_service_account" "runtime" {
   display_name = "Runs the ${var.app} web app"
 }
 
-# Reachable only from inside the bank's networks, through an internal load balancer the team adds.
+# Reachable only from inside the group's networks, through an internal load balancer the team adds.
 resource "google_cloud_run_v2_service" "web" {
   project              = var.project_id
   name                 = module.naming.prefix

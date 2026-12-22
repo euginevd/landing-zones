@@ -34,7 +34,7 @@ resource "azurerm_subnet" "this" {
   private_endpoint_network_policies = "Enabled"
 }
 
-# Endpoints take HTTPS from the bank's network. Nothing connects in to a runner.
+# Endpoints take HTTPS from the group's network. Nothing connects in to a runner.
 resource "azurerm_network_security_group" "this" {
   for_each            = local.subnets
   name                = "nsg-lz-management-${each.key}-${var.code}"
@@ -51,7 +51,7 @@ resource "azurerm_network_security_group" "this" {
       access                     = "Allow"
       protocol                   = "Tcp"
       source_port_range          = "*"
-      source_address_prefix      = var.bank_range
+      source_address_prefix      = var.reef_range
       destination_port_range     = "443"
       destination_address_prefix = cidrsubnet(var.vnet_prefix, 2, each.value)
     }

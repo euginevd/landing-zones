@@ -24,8 +24,8 @@ locals {
     ai_platform  = { subscription_id = local.subs.ai_platform, management_group_name = local.mg.corp }
   }
 
-  live_architecture   = jsondecode(file("${local.lib_path}/bank-hierarchy.alz_architecture_definition.json"))
-  canary_architecture = jsondecode(file("${local.lib_path}/bank-canary-hierarchy.alz_architecture_definition.json"))
+  live_architecture   = jsondecode(file("${local.lib_path}/reef-hierarchy.alz_architecture_definition.json"))
+  canary_architecture = jsondecode(file("${local.lib_path}/reef-canary-hierarchy.alz_architecture_definition.json"))
 }
 
 # Hierarchy only here; ALZ policy archetypes are assigned in 40-security once logging and network exist.
@@ -33,7 +33,7 @@ module "alz" {
   source  = "Azure/avm-ptn-alz/azurerm"
   version = "0.24.0"
 
-  architecture_name  = "bank-hierarchy"
+  architecture_name  = "reef-hierarchy"
   parent_resource_id = module.config.tenant_id
   location           = var.location
   enable_telemetry   = var.enable_telemetry
@@ -52,7 +52,7 @@ module "canary" {
   source  = "Azure/avm-ptn-alz/azurerm"
   version = "0.24.0"
 
-  architecture_name  = "bank-canary-hierarchy"
+  architecture_name  = "reef-canary-hierarchy"
   parent_resource_id = module.config.tenant_id
   location           = var.location
   enable_telemetry   = var.enable_telemetry

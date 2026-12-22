@@ -9,7 +9,7 @@
 ## Prerequisites
 
 - A sandbox organisation to run it in first.
-- The state backend and credentials of the bank's own choosing ([production guide](../guides/production.md)).
+- The state backend and credentials of the group's own choosing ([production guide](../guides/production.md)).
 
 ## Steps
 

@@ -457,6 +457,11 @@
   },
   "allOf": [
     {
+      "$comment": "Customer data is always restricted (docs/standards/data-classification.md)",
+      "if": {"properties": {"spec": {"properties": {"customerData": {"const": true}}, "required": ["customerData"]}}},
+      "then": {"properties": {"spec": {"properties": {"dataClass": {"const": "restricted"}}}}}
+    },
+    {
       "if": {
         "properties": {
           "spec": {

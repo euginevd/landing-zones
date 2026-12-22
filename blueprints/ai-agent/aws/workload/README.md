@@ -32,7 +32,7 @@ Critical and important workloads are registered with Resilience Hub (`dr.tf`): a
 | `network` | From the request's network block: a private VPC, its internet access (none for now) and on-premises routes. | `object(…)` | `{}` | no |
 | `owns_repo` | True in the one folder that creates the team repo. | `bool` | `false` | no |
 | `prod_reviewer_team_ids` | GitHub teams that approve prod deployments. | `list(number)` | `[]` | no |
-| `state_bucket` | Platform state bucket. | `string` | `"bank-lz-tfstate-syd"` | no |
+| `state_bucket` | Platform state bucket. | `string` | `"reef-lz-tfstate-syd"` | no |
 | `template_values` | Values for the repo's README template. | `map(string)` | `{}` | no |
 | `trace_index_percent` | Share of spans Transaction Search indexes as trace summaries. 1% is free; all spans are kept regardless. | `number` | `1` | no |
 

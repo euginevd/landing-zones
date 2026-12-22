@@ -6,14 +6,14 @@ mock_provider "google-beta" {
 }
 
 variables {
-  project_id = "bank-infra-ai-platform"
+  project_id = "reef-infra-ai-platform"
   org_id     = "100000000001"
   network = {
-    project  = "bank-infra-network"
-    vpc      = "projects/bank-infra-network/global/networks/vpc-hub"
+    project  = "reef-infra-network"
+    vpc      = "projects/reef-infra-network/global/networks/vpc-hub"
     ai_range = { sydney = "10.132.2.0/23", melbourne = "10.140.2.0/23" }
-    dns_zone = "gcp-bank-internal"
-    dns_name = "gcp.bank.internal."
+    dns_zone = "gcp-reef-internal"
+    dns_name = "gcp.reef.internal."
   }
   approved_models = ["publishers/google/models/gemini-3.5-flash"]
   teams           = { amla = { models = ["publishers/google/models/gemini-3.5-flash"], tokens_per_minute = 200000 } }
@@ -24,7 +24,7 @@ run "gateway" {
   command = apply
   assert {
     condition     = !output.protection.vpc_peering && output.protection.cmek && toset(output.protection.locations) == toset(["australia-southeast1", "australia-southeast2"])
-    error_message = "Apigee is PSC-only, on bank keys, in Sydney and Melbourne."
+    error_message = "Apigee is PSC-only, on group keys, in Sydney and Melbourne."
   }
   assert {
     condition     = toset(output.protection.targets) == toset(["australia-southeast1-aiplatform.googleapis.com", "australia-southeast2-aiplatform.googleapis.com"])
@@ -35,7 +35,7 @@ run "gateway" {
     error_message = "Model Armor screens every prompt and response."
   }
   assert {
-    condition     = length(output.agent_gateways) == 4 && output.url == "https://ai.gcp.bank.internal"
+    condition     = length(output.agent_gateways) == 4 && output.url == "https://ai.gcp.reef.internal"
     error_message = "Agent Gateway governs both paths in both regions."
   }
 }

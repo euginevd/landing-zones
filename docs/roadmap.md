@@ -26,7 +26,7 @@ The repo is code only. Every layer, module and tenant must validate, plan and pa
 | 10. Transitional | 60 | Brownfield intake | Section 10 |
 | 11. AI platform | Tenants | Inference gateway, agent runtime and guardrails | Section 11 |
 | 12. Operations | All | Patching, evidence, cost | Section 12 |
-| 13. Bank controls | All | Approved services, key custody, retention, DR | Section 13 |
+| 13. Group controls | All | Approved services, key custody, retention, DR | Section 13 |
 | 14. Pipeline | All | Workflows switched on one at a time, required checks added | Below |
 | 15. Tooling | All | Phase-two tools connected across clouds | [Tooling spec](spec/tooling.md) |
 
@@ -40,7 +40,7 @@ The baseline that must be live in every cloud before the first account is vended
 
 | Area | Day one | Phase two |
 | --- | --- | --- |
-| Guardrails | All 14 in docs/standards/guardrails.md. GR-01 to GR-09 and GR-13 enforced; GR-10, GR-11, GR-12 and GR-14 in audit at the bank and enforced on the canary | GR-10, GR-11, GR-12 and GR-14 promoted to deny once their findings are clean |
+| Guardrails | All 14 in docs/standards/guardrails.md. GR-01 to GR-09 and GR-13 enforced; GR-10, GR-11, GR-12 and GR-14 in audit across the group and enforced on the canary | GR-10, GR-11, GR-12 and GR-14 promoted to deny once their findings are clean |
 | Tags | app-code, environment, owner, company, cost-centre, data-classification and criticality, plus repo and commit from the pipeline | expiry, for temporary resources |
 | Standards | Naming, tagging, data classification, environments, identity, guardrails, placement, GitHub | Resilience, backup, cost, keys and secrets, compliance mapping |
 | Security services | Audit logging, posture checks and threat detection on in every account | Data discovery, investigations, the security data lake |

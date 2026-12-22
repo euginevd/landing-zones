@@ -96,7 +96,7 @@ module "amba" {
   source  = "Azure/avm-ptn-alz/azurerm"
   version = "0.24.0"
 
-  architecture_name               = "bank-amba"
+  architecture_name               = "reef-amba"
   parent_resource_id              = module.config.tenant_id
   location                        = var.location
   enable_telemetry                = var.enable_telemetry
@@ -110,7 +110,7 @@ resource "azurerm_monitor_activity_log_alert" "service_health" {
   resource_group_name = azurerm_resource_group.operations.name
   location            = "global"
   scopes              = ["/subscriptions/${module.config.subscriptions.management}"]
-  description         = "Service issues and planned maintenance in the bank's regions."
+  description         = "Service issues and planned maintenance in the group's regions."
   criteria {
     category = "ServiceHealth"
     service_health {
@@ -222,7 +222,7 @@ module "cost_key" {
 }
 
 resource "azurerm_storage_account" "cost" {
-  name                            = "banklzcostsyd"
+  name                            = "reeflzcostsyd"
   resource_group_name             = azurerm_resource_group.operations.name
   location                        = var.location
   account_tier                    = "Standard"

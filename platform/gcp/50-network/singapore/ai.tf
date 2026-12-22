@@ -14,7 +14,7 @@ module "ai_gateway" {
     project  = local.pids.network
     vpc      = local.core.networks.hub.id
     ai_range = { for r in ["sydney", "melbourne"] : r => module.config.networks[r].ai }
-    dns_zone = "gcp-bank-internal"
+    dns_zone = "gcp-reef-internal"
     dns_name = module.core[0].dns.internal
   }
   approved_models = local.approved_models

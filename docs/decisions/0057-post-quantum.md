@@ -13,4 +13,4 @@ ASD guidance is to stop traditional asymmetric cryptography by 2030, and banks h
 ## Consequences
 
 - Long-lived data gets post-quantum protection first.
-- The transition plan has dates the bank can be held to.
+- The transition plan has dates the group can be held to.

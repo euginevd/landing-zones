@@ -1,0 +1,114 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Azure/Azure-Landing-Zones-Library/main/schemas/architecture_definition.json",
+  "name": "reef-canary-hierarchy",
+  "management_groups": [
+    {
+      "id": "reef-canary",
+      "display_name": "Group canary",
+      "parent_id": null,
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-canary-platform",
+      "display_name": "Platform",
+      "parent_id": "reef-canary",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-canary-management",
+      "display_name": "Management",
+      "parent_id": "reef-canary-platform",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-canary-connectivity",
+      "display_name": "Connectivity",
+      "parent_id": "reef-canary-platform",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-canary-identity",
+      "display_name": "Identity",
+      "parent_id": "reef-canary-platform",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-canary-security",
+      "display_name": "Security",
+      "parent_id": "reef-canary-platform",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-canary-landingzones",
+      "display_name": "Landing zones",
+      "parent_id": "reef-canary",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-canary-corp",
+      "display_name": "Corp",
+      "parent_id": "reef-canary-landingzones",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-canary-online",
+      "display_name": "Online",
+      "parent_id": "reef-canary-landingzones",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-canary-sandbox",
+      "display_name": "Sandbox",
+      "parent_id": "reef-canary",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-canary-decommissioned",
+      "display_name": "Decommissioned",
+      "parent_id": "reef-canary",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-canary-transitional",
+      "display_name": "Transitional",
+      "parent_id": "reef-canary",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    }
+  ]
+}

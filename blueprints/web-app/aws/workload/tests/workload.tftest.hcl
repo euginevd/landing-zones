@@ -27,7 +27,7 @@ override_data {
 variables {
   account_name  = "amla-prod"
   repo          = "amla"
-  github_owner  = "bank"
+  github_owner  = "reef"
   environment   = "prod"
   region        = "sydney"
   regions       = ["sydney", "melbourne"]

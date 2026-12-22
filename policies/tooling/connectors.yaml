@@ -10,7 +10,7 @@ connectors:
     capability: cnapp
     aws:
       principal: "arn:aws:iam::000000000101:role/wiz-access-connector"
-      external_id: "bank-wiz-0001"
+      external_id: "reef-wiz-0001"
       managed_policies: [SecurityAudit, ViewOnlyAccess]
     azure:
       app_id: "00000000-0000-0000-0000-00000000f101"
@@ -22,7 +22,7 @@ connectors:
     capability: vulnerabilities
     aws:
       principal: "arn:aws:iam::000000000102:root"
-      external_id: "bank-qualys-0001"
+      external_id: "reef-qualys-0001"
       managed_policies: [SecurityAudit]
     azure:
       app_id: "00000000-0000-0000-0000-00000000f102"
@@ -34,7 +34,7 @@ connectors:
     capability: segmentation
     aws:
       principal: "arn:aws:iam::000000000103:root"
-      external_id: "bank-illumio-0001"
+      external_id: "reef-illumio-0001"
       managed_policies: [ReadOnlyAccess]
     azure:
       app_id: "00000000-0000-0000-0000-00000000f103"
@@ -46,7 +46,7 @@ connectors:
     capability: ai-agent-inventory
     aws:
       principal: "arn:aws:iam::000000000104:root"
-      external_id: "bank-snow-0001"
+      external_id: "reef-snow-0001"
       managed_policies: [ReadOnlyAccess]
     azure:
       app_id: "00000000-0000-0000-0000-00000000f104"
@@ -58,7 +58,7 @@ connectors:
     capability: pam
     aws:
       principal: "arn:aws:iam::000000000105:root"
-      external_id: "bank-cyberark-0001"
+      external_id: "reef-cyberark-0001"
       managed_policies: [AmazonEC2ReadOnlyAccess]
     azure:
       app_id: "00000000-0000-0000-0000-00000000f105"
@@ -70,7 +70,7 @@ connectors:
     capability: observability
     aws:
       principal: "arn:aws:iam::000000000106:root"
-      external_id: "bank-datadog-0001"
+      external_id: "reef-datadog-0001"
       managed_policies: [ReadOnlyAccess]
     azure:
       app_id: "00000000-0000-0000-0000-00000000f106"
@@ -80,7 +80,7 @@ connectors:
     capability: cost
     aws:
       principal: "arn:aws:iam::000000000107:root"
-      external_id: "bank-cldy-0001"
+      external_id: "reef-cldy-0001"
       managed_policies: [AWSBillingReadOnlyAccess]
     azure:
       app_id: "00000000-0000-0000-0000-00000000f107"
@@ -92,7 +92,7 @@ connectors:
     capability: backup
     aws:
       principal: "arn:aws:iam::000000000108:root"
-      external_id: "bank-cv-0001"
+      external_id: "reef-cv-0001"
       managed_policies: [AWSBackupOperatorAccess]
     azure:
       app_id: "00000000-0000-0000-0000-00000000f108"
@@ -104,7 +104,7 @@ connectors:
     capability: secrets
     aws:
       principal: "arn:aws:iam::000000000109:root"
-      external_id: "bank-cyberark-secrets-0001"
+      external_id: "reef-cyberark-secrets-0001"
       managed_policies: [SecretsManagerReadWrite]
     azure:
       app_id: "00000000-0000-0000-0000-00000000f109"
@@ -116,19 +116,19 @@ connectors:
     capability: registry
     aws:
       principal: "arn:aws:iam::200000000032:role/artifactory-replication"
-      external_id: "bank-jfrog-0001"
+      external_id: "reef-jfrog-0001"
       managed_policies: [AmazonEC2ContainerRegistryPowerUser]
     azure:
       app_id: "00000000-0000-0000-0000-00000000f110"
       roles: [AcrPush]
     gcp:
-      member: "serviceAccount:artifactory-replication@bank-infra-shared-services.iam.gserviceaccount.com"
+      member: "serviceAccount:artifactory-replication@reef-infra-shared-services.iam.gserviceaccount.com"
       roles: [roles/artifactregistry.writer]
   venafi:
     capability: certificates
     aws:
       principal: "arn:aws:iam::000000000111:root"
-      external_id: "bank-venafi-0001"
+      external_id: "reef-venafi-0001"
       managed_policies: [AWSCertificateManagerReadOnly]
     azure: built # platform/azure/40-security/operations.tf (Venafi roles on the certificates vault)
     gcp: built # platform/gcp/40-security/operations.tf (sa-venafi)

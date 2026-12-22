@@ -31,7 +31,7 @@ The base overview is in [../../README.md](../../README.md).
 | `owns_repo` | True in the one folder that creates the team repo. | `bool` | `false` | no |
 | `platform_role_names` | Platform roles the type adds, besides deploy and plan, that app roles and the deploy role must leave alone. | `list(string)` | `[]` | no |
 | `prod_reviewer_team_ids` | GitHub teams that approve prod deployments. | `list(number)` | `[]` | no |
-| `state_bucket` | Platform state bucket. | `string` | `"bank-lz-tfstate-syd"` | no |
+| `state_bucket` | Platform state bucket. | `string` | `"reef-lz-tfstate-syd"` | no |
 | `template_values` | Values for the repo's README template. | `map(string)` | `{}` | no |
 
 ## Outputs

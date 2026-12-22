@@ -1,16 +1,16 @@
 # Taking it to production
 
-This repo is a reference design for a fictional bank, so every ID, domain, range and vendor principal is a placeholder. Prove it in a sandbox organisation first (sections 6 and 7), because quotas, permissions and existing policies differ in every organisation. This guide is the path from a fork to a landing zone you'd run for real. Plan for weeks, not days: most of the time goes on decisions and sign-offs, not Terraform.
+This repo is a reference design for Reef Financial Group, a fictional financial group, so every ID, domain, range and vendor principal is a placeholder. Prove it in a sandbox organisation first (sections 6 and 7), because quotas, permissions and existing policies differ in every organisation. This guide is the path from a fork to a landing zone you'd run for real. Plan for weeks, not days: most of the time goes on decisions and sign-offs, not Terraform.
 
 ## 1. Fork it and make it yours
 
 1. Fork or copy the repo into your organisation as a **private** repo. Keep the history if you want the decision trail.
 2. Read [docs/intent.md](../intent.md) and the decision records with your architects and risk team. Where you disagree, write a new record that supersedes the old one (AGENTS.md explains how). Rewrite `intent.md` for your organisation through a pull request your owner approves.
-3. Delete what you won't use: a cloud you don't run, the Singapore region, the sample requests under `requests/teams/` and their `tenants/`.
+3. Delete what you won't use: a cloud you don't run, the Singapore region, the requests under `requests/teams/` and their `tenants/`.
 
 ## 2. Replace the placeholders
 
-Search for the `bank` name prefix, `bank.example.com`, `bank.internal` and the fictional IDs, and replace each with yours. The main places:
+Search for the `reef` name prefix, `reef.example.com`, `reef.internal` and the fictional IDs, and replace each with yours. The main places:
 
 | What | Where |
 | --- | --- |
@@ -65,11 +65,11 @@ Record the outcome as decision records and exceptions (`policies/exceptions/`), 
 
 ## 6. A low-cost first deployment
 
-To learn the design before committing to it, start much smaller than the staged rollout below. Use a personal or training organisation, not the bank's.
+To learn the design before committing to it, start much smaller than the staged rollout below. Use a personal or training organisation, not the group's.
 
 1. **One cloud, one region.** Pick the cloud your team knows best and Sydney only. Set `regions` to the one region where a layer takes a list.
 2. **Apply the cheap layers.** `00-bootstrap`, `10-org`, `20-identity`, `30-logging` (home region) and `40-security` give you the org structure, identity, logging and guardrails, and most of what's worth learning. Most of their cost is per-account security services (Security Hub, GuardDuty, Defender for Cloud, Security Command Center) and log storage.
-3. **Leave out the expensive pieces.** Don't apply `50-network` (firewalls, hubs and hybrid links bill by the hour) or `60-transitional`. In `40-security`, remove what needs dedicated hardware or premium tiers before you apply: external key stores and HSMs, Audit Manager, Macie and `bank_controls.tf` where there is one. Azure Managed HSM, Apigee, API Management Premium and dedicated interconnects each cost more in a day than the rest does in a month.
+3. **Leave out the expensive pieces.** Don't apply `50-network` (firewalls, hubs and hybrid links bill by the hour) or `60-transitional`. In `40-security`, remove what needs dedicated hardware or premium tiers before you apply: external key stores and HSMs, Audit Manager, Macie and `reef_controls.tf` where there is one. Azure Managed HSM, Apigee, API Management Premium and dedicated interconnects each cost more in a day than the rest does in a month.
 4. **Vend one sandbox tenant.** A request with `environments: [sbx]` and no AI services gets an account, subscription or project in the Sandbox area, a repo and OIDC roles. Check its plan doesn't reach for the hub network you left out.
 5. **Set a budget alert first,** at a figure you'd be happy to lose, and destroy everything when you're done. Sandbox is the one place destroy is expected.
 

@@ -31,7 +31,7 @@ Decommissioning runs in steps from one field, `decommission = "YYYY-MM-DD"`: the
 | `decommission` | Decommission request date (YYYY-MM-DD), or null while the subscription is active. | `string` | `null` | no |
 | `hold_days` | Days in Decommissioned before the subscription is cancelled. | `number` | `30` | no |
 | `internet_facing` | Approved internet-facing app: Online instead of Corp. | `bool` | `false` | no |
-| `soc_contact` | SOC mailbox; must match security_contact in platform/azure/40-security. | `string` | `"soc@bank.example.com"` | no |
+| `soc_contact` | SOC mailbox; must match security_contact in platform/azure/40-security. | `string` | `"soc@reef.example.com"` | no |
 
 ## Outputs
 

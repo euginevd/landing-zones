@@ -1,4 +1,4 @@
-# The bank's own key for one platform storage account (GR-04): a private premium vault, an HSM-backed key that
+# The group's own key for one platform storage account (GR-04): a private premium vault, an HSM-backed key that
 # rotates yearly, and the identity the account uses to reach it.
 
 resource "azurerm_user_assigned_identity" "this" {

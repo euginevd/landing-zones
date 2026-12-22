@@ -1,0 +1,114 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Azure/Azure-Landing-Zones-Library/main/schemas/architecture_definition.json",
+  "name": "reef-hierarchy",
+  "management_groups": [
+    {
+      "id": "reef",
+      "display_name": "Reef Financial Group",
+      "parent_id": null,
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-platform",
+      "display_name": "Platform",
+      "parent_id": "reef",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-management",
+      "display_name": "Management",
+      "parent_id": "reef-platform",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-connectivity",
+      "display_name": "Connectivity",
+      "parent_id": "reef-platform",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-identity",
+      "display_name": "Identity",
+      "parent_id": "reef-platform",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-security",
+      "display_name": "Security",
+      "parent_id": "reef-platform",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-landingzones",
+      "display_name": "Landing zones",
+      "parent_id": "reef",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-corp",
+      "display_name": "Corp",
+      "parent_id": "reef-landingzones",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-online",
+      "display_name": "Online",
+      "parent_id": "reef-landingzones",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-sandbox",
+      "display_name": "Sandbox",
+      "parent_id": "reef",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-decommissioned",
+      "display_name": "Decommissioned",
+      "parent_id": "reef",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    },
+    {
+      "id": "reef-transitional",
+      "display_name": "Transitional",
+      "parent_id": "reef",
+      "exists": false,
+      "archetypes": [
+        "hierarchy_only"
+      ]
+    }
+  ]
+}

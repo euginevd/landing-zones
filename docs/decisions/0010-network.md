@@ -2,7 +2,7 @@
 
 ## Context
 
-Traffic in and out of the bank, and between workloads, needs to be inspected and audited.
+Traffic in and out of the group, and between workloads, needs to be inspected and audited.
 
 ## Decision
 

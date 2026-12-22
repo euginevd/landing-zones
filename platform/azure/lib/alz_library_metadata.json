@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/Azure/Azure-Landing-Zones-Library/main/schemas/library_metadata.json",
-  "name": "bank",
-  "display_name": "Bank landing zone",
-  "description": "The bank's ALZ hierarchy and archetypes on top of the Azure Landing Zones Library, plus Azure Monitor Baseline Alerts.",
+  "name": "reef",
+  "display_name": "Group landing zone",
+  "description": "The group's ALZ hierarchy and archetypes on top of the Azure Landing Zones Library, plus Azure Monitor Baseline Alerts.",
   "dependencies": [
     {
       "path": "platform/alz",

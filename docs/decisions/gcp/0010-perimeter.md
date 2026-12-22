@@ -2,13 +2,13 @@
 
 ## Context
 
-Customer data must not leave the bank's projects.
+Customer data must not leave the group's projects.
 
 ## Decision
 
 VPC Service Controls around projects that hold customer data.
 
-Google’s main control against data leaving the bank’s projects.
+Google’s main control against data leaving the group’s projects.
 
 ## Consequences
 

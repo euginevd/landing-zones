@@ -13,7 +13,7 @@ variable "cspm_extensions" {
 variable "security_contact" {
   description = "Defender for Cloud security contact. Fictional."
   type        = string
-  default     = "soc@bank.example.com"
+  default     = "soc@reef.example.com"
 }
 
 variable "allowed_locations" {
@@ -23,7 +23,7 @@ variable "allowed_locations" {
 }
 
 variable "guardrail_stages" {
-  description = "Rollout stage per GR: canary-audit (canary, DoNotEnforce), canary (canary, enforced), live-audit (canary enforced, bank in DoNotEnforce) or live (canary and bank, enforced)."
+  description = "Rollout stage per GR: canary-audit (canary, DoNotEnforce), canary (canary, enforced), live-audit (canary enforced, reef in DoNotEnforce) or live (canary and bank, enforced)."
   type        = map(string)
   default = {
     "GR-01" = "live"
@@ -46,7 +46,7 @@ variable "guardrail_stages" {
 }
 
 variable "enable_telemetry" {
-  description = "AVM usage telemetry to Microsoft. Off for the bank."
+  description = "AVM usage telemetry to Microsoft. Off for the group."
   type        = bool
   default     = false
 }
@@ -60,7 +60,7 @@ variable "commit" {
 variable "platform_ops_email" {
   description = "Platform operations mailbox for alerts. Fictional."
   type        = string
-  default     = "platform-ops@bank.example.com"
+  default     = "platform-ops@reef.example.com"
 }
 
 variable "datadog_principal_id" {
@@ -95,14 +95,14 @@ variable "arc_onboarding_group_id" {
 }
 
 variable "cost_centre_budgets" {
-  description = "Monthly budget in AUD, the billing currency, per cost centre on the cost-centre tag across the bank."
+  description = "Monthly budget in AUD, the billing currency, per cost centre on the cost-centre tag across the group."
   type = map(object({
     monthly  = number
     contacts = list(string)
   }))
   default = {
-    "cc-1000" = { monthly = 60000, contacts = ["platform-finops@bank.example.com"] }
-    "cc-4521" = { monthly = 15000, contacts = ["cc-4521-owner@bank.example.com"] }
+    "cc-1000" = { monthly = 60000, contacts = ["platform-finops@reef.example.com"] }
+    "cc-4521" = { monthly = 15000, contacts = ["cc-4521-owner@reef.example.com"] }
   }
 }
 

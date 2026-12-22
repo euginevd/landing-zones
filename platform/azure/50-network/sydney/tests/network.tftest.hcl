@@ -10,7 +10,7 @@ override_data {
   target = data.terraform_remote_state.logging
   values = { outputs = {
     ops_workspace_id         = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-management-syd/providers/Microsoft.OperationalInsights/workspaces/law-lz-ops-syd"
-    private_endpoint_targets = { st-logarch = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.Storage/storageAccounts/banklzlogarchsyd", subresource = "blob" }, kv-logarch = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.KeyVault/vaults/kv-lz-logarch-syd", subresource = "vault" } }
+    private_endpoint_targets = { st-logarch = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.Storage/storageAccounts/reeflzlogarchsyd", subresource = "blob" }, kv-logarch = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.KeyVault/vaults/kv-lz-logarch-syd", subresource = "vault" } }
   } }
 }
 
@@ -21,12 +21,12 @@ override_data {
 
 override_data {
   target = data.terraform_remote_state.bootstrap[0]
-  values = { outputs = { private_endpoint_targets = { st-state = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.Storage/storageAccounts/banklztfstatesyd", subresource = "blob" }, kv-state = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.KeyVault/vaults/kv-lz-tfstate-syd", subresource = "vault" } } } }
+  values = { outputs = { private_endpoint_targets = { st-state = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.Storage/storageAccounts/reeflztfstatesyd", subresource = "blob" }, kv-state = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.KeyVault/vaults/kv-lz-tfstate-syd", subresource = "vault" } } } }
 }
 
 override_data {
   target = data.terraform_remote_state.security[0]
-  values = { outputs = { private_endpoint_targets = { st-forensics = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.Storage/storageAccounts/banklzforensicssyd", subresource = "blob" }, kv-forensics = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.KeyVault/vaults/kv-lz-forensics-syd", subresource = "vault" }, st-cost = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.Storage/storageAccounts/banklzcostsyd", subresource = "blob" }, kv-cost = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.KeyVault/vaults/kv-lz-cost-syd", subresource = "vault" }, kv-certs = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.KeyVault/vaults/kv-lz-certs-syd", subresource = "vault" } } } }
+  values = { outputs = { private_endpoint_targets = { st-forensics = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.Storage/storageAccounts/reeflzforensicssyd", subresource = "blob" }, kv-forensics = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.KeyVault/vaults/kv-lz-forensics-syd", subresource = "vault" }, st-cost = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.Storage/storageAccounts/reeflzcostsyd", subresource = "blob" }, kv-cost = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.KeyVault/vaults/kv-lz-cost-syd", subresource = "vault" }, kv-certs = { id = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-mock/providers/Microsoft.KeyVault/vaults/kv-lz-certs-syd", subresource = "vault" } } } }
 }
 
 run "sydney" {

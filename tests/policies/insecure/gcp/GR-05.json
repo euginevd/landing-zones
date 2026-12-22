@@ -14,7 +14,7 @@
         "after": {
           "project": "x",
           "role": "roles/editor",
-          "member": "user:alice@bank.example.com"
+          "member": "user:alice@reef.example.com"
         }
       }
     }

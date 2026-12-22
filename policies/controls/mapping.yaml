@@ -1,7 +1,7 @@
 # Control matrix: each guardrail mapped once to the frameworks, with where it's built, how it's enforced,
 # the tests that prove it, its limits and who owns it. scripts/check-controls.py checks every path exists
 # and renders docs/standards/control-matrix.md from this file.
-# Framework references are indicative for this fictional bank; GRC owns the authoritative mapping.
+# Framework references are indicative for the fictional group; GRC owns the authoritative mapping.
 # ISM IDs checked against ASD's ISM, December 2026 release; CPS 230 paragraphs against the July 2026 standard; CPS 234 against the current standard.
 apiVersion: v2
 frameworks:
@@ -57,7 +57,7 @@ controls:
     limits: Pre-signed URLs and SAS tokens can still share objects; they are short-lived and logged.
     owner: Security engineering
   GR-04:
-    name: Encryption with bank-owned keys
+    name: Encryption with group-owned keys
     cpg235: [data security]
     cps234: [para 21, CPG 234 cryptography]
     ism: [ISM-1080, ISM-0507]
@@ -171,7 +171,7 @@ controls:
     enforcement: { aws: native, azure: native, gcp: native, pipeline: false }
     implementation:
       aws: [platform/aws/40-security/org_policies.tf, policies/guardrails/aws/rcp-data-perimeter.json.tftpl]
-      azure: [platform/azure/40-security/bank_controls.tf, modules/azure/ai-gateway/main.tf]
+      azure: [platform/azure/40-security/reef_controls.tf, modules/azure/ai-gateway/main.tf]
       gcp: [platform/gcp/40-security/perimeter.tf]
     tests: [platform/aws/40-security/tests/security.tftest.hcl, platform/gcp/40-security/tests/security.tftest.hcl]
     limits: Three different boundaries. Azure has no tenant-wide data perimeter; VPC Service Controls covers supported Google APIs only.

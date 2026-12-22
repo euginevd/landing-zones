@@ -1,0 +1,60 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Azure/Azure-Landing-Zones-Library/main/schemas/architecture_definition.json",
+  "name": "reef-amba",
+  "management_groups": [
+    {
+      "archetypes": [
+        "amba_root"
+      ],
+      "display_name": "reef",
+      "exists": true,
+      "id": "reef",
+      "parent_id": null
+    },
+    {
+      "archetypes": [
+        "amba_platform"
+      ],
+      "display_name": "reef-platform",
+      "exists": true,
+      "id": "reef-platform",
+      "parent_id": "reef"
+    },
+    {
+      "archetypes": [
+        "amba_landing_zones"
+      ],
+      "display_name": "reef-landingzones",
+      "exists": true,
+      "id": "reef-landingzones",
+      "parent_id": "reef"
+    },
+    {
+      "archetypes": [
+        "amba_management"
+      ],
+      "display_name": "reef-management",
+      "exists": true,
+      "id": "reef-management",
+      "parent_id": "reef-platform"
+    },
+    {
+      "archetypes": [
+        "amba_connectivity"
+      ],
+      "display_name": "reef-connectivity",
+      "exists": true,
+      "id": "reef-connectivity",
+      "parent_id": "reef-platform"
+    },
+    {
+      "archetypes": [
+        "amba_identity"
+      ],
+      "display_name": "reef-identity",
+      "exists": true,
+      "id": "reef-identity",
+      "parent_id": "reef-platform"
+    }
+  ]
+}
