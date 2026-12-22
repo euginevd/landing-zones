@@ -102,7 +102,10 @@ jobs:
           (cd modules/gcp/ai-gateway && zip -qr "$RUNNER_TEMP/ai-gateway.zip" apiproxy)
           echo "TF_VAR_ai_proxy_bundle=$RUNNER_TEMP/ai-gateway.zip" >> "$GITHUB_ENV"
       - name: init
-        run: terraform -chdir="$ROOT" init $(scripts/pipeline/backend.sh "$ROOT")
+        run: |
+          flags=$(scripts/pipeline/backend.sh "$ROOT")
+          read -ra backend <<< "$flags"
+          terraform -chdir="$ROOT" init "${backend[@]}"
       - name: plan
         run: |
           terraform -chdir="$ROOT" plan -lock-timeout=10m ${TARGET:+-target="$TARGET"} -out=tfplan
