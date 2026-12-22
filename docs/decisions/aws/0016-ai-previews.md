@@ -1,6 +1,6 @@
 # 0016. AI previews
 
-> Partly superseded by [aws/0021](../aws/0021-app-roles.md) (team repos create agent roles and AgentCore workload identities, inside a vended boundary).
+> Partly superseded by [aws/0021](../aws/0021-app-roles.md) (team repos create agent roles and AgentCore workload identities, inside a vended boundary) and [aws/0026](../aws/0026-team-model-profiles.md) (teams make their own inference profiles).
 
 ## Context
 

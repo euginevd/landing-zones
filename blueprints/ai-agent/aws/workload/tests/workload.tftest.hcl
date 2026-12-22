@@ -53,14 +53,39 @@ run "base_wired_up" {
   }
 }
 
-# Done when (part): the account calls an approved model privately, through its own profile, with logs in Log Archive.
-run "private_approved_model" {
+# Decision aws/0026: the team makes its own model profiles, and only with the account's cost tags.
+run "team_model_profiles_carry_cost_tags" {
   command = apply
 
   assert {
-    condition     = endswith(aws_bedrock_inference_profile.app.model_source[0].copy_from, "inference-profile/au.anthropic.claude-sonnet-5-5")
-    error_message = "The app's profile must copy an approved Australian inference profile."
+    condition = alltrue([for key, value in { app-code = "amla", cost-centre = "cc-4521", environment = "prod" } : anytrue([
+      for s in jsondecode(aws_iam_role_policy.deploy_model_profiles[0].policy).Statement :
+      s.Effect == "Deny" && s.Action == "bedrock:CreateInferenceProfile" && s.Resource == "*" && jsonencode(s.Condition) == jsonencode({ StringNotEquals = { "aws:RequestTag/${key}" = value } })
+    ])])
+    error_message = "A profile with a missing or wrong app-code, cost-centre or environment tag must be refused."
   }
+  assert {
+    condition = length([for s in jsondecode(aws_iam_role_policy.deploy_model_profiles[0].policy).Statement :
+      s if s.Action == "bedrock:TagResource" && try(length(s.Condition.StringNotEquals), 0) == 1 && try(values(s.Condition.Null)[0], "") == "false"
+    ]) == 3
+    error_message = "Each cost tag keeps its value once the profile exists, and an update to another tag still works."
+  }
+  assert {
+    condition = one([for s in jsondecode(aws_iam_role_policy.deploy_model_profiles[0].policy).Statement :
+      join(",", s.Condition["ForAnyValue:StringEquals"]["aws:TagKeys"]) if s.Action == "bedrock:UntagResource"
+    ]) == "app-code,cost-centre,environment"
+    error_message = "The cost tags can't be taken off a profile."
+  }
+  assert {
+    condition     = aws_iam_role_policy.deploy_model_profiles[0].role == "amla-prod-deploy"
+    error_message = "The rule sits on the deploy role, the only role that can make a profile (GR-05)."
+  }
+}
+
+# Done when (part): model calls are logged to Log Archive, and the tool gateway is private to the account.
+run "logs_and_private_gateway" {
+  command = apply
+
   assert {
     condition     = aws_bedrock_model_invocation_logging_configuration.this.logging_config[0].s3_config[0].bucket_name == "lz-log-archive-syd-200000000001"
     error_message = "Model invocations must be logged to Log Archive."
@@ -168,7 +193,8 @@ run "secondary_region_gets_its_own_engine_and_spans" {
     condition = (
       aws_bedrockagentcore_policy_engine.tools.name == "amla_prod_mel_tools_policy" &&
       aws_xray_trace_segment_destination.this.region == "ap-southeast-4" &&
-      length(aws_iam_role_policy.gateway_policy_engine) == 0 && length(aws_iam_role_policy.deploy_policy_engine) == 0
+      length(aws_iam_role_policy.gateway_policy_engine) == 0 && length(aws_iam_role_policy.deploy_policy_engine) == 0 &&
+      length(aws_iam_role_policy.deploy_model_profiles) == 0
     )
     error_message = "Each region gets its own engine and Transaction Search; the role policies come from the primary folder."
   }

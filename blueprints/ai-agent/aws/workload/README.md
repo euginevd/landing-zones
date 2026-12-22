@@ -29,7 +29,6 @@ Critical and important workloads are registered with Resilience Hub (`dr.tf`): a
 | `gateway_policy_mode` | How the gateway's policy engine acts on a denied tool call: LOG_ONLY records it, ENFORCE refuses it. Null means ENFORCE in prod and LOG_ONLY elsewhere. | `string` | `null` | no |
 | `hold_days` | Days before a decommissioned account closes; the VPC goes then too. | `number` | `30` | no |
 | `home_region` | Home region. | `string` | `"ap-southeast-2"` | no |
-| `model_profile` | Approved cross-region (Australia) inference profile the app's own profile copies from. | `string` | `"au.anthropic.claude-sonnet-5-5"` | no |
 | `network` | From the request's network block: a private VPC, its internet access (none for now) and on-premises routes. | `object(…)` | `{}` | no |
 | `owns_repo` | True in the one folder that creates the team repo. | `bool` | `false` | no |
 | `prod_reviewer_team_ids` | GitHub teams that approve prod deployments. | `list(number)` | `[]` | no |
@@ -44,7 +43,6 @@ Critical and important workloads are registered with Resilience Hub (`dr.tf`): a
 | `backup_vault` | Local backup vault in this region. |
 | `deploy_role_arn` | Deploy role the team's repo assumes (account-level folders only). |
 | `dr` | DR pattern and targets for this workload's tier. |
-| `inference_profile_arn` | The app's application inference profile in this region. |
 | `permissions_boundary_arn` | The boundary every team-made role must carry (account-level folders only). |
 | `policy_engine_arn` | The tools gateway's policy engine in this region; the team repo writes its Cedar policies into it. |
 | `repo` | Team repo, GitHub environment and the variables the pipeline reads (account-level folders only). |

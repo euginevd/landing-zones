@@ -142,7 +142,7 @@ The blueprint is split into parts so each part runs with one set of credentials.
 | `access` | infra-identity | Read-only permission set for the team in IAM Identity Center |
 | `workload` | The team's new account | State bucket, OIDC plan and deploy roles trusting only the team repo, KMS key, backup vault, a permissions boundary for roles the team makes, the team repo and its GitHub environment, the AI pieces, and the private VPC |
 
-The AI pieces are a Bedrock inference profile on an approved Australian model, AgentCore memory, a tool gateway with a Cedar policy engine (enforcing in prod and `LOG_ONLY` in dev and test, from #204; tenants get this once they're re-pinned past it), and model logs to Log Archive. The VPC comes from [modules/aws/team-vpc](../../modules/aws/team-vpc/): a /22 from IPAM, no internet or NAT gateway, attached to Cloud WAN.
+The AI pieces are AgentCore memory, a tool gateway with a Cedar policy engine (enforcing in prod and `LOG_ONLY` in dev and test, from #204; tenants get this once they're re-pinned past it), and model logs to Log Archive. The team repo makes its own Bedrock inference profiles, with cost tags the deploy role enforces. The VPC comes from [modules/aws/team-vpc](../../modules/aws/team-vpc/): a /22 from IPAM, no internet or NAT gateway, attached to Cloud WAN.
 
 ### Azure (frda)
 

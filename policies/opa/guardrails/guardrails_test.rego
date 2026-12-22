@@ -41,3 +41,31 @@ test_deletes_are_ignored_by_create_rules if {
 	inp := {"resource_changes": [{"address": "aws_iam_access_key.k", "type": "aws_iam_access_key", "change": {"actions": ["delete"], "after": null}}]}
 	count(guardrails.deny) == 0 with input as inp
 }
+
+profile(name, t) := {"resource_changes": [{"address": "aws_bedrock_inference_profile.p", "type": "aws_bedrock_inference_profile", "change": {"actions": ["create"], "after": {"region": "ap-southeast-2", "name": name, "tags": null, "tags_all": t}}}]}
+
+test_default_tags_alone_are_checked if {
+	t := object.remove(tags, ["owner"])
+	inp := {"resource_changes": [{"address": "aws_s3_bucket.b", "type": "aws_s3_bucket", "change": {"actions": ["create"], "after": {"region": "ap-southeast-2", "tags": null, "tags_all": t}}}]}
+	some m in guardrails.deny with input as inp
+	startswith(m, "GR-07")
+}
+
+test_model_profile_named_for_its_app_passes if {
+	count(guardrails.deny) == 0 with input as profile("amla-dev-syd-haiku", tags)
+}
+
+test_model_profile_without_the_prefix_is_denied if {
+	some m in guardrails.deny with input as profile("haiku", tags)
+	startswith(m, "GR-13")
+}
+
+test_model_profile_named_for_another_app_is_denied if {
+	some m in guardrails.deny with input as profile("frda-dev-syd-haiku", tags)
+	startswith(m, "GR-13")
+}
+
+test_model_profile_without_tags_is_denied if {
+	some m in guardrails.deny with input as profile("amla-dev-syd-haiku", {})
+	startswith(m, "GR-07")
+}

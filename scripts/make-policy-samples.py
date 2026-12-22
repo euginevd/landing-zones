@@ -21,6 +21,7 @@ secure = {
     rc("aws_s3_bucket", "data", {"bucket": "amla-prod-syd-bucket", "region": "ap-southeast-2", "tags": TAGS, "tags_all": TAGS}),
     rc("aws_s3_bucket_public_access_block", "data", {"region": "ap-southeast-2", "block_public_acls": True, "block_public_policy": True, "ignore_public_acls": True, "restrict_public_buckets": True}),
     rc("aws_s3_bucket_server_side_encryption_configuration", "data", {"region": "ap-southeast-2", "rule": [{"apply_server_side_encryption_by_default": [{"sse_algorithm": "aws:kms", "kms_master_key_id": "arn:aws:kms:ap-southeast-2:300000000001:key/x"}]}]}),
+    rc("aws_bedrock_inference_profile", "haiku", {"name": "amla-prod-syd-haiku", "region": "ap-southeast-2", "tags": TAGS, "tags_all": TAGS}),
   ),
   "azure": plan(
     rc("azurerm_storage_account", "data", {"name": "fincamlprodsyd", "location": "australiaeast", "allow_nested_items_to_be_public": False, "customer_managed_key": [{"key_vault_key_id": "x"}], "tags": TAGS}),
@@ -44,6 +45,7 @@ insecure = {
     "GR-07": plan(rc("aws_s3_bucket", "untagged", {"bucket": "x", "region": "ap-southeast-2", "tags": untagged})),
     "GR-08": plan(rc("aws_s3_bucket", "sgp", {"bucket": "x", "region": "ap-southeast-1", "tags": TAGS})),
     "GR-09": plan(rc("aws_iam_access_key", "key", {"user": "ci"})),
+    "GR-13": plan(rc("aws_bedrock_inference_profile", "haiku", {"region": "ap-southeast-2", "name": "haiku", "tags": TAGS, "tags_all": TAGS})),
   },
   "azure": {
     "GR-01": plan(rc("azurerm_storage_account", "us", {"location": "eastus", "allow_nested_items_to_be_public": False, "customer_managed_key": [{}], "tags": TAGS})),

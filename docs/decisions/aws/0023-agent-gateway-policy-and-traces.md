@@ -1,6 +1,6 @@
 # 0023. Gateway policy engine, Transaction Search and evaluation judges
 
-> Builds on [aws/0021](../aws/0021-app-roles.md) (team repos own their roles) and [aws/0022](../aws/0022-role-guardrails.md) (role guardrails).
+> Builds on [aws/0021](../aws/0021-app-roles.md) (team repos own their roles) and [aws/0022](../aws/0022-role-guardrails.md) (role guardrails). Partly superseded by [aws/0025](../aws/0025-exact-model-versions.md) (models approved by exact version).
 
 ## Context
 

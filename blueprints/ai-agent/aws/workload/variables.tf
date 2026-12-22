@@ -77,12 +77,6 @@ variable "template_values" {
   default     = {}
 }
 
-variable "model_profile" {
-  description = "Approved cross-region (Australia) inference profile the app's own profile copies from."
-  type        = string
-  default     = "au.anthropic.claude-sonnet-5-5"
-}
-
 variable "gateway_policy_mode" {
   description = "How the gateway's policy engine acts on a denied tool call: LOG_ONLY records it, ENFORCE refuses it. Null means ENFORCE in prod and LOG_ONLY elsewhere."
   type        = string

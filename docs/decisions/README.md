@@ -101,8 +101,10 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | aws/0020 | [Team VPCs](aws/0020-team-vpc.md) | Optional private VPC per account | accepted | aws | network team |
 | aws/0021 | [App roles](aws/0021-app-roles.md) | Team repos make their own roles inside a vended boundary | accepted | aws | security engineering |
 | aws/0022 | [Role guardrails](aws/0022-role-guardrails.md) | Pull request check, module, deploy role policy and SCP | accepted | aws | security engineering |
-| aws/0023 | [Gateway policy engine, Transaction Search and evaluation judges](aws/0023-agent-gateway-policy-and-traces.md) | Platform-owned Cedar engine on the tools gateway, spans to `aws/spans`, evaluation roles past the endpoint rule | accepted | aws | ai platform |
+| aws/0023 | [Gateway policy engine, Transaction Search and evaluation judges](aws/0023-agent-gateway-policy-and-traces.md) | Platform-owned Cedar engine on the tools gateway, spans to `aws/spans`, evaluation roles past the endpoint rule | accepted, partly superseded | aws | ai platform |
 | aws/0024 | [Security Lake](aws/0024-security-lake.md) | One normalised OCSF feed for AWS, one year | accepted | aws | security engineering |
+| aws/0025 | [Models approved by exact version](aws/0025-exact-model-versions.md) | Claude 5.5 and Titan Text Embeddings V2, no wildcards | accepted | aws | ai platform |
+| aws/0026 | [Teams make their own model profiles](aws/0026-team-model-profiles.md) | One per model, cost tags enforced in IAM, name checked on the plan | accepted | aws | ai platform |
 | azure/0001 | [Base](azure/0001-base.md) | AVM for Platform Landing Zone | accepted, partly superseded | azure | platform team |
 | azure/0002 | [Vending](azure/0002-vending.md) | Subscription vending module | accepted | azure | platform team |
 | azure/0003 | [Org structure](azure/0003-org.md) | ALZ hierarchy | accepted | azure | platform team |

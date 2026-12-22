@@ -18,11 +18,6 @@ output "repo" {
   value       = module.base.repo
 }
 
-output "inference_profile_arn" {
-  description = "The app's application inference profile in this region."
-  value       = aws_bedrock_inference_profile.app.arn
-}
-
 output "permissions_boundary_arn" {
   description = "The boundary every team-made role must carry (account-level folders only)."
   value       = module.base.permissions_boundary_arn

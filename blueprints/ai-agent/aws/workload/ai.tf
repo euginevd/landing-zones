@@ -1,6 +1,7 @@
-# Agent runtime pieces (docs/spec/aws.md section 11): a private model profile, memory, tool gateway with its policy
+# Agent runtime pieces (docs/spec/aws.md section 11): memory, a tool gateway with its policy
 # engine, invocation logs and Transaction Search.
-# Agent roles and workload identities are the team repo's, inside the boundary in boundary.tf (decision aws/0021).
+# Agent roles and workload identities are the team repo's, inside the boundary in boundary.tf (decision aws/0021), and so
+# are its model profiles, inside the tag rules below (decision aws/0026).
 
 locals {
   # Every region's tools gateway and policy engine in this account; IDs are the name plus a 10-character suffix.
@@ -8,6 +9,9 @@ locals {
   tools_engines  = "arn:aws:bedrock-agentcore:*:${local.account_id}:policy-engine/${replace(var.account_name, "-", "_")}_*_tools_policy-*"
   # Prod fails closed from its first apply; other environments log denials until the team has checked them.
   gateway_policy_mode = coalesce(var.gateway_policy_mode, var.environment == "prod" ? "ENFORCE" : "LOG_ONLY")
+  # The tags that carry model spend to its owner, and the name each takes in a statement ID.
+  profile_cost_tags = { app-code = "AppCode", cost-centre = "CostCentre", environment = "Environment" }
+  model_profiles    = "arn:aws:bedrock:*:${local.account_id}:application-inference-profile/*"
   agent_trust = jsonencode({
     Version = "2012-10-17"
     Statement = [{
@@ -25,14 +29,43 @@ resource "aws_iam_role" "gateway" {
   assume_role_policy = local.agent_trust
 }
 
-resource "aws_bedrock_inference_profile" "app" {
-  region      = local.aws_region
-  name        = "${var.account_name}-${local.region_codes[var.region]}"
-  description = "The app's model access; its tags carry spend to the cost centre"
-  model_source {
-    copy_from = "arn:aws:bedrock:${local.aws_region}:${local.account_id}:inference-profile/${var.model_profile}"
-  }
-  tags = var.tags
+# The team repo makes its own model profiles (decision aws/0026). The deploy role already has the right to; this refuses one
+# without the account's own cost tags, and stops them being changed or taken off later. One statement per tag, because IAM
+# joins the keys inside a condition with AND. IAM has no key for a profile's name, so OPA checks the prefix on the plan.
+resource "aws_iam_role_policy" "deploy_model_profiles" {
+  count = var.account_level ? 1 : 0
+  name  = "tagged-model-profiles"
+  role  = "${var.account_name}-deploy"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = concat(
+      [for key, sid in local.profile_cost_tags : {
+        Sid       = "CreateWith${sid}"
+        Effect    = "Deny"
+        Action    = "bedrock:CreateInferenceProfile"
+        Resource  = "*"
+        Condition = { StringNotEquals = { "aws:RequestTag/${key}" = var.tags[key] } }
+      }],
+      [for key, sid in local.profile_cost_tags : {
+        Sid      = "Keep${sid}"
+        Effect   = "Deny"
+        Action   = "bedrock:TagResource"
+        Resource = local.model_profiles
+        Condition = {
+          StringNotEquals = { "aws:RequestTag/${key}" = var.tags[key] }
+          Null            = { "aws:RequestTag/${key}" = "false" }
+        }
+      }],
+      [{
+        Sid       = "KeepCostTags"
+        Effect    = "Deny"
+        Action    = "bedrock:UntagResource"
+        Resource  = local.model_profiles
+        Condition = { "ForAnyValue:StringEquals" = { "aws:TagKeys" = keys(local.profile_cost_tags) } }
+      }],
+    )
+  })
+  depends_on = [module.base]
 }
 
 resource "aws_bedrockagentcore_memory" "this" {

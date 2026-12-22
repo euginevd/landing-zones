@@ -20,8 +20,13 @@ cloud(rc) := "azure" if startswith(rc.type, "azapi_")
 
 cloud(rc) := "gcp" if startswith(rc.type, "google_")
 
-# Tags or labels, whichever the cloud uses. AWS default_tags show up in tags_all.
-tags(rc) := object.union(object.get(after(rc), "tags", {}), object.get(after(rc), "tags_all", {})) if cloud(rc) == "aws"
+# Tags or labels, whichever the cloud uses. AWS default_tags show up in tags_all, and leave tags null when they're the only ones.
+tags(rc) := object.union(tag_map(rc, "tags"), tag_map(rc, "tags_all")) if cloud(rc) == "aws"
+
+tag_map(rc, key) := m if {
+	m := object.get(after(rc), key, {})
+	is_object(m)
+} else := {}
 
 tags(rc) := object.get(after(rc), "tags", {}) if cloud(rc) == "azure"
 

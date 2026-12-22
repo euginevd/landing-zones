@@ -318,6 +318,55 @@ run "approved_models_only" {
   }
 }
 
+# Decision aws/0025: exact versions only. Each ARN is matched against the SCP the way IAM reads a wildcard.
+run "exact_model_versions" {
+  command = plan
+
+  variables {
+    allowed = concat(flatten([for m in ["haiku", "sonnet", "opus"] : [
+      "arn:aws:bedrock:ap-southeast-2:300000000001:inference-profile/au.anthropic.claude-${m}-5-5",
+      "arn:aws:bedrock:ap-southeast-2::foundation-model/anthropic.claude-${m}-5-5",
+      "arn:aws:bedrock:ap-southeast-4::foundation-model/anthropic.claude-${m}-5-5",
+    ]]), ["arn:aws:bedrock:ap-southeast-2::foundation-model/amazon.titan-embed-text-v2:0"])
+    refused = [
+      "arn:aws:bedrock:ap-southeast-2::foundation-model/anthropic.claude-sonnet-5",
+      "arn:aws:bedrock:ap-southeast-2::foundation-model/anthropic.claude-sonnet-5-6",
+      "arn:aws:bedrock:ap-southeast-2::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0",
+      "arn:aws:bedrock:ap-southeast-2:300000000001:inference-profile/au.anthropic.claude-opus-5",
+      "arn:aws:bedrock:ap-southeast-2:300000000001:inference-profile/au.amazon.nova-pro-v1:0",
+      "arn:aws:bedrock:ap-southeast-2:300000000001:inference-profile/global.anthropic.claude-sonnet-5-5",
+      "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-sonnet-5-5",
+      "arn:aws:bedrock:ap-southeast-2::foundation-model/amazon.titan-embed-text-v1",
+      "arn:aws:bedrock:ap-southeast-2::foundation-model/amazon.titan-embed-image-v1",
+    ]
+  }
+
+  assert {
+    condition = alltrue([for arn in var.allowed : anytrue([
+      for p in jsondecode(aws_organizations_policy.this["lz-scp-ai"].content).Statement[0].NotResource :
+    can(regex("^${replace(replace(p, ".", "\\."), "*", ".*")}$", arn))])])
+    error_message = "Haiku, Sonnet and Opus 5.5 in Sydney and Melbourne, and Titan Text Embeddings V2 in Sydney, must be approved."
+  }
+  assert {
+    condition = !anytrue(flatten([for arn in var.refused : [
+      for p in jsondecode(aws_organizations_policy.this["lz-scp-ai"].content).Statement[0].NotResource :
+    can(regex("^${replace(replace(p, ".", "\\."), "*", ".*")}$", arn))]]))
+    error_message = "Any other model, version, routing or region must be refused."
+  }
+  assert {
+    condition     = length(aws_organizations_policy.this["lz-scp-ai"].content) <= 5120
+    error_message = "The AI SCP must fit the 5,120-character limit."
+  }
+}
+
+run "wildcard_model_refused" {
+  command = plan
+  variables {
+    approved_model_arns = ["arn:aws:bedrock:ap-southeast-2::foundation-model/anthropic.claude-*"]
+  }
+  expect_failures = [var.approved_model_arns]
+}
+
 # Decision aws/0023: the Opus judge online evaluation calls is approved, and only evaluation roles skip the endpoint rule.
 run "evaluation_judges" {
   command = plan
