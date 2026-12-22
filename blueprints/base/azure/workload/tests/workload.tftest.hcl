@@ -54,6 +54,33 @@ run "critical_workload_dr" {
     condition     = output.dr.rpo == "5m" && output.backup.protection.cross_region
     error_message = "Critical RPO is five minutes, and backups can be restored in Melbourne."
   }
+  assert {
+    condition     = output.readiness.service_group.member == "/subscriptions/00000000-0000-0000-0000-000000000201" && output.readiness.service_group.zonal_goal && output.readiness.zone_resilience_audit != null
+    error_message = "A critical workload's subscription is registered in Resiliency in Azure and audited for zone resilience."
+  }
+}
+
+run "standard_workload_has_no_readiness" {
+  command = plan
+  variables {
+    tags    = { app = "frda", owner = "frda", "backup-tier" = "tier-standard" }
+    regions = ["sydney"]
+  }
+  assert {
+    condition     = !output.readiness.enabled && output.readiness.service_group == null
+    error_message = "Only critical and important workloads are registered for readiness checks."
+  }
+}
+
+run "secondary_region_registers_once" {
+  command = plan
+  variables {
+    region = "melbourne"
+  }
+  assert {
+    condition     = output.readiness == null
+    error_message = "The subscription is registered once, from the primary region folder."
+  }
 }
 
 run "critical_single_region_refused" {

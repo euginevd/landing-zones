@@ -518,13 +518,30 @@ run "clean_recovery_isolated" {
     error_message = "The isolation SCP must sit on sec-recovery."
   }
   assert {
-    condition = alltrue([for a in ["ec2:CreateVpcPeeringConnection", "ec2:CreateTransitGatewayVpcAttachment", "networkmanager:CreateVpcAttachment", "ram:AcceptResourceShareInvitation"] :
-    contains(jsondecode(aws_organizations_policy.this["lz-scp-recovery-isolation"].content).Statement[0].Action, a)])
-    error_message = "sec-recovery can't peer, attach to the transit gateway or Cloud WAN, or accept shared networks."
+    condition = alltrue([for a in [
+      "ec2:CreateVpcPeeringConnection", "ec2:AcceptVpcPeeringConnection",
+      "ec2:CreateTransitGatewayVpcAttachment", "ec2:CreateTransitGatewayPeeringAttachment",
+      "ec2:CreateVpnConnection", "ec2:CreateVpnGateway", "ec2:CreateCustomerGateway", "ec2:CreateClientVpnEndpoint",
+      "directconnect:*", "networkmanager:CreateVpcAttachment", "ram:AcceptResourceShareInvitation",
+      "ec2:CreateInternetGateway", "ec2:AttachInternetGateway", "ec2:CreateEgressOnlyInternetGateway",
+    ] : contains(flatten([for st in jsondecode(aws_organizations_policy.this["lz-scp-recovery-isolation"].content).Statement : st.Action if st.Effect == "Deny"]), a)])
+    error_message = "sec-recovery can't peer, attach to a transit gateway or Cloud WAN, run a VPN or Direct Connect, accept shared networks or reach the internet."
   }
   assert {
-    condition     = jsondecode(aws_backup_vault_policy.recovery.policy).Statement[0].Principal.AWS == "arn:aws:iam::200000000003:root" && length(jsondecode(aws_backup_vault_policy.recovery.policy).Statement) == 1
+    condition     = alltrue([for st in jsondecode(aws_organizations_policy.this["lz-scp-recovery-isolation"].content).Statement : st.Resource == "*" && !can(st.Condition)])
+    error_message = "No role is exempt from the recovery isolation, break-glass included: lifting it is a reviewed SCP change."
+  }
+  assert {
+    condition     = jsondecode(aws_backup_vault_policy.recovery.policy).Statement[0].Principal.AWS == "arn:aws:iam::200000000003:root" && length(jsondecode(aws_backup_vault_policy.recovery.policy).Statement) == 1 && jsondecode(aws_backup_vault_policy.recovery.policy).Statement[0].Action == "backup:CopyIntoBackupVault"
     error_message = "The recovery vault takes copies from the central vault account only."
+  }
+  assert {
+    condition     = aws_backup_vault.recovery.region == "ap-southeast-4" && aws_kms_key.recovery.region == "ap-southeast-4" && aws_backup_vault_policy.recovery.region == "ap-southeast-4"
+    error_message = "Clean restores land in Melbourne."
+  }
+  assert {
+    condition     = jsondecode(aws_iam_role.recovery_restore.assume_role_policy).Statement[0].Principal == { Service = "backup.amazonaws.com" } && endswith(aws_iam_role_policy_attachment.recovery_restore.policy_arn, ":iam::aws:policy/service-role/AWSBackupServiceRolePolicyForRestores")
+    error_message = "AWS Backup needs a restore role in sec-recovery, and only AWS Backup may assume it."
   }
 }
 
@@ -613,4 +630,48 @@ run "guardduty_export_off_by_default" {
     condition     = length(aws_guardduty_publishing_destination.log_archive) == 0
     error_message = "GuardDuty export waits for guardduty_export."
   }
+}
+
+# Chain of custody (issue 223): an ECC signing key only the forensics group can sign with, and a trail of every evidence read.
+run "evidence_custody" {
+  command = plan
+
+  assert {
+    condition     = aws_kms_key.custody.key_usage == "SIGN_VERIFY" && aws_kms_key.custody.customer_master_key_spec == "ECC_NIST_P256"
+    error_message = "Manifests are signed with an asymmetric ECC P-256 key."
+  }
+  assert {
+    condition = jsonencode({ for s in jsondecode(aws_kms_key.custody.policy).Statement : s.Sid => s }["NobodyElseSigns"]) == jsonencode({
+      Sid       = "NobodyElseSigns", Effect = "Deny", Principal = { AWS = "*" }, Action = "kms:Sign", Resource = "*"
+      Condition = { ArnNotLike = { "aws:PrincipalArn" = ["arn:aws:iam::*:role/aws-reserved/sso.amazonaws.com/*/AWSReservedSSO_lz-security_*"] } }
+    })
+    error_message = "Everyone outside the forensics group is denied kms:Sign, whatever their IAM policies say."
+  }
+  assert {
+    condition = jsonencode({ for s in jsondecode(aws_kms_key.custody.policy).Statement : s.Sid => s }["ForensicsSignAndVerify"].Condition) == jsonencode({
+      ArnLike = { "aws:PrincipalArn" = ["arn:aws:iam::*:role/aws-reserved/sso.amazonaws.com/*/AWSReservedSSO_lz-security_*"] }
+    })
+    error_message = "The forensics group (SecOps through lz-security) signs and verifies."
+  }
+  assert {
+    condition = (jsonencode({ for f in one(aws_cloudtrail.evidence_reads.advanced_event_selector).field_selector : f.field => coalesce(f.equals, f.starts_with) }) == jsonencode({
+      "eventCategory"  = ["Data"]
+      "readOnly"       = ["true"]
+      "resources.ARN"  = ["arn:aws:s3:::lz-forensics-200000000005/"]
+      "resources.type" = ["AWS::S3::Object"]
+    }) && aws_cloudtrail.evidence_reads.enable_log_file_validation)
+    error_message = "A validated trail records every read of the evidence bucket, and only that bucket."
+  }
+  assert {
+    condition     = one(aws_s3_bucket_notification.evidence_reads.queue).filter_prefix == "AWSLogs/"
+    error_message = "New trail files reach Sentinel's AWS S3 connector through the queue."
+  }
+}
+
+run "forensics_principals_never_deploy_roles" {
+  command = plan
+  variables {
+    forensics_principals = ["arn:aws:iam::*:role/team-deploy"]
+  }
+  expect_failures = [var.forensics_principals]
 }

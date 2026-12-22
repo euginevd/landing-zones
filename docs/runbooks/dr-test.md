@@ -9,7 +9,11 @@
 ## Prerequisites
 
 - In code, the tenant's `dr` output matches its tier. The blueprint test checks this and refuses a critical prod app in one region.
-- The cloud's resilience view shows the workload protected: Resilience Hub with no policy breach (AWS), Business Continuity Center (Azure), the Backup and DR console (GCP).
+- For a critical or important workload of any type, the tenant's `readiness` output shows it registered (the blueprint tests check this), and the cloud's readiness view shows it protected:
+  - AWS: the Resilience Hub service `<app-env>` has no policy breach in its latest assessment, and no `lz-readiness-*-recovery-point` Config rule is NON_COMPLIANT in Security Hub.
+  - Azure: the service group `sg-<app-env>` has its zonal goal assigned with no non-zone-resilient resource left unexplained, and the `readiness-zone-resilient` policy assignment is compliant.
+  - GCP: every protected resource is attached to its tier's backup plan in the Backup and DR console, and the alert on failed scheduled backups has no open incident.
+- A standard workload needs only its backups in the cloud's backup view.
 - A change window is booked.
 
 ## Steps

@@ -81,7 +81,8 @@ resource "aws_iam_user" "break_glass" {
   tags          = { "break-glass" = "true" }
 }
 
-# Users may only assume the break-glass role, and only with MFA. No access keys are created.
+# Users may only assume the break-glass role, and only with MFA. No access keys are created. The FIDO2 keys are
+# registered by hand in the console (the IAM API can't), so the users can't change their own MFA devices.
 resource "aws_iam_user_policy" "break_glass" {
   for_each = aws_iam_user.break_glass
   name     = "assume-break-glass-only"
@@ -90,14 +91,23 @@ resource "aws_iam_user_policy" "break_glass" {
     Version = "2012-10-17"
     Statement = [
       {
+        Sid       = "AssumeBreakGlassWithMfa"
         Effect    = "Allow"
         Action    = "sts:AssumeRole"
         Resource  = "arn:${data.aws_partition.current.partition}:iam::*:role/${var.role_name}"
         Condition = { Bool = { "aws:MultiFactorAuthPresent" = "true" } }
       },
       {
+        Sid       = "DenyEverythingWithoutMfa"
+        Effect    = "Deny"
+        Action    = "*"
+        Resource  = "*"
+        Condition = { BoolIfExists = { "aws:MultiFactorAuthPresent" = "false" } }
+      },
+      {
+        Sid      = "NoKeysOrMfaChanges"
         Effect   = "Deny"
-        Action   = ["iam:CreateAccessKey", "iam:UpdateAccessKey"]
+        Action   = ["iam:CreateAccessKey", "iam:UpdateAccessKey", "iam:CreateVirtualMFADevice", "iam:EnableMFADevice", "iam:DeactivateMFADevice", "iam:DeleteVirtualMFADevice", "iam:ResyncMFADevice"]
         Resource = "*"
       }
     ]

@@ -4,6 +4,15 @@ mock_provider "azurerm" {
 mock_provider "azuread" {
   source = "../../../tests/modules/mocks/azuread"
 }
+mock_provider "msgraph" {
+  source = "../../../tests/modules/mocks/msgraph"
+}
+
+# Distinct object IDs, so the group test sees both accounts.
+override_resource {
+  target = azuread_user.break_glass["bg-02"]
+  values = { object_id = "00000000-0000-0000-0000-000000000022" }
+}
 
 run "identity" {
   command = apply
@@ -26,6 +35,25 @@ run "identity" {
   assert {
     condition     = alltrue([for p in output.conditional_access : length(p.excluded_users) == 2 && p.state == "enabled"])
     error_message = "Every CA policy is on and excludes both break-glass accounts."
+  }
+
+  # Break-glass signs in with a hardware passkey from the safe, so nothing comes out of the PAM vault (#221).
+  assert {
+    condition     = length(output.break_glass_group.members) == 2 && output.break_glass_group.role_assignable
+    error_message = "The role-assignable cld-break-glass group holds both break-glass accounts."
+  }
+  assert {
+    condition     = output.passkey_policy.state == "enabled" && length(output.passkey_policy.excluded) == 0
+    error_message = "Passkeys are on and nobody, break-glass included, is excluded from them."
+  }
+  assert {
+    condition     = contains(keys(output.passkey_policy.targets), "00000000-0000-0000-0000-000000000001") && contains(keys(output.passkey_policy.targets), "all_users")
+    error_message = "The passkey policy targets the break-glass group as well as all users."
+  }
+  assert {
+    condition = length(output.passkey_policy.targets["00000000-0000-0000-0000-000000000001"]) == 1 && alltrue([for p in output.passkey_policy.targets["00000000-0000-0000-0000-000000000001"] :
+    output.passkey_policy.profiles[p].types == "deviceBound" && output.passkey_policy.profiles[p].attestation == "registrationOnly"])
+    error_message = "Break-glass passkeys are attested, device-bound hardware keys."
   }
 
   # Domain services: hardened, trusting on-premises AD, in Azure's shared range.

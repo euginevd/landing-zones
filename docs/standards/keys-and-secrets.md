@@ -10,6 +10,15 @@
 
 Root keys live in Thales Luna HSMs in the Sydney and Melbourne data centres. Revoking a group-held key blocks access to the data. Each company in the group has its own area and keys, so one can be cut off without touching the others ([decision 0069](../decisions/0069-company-keys.md)).
 
+## Evidence signing keys
+
+Incident evidence is signed at collection and at every hand-off with an HSM-backed ECDSA P-256 key in sec-forensics, so the cloud logs each signer ([incident response](../runbooks/incident-response.md#preserve-evidence)).
+
+- One signing key per cloud: KMS `alias/lz-evidence-custody` (key usage `SIGN_VERIFY`), Key Vault `evidence-custody` (`EC-HSM`, sign and verify only), Cloud KMS `evidence-custody` (`ASYMMETRIC_SIGN`, `HSM`).
+- Only the forensics group signs. On AWS the key policy denies `kms:Sign` to every other principal; on Azure and Google Cloud the role is granted on the key alone.
+- Verification uses the exported public key and needs no cloud access. Keep old key versions while any manifest they signed is retained: AWS and Cloud KMS don't rotate asymmetric keys automatically, and Key Vault's yearly rotation keeps the old versions.
+- Every read of the evidence stores goes to Sentinel, which alerts when the reader is outside the forensics group.
+
 ## Secrets
 
 - CyberArk is the one place for app secrets, with a safe per team, synced into each cloud's secret store by Secrets Hub (decision 0062).
@@ -31,6 +40,7 @@ TLS 1.3 everywhere, with hybrid post-quantum key exchange where each cloud suppo
 
 - GR-04 requires customer-managed keys; the external key stores are built in each cloud's `40-security`.
 - GR-09 refuses stored keys and secrets.
+- The evidence signing keys, their key policies and the read alert are tested in each cloud's `40-security` and in `platform/azure/30-logging`; `scripts/custody.py` has its own tests.
 - CyberArk runs outside this repo; the landing zone builds its Secrets Hub connector ([decision 0062](../decisions/0062-secrets.md)).
 
 ## Exceptions

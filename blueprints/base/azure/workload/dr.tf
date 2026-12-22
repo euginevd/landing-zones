@@ -30,6 +30,23 @@ resource "terraform_data" "dr_guard" {
   }
 }
 
+# Readiness between DR tests, once per subscription from the primary region folder.
+module "readiness" {
+  count           = var.region == var.regions[0] ? 1 : 0
+  source          = "../../../../modules/azure/resilience-readiness"
+  name            = module.naming.account
+  tier            = local.tier
+  subscription_id = var.subscription_id
+  tenant_id       = module.config.tenant_id
+  location        = local.location
+  tags            = var.tags
+}
+
+output "readiness" {
+  description = "Readiness checks for the tier: service group with its zonal goal, and the zone resilience audit (primary folder only)."
+  value       = one([for m in module.readiness : { enabled = m.enabled, service_group = m.service_group, zone_resilience_audit = m.zone_resilience_audit }])
+}
+
 output "dr" {
   description = "DR pattern and targets for this workload's tier."
   value       = merge(local.dr, { tier = local.tier, regions = var.regions, recovery_locations = local.recovery_locations })

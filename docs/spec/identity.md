@@ -7,6 +7,7 @@ Microsoft Entra ID is the group’s single identity provider. The identity team 
 | Part | Owner | How it’s managed |
 | --- | --- | --- |
 | Entra tenant, MFA and conditional access | Identity team | Their own process, outside this repo |
+| Break-glass accounts and the passkey (FIDO2) method policy | Landing zone | Terraform in `platform/azure/20-identity` (decision 0077) |
 | Joiners, movers and leavers | Identity team | Driven by HR through SailPoint |
 | Team access groups in Entra | Landing zone | Terraform, created at vending |
 | Cloud-side access: permission sets, role assignments, IAM bindings | Landing zone | Terraform, per cloud |
@@ -46,10 +47,14 @@ Done when: no access keys, client secrets or service account keys exist in any a
 
 ## 5. Break-glass
 
-- Two emergency accounts per cloud that don’t depend on Entra, with passwords vaulted in CyberArk and hardware security keys held in a safe.
-- Any use raises an alarm to the security team, and each account is tested every quarter.
+- Two emergency accounts per cloud that depend on neither Entra nor the PAM vault (decision 0077).
+- They sign in with FIDO2 security keys: passkeys in Azure, the MFA device for the AWS IAM users, and the only accepted passkey for the GCP super admins. Each account has two keys.
+- Everything needed to use them sits in two fireproof, dual-control safes at two sites: the keys, their PINs, and for AWS and GCP the password, split in two sealed envelopes. Nothing is kept in CyberArk.
+- Azure: the accounts are in the role-assignable `cld-break-glass` group, which the passkey policy targets with attested, device-bound keys, and they stay excluded from every conditional access policy.
+- Keys are registered by hand; no cloud lets Terraform do it. GCP's 2-Step Verification enforcement is set in the Admin console.
+- Any use raises an alarm to the security team, and each account is tested every quarter, recorded in the [break-glass runbook](../runbooks/break-glass.md).
 
-Done when: break-glass works for a test account while Entra sign-in is switched off.
+Done when: each account signs in with only what is in a safe, with Entra and CyberArk unused, and the quarterly test is recorded with its alert.
 
 ## 6. Domain services
 

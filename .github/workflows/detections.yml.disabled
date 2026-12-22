@@ -1,0 +1,56 @@
+# Detection rules as code (decision 0075): schema, samples and offline evaluation on every pull request that touches them,
+# and each rule's query run over datatable() fixtures in a test Log Analytics workspace.
+# Built but switched off: rename to detections.yml (docs/runbooks/switch-on-guardrails.md).
+name: detections
+on:
+  pull_request:
+    paths: ["detections/**", "scripts/check-detections.py", "tests/scripts/test_detections.py", ".github/workflows/detections.yml"]
+  schedule:
+    - cron: "17 3 * * 1" # weekly, so a change in Sentinel's query engine shows up without a pull request
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: detections-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    name: detections
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -q -r scripts/pipeline/requirements.txt
+      - run: python3 tests/scripts/test_detections.py
+      - run: python3 scripts/check-detections.py
+
+  live:
+    # Runs the KQL itself. Needs a test workspace with no real data and a reader identity (docs/runbooks/log-delivery-health.md).
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: detections-test
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -q -r scripts/pipeline/requirements.txt
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_DETECTIONS_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - env:
+          WORKSPACE_ID: ${{ vars.DETECTIONS_WORKSPACE_ID }}
+        run: python3 scripts/check-detections.py --live "$WORKSPACE_ID"

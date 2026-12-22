@@ -46,6 +46,7 @@ The base overview is in [../../README.md](../../README.md).
 | `kms_key_arn` | The account's KMS key in this region. |
 | `log_bucket` | Log Archive bucket for this region. |
 | `permissions_boundary_arn` | The boundary every team-made role must carry (account-level folders only). |
+| `readiness` | Readiness checks for the tier: Resilience Hub registration (primary folder) and recovery point rules. |
 | `repo` | Team repo, GitHub environment and the variables the pipeline reads (account-level folders only). |
 | `repo_files` | Starter files written to the team repo (owning folder only). |
 | `subnet_ids` | Private subnet IDs, one per availability zone. |

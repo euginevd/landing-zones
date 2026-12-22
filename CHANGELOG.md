@@ -8,6 +8,10 @@ This file keeps the current and previous year. Older years move to `docs/changel
 
 ### Added
 - AWS logs and Defender alerts reach Sentinel: VPC flow logs and GuardDuty findings through Sentinel's AWS S3 connector (SQS per log type, an `OIDC_` role, CloudTrail opt-in), Defender XDR through its connector, and Defender for Cloud alerts and recommendations through continuous export, all off on AWS until `sentinel` and `guardduty_export` are set (#222).
+- Sentinel rules as code in `detections/`, each with samples that must and mustn't fire, checked by `scripts/check-detections.py` and a `detections` workflow (off until switched on). New rules alert on a log source silent for an hour, Sentinel health failures, and a monthly canary event from each cloud; Sentinel health events are on (decision 0075, #224).
+- Break-glass works with Entra and CyberArk both down (#221, decision 0077): Azure accounts sign in with passkeys (a hardware-key profile for the new `cld-break-glass` group), AWS break-glass users can do nothing without MFA, GCP super admins accept only hardware security keys, and keys, PINs and split passwords live in two dual-control safes. New [break-glass runbook](docs/runbooks/break-glass.md) with the quarterly test.
+- Readiness checks by tier in every blueprint: critical and important workloads are registered with Resilience Hub, Resiliency in Azure or Backup and DR, with a detective check that flags a missed recovery point or a zone resilience gap (decision 0079).
+- Chain of custody for incident evidence: `scripts/custody.py` hashes each item and signs its manifest with a forensics key in each cloud that only the forensics group can use, logs every hand-off, and `verify` fails after one changed byte. Reads of the evidence stores go to Sentinel, which alerts on a reader outside the forensics group.
 - While the repo has one maintainer, the owner may tell an agent to merge a named Sensitive pull request once its required checks pass (decision 0074).
 - The `vend` workflow is on, checking every request in a pull request and posting where it should run, and so is `sbom`, listing what the repo is built from on every merge.
 - The `policy`, `security`, `codeql` and `workflows` checks are on for every pull request: OPA and Checkov, Trivy, Gitleaks and Semgrep, CodeQL, and actionlint with zizmor.
@@ -64,6 +68,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - Per-cloud platform READMEs with layer, network and identity diagrams, and a guide for connecting ServiceNow.
 
 ### Changed
+- Clean recovery environments ready to restore into (#233, decision 0078): no internet path in any cloud, no break-glass exemption from the AWS isolation SCP, an AWS Backup restore role in `sec-recovery`, Azure private subnets and no public IPs, NAT or private endpoints, and Google Cloud restores run by backup admins through PAM with the vault agent allowed in `sec-recovery`.
 - The README, walkthrough, roadmap and delivery spec say which checks are on and which workflows wait for cloud accounts.
 - Guardrails map to ASD Essentials for enterprise IT in place of the Essential Eight, with no maturity target (decision 0072).
 - An important prod workload gets a Melbourne folder when its request names a recovery region. amla and tcla run in Sydney only, an accepted risk (decision 0071).

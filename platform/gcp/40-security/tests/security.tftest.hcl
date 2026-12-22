@@ -134,6 +134,14 @@ run "reef_controls" {
     condition     = output.reef_controls.evidence_locked && output.reef_controls.evidence_days == 2557
     error_message = "Forensic evidence is locked for seven years."
   }
+  assert {
+    condition     = output.reef_controls.custody_key == { purpose = "ASYMMETRIC_SIGN", algorithm = "EC_SIGN_P256_SHA256", protection = "HSM" }
+    error_message = "Evidence manifests are signed with an HSM-backed asymmetric P-256 key."
+  }
+  assert {
+    condition     = output.reef_controls.custody_signers == { role = "roles/cloudkms.signerVerifier", members = toset(["group:cld-secops@reef.example.com"]) }
+    error_message = "Only the SecOps group may sign, set authoritatively on the key."
+  }
 }
 
 # Step 13 done when (part): an unapproved service is refused.
@@ -157,16 +165,41 @@ run "tool_connectors" {
   }
 }
 
-# Clean recovery: sec-recovery can't join or peer with any network, and access comes through PAM with an approver.
+# Clean recovery: sec-recovery can't join or peer with any network or reach the internet, access comes through PAM
+# with an approver, and only a backup admin restores into it from the central vault in Melbourne.
 run "clean_recovery_isolated" {
   command = plan
   assert {
-    condition     = length(google_org_policy_policy.recovery_isolation) == 5 && google_org_policy_policy.recovery_isolation["compute.restrictVpcPeering"].parent == "projects/reef-sec-recovery"
-    error_message = "sec-recovery refuses Shared VPC, peering, VPN and Interconnect."
+    condition = alltrue([for c in [
+      "compute.restrictSharedVpcHostProjects", "compute.restrictVpcPeering", "compute.restrictVpnPeerIPs",
+      "compute.restrictDedicatedInterconnectUsage", "compute.restrictPartnerInterconnectUsage",
+      "compute.vmExternalIpAccess", "compute.restrictCloudNATUsage",
+    ] : google_org_policy_policy.recovery_isolation[c].parent == "projects/reef-sec-recovery" && google_org_policy_policy.recovery_isolation[c].spec[0].rules[0].deny_all == "TRUE"])
+    error_message = "sec-recovery refuses Shared VPC, peering, VPN, Interconnect, external IPs and Cloud NAT."
   }
   assert {
-    condition = (one(google_privileged_access_manager_entitlement.recovery.eligible_users).principals == toset(["group:cld-recovery@reef.example.com"])
-    && google_privileged_access_manager_entitlement.recovery.privileged_access[0].gcp_iam_access[0].resource == "//cloudresourcemanager.googleapis.com/projects/reef-sec-recovery")
-    error_message = "Only the recovery group, approved through PAM, works in sec-recovery."
+    condition = (one(google_privileged_access_manager_entitlement.recovery.eligible_users).principals == toset(["group:cld-recovery@reef.example.com", "group:cld-backup-admins@reef.example.com"])
+      && google_privileged_access_manager_entitlement.recovery.privileged_access[0].gcp_iam_access[0].resource == "//cloudresourcemanager.googleapis.com/projects/reef-sec-recovery"
+    && google_privileged_access_manager_entitlement.recovery.approval_workflow[0].manual_approvals[0].steps[0].approvals_needed == 1)
+    error_message = "Only the recovery and backup admin groups, approved through PAM, work in sec-recovery."
+  }
+  assert {
+    condition     = toset([for b in google_privileged_access_manager_entitlement.recovery.privileged_access[0].gcp_iam_access[0].role_bindings : b.role]) == toset(["roles/backupdr.restoreUser", "roles/compute.viewer", "roles/compute.instanceAdmin.v1", "roles/storage.admin"])
+    error_message = "A restore into sec-recovery needs Restore User and Compute Viewer there, and nothing beyond the working roles."
+  }
+  assert {
+    condition = (one(google_privileged_access_manager_entitlement.recovery_restore.eligible_users).principals == toset(["group:cld-backup-admins@reef.example.com"])
+      && google_privileged_access_manager_entitlement.recovery_restore.parent == "projects/reef-infra-shared-services"
+      && [for b in google_privileged_access_manager_entitlement.recovery_restore.privileged_access[0].gcp_iam_access[0].role_bindings : b.role] == ["roles/backupdr.restoreUser"]
+    && length(google_privileged_access_manager_entitlement.recovery_restore.approval_workflow[0].manual_approvals[0].steps) == 1)
+    error_message = "Only backup admins, approved through PAM, get Restore User on the central vault project."
+  }
+  assert {
+    condition     = google_project_iam_member.recovery_vault_agent.project == "reef-sec-recovery" && google_project_iam_member.recovery_vault_agent.role == "roles/backupdr.computeEngineOperator"
+    error_message = "The central vault's service agent needs Compute Engine Operator in sec-recovery to create the restored instance."
+  }
+  assert {
+    condition     = module.central_backup.vault.location == "australia-southeast2"
+    error_message = "Restores come from the central vault in Melbourne."
   }
 }

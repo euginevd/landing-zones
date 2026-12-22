@@ -1,0 +1,20 @@
+# The monthly synthetic event from each cloud (docs/runbooks/log-delivery-health.md, Canary).
+name: Detection canary
+description: The monthly synthetic canary event arrived. Expected once a month per cloud; if a month passes without one from each cloud, the path from that cloud to Sentinel is broken.
+owner: security-operations
+kind: Scheduled
+severity: Informational
+queryFrequency: 1h
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - DefenseEvasion
+relevantTechniques:
+  - T1562
+query: |
+  union isfuzzy=true
+    (AWSCloudTrail | where EventSource == "ssm.amazonaws.com" and EventName == "PutParameter" and RequestParameters has "lz-detection-canary" | extend Cloud = "aws", Source = RecipientAccountId),
+    (AzureActivity | where OperationNameValue =~ "Microsoft.Resources/subscriptions/resourceGroups/write" and ResourceGroup =~ "rg-lz-detection-canary" | extend Cloud = "azure", Source = SubscriptionId),
+    (GCPAuditLogs | where MethodName == "google.pubsub.v1.Publisher.CreateTopic" and GCPResourceName has "lz-detection-canary" | extend Cloud = "gcp", Source = ProjectId)
+  | project TimeGenerated, Cloud, Source

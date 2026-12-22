@@ -40,3 +40,13 @@ output "airgap_vault" {
   description = "Air-gapped vault in Melbourne for tier-critical copies."
   value       = { name = local.airgap_vault, region = local.airgap_region, mpa = var.mpa_approval_team_arn != null }
 }
+
+output "evidence_custody" {
+  description = "Chain of custody: the signing key, the read trail and the queue Sentinel's AWS S3 connector reads."
+  value = {
+    signing_key_arn   = aws_kms_key.custody.arn
+    signing_key_alias = aws_kms_alias.custody.name
+    read_trail        = aws_cloudtrail.evidence_reads.name
+    read_queue_url    = aws_sqs_queue.evidence_reads.id
+  }
+}

@@ -308,4 +308,206 @@ resource "aws_s3_bucket_public_access_block" "forensics" {
   ignore_public_acls      = true
   restrict_public_buckets = true
 }
+# ---- Chain of custody for incident evidence (scripts/custody.py, docs/runbooks/incident-response.md) ----
+
+locals {
+  forensics_account = local.account_ids["sec-forensics"]
+  evidence_reads    = "lz-evidence-reads"
+}
+
+# Signs evidence manifests, so each signature is a CloudTrail event naming the signer. Only the forensics group may sign.
+resource "aws_kms_key" "custody" {
+  provider                 = aws.forensics
+  description              = "Evidence custody manifests: signing"
+  key_usage                = "SIGN_VERIFY"
+  customer_master_key_spec = "ECC_NIST_P256"
+  deletion_window_in_days  = 30
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      { Sid = "Root", Effect = "Allow", Principal = { AWS = "arn:aws:iam::${local.forensics_account}:root" }, Action = "kms:*", Resource = "*" },
+      {
+        Sid       = "ForensicsSignAndVerify"
+        Effect    = "Allow"
+        Principal = { AWS = "arn:aws:iam::${local.forensics_account}:root" }
+        Action    = ["kms:Sign", "kms:Verify", "kms:GetPublicKey", "kms:DescribeKey"]
+        Resource  = "*"
+        Condition = { ArnLike = { "aws:PrincipalArn" = var.forensics_principals } }
+      },
+      {
+        Sid       = "NobodyElseSigns"
+        Effect    = "Deny"
+        Principal = { AWS = "*" }
+        Action    = "kms:Sign"
+        Resource  = "*"
+        Condition = { ArnNotLike = { "aws:PrincipalArn" = var.forensics_principals } }
+      },
+    ]
+  })
+}
+
+resource "aws_kms_alias" "custody" {
+  provider      = aws.forensics
+  name          = "alias/lz-evidence-custody"
+  target_key_id = aws_kms_key.custody.key_id
+}
+
+# The Control Tower trail has management events only; this trail records every read of the evidence bucket for Sentinel.
+resource "aws_kms_key" "evidence_reads" {
+  provider                = aws.forensics
+  description             = "Evidence read trail"
+  enable_key_rotation     = true
+  deletion_window_in_days = 30
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      { Sid = "Root", Effect = "Allow", Principal = { AWS = "arn:aws:iam::${local.forensics_account}:root" }, Action = "kms:*", Resource = "*" },
+      {
+        Sid       = "CloudTrailEncrypts"
+        Effect    = "Allow"
+        Principal = { Service = "cloudtrail.amazonaws.com" }
+        Action    = ["kms:GenerateDataKey*", "kms:DescribeKey"]
+        Resource  = "*"
+        Condition = {
+          StringEquals = { "aws:SourceArn" = "arn:aws:cloudtrail:${var.home_region}:${local.forensics_account}:trail/${local.evidence_reads}" }
+          StringLike   = { "kms:EncryptionContext:aws:cloudtrail:arn" = "arn:aws:cloudtrail:*:${local.forensics_account}:trail/*" }
+        }
+      },
+    ]
+  })
+}
+
+resource "aws_s3_bucket" "evidence_reads" {
+  provider = aws.forensics
+  bucket   = "${local.evidence_reads}-${local.forensics_account}"
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "evidence_reads" {
+  provider = aws.forensics
+  bucket   = aws_s3_bucket.evidence_reads.bucket
+  rule {
+    bucket_key_enabled = true
+    apply_server_side_encryption_by_default {
+      sse_algorithm     = "aws:kms"
+      kms_master_key_id = aws_kms_key.evidence_reads.arn
+    }
+  }
+}
+
+resource "aws_s3_bucket_versioning" "evidence_reads" {
+  provider = aws.forensics
+  bucket   = aws_s3_bucket.evidence_reads.bucket
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "evidence_reads" {
+  provider                = aws.forensics
+  bucket                  = aws_s3_bucket.evidence_reads.bucket
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_policy" "evidence_reads" {
+  provider = aws.forensics
+  bucket   = aws_s3_bucket.evidence_reads.bucket
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid       = "CloudTrailAclCheck"
+        Effect    = "Allow"
+        Principal = { Service = "cloudtrail.amazonaws.com" }
+        Action    = "s3:GetBucketAcl"
+        Resource  = aws_s3_bucket.evidence_reads.arn
+        Condition = { StringEquals = { "aws:SourceArn" = "arn:aws:cloudtrail:${var.home_region}:${local.forensics_account}:trail/${local.evidence_reads}" } }
+      },
+      {
+        Sid       = "CloudTrailWrite"
+        Effect    = "Allow"
+        Principal = { Service = "cloudtrail.amazonaws.com" }
+        Action    = "s3:PutObject"
+        Resource  = "${aws_s3_bucket.evidence_reads.arn}/AWSLogs/${local.forensics_account}/*"
+        Condition = { StringEquals = { "s3:x-amz-acl" = "bucket-owner-full-control", "aws:SourceArn" = "arn:aws:cloudtrail:${var.home_region}:${local.forensics_account}:trail/${local.evidence_reads}" } }
+      },
+      {
+        Sid       = "TlsOnly"
+        Effect    = "Deny"
+        Principal = { AWS = "*" }
+        Action    = "s3:*"
+        Resource  = [aws_s3_bucket.evidence_reads.arn, "${aws_s3_bucket.evidence_reads.arn}/*"]
+        Condition = { Bool = { "aws:SecureTransport" = "false" } }
+      },
+    ]
+  })
+}
+
+resource "aws_cloudtrail" "evidence_reads" {
+  provider                      = aws.forensics
+  name                          = local.evidence_reads
+  s3_bucket_name                = aws_s3_bucket.evidence_reads.bucket
+  kms_key_id                    = aws_kms_key.evidence_reads.arn
+  enable_log_file_validation    = true
+  include_global_service_events = false
+  is_multi_region_trail         = false
+  advanced_event_selector {
+    name = "Reads of incident evidence"
+    field_selector {
+      field  = "eventCategory"
+      equals = ["Data"]
+    }
+    field_selector {
+      field  = "resources.type"
+      equals = ["AWS::S3::Object"]
+    }
+    field_selector {
+      field  = "readOnly"
+      equals = ["true"]
+    }
+    field_selector {
+      field       = "resources.ARN"
+      starts_with = ["arn:aws:s3:::${aws_s3_bucket.forensics.bucket}/"]
+    }
+  }
+  depends_on = [aws_s3_bucket_policy.evidence_reads]
+}
+
+# Sentinel's AWS S3 connector reads new trail files from this queue (docs/runbooks/incident-response.md).
+resource "aws_sqs_queue" "evidence_reads" {
+  provider                  = aws.forensics
+  name                      = local.evidence_reads
+  sqs_managed_sse_enabled   = true
+  message_retention_seconds = 1209600
+}
+
+resource "aws_sqs_queue_policy" "evidence_reads" {
+  provider  = aws.forensics
+  queue_url = aws_sqs_queue.evidence_reads.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "S3Notifies"
+      Effect    = "Allow"
+      Principal = { Service = "s3.amazonaws.com" }
+      Action    = "sqs:SendMessage"
+      Resource  = aws_sqs_queue.evidence_reads.arn
+      Condition = { ArnEquals = { "aws:SourceArn" = aws_s3_bucket.evidence_reads.arn }, StringEquals = { "aws:SourceAccount" = local.forensics_account } }
+    }]
+  })
+}
+
+resource "aws_s3_bucket_notification" "evidence_reads" {
+  provider = aws.forensics
+  bucket   = aws_s3_bucket.evidence_reads.bucket
+  queue {
+    queue_arn     = aws_sqs_queue.evidence_reads.arn
+    events        = ["s3:ObjectCreated:*"]
+    filter_prefix = "AWSLogs/"
+  }
+  depends_on = [aws_sqs_queue_policy.evidence_reads]
+}
+
 data "aws_organizations_organization" "this" {}

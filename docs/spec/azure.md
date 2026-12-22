@@ -24,7 +24,7 @@ Layer 10. The standard ALZ management group hierarchy, from the avm-ptn-alz modu
 | Platform › Management | infra-management: Log Analytics workspace, Azure Monitor Baseline Alerts, Update Manager, Compute Gallery golden images |
 | Platform › Connectivity | infra-connectivity: Virtual WAN, hubs, Palo Alto Cloud NGFW, ExpressRoute, DNS, Front Door |
 | Platform › Identity | infra-identity: domain services for servers that need to join a domain |
-| Platform › Security | sec-security-tooling: Microsoft Sentinel, Defender for Cloud exports, security automation; sec-forensics for isolated investigations; sec-recovery for clean restores in Australia Southeast, with no peering or gateways |
+| Platform › Security | sec-security-tooling: Microsoft Sentinel, Defender for Cloud exports, security automation; sec-forensics for isolated investigations; sec-recovery for clean restores in Australia Southeast, with no peering, gateways or internet path (decision 0078) |
 | Landing zones › Corp | Team subscriptions reached only privately |
 | Landing zones › Online | Team subscriptions with approved internet-facing apps |
 | Sandbox | Experiments, no customer data, cut off from the corporate network |
@@ -167,6 +167,6 @@ Done when: patch status shows for every server, and a platform fault raises an a
 - Disaster recovery by tier, using Australia East and Southeast as the region pair; each tier tested yearly.
 - Resource locks on platform resources, and tenant policies that stop subscriptions being created outside vending or moved in from other tenants.
 - Commercial: the group’s Microsoft agreement, reservations and savings plans bought centrally.
-- Incident response: runbooks in docs/runbooks/, evidence copied to sec-forensics, and Sentinel for triage.
+- Incident response: runbooks in docs/runbooks/, evidence copied to sec-forensics with a signed custody manifest, and Sentinel for triage.
 
 Done when: an unapproved service is refused, and a DR test for one critical workload passes.

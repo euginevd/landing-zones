@@ -6,7 +6,7 @@ On decommission (`decommission` is the start date) the pipeline roles lose their
 
 The blueprint overview is in [../README.md](../README.md).
 
-Critical and important workloads are registered with Resilience Hub (`dr.tf`): a policy with the tier's RTO, RPO and backup interval, and a service that finds the workload's resources by its `app-code` tag, so readiness drift shows between DR tests.
+Critical and important workloads get the base's readiness checks ([modules/aws/resilience-readiness](../../../../modules/aws/resilience-readiness/README.md)): a Resilience Hub policy with the tier's RTO, RPO and backup interval, a service that finds the workload's resources by its `app-code` tag, and Config rules that flag a missed recovery point, so readiness drift shows between DR tests.
 
 <!-- BEGIN_TF_DOCS -->
 ## Inputs

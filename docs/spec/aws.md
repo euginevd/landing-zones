@@ -26,7 +26,7 @@ Layer 10.
 | sec-backup-vault | None | Central backup vault per region with Vault Lock, multi-region KMS key |
 | sec-backup-admin | AWS Backup | Backup Audit Manager reports and backup plans |
 | sec-forensics | None | Isolated VPC, snapshot and evidence copies, investigation tooling |
-| sec-recovery | None | Clean recovery: an empty Melbourne backup vault that takes copies from the central vault only; an SCP stops peering, transit gateway, Cloud WAN, VPN and Direct Connect |
+| sec-recovery | None | Clean recovery: an empty Melbourne backup vault that takes copies from the central vault only, and a restore role for AWS Backup; an SCP with no exemptions stops peering, transit gateway, Cloud WAN, VPN, Direct Connect and internet gateways (decision 0078) |
 | infra-identity | IAM Identity Center | Entra ID federation and SCIM sync, permission sets, AWS Managed Microsoft AD with a trust to on-premises AD, shared to team accounts that need domain-joined servers |
 | infra-network | VPC IPAM, Network Manager | Cloud WAN core network, Direct Connect gateway, Interconnect multicloud, inspection VPCs with AWS Network Firewall or Palo Alto Cloud NGFW, CloudFront, endpoints VPCs, Route 53 Resolver endpoints, private hosted zones, DNS Firewall rules shared through RAM |
 | infra-shared-services | Systems Manager | Private CA shared through RAM, golden machine images with the Cortex XDR and Qualys agents baked in, patch baselines, shared CI/CD runners |
@@ -264,7 +264,7 @@ Done when: an instance can be reached without SSH, and an audit evidence report 
 - Key custody: KMS customer-managed keys by default. Restricted data uses a KMS external key store backed by the group’s Thales HSMs, with a separate area for each company ([0069](../decisions/0069-company-keys.md), see docs/spec/tooling.md).
 - Retention: logs and backups kept for seven years, in Log Archive with Object Lock and in the central vaults with Vault Lock.
 - Disaster recovery by tier: active-active across Sydney and Melbourne for critical, warm standby in Melbourne for important, backup and restore for standard. Each tier is tested at least once a year.
-- Incident response: runbooks in docs/runbooks/, evidence copied to sec-forensics, and AWS Security Incident Response for triage support.
+- Incident response: runbooks in docs/runbooks/, evidence copied to sec-forensics with a signed custody manifest, and AWS Security Incident Response for triage support.
 - Commercial: Enterprise Support, Savings Plans bought centrally in org-management and shared across the org, and service quota templates applied at vending.
 - Rogue accounts: AWS accounts can now be created with one command outside the org. Finance and expense checks find them, and they’re brought into Transitional.
 - Route 53 record set protection on prod DNS records.

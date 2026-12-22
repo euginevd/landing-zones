@@ -1,6 +1,11 @@
-# Clean recovery (docs/runbooks/clean-recovery.md): restores land in sec-recovery, copied from the central vault only.
+# Clean recovery (docs/runbooks/clean-recovery.md, decision 0078): restores land in sec-recovery, copied from the central vault only.
+locals {
+  recovery_region = "ap-southeast-4"
+}
+
 resource "aws_kms_key" "recovery" {
   provider                = aws.recovery
+  region                  = local.recovery_region
   description             = "Clean recovery vault"
   enable_key_rotation     = true
   deletion_window_in_days = 30
@@ -27,6 +32,7 @@ resource "aws_kms_key" "recovery" {
 
 resource "aws_backup_vault" "recovery" {
   provider      = aws.recovery
+  region        = local.recovery_region
   name          = "lz-recovery"
   kms_key_arn   = aws_kms_key.recovery.arn
   force_destroy = false
@@ -34,6 +40,7 @@ resource "aws_backup_vault" "recovery" {
 
 resource "aws_backup_vault_policy" "recovery" {
   provider          = aws.recovery
+  region            = local.recovery_region
   backup_vault_name = aws_backup_vault.recovery.name
   policy = jsonencode({
     Version = "2012-10-17"
@@ -45,4 +52,26 @@ resource "aws_backup_vault_policy" "recovery" {
       Resource  = "*"
     }]
   })
+}
+
+# AWS Backup restores only in the account that holds the copy, so it needs its own restore role here.
+resource "aws_iam_role" "recovery_restore" {
+  provider    = aws.recovery
+  name        = "lz-recovery-restore"
+  path        = "/service-role/"
+  description = "AWS Backup only: restores copies from the central vault into sec-recovery"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "backup.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "recovery_restore" {
+  provider   = aws.recovery
+  role       = aws_iam_role.recovery_restore.name
+  policy_arn = "arn:${data.aws_partition.current.partition}:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForRestores"
 }
