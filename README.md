@@ -118,7 +118,7 @@ The full set is in the [architecture vision](docs/intent.md). The last column sa
 | One intent, native controls | Each requirement is written once and enforced with the cloud's own control: SCPs and RCPs, Azure Policy, Organization Policy and IAM deny | Enforced in code, tested offline | |
 | Secure by default | Guardrails are deployed before the first account, subscription or project is vended. Exceptions are files in Git, with an owner and an expiry | Guardrails and the exception checks are in code and tested offline; the rollout order needs live validation | |
 | Keyless cloud delivery | Platform and team pipelines sign in to each cloud through OIDC federation, with no stored cloud keys. GR-09 is written to block new IAM user access keys, Entra client secrets and Google service account keys. Credentials for other systems, such as the vending GitHub App key and the ServiceNow token, are still held as secrets | Enforced in code (OIDC trust, GR-09), tested offline | |
-| Everything through a pull request | Platform, policy and team changes are reviewed in Git. The pipeline is the only writer to production (GR-05, with the gaps listed in the guardrail catalogue) | Operating principle: the pipeline workflows are built but switched off | |
+| Everything through a pull request | Platform, policy and team changes are reviewed in Git. The pipeline is the only writer to production (GR-05, with the gaps listed in the guardrail catalogue) | Operating principle: the checks are on, and the plan and apply workflows are built but switched off | |
 | Small blast radius | Every leaf folder is its own state. Tenants pin blueprints to a commit, so changes roll out team by team | Enforced by repo structure and vending | |
 | Brownfield is a first-class path | Existing estates land in a Transitional area in audit mode, and must satisfy the required guardrails before transition | Enforced in code (`60-transitional` tests), needs live validation on a real estate | |
 | Australian data stays in Australia | Customer data is placed only in Sydney and Melbourne, and Singapore is kept free of Australian customer data (GR-01, GR-08) | Enforced in code for resource placement; data flows need live validation (see GR-08's gaps) | |
@@ -330,8 +330,8 @@ Every layer, module, blueprint and tenant is built and tested offline, on Reef F
 | State | What |
 | --- | --- |
 | Built and tested offline | All fifteen build steps in AWS, Azure and Google Cloud, in code, validated and tested against mocked providers and sample plans |
-| Switched on | Secret scanning, push protection and the main branch ruleset |
-| Built but switched off | Git and agent hooks, and every workflow: checks, OPA and Checkov, Trivy, Gitleaks, Semgrep, CodeQL, actionlint and zizmor, Infracost, SBOM, vending, plan, apply, attestation and sandbox expiry. The [switch-on runbook](docs/runbooks/switch-on-guardrails.md) turns them on one at a time |
+| Switched on | On every pull request: Terraform tests, tflint, OPA and Checkov, Trivy, Gitleaks, Semgrep, CodeQL, actionlint and zizmor, and request checks when a request changes. A signed SBOM on every merge. Secret scanning, push protection and the main branch ruleset |
+| Built but switched off | Git and agent hooks, and the workflows for plan, apply, retirement, cost estimates, attestation and sandbox expiry. The [switch-on runbook](docs/runbooks/switch-on-guardrails.md) turns them on one at a time |
 | Designed, not built | The ServiceNow request form, approval, pull request integration and ticket callback ([guide](docs/guides/servicenow.md)) |
 | Not yet proven live | That each cloud honours the controls at runtime, and the DR tests. The [production guide](docs/guides/production.md) sets out what each stage has to prove |
 | Next | The sandbox rollout, then the phase-two tools connected ([roadmap](docs/roadmap.md), [changelog](CHANGELOG.md)) |
