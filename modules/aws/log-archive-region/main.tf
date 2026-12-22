@@ -12,7 +12,7 @@ resource "aws_kms_key" "logs" {
   deletion_window_in_days = 30
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [
+    Statement = concat([
       {
         Sid       = "Root"
         Effect    = "Allow"
@@ -28,7 +28,7 @@ resource "aws_kms_key" "logs" {
         Resource  = "*"
         Condition = { StringEquals = { "aws:SourceOrgID" = var.org_id } }
       }
-    ]
+    ], local.guardduty_key_statements, local.sentinel_key_statements)
   })
 }
 
@@ -108,7 +108,7 @@ resource "aws_s3_bucket_policy" "logs" {
   bucket = aws_s3_bucket.logs.bucket
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [
+    Statement = concat([
       {
         Sid       = "LogDeliveryWrite"
         Effect    = "Allow"
@@ -133,7 +133,7 @@ resource "aws_s3_bucket_policy" "logs" {
         Resource  = [aws_s3_bucket.logs.arn, "${aws_s3_bucket.logs.arn}/*"]
         Condition = { Bool = { "aws:SecureTransport" = "false" } }
       }
-    ]
+    ], local.guardduty_bucket_statements)
   })
 }
 
