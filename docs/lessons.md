@@ -2,6 +2,11 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first.
 
+## 2026-12-22: model profiles
+
+- Not every name can be enforced in IAM. `bedrock:CreateInferenceProfile` has condition keys for tags only, and a profile's ARN holds a random ID. Check the service's condition keys before promising a naming rule in the cloud; otherwise check it on the plan.
+- A plan sets `tags` to null when a resource gets its tags from the provider's `default_tags`. The OPA tag helper failed on that and skipped the GR-07 check without an error. Test policies with the null a real plan holds.
+
 ## 2026-12-20: README
 
 - Test counts typed into the README by hand fell behind as tests were added (it said 226 runs; there are now 288 run blocks). Counts now come from `scripts/readme-counts.py`, checked in the policy tests.

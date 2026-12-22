@@ -74,17 +74,29 @@ variable "approved_services" {
 }
 
 variable "approved_model_arns" {
-  description = "Approved Bedrock foundation models and inference profiles (GR-13), regional only."
+  description = "Approved Bedrock models (GR-13, decision aws/0025): exact versions of Claude Haiku, Sonnet and Opus through the Australian profiles, and Titan Text Embeddings V2 in Sydney. Application profiles stay open because AWS also checks the model behind them."
   type        = list(string)
   default = [
-    "arn:aws:bedrock:ap-southeast-2::foundation-model/anthropic.claude-*",
-    "arn:aws:bedrock:ap-southeast-4::foundation-model/anthropic.claude-*",
-    "arn:aws:bedrock:ap-southeast-2::foundation-model/amazon.titan-embed-*",
-    "arn:aws:bedrock:ap-southeast-2:*:inference-profile/au.*",
-    "arn:aws:bedrock:ap-southeast-4:*:inference-profile/au.*",
+    "arn:aws:bedrock:ap-southeast-2::foundation-model/anthropic.claude-haiku-5-5",
+    "arn:aws:bedrock:ap-southeast-4::foundation-model/anthropic.claude-haiku-5-5",
+    "arn:aws:bedrock:ap-southeast-2::foundation-model/anthropic.claude-sonnet-5-5",
+    "arn:aws:bedrock:ap-southeast-4::foundation-model/anthropic.claude-sonnet-5-5",
+    "arn:aws:bedrock:ap-southeast-2::foundation-model/anthropic.claude-opus-5-5",
+    "arn:aws:bedrock:ap-southeast-4::foundation-model/anthropic.claude-opus-5-5",
+    "arn:aws:bedrock:ap-southeast-2::foundation-model/amazon.titan-embed-text-v2:0",
+    "arn:aws:bedrock:ap-southeast-2:*:inference-profile/au.anthropic.claude-haiku-5-5",
+    "arn:aws:bedrock:ap-southeast-4:*:inference-profile/au.anthropic.claude-haiku-5-5",
+    "arn:aws:bedrock:ap-southeast-2:*:inference-profile/au.anthropic.claude-sonnet-5-5",
+    "arn:aws:bedrock:ap-southeast-4:*:inference-profile/au.anthropic.claude-sonnet-5-5",
+    "arn:aws:bedrock:ap-southeast-2:*:inference-profile/au.anthropic.claude-opus-5-5",
+    "arn:aws:bedrock:ap-southeast-4:*:inference-profile/au.anthropic.claude-opus-5-5",
     "arn:aws:bedrock:ap-southeast-2:*:application-inference-profile/*",
     "arn:aws:bedrock:ap-southeast-4:*:application-inference-profile/*",
   ]
+  validation {
+    condition     = alltrue([for a in var.approved_model_arns : !strcontains(split("/", a)[1], "*") if !strcontains(a, ":application-inference-profile/")])
+    error_message = "Name each approved model and Australian profile by its exact version, with no wildcard."
+  }
 }
 
 variable "control_tower_controls" {

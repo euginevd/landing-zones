@@ -78,6 +78,41 @@
           ]
         }
       }
+    },
+    {
+      "address": "aws_bedrock_inference_profile.haiku",
+      "type": "aws_bedrock_inference_profile",
+      "name": "haiku",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "amla-prod-syd-haiku",
+          "region": "ap-southeast-2",
+          "tags": {
+            "app-code": "amla",
+            "environment": "prod",
+            "owner": "amla-owners",
+            "cost-centre": "cc-4521",
+            "data-classification": "restricted",
+            "criticality": "critical",
+            "repo": "amla",
+            "commit": "0123456789abcdef0123456789abcdef01234567"
+          },
+          "tags_all": {
+            "app-code": "amla",
+            "environment": "prod",
+            "owner": "amla-owners",
+            "cost-centre": "cc-4521",
+            "data-classification": "restricted",
+            "criticality": "critical",
+            "repo": "amla",
+            "commit": "0123456789abcdef0123456789abcdef01234567"
+          }
+        }
+      }
     }
   ]
 }

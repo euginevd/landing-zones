@@ -224,3 +224,12 @@ deny contains msg if {
 	rc.type in {"aws_iam_access_key", "azuread_application_password", "azuread_service_principal_password", "google_service_account_key", "azurerm_storage_account_sas"}
 	msg := sprintf("GR-09 %s is a long-lived key", [rc.address])
 }
+
+# GR-13 A model profile is named for its app and environment (decision aws/0026). IAM can force its tags but not its name.
+deny contains msg if {
+	some rc in plan.changes
+	rc.type == "aws_bedrock_inference_profile"
+	prefix := sprintf("%s-%s-", [object.get(plan.tags(rc), "app-code", "?"), object.get(plan.tags(rc), "environment", "?")])
+	not startswith(plan.after(rc).name, prefix)
+	msg := sprintf("GR-13 %s is named %q, not %s*", [rc.address, plan.after(rc).name, prefix])
+}

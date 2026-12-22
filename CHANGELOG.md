@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- GR-13 plan check: a Bedrock application inference profile must be named `<app>-<env>-*` (decision aws/0026).
 - The Companion project section links to aml-agents' enterprise view: both repos, what each owns and how each deploys.
 - The platform overview's enterprise services show CyberArk for PAM and secrets (decision 0062), replacing the Vault card with ITSM: ServiceNow (decision 0065).
 - Tenant `tcla`, the travel claims agents ([travel-claims](https://github.com/euginevd/travel-claims)): request and dev, test and prod folders on AWS (#271).
@@ -46,6 +47,8 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - Per-cloud platform READMEs with layer, network and identity diagrams, and a guide for connecting ServiceNow.
 
 ### Changed
+- GR-13 on AWS approves models by exact version (#282): Claude Haiku, Sonnet and Opus 5.5 through the `au.` profiles, and Titan Text Embeddings V2. Wildcards are refused (decision aws/0025).
+- The AWS ai-agent blueprint no longer vends an inference profile (#283). Team repos make their own, one per model, and the deploy role refuses one without the account's cost tags (decision aws/0026). Tenants get this once they're re-pinned.
 - README assurance language tightened: a new opening with an offline-assurance statement, pinning described by mechanism (no committed provider lock files), guardrails described as a deployment sequence, content filtering described as configured rather than verified at runtime, a status column on the architecture principles, GR-13 in its own AI governance row, one ServiceNow status note in Workload vending, and Companion resources linking aml-agents and the AI Security Handbook.
 - README wording for an enterprise platform repository: the overview image leads, keyless claims are scoped to cloud sign-in, vending steps say what's built, switched off or only designed, and the deployment limits sit in one section. The About text and social preview match.
 - AWS tenants re-pinned to `aa1a124`: Resilience Hub readiness, the Claude 5.5 model IDs and the new decommission steps reach `amla`.
@@ -69,6 +72,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - The ServiceNow form is short: app code, workload type, environments and budgets, with the rest read from the CMDB record. `x-source` in the request schema says who fills each field.
 
 ### Fixed
+- The OPA tag helper reads `default_tags` when a plan has `tags` as null, so GR-07 no longer skips those resources.
 - Policy tests: the sandbox network fixture carries `sandboxExpires` and is checked on a fixed date, so it passes the schema again after #212.
 - CPS 230 paragraph numbers in the control matrix now match the July 2026 standard (#231): offshoring notice 60(b), change management risk 23 and 25, service providers 47 and 52, tolerance levels 37, testing 42 and 43.
 - Claude 5.5 Bedrock IDs match AWS's model cards (#246): `au.anthropic.claude-sonnet-5-5` and `anthropic.claude-opus-5-5`, with no `-v1:0` suffix, in the ai-agent blueprint default and the 40-security tests.
