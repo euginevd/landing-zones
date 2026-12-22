@@ -6,6 +6,7 @@ Step-by-step procedures for SRE, CloudOps and security. Each one opens with when
 | --- | --- |
 | [Switch on the guardrails](switch-on-guardrails.md) | The owner says to switch on hooks, workflows, rulesets and scans |
 | [AWS first deploy](aws-first-deploy.md) | Deploying the AWS layers and first tenants for real, in order |
+| [First deploy checks](first-deploy-checks.md) | Proving in a live cloud what the offline tests can't, stage by stage |
 | [Incident response](incident-response.md) | A high or critical security finding on any cloud, or a suspected compromise |
 | [AI kill switch](ai-kill-switch.md) | An AI agent misbehaves or is suspected of compromise, or a model is withdrawn |
 | [Log delivery health](log-delivery-health.md) | Checking that logs arrive, cover everything and stay intact |

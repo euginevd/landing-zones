@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- [First deploy checks](docs/runbooks/first-deploy-checks.md): every control only a live cloud can prove, by stage, each with how to check it and a result to record. New live-only steps go there instead of keeping their issue open.
 - Sentinel rules as code in `detections/`, each with samples that must and mustn't fire, checked by `scripts/check-detections.py` and a `detections` workflow (off until switched on). New rules alert on a log source silent for an hour, Sentinel health failures, and a monthly canary event from each cloud; Sentinel health events are on (decision 0075, #224).
 - Break-glass works with Entra and CyberArk both down (#221, decision 0077): Azure accounts sign in with passkeys (a hardware-key profile for the new `cld-break-glass` group), AWS break-glass users can do nothing without MFA, GCP super admins accept only hardware security keys, and keys, PINs and split passwords live in two dual-control safes. New [break-glass runbook](docs/runbooks/break-glass.md) with the quarterly test.
 - Readiness checks by tier in every blueprint: critical and important workloads are registered with Resilience Hub, Resiliency in Azure or Backup and DR, with a detective check that flags a missed recovery point or a zone resilience gap (decision 0079).
