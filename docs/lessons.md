@@ -2,6 +2,11 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first.
 
+## 2026-12-22: switching on the checks
+
+- An Actions allow-list built from the `uses:` lines misses the actions those actions call (`zizmor-action` calls `upload-sarif` at another SHA; `trivy-action` calls `setup-trivy` and `actions/cache`). Run each workflow once after setting the list, and add what its log says is blocked.
+- Semgrep's Terraform rules flag Key Vault keys without a fixed `expiration_date`, XKS keys without rotation and buckets without usage logs, even where `rotation_policy`, the external key manager or org-wide Data Access logs cover it. Each suppression names the rule and the reason on the line above the resource.
+
 ## 2026-12-22: model profiles
 
 - Not every name can be enforced in IAM. `bedrock:CreateInferenceProfile` has condition keys for tags only, and a profile's ARN holds a random ID. Check the service's condition keys before promising a naming rule in the cloud; otherwise check it on the plan.

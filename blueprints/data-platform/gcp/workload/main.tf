@@ -84,6 +84,7 @@ resource "google_bigquery_dataset" "zone" {
   depends_on = [google_kms_crypto_key_iam_member.services]
 }
 
+# nosemgrep: terraform.gcp.security.gcp-cloud-storage-logging.gcp-cloud-storage-logging -- access is logged by the organisation's Data Access audit logs (platform/gcp/30-logging)
 resource "google_storage_bucket" "lake" {
   project                     = var.project_id
   name                        = local.bucket

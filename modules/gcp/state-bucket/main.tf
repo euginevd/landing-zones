@@ -30,6 +30,7 @@ resource "google_kms_crypto_key_iam_member" "gcs" {
   member        = "serviceAccount:${data.google_storage_project_service_account.gcs.email_address}"
 }
 
+# nosemgrep: terraform.gcp.security.gcp-cloud-storage-logging.gcp-cloud-storage-logging -- access is logged by the organisation's Data Access audit logs (platform/gcp/30-logging)
 resource "google_storage_bucket" "this" {
   project                     = var.project_id
   name                        = var.name

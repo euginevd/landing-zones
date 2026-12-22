@@ -102,6 +102,7 @@ def main() -> None:
             str(out),
         ]
         # A fixed command; its only inputs are this script's own HTML and output path.
+        # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
         subprocess.run(shot, check=True)  # noqa: S603, S607
     print(out)
 
