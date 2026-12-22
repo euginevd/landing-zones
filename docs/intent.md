@@ -96,6 +96,7 @@ The ten requirements every platform and app meets, and the test behind each, are
 
 - Recovery tiers that match business impact, with Melbourne as the in-country recovery region ([resilience standard](standards/resilience.md)).
 - Critical workloads need an in-country recovery region in the same cloud.
+- Critical and important workloads register with their cloud's readiness view between DR tests: AWS Resilience Hub, Resiliency in Azure, and Google Cloud Backup and DR ([decision 0079](decisions/0079-readiness-by-tier.md)).
 
 ### AI
 
