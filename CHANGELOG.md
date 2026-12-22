@@ -7,6 +7,11 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- [Context](docs/context.md) for the group and its three companies, the group's principles and AI policy in the intent, and [requirements](docs/requirements.md) REQ-01 to REQ-10 with evidence levels and service levels (decision 0070).
+- Rules for AI data (prompts, memory, embeddings, evaluation sets) in the AI agent standard, and a yearly kill switch drill in its runbook.
+- `expiry` on a temporary resource: a plan that keeps it past its date fails with GR-07.
+- Google Cloud: Sensitive Data Protection profiles every bucket and BigQuery table in Sydney and Melbourne for customer data, reporting to Security Command Center.
+- An Azure test for GR-12: Corp keeps the archetype that refuses public endpoints.
 - The request schema refuses customer data that isn't `restricted`.
 - AWS: AI calls stop when an account reaches its monthly budget, automatically outside prod and with a person's approval in prod (decision aws/0030).
 - AWS: every tenant can use Aurora DSQL, Textract, Cognito and S3 Vectors; the workload key works for CloudWatch Logs and DSQL; API Gateway access logs, private APIs (`EXECUTE_API_ID`) and the plan role's state lock work in a new account (decision aws/0029, #273).
@@ -53,6 +58,9 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - Per-cloud platform READMEs with layer, network and identity diagrams, and a guide for connecting ServiceNow.
 
 ### Changed
+- Guardrails map to ASD Essentials for enterprise IT in place of the Essential Eight, with no maturity target (decision 0072).
+- An important prod workload gets a Melbourne folder when its request names a recovery region. amla and tcla run in Sydney only, an accepted risk (decision 0071).
+- `confidential` data is Sydney and Melbourne only, as the placement policy already had it. The production guide, roadmap and AI wording now match the code.
 - Tenants amla and tcla move to the current blueprint: the `company` tag, the shared base, no vended model profile (each app makes its own), private API and Cognito access, and AI calls that stop at the account's budget. The plan check and every cloud's required-tag policy now refuse a resource with no `company`.
 - One exchange rate: AWS budgets convert at A$1.55 to the US dollar, the rate aml-agents costs with.
 - Only real tenants stay under `tenants/`: `amla` and `tcla`. The sample teams `frda` and `doca` are now test requests for Azure and Google Cloud under `tests/requests/`, and `rska` and `brpt` are gone.

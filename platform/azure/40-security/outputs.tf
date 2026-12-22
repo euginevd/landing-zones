@@ -24,6 +24,7 @@ output "alz_settings" {
     defaults  = keys(local.policy_default_values)
     modify    = local.assignments_to_modify
     workspace = jsondecode(local.policy_default_values.log_analytics_workspace_id).value
+    corp      = one([for g in jsondecode(file("${path.module}/../lib/reef.alz_architecture_definition.json")).management_groups : g.archetypes if g.id == "reef-corp"])
   }
 }
 

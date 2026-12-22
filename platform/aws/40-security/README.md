@@ -7,7 +7,7 @@ Guardrails, security services, backup and operations. Spec: docs/spec/aws.md sec
 | File | What it does |
 | --- | --- |
 | `org_policies.tf` | Organisation policies of every type, built from `policies/guardrails/aws/`. GR-01 to GR-09 are attached on day one; GR-10 to GR-14 start on Policy Staging. The company perimeters are built from the approved requests, so apply this layer after vending a Restricted account. Control Tower managed controls go on Workloads first |
-| `security_services.tf` | Security Hub (unified) with Security Hub CSPM (FSBP and CIS), GuardDuty with every protection plan, Inspector, Macie, Detective, IAM Access Analyzer, and Config conformance packs for APRA CPS 234 and the Essential Eight. All run from sec-security-tooling |
+| `security_services.tf` | Security Hub (unified) with Security Hub CSPM (FSBP and CIS), GuardDuty with every protection plan, Inspector, Macie, Detective, IAM Access Analyzer, and Config conformance packs for APRA CPS 234 and ASD Essentials. All run from sec-security-tooling |
 | `backup.tf` | Central backup vaults with compliance-mode Vault Lock per region, a multi-Region key, backup policies by tag, Sydney to Melbourne copies, and the GR-14 Backup Audit Manager framework |
 | `airgap.tf` | A logically air-gapped vault in Melbourne for tier-critical copies, tied to the multi-party approval team (`mpa_approval_team_arn`), so restoring from it or detaching the team needs approvers. The team itself is made by hand in the recovery organisation |
 | `break_glass_alarms.tf` | An event bus per region that emails the security team when the break-glass role is used |

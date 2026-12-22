@@ -31,6 +31,17 @@ At 100% of an account's budget, AWS Budgets attaches the same SCP: by itself in 
 
 Invocation logs and gateway metrics show no successful calls from the team after the apply.
 
+## Yearly drill
+
+Run it once a year for each team, in dev or test, and after any change to the switch or the budget action.
+
+1. Start an agent run that makes a model call every few seconds, and note the time.
+2. Merge the switch for that account or team, and apply it.
+3. Note when the first call is refused. Pass: model, agent and tool calls are all refused within minutes, and other teams' calls still work.
+4. On AWS, run the budget action by hand from the management account and check it attaches the same SCP.
+5. Check the team's business fallback works without the agent.
+6. Turn it back off, check a run completes, and record the date, the times and any gap in an issue.
+
 ## Rollback
 
 Another pull request, once the incident lead and app owner agree, the cause is fixed and the evals cover it.

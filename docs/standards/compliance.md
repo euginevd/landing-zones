@@ -10,10 +10,12 @@ Deploying the landing zone doesn't establish compliance with any of these framew
 | APRA CPS 230 | Operational risk, material service providers | Approved services list, DR tests, exit plans on requests |
 | APRA CPG 235 | Data risk management (guidance) | Data classification, GR-03, GR-04, GR-08, GR-12, GR-14 |
 | Privacy Act 1988 | Personal information | Data classification, GR-08, Macie and equivalents |
-| Essential Eight | Maturity level three target | Patch reports, MFA, admin privilege controls |
+| ASD Essentials for enterprise IT | ASD's baseline for enterprise systems, which follows on from the Essential Eight. It has no maturity levels, so none is targeted ([decision 0072](../decisions/0072-asd-essentials.md)) | Patch reports, MFA, admin privilege controls, central logging, restore tests |
 | CIS Benchmarks | AWS, Azure and GCP foundations | Security Hub CSPM, Defender for Cloud, Security Command Center |
 | ISM | Australian Government ISM controls the group adopts | ISM PROTECTED initiative in Azure, conformance packs in AWS |
 | ASD agentic AI guidance | Careful adoption of agentic AI services (2026), Deploying AI systems securely (2024) | GR-13, the AI gateways and the responsibility split in [ai-agents.md](ai-agents.md) |
+
+The Infosec Registered Assessors Program (IRAP) checks systems against the ISM before they hold Australian Government data. It doesn't apply here, because no company in the group holds any. The ISM mapping is shown for educational purposes.
 
 ## Who owns what
 

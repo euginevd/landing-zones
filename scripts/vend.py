@@ -227,7 +227,7 @@ def folders(req):
     regions = [spec["regions"]["primary"]]
     for env in spec["environments"]:
         env_regions = list(regions)
-        if env == "prod" and spec["criticality"] == "critical" and spec["regions"].get("recovery"):
+        if env == "prod" and spec["criticality"] in ("critical", "important") and spec["regions"].get("recovery"):
             env_regions.append(spec["regions"]["recovery"])
         for i, region in enumerate(env_regions):
             yield env, region, i == 0, env_regions

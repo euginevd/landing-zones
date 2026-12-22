@@ -82,6 +82,10 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0067 | [Team repo names](0067-team-repo-names.md) | A request can name a repo the team already has | accepted | aws | platform team |
 | 0068 | [Company code](0068-company.md) | A company on every request, tag and cost report | accepted | all | platform team |
 | 0069 | [Company keys](0069-company-keys.md) | One key area per company | accepted | all | security engineering |
+| 0070 | [One platform for the group](0070-group.md) | Reef Financial Group, three companies, one landing zone | accepted | all | cloud centre of excellence |
+| 0071 | [Important tier](0071-important-tier.md) | Standby when asked; amla and tcla in Sydney only, accepted risk | accepted | all | technology risk |
+| 0072 | [ASD Essentials](0072-asd-essentials.md) | Replaces the Essential Eight, no maturity target | accepted | all | security engineering |
+| 0073 | [Platform team](0073-platform-team.md) | About 20 engineers for three clouds | accepted | all | cloud centre of excellence |
 | aws/0001 | [Base](aws/0001-base.md) | Control Tower 4.0 | accepted | aws | platform team |
 | aws/0002 | [Vending (first version)](aws/0002-vending-aft.md) | Patterned on AFT | superseded | aws | platform team |
 | aws/0003 | [Org structure](aws/0003-org.md) | Security, Infrastructure, Workloads and more | accepted | aws | platform team |
@@ -131,7 +135,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | azure/0017 | [Manual controls](azure/0017-manual.md) | Contracts, HSM ceremony and DR tests by hand | accepted | azure | security engineering |
 | azure/0018 | [Approved models](azure/0018-models.md) | gpt-5.6-sol in Australia East | accepted | azure | security engineering |
 | azure/0019 | [Private platform stores](azure/0019-private-stores.md) | Private endpoints, runners inside | accepted | azure | platform team |
-| azure/0020 | [Least-privilege deploy identity](azure/0020-deploy-rights.md) | No Owner for the pipeline; CSPM set in code | proposed | azure | security engineering |
+| azure/0020 | [Least-privilege deploy identity](azure/0020-deploy-rights.md) | No Owner for the pipeline; CSPM set in code | accepted | azure | security engineering |
 | azure/0021 | [Activity logs to Sentinel](azure/0021-activity-logs.md) | Every subscription to Sentinel, exported to the archive, Sentinel data lake | accepted | azure | security engineering |
 | gcp/0001 | [Base](gcp/0001-base.md) | Enterprise foundations blueprint as reference | accepted, partly superseded | gcp | platform team |
 | gcp/0002 | [Vending](gcp/0002-vending.md) | Project factory | accepted | gcp | platform team |

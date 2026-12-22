@@ -79,7 +79,7 @@ variable "commit" {
 }
 
 variable "expiry" {
-  description = "Optional expiry date (YYYY-MM-DD) for temporary resources. Phase two."
+  description = "Optional expiry date (YYYY-MM-DD) for temporary resources. Plans fail once it has passed."
   type        = string
   default     = null
   validation {

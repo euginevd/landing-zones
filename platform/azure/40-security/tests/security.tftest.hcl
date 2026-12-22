@@ -127,6 +127,13 @@ run "guardrails" {
     error_message = "The central vaults need the Resource Guard in the security subscription (multi-user authorisation)."
   }
 
+  # GR-12: Corp keeps ALZ's archetype, which refuses public endpoints on PaaS, and nothing here switches it off.
+  assert {
+    condition = (contains(output.alz_settings.corp, "corp") && !contains(keys(output.alz_settings.modify), "corp")
+    && !output.reef_controls.hsm_public)
+    error_message = "GR-12: services in Corp must be reached through private endpoints only."
+  }
+
   # GR-09: no new client secrets, and no keys on AI services.
   assert {
     condition     = contains(output.app_secrets_banned, "passwordAddition") && output.guardrail_assignments["live/GR-09"].enforce

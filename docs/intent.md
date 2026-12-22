@@ -2,7 +2,7 @@
 
 *Typically a private repo; shown here as public for sharing purposes, with fictional names, policies and data.*
 
-This is the short, stable statement of what the landing zones are for and the rules they must keep. It says what and why. How is in the [specs](spec/), [standards](standards/README.md), [decision records](decisions/README.md) and [runbooks](runbooks/README.md), which all trace back to it.
+This is the short, stable statement of what the landing zones are for and the rules they must keep. It says what and why. Who the group is, and the pressures it's under, are in the [context](context.md). How is in the [specs](spec/), [standards](standards/README.md), [decision records](decisions/README.md) and [runbooks](runbooks/README.md), which all trace back to it.
 
 ## Purpose
 
@@ -26,7 +26,7 @@ In scope:
 Not in scope:
 
 - Application code. It lives in each team's vended repo.
-- Running a real cloud. The repo is code only, validated and tested with mocked providers; a bank adds its own backends and credentials to deploy it ([decision 0026](decisions/0026-code-only.md)).
+- Running a real cloud. The repo is code only, validated and tested with mocked providers; an organisation that adopts it adds its own backends and credentials to deploy it ([decision 0026](decisions/0026-code-only.md)).
 - Tools the group buys (SIEM, CNAPP, PAM and the rest). The repo connects them ([tooling spec](spec/tooling.md)).
 
 ## Principles
@@ -39,12 +39,44 @@ Not in scope:
 6. **Agents propose, people decide.** Agents write and open pull requests under their own identity. A control checks, a person approves, and only the pipeline deploys.
 7. **Kept current.** Each cloud's current services, previews included, with a fallback noted ([decision 0036](decisions/0036-previews.md)).
 
+## Group principles
+
+The platform's own principles above follow from the group's, which every platform and app follows. A project that departs from one records why in a decision.
+
+| Principle | What it says | What it means for a project |
+| --- | --- | --- |
+| Secure by default | Controls are on from the start | Start in a vended account, and ask for an exception if a control gets in the way |
+| Cloud first | New work goes through the landing zone, unless data or latency rules say otherwise | Say why if it has to run somewhere else |
+| Buy before build | Build only what sets a company apart or keeps control of Restricted data | Compare a bought product first, and record the choice |
+| Reuse before new | Shared platforms and patterns come first | Check what the platform has before adding a tool |
+| Business owns its data | Every data set has an owner, a company and a class | Name all three before any data is loaded |
+| Everything as code | Infrastructure, policy and settings live in Git and deploy through pipelines | No changes by hand outside Sandbox |
+| People decide | AI and automation recommend; a person decides anything material | Design the human step first, and log each decision |
+| Design for failure | Every critical service has a tested fallback | Pick a recovery tier and test it |
+
+## AI policy
+
+Every agent meets these ten points before the model risk committee approves it. They're based on Australia's AI Ethics Principles. The [AI agent standard](standards/ai-agents.md) says which of them the platform provides.
+
+1. **Owned:** a named business owner and model owner.
+2. **Registered:** in the model inventory and risk-rated.
+3. **Human decision:** a person decides anything that materially affects a customer, money or a regulatory report. Code may make small payments within a limit the business owner signs; a model never does.
+4. **Approved models:** only those on the list, with Restricted data processed in Australia.
+5. **Least data:** each step sees only what it needs, and Restricted data never trains a model.
+6. **Tested:** evaluated and red-teamed before release, monitored after.
+7. **Fair:** checked for bias across customer groups.
+8. **Traceable:** every output traced to its inputs and versions.
+9. **Secure:** an identity per agent, least privilege, no long-lived keys.
+10. **Stoppable:** a tested kill switch, which stops a team's agents in minutes, and a manual fallback.
+
 ## Key requirements
+
+The ten requirements every platform and app meets, and the test behind each, are in [requirements](requirements.md). The platform's own are below.
 
 ### Security
 
 - Least privilege and no long-lived keys. Pipelines sign in through OIDC.
-- One cloud-neutral guardrail catalogue (GR-01 to GR-14), built natively in each cloud and mapped to APRA, the Essential Eight, CIS and the ISM ([guardrails](standards/guardrails.md)).
+- One cloud-neutral guardrail catalogue (GR-01 to GR-14), built natively in each cloud and mapped to APRA, ASD Essentials, CIS and the ISM ([guardrails](standards/guardrails.md)).
 - Logs can't be turned off, and they are kept seven years, locked against deletion.
 - Offshore engineers work on all code but never see production customer data.
 
@@ -67,14 +99,14 @@ Not in scope:
 
 ### AI
 
-- Models are called only through the group's AI gateway in each cloud, from approved lists, with regional processing in Australia for customer data.
+- Only approved models can be called, over private paths, with customer data processed in Australia. On Azure and Google Cloud calls go through the group's shared AI gateway. On AWS each app calls Bedrock privately through its own inference profiles, and reaches tools through its own AgentCore Gateway.
 - Every agent has its own identity, an owner in the inventory, and a kill switch ([AI agent standard](standards/ai-agents.md)).
 
 ### Portability
 
 An app deployed on one cloud today should be able to move to another later with planned rework rather than a rewrite. Three things move differently:
 
-- The app: containers, open standards and the AI gateway keep the code itself largely unchanged.
+- The app: containers, open standards and one place in the code that calls the model keep it largely unchanged.
 - The infrastructure: the landing zone, its guardrails and the team's account, subscription or project are rebuilt in the new cloud by vending, from the same request. Nothing about the old cloud's infrastructure carries over.
 - Managed services and data: anything cloud-specific (queues, managed databases, identity integrations, AI services) is replaced and its data migrated. This is usually most of the effort, and the exit plan says how.
 
@@ -84,7 +116,7 @@ The landing zone makes the first two cheap; each team keeps its own app portable
 - Containers first: managed Kubernetes or serverless containers are the default runtime, with images in Artifactory rather than one cloud’s registry.
 - Open standards: Terraform, OCI images, OpenTelemetry, OCSF and OIDC, so tooling and telemetry don’t change when the cloud does.
 - Portable data: open formats and widely supported engines, such as PostgreSQL, by default.
-- AI through a gateway: apps call models through the group’s AI gateway in each cloud, so the model provider can change underneath.
+- AI behind one interface: apps call models through a gateway on Azure and Google Cloud, or a named inference profile on AWS, so the model can change underneath.
 - Cloud-specific services are allowed when they’re worth it, with an exit plan recorded on the request, as APRA CPS 230 expects.
 
 Moving is a Modify request that changes the cloud. The placement standard runs again, vending builds the new home, and the team follows its own migration runbook for data.

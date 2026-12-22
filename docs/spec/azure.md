@@ -71,7 +71,7 @@ Layer 40.
 - Microsoft Defender for Cloud on every subscription: CSPM plus the Servers, Containers, Storage, Key Vault and databases plans. Defender for Endpoint auto-deploy stays off, since Cortex XDR is the EDR.
 - New policies run in DoNotEnforce mode on the canary hierarchy first, then enforce.
 - Secure by default at vending: no public IPs in Corp, public network access off on PaaS services, secure transfer with TLS 1.2 or higher, and the Defender plans on, the same baseline as new AWS accounts.
-- Data perimeter in phase two (GR-12): private endpoints only, Network Security Perimeter around PaaS services, and conditional access for workload identities.
+- Data perimeter (GR-12): private endpoints only from day one. Phase two adds Network Security Perimeter around PaaS services, and conditional access for workload identities.
 
 Done when: a person can’t change a resource outside Sandbox, and Defender for Cloud shows every subscription against the benchmark.
 

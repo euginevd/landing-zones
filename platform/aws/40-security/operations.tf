@@ -29,10 +29,10 @@ resource "aws_ssmquicksetup_configuration_manager" "host_management" {
   }
 }
 
-# Essential Eight: scan daily, install weekly; critical patches are pushed out of cycle within 48 hours.
+# ASD Essentials PRO-06: scan daily, install weekly; critical patches are pushed out of cycle within 48 hours.
 resource "aws_ssmquicksetup_configuration_manager" "patching" {
   name        = "lz-patch-policy"
-  description = "Patch policy for Essential Eight patching targets"
+  description = "Patch policy: daily scan, weekly install"
   configuration_definition {
     type = "AWSQuickSetupType-PatchPolicy"
     parameters = merge(local.ssm_targets, {
@@ -59,12 +59,12 @@ resource "aws_auditmanager_organization_admin_account_registration" "this" {
 
 locals {
   evidence_controls = {
-    "cps234-36-mfa-privileged" = { framework = "APRA CPS 234", text = "Privileged access needs MFA", type = "AWS_Security_Hub", keyword = "IAM.6" }
-    "cps234-36-logging"        = { framework = "APRA CPS 234", text = "Security events are logged centrally", type = "AWS_Config", keyword = "CLOUD_TRAIL_ENABLED" }
-    "cps234-36-encryption"     = { framework = "APRA CPS 234", text = "Data at rest is encrypted", type = "AWS_Config", keyword = "S3_BUCKET_SERVER_SIDE_ENCRYPTION_ENABLED" }
-    "e8-patch-os"              = { framework = "Essential Eight", text = "Operating systems are patched", type = "AWS_Config", keyword = "EC2_MANAGEDINSTANCE_PATCH_COMPLIANCE_STATUS_CHECK" }
-    "e8-restrict-admin"        = { framework = "Essential Eight", text = "Administrative privileges are restricted", type = "AWS_Security_Hub", keyword = "IAM.1" }
-    "e8-backups"               = { framework = "Essential Eight", text = "Regular backups", type = "AWS_Config", keyword = "BACKUP_PLAN_MIN_FREQUENCY_AND_MIN_RETENTION_CHECK" }
+    "cps234-36-mfa-privileged"  = { framework = "APRA CPS 234", text = "Privileged access needs MFA", type = "AWS_Security_Hub", keyword = "IAM.6" }
+    "cps234-36-logging"         = { framework = "APRA CPS 234", text = "Security events are logged centrally", type = "AWS_Config", keyword = "CLOUD_TRAIL_ENABLED" }
+    "cps234-36-encryption"      = { framework = "APRA CPS 234", text = "Data at rest is encrypted", type = "AWS_Config", keyword = "S3_BUCKET_SERVER_SIDE_ENCRYPTION_ENABLED" }
+    "asd-pro-06-patching"       = { framework = "ASD Essentials", text = "Operating systems are patched", type = "AWS_Config", keyword = "EC2_MANAGEDINSTANCE_PATCH_COMPLIANCE_STATUS_CHECK" }
+    "asd-pro-12-restrict-admin" = { framework = "ASD Essentials", text = "Administrative privileges are restricted", type = "AWS_Security_Hub", keyword = "IAM.1" }
+    "asd-pro-10-backups"        = { framework = "ASD Essentials", text = "Regular backups", type = "AWS_Config", keyword = "BACKUP_PLAN_MIN_FREQUENCY_AND_MIN_RETENTION_CHECK" }
   }
 }
 
@@ -87,8 +87,8 @@ resource "aws_auditmanager_control" "this" {
 resource "aws_auditmanager_framework" "reef" {
   count           = var.audit_manager ? 1 : 0
   provider        = aws.security
-  name            = "lz-apra-cps234-essential-eight"
-  description     = "Evidence for APRA CPS 234 and the Essential Eight"
+  name            = "lz-apra-cps234-asd-essentials"
+  description     = "Evidence for APRA CPS 234 and ASD Essentials"
   compliance_type = "APRA CPS 234"
   dynamic "control_sets" {
     for_each = toset([for c in local.evidence_controls : c.framework])

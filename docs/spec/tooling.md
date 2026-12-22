@@ -121,11 +121,11 @@ Done when: every running server in every cloud reports a healthy agent.
 
 ### 3.4 Vulnerabilities
 
-- Qualys runs authenticated scans on every server, in every cloud and on-premises, and reports patch status against the Essential Eight. Its agent sits in the machine images alongside Cortex XDR.
+- Qualys runs authenticated scans on every server, in every cloud and on-premises, and reports patch status against the group's timeframes. Its agent sits in the machine images alongside Cortex XDR.
 - Wiz covers cloud and container vulnerabilities; Qualys is the system of record for server patching.
 - Tenable is the alternative.
 
-Need: required, for Essential Eight patching evidence. Fallback: Amazon Inspector, Defender vulnerability assessment and VM Manager.
+Need: required, for patching evidence. Fallback: Amazon Inspector, Defender vulnerability assessment and VM Manager.
 
 Done when: every running server reports to Qualys, and critical findings past their patch window raise a ticket in ServiceNow.
 

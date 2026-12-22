@@ -10,7 +10,7 @@ All fifteen steps are built in code and tested with mocked providers. The repo's
 
 The same steps run in each cloud: AWS first, then Azure, then GCP. Each step is one GitHub issue per cloud, and its “done when” lives in that cloud’s spec. The cross-cloud specs (identity, network, tooling and the guardrails standard) carry their own “done when”s, picked up by the matching step, so nothing is written twice. The AWS, Azure and GCP specs share the same section numbers.
 
-The repo is code only. Every layer, module and tenant must validate, plan and pass its tests against mocked providers; nothing is applied to a real cloud, and no real accounts, subscriptions or projects are needed. Where a “done when” describes live behaviour, such as a blocked console change, it is proven by a test against mocked providers or by the plan output. A bank adopting the repo adds its own state backends, credentials and workflows to deploy it.
+The repo is code only. Every layer, module and tenant must validate, plan and pass its tests against mocked providers; nothing is applied to a real cloud, and no real accounts, subscriptions or projects are needed. Where a “done when” describes live behaviour, such as a blocked console change, it is proven by a test against mocked providers or by the plan output. An organisation that adopts the repo adds its own state backends, credentials and workflows to deploy it.
 
 | Step | Layer | What gets built | Spec section |
 | --- | --- | --- | --- |
@@ -41,10 +41,10 @@ The baseline that must be live in every cloud before the first account is vended
 | Area | Day one | Phase two |
 | --- | --- | --- |
 | Guardrails | All 14 in docs/standards/guardrails.md. GR-01 to GR-09 and GR-13 enforced; GR-10, GR-11, GR-12 and GR-14 in audit across the group and enforced on the canary | GR-10, GR-11, GR-12 and GR-14 promoted to deny once their findings are clean |
-| Tags | app-code, environment, owner, company, cost-centre, data-classification and criticality, plus repo and commit from the pipeline | expiry, for temporary resources |
+| Tags | app-code, environment, owner, company, cost-centre, data-classification and criticality, plus repo and commit from the pipeline. expiry on temporary resources | None |
 | Standards | Naming, tagging, data classification, environments, identity, guardrails, placement, GitHub | Resilience, backup, cost, keys and secrets, compliance mapping |
-| Security services | Audit logging, posture checks and threat detection on in every account | Data discovery, investigations, the security data lake |
-| Access | Entra ID groups, read-only console access, deploy roles, break-glass | Domain services, multi-region identity |
+| Security services | Audit logging, posture checks and threat detection on in every account. Sensitive data discovery and investigation tools on AWS (Macie, Detective), Azure (Defender for Cloud, Sentinel) and Google Cloud (Sensitive Data Protection, Security Command Center). One year of searchable security logs in Security Lake on AWS and the Sentinel data lake, which is switched on by hand | None |
+| Access | Entra ID groups, read-only console access, deploy roles, break-glass. On AWS, sign-in runs from Sydney and Melbourne | Managed Active Directory for servers that must join a domain (in code on AWS, off) |
 | Tooling | Inspection firewall in the hubs (native by default), Sentinel, Cortex XDR, CyberArk, Artifactory, GitHub Advanced Security | Wiz, Illumio and the rest of docs/spec/tooling.md |
 
 ## How the bootstrap build ran

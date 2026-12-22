@@ -213,6 +213,15 @@ class WorkloadTypes(unittest.TestCase):
                         out = subprocess.run(["terraform", "fmt", "-check", "-"], input=files[name], capture_output=True, text=True)
                         self.assertEqual(out.returncode, 0, name + out.stdout)
 
+    def test_an_important_app_gets_melbourne_only_when_it_asks(self):
+        r = yaml.safe_load(request_file("amla").read_text())
+        prod = lambda: [region for env, region, *_ in vend.folders(r) if env == "prod"]
+        self.assertEqual(prod(), ["sydney"])
+        r["spec"]["regions"]["recovery"] = "melbourne"
+        self.assertEqual(prod(), ["sydney", "melbourne"])
+        r["spec"]["criticality"] = "standard"
+        self.assertEqual(prod(), ["sydney"])
+
     def test_every_type_sits_on_the_shared_base(self):
         for cloud in ("aws", "azure", "gcp"):
             self.assertEqual(vend.base_source(cloud), f"{vend.SOURCE}/base/{cloud}")

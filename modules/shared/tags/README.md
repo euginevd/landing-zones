@@ -15,7 +15,7 @@ Builds the seven required tags from docs/standards/tagging.md, plus `repo` and `
 | `owner` | Owner: the app code for team resources, or a platform team name, up to 16 characters. | `string` | n/a | yes |
 | `company` | Company in the group that owns the resource, from the request. The platform's own resources use group. | `string` | `"group"` | no |
 | `commit` | Git commit SHA the resources are deployed from. Stamped by the pipeline; 'local' outside it. | `string` | `"local"` | no |
-| `expiry` | Optional expiry date (YYYY-MM-DD) for temporary resources. Phase two. | `string` | `null` | no |
+| `expiry` | Optional expiry date (YYYY-MM-DD) for temporary resources. Plans fail once it has passed. | `string` | `null` | no |
 | `repo` | Repo the resources are deployed from. Stamped by the pipeline. | `string` | `"landing-zones"` | no |
 
 ## Outputs

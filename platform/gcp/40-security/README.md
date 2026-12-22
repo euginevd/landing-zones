@@ -12,6 +12,7 @@ Guardrails, security services, backup, operations and group controls. Spec: docs
 | `perimeter.tf` | The `lz_customer_data` VPC Service Controls perimeter around infra-ai-platform; vending adds confidential and restricted projects (decision gcp/0010) |
 | `operations.tf` | Ops Agent and OS inventory on every server, one metrics scope, platform alerts to email and Datadog, budgets per cost centre and a billing view by cost centre, CA Service under the group's offline root, Certificate Manager, and a read-only Venafi identity |
 | `reef_controls.tf` | Autokey CMEK for team folders, Cloud EKM to the group's Thales CipherTrust Manager for restricted data, and the locked seven-year evidence bucket in sec-forensics |
+| `discovery.tf` | Sensitive Data Protection profiles every bucket and BigQuery table in Sydney and Melbourne for customer data, and reports to Security Command Center |
 | `main.tf` | Access Approval for all services |
 | `tooling.tf` | Vendor connectors at the organisation and server agents, from `policies/tooling/connectors.yaml` |
 

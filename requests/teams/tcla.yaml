@@ -19,7 +19,7 @@ spec:
   customerData: true
   criticality: important
   regions:
-    primary: sydney
+    primary: sydney   # important tier, Sydney only: accepted risk, decision 0071
   environments: [dev, test, prod]
   budgetMonthlyAud:
     dev: 1000
