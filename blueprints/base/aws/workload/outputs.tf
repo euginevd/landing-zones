@@ -61,3 +61,8 @@ output "log_bucket" {
   description = "Log Archive bucket for this region."
   value       = local.log_bucket
 }
+
+output "boundary_actions" {
+  description = "Actions the workload type lets this environment's app roles use."
+  value       = var.boundary_actions
+}

@@ -19,7 +19,7 @@ override_data {
         core_network_id  = "core-network-0mock0000000000001"
         core_network_arn = "arn:aws:networkmanager::200000000011:core-network/core-network-0mock0000000000001"
       }
-      hub = { dns_profile_id = "rp-mocksydney" }
+      hub = { dns_profile_id = "rp-mocksydney", execute_api_id = "vpce-mocksydney" }
     }
   }
 }

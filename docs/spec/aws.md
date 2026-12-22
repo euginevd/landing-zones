@@ -189,7 +189,7 @@ A team that needs a network asks for it in the request's `network` block ([decis
 - Routes go to the AWS block of the IP plan, and to the on-premises ranges as well when `onPrem: true`.
 - The shared Route 53 Profile is associated with the VPC, so the interface endpoints in infra-network and on-premises names resolve.
 - The network team accepts each prod attachment. Nonprod ones join straight away.
-- The team repo's GitHub environment gets `VPC_ID` and `SUBNET_IDS_JSON`.
+- The team repo's GitHub environment gets `VPC_ID`, `SUBNET_IDS_JSON` and `EXECUTE_API_ID`, the shared endpoint a private API allows ([decision aws/0029](../decisions/aws/0029-services-for-app-teams.md)).
 
 Done when: the core network spans all three regions, segments stay isolated, no ranges overlap, and a request with `vpc: true` gets a private VPC its team can deploy into.
 

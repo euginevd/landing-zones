@@ -23,12 +23,14 @@ module "base" {
   decommission           = var.decommission
   hold_days              = var.hold_days
   platform_role_names    = ["agent-gateway"]
-  boundary_actions = [
+  boundary_actions = concat([
     "bedrock:*",
     "bedrock-agentcore:*",
     "s3:*",
     "s3vectors:*",
     "dynamodb:*",
+    "dsql:*",
+    "textract:*",
     "states:*",
     "lambda:*",
     "events:*",
@@ -56,7 +58,8 @@ module "base" {
     "ec2:DescribeVpcs",
     "ec2:AssignPrivateIpAddresses",
     "ec2:UnassignPrivateIpAddresses",
-  ]
+    # Test sign-in only: no app role sets a password in prod.
+  ], contains(["dev", "test"], var.environment) ? ["cognito-idp:AdminSetUserPassword"] : [])
   boundary_statements = [{
     Sid      = "ApprovedModels"
     Effect   = "Allow"

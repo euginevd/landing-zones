@@ -19,7 +19,7 @@ override_data {
         core_network_id  = "core-network-0mock0000000000001"
         core_network_arn = "arn:aws:networkmanager::200000000011:core-network/core-network-0mock0000000000001"
       }
-      hub = { dns_profile_id = "rp-mocksydney" }
+      hub = { dns_profile_id = "rp-mocksydney", execute_api_id = "vpce-mocksydney" }
     }
   }
 }
@@ -50,6 +50,10 @@ run "base_wired_up" {
   assert {
     condition     = output.deploy_role_arn != null && contains(output.repo_files, ".github/workflows/deploy.yml") && output.backup_vault == "lz-local"
     error_message = "The shared base vends the deploy role, repo and backup vault."
+  }
+  assert {
+    condition     = length(setsubtract(["dsql:*", "textract:*"], module.base.boundary_actions)) == 0 && !anytrue([for a in module.base.boundary_actions : startswith(a, "cognito-idp:")])
+    error_message = "App roles in prod can use Aurora DSQL and Textract, and can't set anyone's password."
   }
 }
 
@@ -137,6 +141,10 @@ run "gateway_policy_logs_outside_prod" {
   assert {
     condition     = aws_bedrockagentcore_gateway.this.policy_engine_configuration[0].mode == "LOG_ONLY"
     error_message = "Dev and test log denials until the team has checked them."
+  }
+  assert {
+    condition     = contains(module.base.boundary_actions, "cognito-idp:AdminSetUserPassword")
+    error_message = "Test sign-in can set a password in dev and test."
   }
 }
 

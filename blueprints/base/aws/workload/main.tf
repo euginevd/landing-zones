@@ -75,6 +75,7 @@ module "repo" {
     }, length(module.vpc) > 0 ? {
     VPC_ID          = module.vpc[0].vpc_id
     SUBNET_IDS_JSON = jsonencode(module.vpc[0].subnet_ids)
+    EXECUTE_API_ID  = data.terraform_remote_state.network[0].outputs.hub.execute_api_id
   } : {})
 }
 

@@ -408,6 +408,18 @@ run "ai_kill_switch" {
   }
 }
 
+run "budget_role_and_services" {
+  command = plan
+  assert {
+    condition     = jsondecode(aws_iam_role.budget_action.assume_role_policy).Statement[0].Principal.Service == "budgets.amazonaws.com" && can(jsondecode(aws_iam_role.budget_action.assume_role_policy).Statement[0].Condition.StringEquals["aws:SourceAccount"])
+    error_message = "Only AWS Budgets, acting for this account, can attach the kill switch at a budget's limit."
+  }
+  assert {
+    condition     = length(setsubtract(["cognito-idp", "dsql", "textract", "s3vectors"], var.approved_services)) == 0
+    error_message = "GR-11 allows what the ai-agent blueprint's boundary allows."
+  }
+}
+
 run "ai_kill_switch_takes_account_ids_only" {
   command = plan
   variables {

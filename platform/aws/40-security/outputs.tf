@@ -3,6 +3,11 @@ output "policy_ids" {
   value       = { for k, p in aws_organizations_policy.this : k => p.id }
 }
 
+output "budget_action_role_arn" {
+  description = "Role AWS Budgets uses to put the AI kill switch on an account that has spent its budget."
+  value       = aws_iam_role.budget_action.arn
+}
+
 output "central_vault_arns" {
   description = "Central backup vault ARNs by region."
   value       = { for r, v in aws_backup_vault.central : r => v.arn }

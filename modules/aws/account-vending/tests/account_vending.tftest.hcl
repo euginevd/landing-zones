@@ -66,6 +66,32 @@ run "decommission" {
   }
 }
 
+run "ai_cap_waits_for_a_person_in_prod" {
+  command = plan
+  variables {
+    ai_cap = { policy_id = "p-gr13mock", role_arn = "arn:aws:iam::111122223333:role/lz-budget-action", automatic = false }
+  }
+  assert {
+    condition     = aws_budgets_budget_action.ai_cap[0].approval_model == "MANUAL" && aws_budgets_budget_action.ai_cap[0].action_threshold[0].action_threshold_value == 100
+    error_message = "At 100% of the budget, a person approves before AI calls stop."
+  }
+  assert {
+    condition     = aws_budgets_budget_action.ai_cap[0].definition[0].scp_action_definition[0].policy_id == "p-gr13mock"
+    error_message = "The cap uses the AI kill switch."
+  }
+}
+
+run "ai_cap_is_automatic_elsewhere" {
+  command = plan
+  variables {
+    ai_cap = { policy_id = "p-gr13mock", role_arn = "arn:aws:iam::111122223333:role/lz-budget-action", automatic = true }
+  }
+  assert {
+    condition     = aws_budgets_budget_action.ai_cap[0].approval_model == "AUTOMATIC"
+    error_message = "Outside prod, AI calls stop without anyone acting."
+  }
+}
+
 run "closed_after_hold" {
   command = plan
   variables {

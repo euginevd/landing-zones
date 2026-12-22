@@ -35,4 +35,4 @@ Off by default. `network: { vpc: true, internet: none, onPrem: true }` in the re
 - a Cloud WAN attachment to the prod or nonprod segment, with on-premises routes only when `onPrem` is true
 - the hub's shared Route 53 Profile, so the interface endpoints in infra-network resolve.
 
-The workload part outputs `vpc_id` and `subnet_ids`, and sets `VPC_ID` and `SUBNET_IDS_JSON` on the team repo's GitHub environment. The network team accepts prod attachments; see [the first deploy runbook](../../../docs/runbooks/aws-first-deploy.md).
+The workload part outputs `vpc_id` and `subnet_ids`, and sets `VPC_ID`, `SUBNET_IDS_JSON` and `EXECUTE_API_ID` on the team repo's GitHub environment. The network team accepts prod attachments; see [the first deploy runbook](../../../docs/runbooks/aws-first-deploy.md).
