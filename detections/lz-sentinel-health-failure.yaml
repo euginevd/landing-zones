@@ -1,0 +1,18 @@
+# Sentinel's own health events: a connector, analytics rule, automation rule or playbook failed.
+name: Sentinel connector or rule failing
+description: Sentinel health reported a failure for a data connector, analytics rule, automation rule or playbook in the last hour. Fix it before the gap hides an incident (docs/runbooks/log-delivery-health.md).
+owner: security-operations
+kind: Scheduled
+severity: Medium
+queryFrequency: 1h
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - DefenseEvasion
+relevantTechniques:
+  - T1562
+query: |
+  SentinelHealth
+  | where Status == "Failure"
+  | summarize Failures = count(), LastFailure = max(TimeGenerated), Description = take_any(Description) by SentinelResourceName, SentinelResourceType, OperationName

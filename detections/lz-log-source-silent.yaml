@@ -1,0 +1,22 @@
+# A cloud log source that normally logs has gone quiet (decision 0040, docs/runbooks/log-delivery-health.md).
+name: Log source silent for an hour
+description: A table or source that logged in most hours of the last seven days has sent nothing for an hour. Check its connector, trail, diagnostic setting or sink (docs/runbooks/log-delivery-health.md).
+owner: security-operations
+kind: Scheduled
+severity: High
+queryFrequency: 1h
+queryPeriod: 7d
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - DefenseEvasion
+relevantTechniques:
+  - T1562
+query: |
+  let lookback = 7d;
+  let silence = 1h;
+  union isfuzzy=true withsource=SourceTable AzureActivity, SigninLogs, AuditLogs, AWSCloudTrail, GCPAuditLogs
+  | where TimeGenerated > ago(lookback)
+  | extend Source = strcat(SourceTable, "/", coalesce(column_ifexists("SubscriptionId", ""), column_ifexists("RecipientAccountId", ""), column_ifexists("ProjectId", "")))
+  | summarize LastSeen = max(TimeGenerated), ActiveHours = dcount(bin(TimeGenerated, 1h)) by Source
+  | where ActiveHours >= 120 and LastSeen < ago(silence)

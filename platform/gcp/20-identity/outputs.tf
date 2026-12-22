@@ -18,6 +18,15 @@ output "break_glass_accounts" {
   value       = var.break_glass_accounts
 }
 
+output "break_glass_passkeys" {
+  description = "Passkey setting on the break-glass OU: where it applies and which passkeys count."
+  value = {
+    org_unit = one(google_cloud_identity_policy.break_glass_passkeys.policy_query).org_unit
+    setting  = one(google_cloud_identity_policy.break_glass_passkeys.setting).type
+    allowed  = jsondecode(one(google_cloud_identity_policy.break_glass_passkeys.setting).value_json).allowed_passkeys_type
+  }
+}
+
 output "managed_ad" {
   description = "Managed AD domain, if enabled."
   value       = var.managed_ad.enabled ? { domain = google_active_directory_domain.this[0].domain_name, trust = google_active_directory_domain_trust.onprem[0].trust_direction } : null

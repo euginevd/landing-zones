@@ -12,6 +12,20 @@ variable "break_glass_accounts" {
   description = "Cloud Identity super admins, not federated, created by hand with hardware keys. Fictional."
   type        = list(string)
   default     = ["bg-01@reef.example.com", "bg-02@reef.example.com"]
+  validation {
+    condition     = length(var.break_glass_accounts) == 2
+    error_message = "Exactly two break-glass accounts per cloud."
+  }
+}
+
+variable "break_glass_org_unit" {
+  description = "The break-glass OU holding only the two super admins, created by hand, as orgUnits/<obfuscated ID>. Fictional."
+  type        = string
+  default     = "orgUnits/03reefbg00"
+  validation {
+    condition     = can(regex("^orgUnits/[A-Za-z0-9]+$", var.break_glass_org_unit))
+    error_message = "Use the OU's obfuscated ID (orgUnits/<id>), not its path or name."
+  }
 }
 
 variable "commit" {

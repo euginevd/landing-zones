@@ -210,6 +210,19 @@ run "reef_controls" {
     error_message = "Evidence is kept write-once for seven years."
   }
   assert {
+    condition     = output.reef_controls.custody_key.type == "EC-HSM" && output.reef_controls.custody_key.curve == "P-256" && jsonencode(sort(output.reef_controls.custody_key.opts)) == jsonencode(["sign", "verify"])
+    error_message = "Evidence manifests are signed with an HSM-backed P-256 key that can only sign and verify."
+  }
+  assert {
+    condition     = output.reef_controls.custody_signers == ["00000000-0000-0000-0000-0000000c5c01"]
+    error_message = "Only the SOC group is given the signing key."
+  }
+  assert {
+    condition = (contains(output.reef_controls.evidence_logs.reads, "StorageRead") && output.reef_controls.evidence_logs.signing == ["AuditEvent"]
+    && output.reef_controls.evidence_logs.workspace == "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-sentinel-syd/providers/Microsoft.OperationalInsights/workspaces/law-lz-sentinel-syd")
+    error_message = "Every evidence read and every signature goes to Sentinel."
+  }
+  assert {
     condition     = output.reef_controls.block_moves_in && output.reef_controls.block_moves_out && length(output.reef_controls.exempt_principals) == 1
     error_message = "Subscriptions can't be moved into or out of the tenant except by vending."
   }
@@ -244,12 +257,26 @@ run "clean_recovery_isolated" {
     error_message = "Restores land in Melbourne, in a subscription that refuses network links."
   }
   assert {
-    condition = alltrue([for t in ["Microsoft.Network/virtualNetworks/virtualNetworkPeerings", "Microsoft.Network/virtualNetworkGateways", "Microsoft.Network/connections"] :
-    contains(jsondecode(azurerm_policy_definition.recovery_isolation.policy_rule).if.in, t)])
-    error_message = "sec-recovery can't peer, add gateways or connect to the group's networks."
+    condition = alltrue([for t in [
+      "Microsoft.Network/virtualNetworks/virtualNetworkPeerings", "Microsoft.Network/virtualNetworkGateways", "Microsoft.Network/connections",
+      "Microsoft.Network/expressRouteCircuits", "Microsoft.Network/vpnGateways", "Microsoft.Network/virtualHubs", "Microsoft.Network/privateEndpoints",
+      "Microsoft.Network/publicIPAddresses", "Microsoft.Network/natGateways",
+    ] : contains(jsondecode(azurerm_policy_definition.recovery_isolation.policy_rule).if.in, t)])
+    error_message = "sec-recovery can't peer, add gateways, link privately to other networks or reach the internet."
   }
   assert {
-    condition     = azurerm_pim_eligible_role_assignment.recovery["restore_into"].principal_id == var.recovery_group_id && endswith(azurerm_pim_eligible_role_assignment.recovery["restore_from"].role_definition_id, "00c29273-979b-4161-815c-10b084fb9324")
+    condition     = jsondecode(azurerm_policy_definition.recovery_isolation.policy_rule).then.effect == "deny" && azurerm_subscription_policy_assignment.recovery_isolation.subscription_id == "/subscriptions/00000000-0000-0000-0000-000000000108"
+    error_message = "The isolation policy denies, and it's assigned on sec-recovery."
+  }
+  assert {
+    condition     = endswith(azurerm_subscription_policy_assignment.recovery_private_subnets.policy_definition_id, "7bca8353-aa3b-429b-904a-9229c4385837") && jsondecode(azurerm_subscription_policy_assignment.recovery_private_subnets.parameters).effect.value == "Deny" && azurerm_subscription_policy_assignment.recovery_private_subnets.enforce
+    error_message = "Subnets in sec-recovery must be private, so restored VMs get no default outbound internet access."
+  }
+  assert {
+    condition = (alltrue([for a in azurerm_pim_eligible_role_assignment.recovery : a.principal_id == var.recovery_group_id])
+      && endswith(azurerm_pim_eligible_role_assignment.recovery["restore_from"].role_definition_id, "00c29273-979b-4161-815c-10b084fb9324")
+      && azurerm_pim_eligible_role_assignment.recovery["restore_from"].scope == module.central_backup.recovery_vault_id
+    && azurerm_pim_eligible_role_assignment.recovery["restore_into"].scope == azurerm_resource_group.recovery.id)
     error_message = "Only the recovery group, through PIM, can restore from the central vault into sec-recovery."
   }
 }

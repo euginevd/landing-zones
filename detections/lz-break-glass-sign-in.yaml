@@ -1,0 +1,24 @@
+# Any break-glass sign-in pages the SOC (docs/spec/identity.md section 5).
+name: Break-glass account sign-in
+description: A break-glass account signed in. Confirm an incident ticket exists, then rotate its credentials.
+owner: security-operations
+kind: Scheduled
+severity: High
+queryFrequency: 5m
+queryPeriod: 5m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - InitialAccess
+  - PrivilegeEscalation
+relevantTechniques:
+  - T1078
+query: |
+  SigninLogs
+  | where UserId in (${break_glass_object_ids})
+  | project TimeGenerated, UserPrincipalName, IPAddress, Location, ResultType, AppDisplayName
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: UserPrincipalName

@@ -1,0 +1,33 @@
+# Statuses and operation names from learn.microsoft.com/azure/sentinel/health-table-reference.
+evaluate: live
+tables:
+  SentinelHealth:
+    TimeGenerated: datetime
+    SentinelResourceName: string
+    SentinelResourceType: string
+    OperationName: string
+    Status: string
+    Description: string
+fire:
+  - table: SentinelHealth
+    TimeGenerated: now-20m
+    SentinelResourceName: Amazon Web Services S3
+    SentinelResourceType: Data connector
+    OperationName: Data fetch status change
+    Status: Failure
+    Description: Access denied to the SQS queue.
+quiet:
+  - table: SentinelHealth
+    TimeGenerated: now-20m
+    SentinelResourceName: lz-break-glass-sign-in
+    SentinelResourceType: Analytics rule
+    OperationName: Scheduled analytics rule run
+    Status: Success
+    Description: The rule ran.
+  - table: SentinelHealth
+    TimeGenerated: now-20m
+    SentinelResourceName: Amazon Web Services S3
+    SentinelResourceType: Data connector
+    OperationName: Data fetch failure summary
+    Status: Informational
+    Description: Hourly summary.

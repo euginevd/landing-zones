@@ -1,0 +1,36 @@
+# Fictional subscription and account IDs. Summarize and ago() need the engine, so this runs only in the live job.
+evaluate: live
+tables:
+  AzureActivity:
+    TimeGenerated: datetime
+    SubscriptionId: string
+  SigninLogs:
+    TimeGenerated: datetime
+  AuditLogs:
+    TimeGenerated: datetime
+  AWSCloudTrail:
+    TimeGenerated: datetime
+    RecipientAccountId: string
+  GCPAuditLogs:
+    TimeGenerated: datetime
+    ProjectId: string
+fire:
+  # Logged every hour for six days, then nothing for the last three hours.
+  - table: AzureActivity
+    TimeGenerated: now-3h
+    repeat: 150
+    every: 1h
+    SubscriptionId: "00000000-0000-0000-0000-000000000001"
+quiet:
+  # Logged every hour up to ten minutes ago.
+  - table: AWSCloudTrail
+    TimeGenerated: now-10m
+    repeat: 150
+    every: 1h
+    RecipientAccountId: "111111111111"
+  # Logs a few times a day, so an hour of silence is normal.
+  - table: GCPAuditLogs
+    TimeGenerated: now-5h
+    repeat: 20
+    every: 8h
+    ProjectId: lz-sample-project

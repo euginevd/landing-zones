@@ -62,6 +62,34 @@ run "critical_workload_dr" {
     condition     = output.backup.vault.location == "australia-southeast2"
     error_message = "Backups are held in Melbourne, so they survive the loss of Sydney."
   }
+  assert {
+    condition     = output.readiness.failed_backup_alert.severity == "CRITICAL" && strcontains(output.readiness.failed_backup_alert.filter, "projects/reef-amla-prod/logs/")
+    error_message = "A critical workload's failed scheduled backups raise a critical alert in its project."
+  }
+}
+
+run "standard_workload_has_no_readiness" {
+  command = plan
+  variables {
+    labels           = { app = "amla", owner = "amla", "backup-tier" = "tier-standard" }
+    regions          = ["sydney"]
+    backup_protected = {}
+  }
+  assert {
+    condition     = !output.readiness.enabled && output.readiness.failed_backup_alert == null
+    error_message = "Only critical and important workloads get readiness checks."
+  }
+}
+
+run "secondary_region_alerts_once" {
+  command = plan
+  variables {
+    region = "melbourne"
+  }
+  assert {
+    condition     = output.readiness == null
+    error_message = "The project gets one alert, from the primary region folder."
+  }
 }
 
 run "critical_single_region_refused" {

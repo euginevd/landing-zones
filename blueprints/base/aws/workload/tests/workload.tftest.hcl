@@ -75,7 +75,7 @@ run "secondary_region" {
     owns_repo     = false
   }
   assert {
-    condition     = length(module.baseline) == 0 && length(module.repo) == 0 && aws_backup_vault.local.region == "ap-southeast-4"
+    condition     = length(module.baseline) == 0 && length(module.repo) == 0 && aws_backup_vault.local.region == "ap-southeast-4" && output.readiness.resilience_hub == null
     error_message = "Secondary region folders only add regional pieces."
   }
 }
@@ -97,13 +97,17 @@ run "critical_workload_dr" {
     error_message = "Critical RPO is five minutes."
   }
   assert {
-    condition = (aws_resiliencehubv2_policy.this[0].multi_region[0].rpo_in_minutes == 5 && aws_resiliencehubv2_policy.this[0].multi_region[0].disaster_recovery_approach == "ACTIVE_ACTIVE"
-    && aws_resiliencehubv2_service.this[0].regions == toset(["ap-southeast-2", "ap-southeast-4"]))
+    condition = (output.readiness.resilience_hub.rpo_min == 5 && output.readiness.resilience_hub.approach == "ACTIVE_ACTIVE"
+    && output.readiness.resilience_hub.regions == toset(["ap-southeast-2", "ap-southeast-4"]))
     error_message = "Resilience Hub assesses the critical workload against its tier's RTO and RPO in both regions."
   }
   assert {
-    condition     = one(one(aws_resiliencehubv2_input_source.tagged[0].resource_configuration).resource_tag).values == toset(["amla"])
+    condition     = output.readiness.resilience_hub.tag.values == toset(["amla"])
     error_message = "Readiness finds the workload's resources by their app-code tag."
+  }
+  assert {
+    condition     = length(output.readiness.recovery_point_rules) > 0
+    error_message = "A critical workload gets the recovery point checks."
   }
 }
 
@@ -114,7 +118,7 @@ run "standard_workload_has_no_readiness_service" {
     regions     = ["sydney"]
   }
   assert {
-    condition     = length(aws_resiliencehubv2_service.this) == 0
+    condition     = output.readiness.resilience_hub == null && length(output.readiness.recovery_point_rules) == 0
     error_message = "Only critical and important workloads are registered for readiness checks."
   }
 }
