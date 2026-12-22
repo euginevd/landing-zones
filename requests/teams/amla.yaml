@@ -23,7 +23,7 @@ spec:
   budgetMonthlyAud:
     dev: 3100    # US$2,000 at the rate in scripts/vend.py
     test: 3100   # US$2,000
-    prod: 15400  # US$10,000
+    prod: 10000
   contacts:
     team: amla@bank.example.com
     budget: [amla@bank.example.com, cc-4521-owner@bank.example.com]

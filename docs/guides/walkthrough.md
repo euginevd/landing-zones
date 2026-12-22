@@ -47,7 +47,7 @@ None of the ServiceNow side is built. Today someone writes the file and opens th
 | `spec.dataClass`, `customerData` | `restricted`, `true` | Keeps it in Australia (placement rule 1, GR-08) |
 | `spec.criticality` | `important` | Backup tier, and whether prod gets a second region |
 | `spec.environments` | `dev, test, prod` | One tenant folder each |
-| `spec.budgetMonthlyAud` | 3100, 3100, 15400 | Budgets with 80% and 100% alerts |
+| `spec.budgetMonthlyAud` | 3100, 3100, 10000 | Budgets with 80% and 100% alerts |
 | `spec.network` | `vpc: true, internet: none, onPrem: true` | A private VPC, AWS only so far |
 | `placement.cloud` | `aws` | Set by the platform team in review, never by the form |
 

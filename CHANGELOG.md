@@ -73,7 +73,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 - The ServiceNow form is short: app code, workload type, environments and budgets, with the rest read from the CMDB record. `x-source` in the request schema says who fills each field.
 
 ### Fixed
-- amla's request: budgets that were agreed in US dollars are now in Australian dollars, all five systems it depends on are listed, and the exit plan path is right.
+- amla's request: dev and test budgets that were agreed in US dollars are now in Australian dollars, prod's is confirmed at A$10,000, all five systems it depends on are listed, and the exit plan path is right.
 - The OPA tag helper reads `default_tags` when a plan has `tags` as null, so GR-07 no longer skips those resources.
 - Policy tests: the sandbox network fixture carries `sandboxExpires` and is checked on a fixed date, so it passes the schema again after #212.
 - CPS 230 paragraph numbers in the control matrix now match the July 2026 standard (#231): offshoring notice 60(b), change management risk 23 and 25, service providers 47 and 52, tolerance levels 37, testing 42 and 43.
