@@ -38,7 +38,7 @@ The operating manual for the platform SRE team and the AI coding agents that wor
 
 7. One branch and one PR per piece of work. Parallel agents get their own branch and worktree. Every pushed branch gets a PR. If the work is dropped or folded into another branch, close its PR and delete the branch in the same session, after checking nothing on it is still needed.
 8. A check that fails three times stops the work: open a `blocked` issue with the output and move on.
-9. While the repo has a single maintainer, the owner may let an agent merge Docs and Standard PRs once required checks pass. Sensitive and Intent PRs always wait for a person.
+9. While the repo has a single maintainer, the owner may let an agent merge Docs and Standard PRs once required checks pass. The owner may also tell an agent, in the session, to merge a named Sensitive PR once its required checks pass, and the PR says so ([decision 0074](docs/decisions/0074-solo-sensitive-merges.md)). Intent PRs always wait for the owner. A bank keeps Sensitive merges for two reviewers (rule 4).
 
 ## 4. Commands
 
