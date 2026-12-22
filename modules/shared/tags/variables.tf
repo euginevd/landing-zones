@@ -16,6 +16,16 @@ variable "owner" {
   }
 }
 
+variable "company" {
+  description = "Company in the group that owns the resource, from the request. The platform's own resources use group."
+  type        = string
+  default     = "group"
+  validation {
+    condition     = can(regex("^[a-z]{3,12}$", var.company))
+    error_message = "company must be 3 to 12 lowercase letters."
+  }
+}
+
 variable "cost_centre" {
   description = "Cost centre, cc- and four digits."
   type        = string

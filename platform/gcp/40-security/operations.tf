@@ -1,7 +1,7 @@
 # Operations (docs/spec/gcp.md section 12): Ops Agent and VM Manager everywhere, platform alerts to Datadog, budgets and cost export, certificates.
 
 locals {
-  ops_labels = { "app-code" = "plat", environment = "prod", owner = "plat-owners", "cost-centre" = "cc-1000", "data-classification" = "internal", criticality = "critical" }
+  ops_labels = { "app-code" = "plat", environment = "prod", owner = "plat-owners", company = "group", "cost-centre" = "cc-1000", "data-classification" = "internal", criticality = "critical" }
   ops        = module.config.project_ids.shared_services
   # Folders whose servers get the Ops Agent and report patch state; Sandbox included.
   agent_folders = [for k in ["common", "network", "production", "nonproduction", "development", "sandbox", "transitional"] : local.folders[k]]

@@ -30,6 +30,11 @@ run "core" {
     condition     = output.org_rules.inspect_internet.action == "apply_security_profile_group" && output.security_profile_group.type == "ngfw"
     error_message = "Egress is inspected by Cloud NGFW Enterprise."
   }
+  # Teams share one VPC per environment, so the egress rule is what puts one company's traffic to another through inspection.
+  assert {
+    condition     = output.org_rules.inspect_internet.dst[0] == "0.0.0.0/0" && length([for r in values(output.org_rules) : r if r.direction == "EGRESS" && r.priority < output.org_rules.inspect_internet.priority]) == 0
+    error_message = "Private traffic between teams must meet the inspection rule before any other egress rule."
+  }
   assert {
     condition     = output.internal_ranges["sydney/prod"].cidr == "10.128.0.0/15" && output.internal_ranges["singapore/dev"].cidr == "10.147.0.0/16"
     error_message = "Each VPC reserves its ranges from the IP plan."

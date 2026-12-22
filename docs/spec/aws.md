@@ -93,9 +93,9 @@ Every policy type AWS Organizations offers as of December 2026, and how the bank
 | Policy | Kind | How we use it |
 | --- | --- | --- |
 | Service control policies (SCPs) | Authorization | Cap what our people and roles can do: writes only by deploy and break-glass roles outside Sandbox, three allowed regions, no turning off logging or security services, no leaving the org, no internet gateways outside infra-network |
-| Resource control policies (RCPs) | Authorization | Only principals inside the org can reach our resources |
+| Resource control policies (RCPs) | Authorization | Only principals inside the org can reach our resources, and only a company’s own accounts and the platform can reach its Restricted data |
 | Declarative policies for EC2 | Management | Secure defaults for every account (5.3) |
-| Tag policies | Management | The six required tags in [tagging.md](../standards/tagging.md), with allowed values |
+| Tag policies | Management | The seven required tags in [tagging.md](../standards/tagging.md), with allowed values |
 | Backup policies | Management | Backup plans by tier, copying to the central vaults |
 | AI services opt-out | Management | Stops AWS using the bank’s data to improve its AI services |
 | Security Hub policies | Management | Security Hub on with the same standards in every account |
@@ -112,6 +112,7 @@ Every policy type AWS Organizations offers as of December 2026, and how the bank
 | Perimeter | Control | Built with |
 | --- | --- | --- |
 | Identity | Only our identities can reach our resources, or use our network | RCPs and VPC endpoint policies, keyed on the org ID |
+| Company | Only a company’s own identities, and the platform, can reach its Restricted data | One RCP per company, attached to its Restricted accounts, keyed on account IDs ([aws/0028](../decisions/aws/0028-company-perimeter.md)) |
 | Resource | Our identities can only reach resources in our org | SCPs and VPC endpoint policies, keyed on the resource’s org ID |
 | Network | Our resources can only be reached from our networks | RCPs and SCPs, keyed on our VPCs and endpoints |
 
@@ -148,13 +149,13 @@ Each flow has a standard pattern. Exceptions are allowed by request, approved by
 | --- | --- | --- |
 | Ingress | Centralised: CloudFront in infra-network with WAF and Shield Advanced, reaching internal load balancers in team accounts privately through cross-account VPC origins, so team VPCs need no public subnets | Direct ingress in a team account (load balancer or API Gateway), with WAF still forced on by Firewall Manager |
 | Egress | Centralised through the inspection VPC in each region, with NAT and the inspection firewall: AWS Network Firewall by default, Palo Alto Cloud NGFW as the bank’s choice | Sandbox only |
-| East-west | Between segments, through the inspection VPC by Cloud WAN service insertion | VPC peering for high-volume pairs inside one trust zone |
+| East-west | Between accounts, inside a segment or across segments, through the inspection VPC by Cloud WAN service insertion | VPC peering for high-volume pairs inside one trust zone |
 | Endpoints | Gateway endpoints for S3 and DynamoDB in every VPC; interface endpoints shared from one VPC per region | A team keeps its own interface endpoints where volume makes that cheaper |
 | DNS | Route 53 Resolver for on-premises and cross-cloud names, DNS Firewall on every VPC | None |
 
 ### 6.3 Cost
 
-- Hub and firewall charges are per GB, so only traffic between segments is inspected; traffic inside a segment isn’t.
+- Hub and firewall charges are per GB, and all traffic between accounts is inspected. Heavy, trusted pairs use VPC peering by approval instead.
 - VPC peering has no hourly or processing charge, so it’s the approved exception for heavy, trusted traffic.
 - Gateway endpoints are free and keep S3 and DynamoDB traffic off NAT.
 - Interface endpoints are shared per region, not repeated in every account.
@@ -169,9 +170,9 @@ The rule for going direct: same trust zone, heavy traffic, approved and recorded
 | --- | --- | --- |
 | VPC peering | An app and its own data platform; analytics or ML pipelines moving large datasets; one app replicating between Sydney and Melbourne | No hourly or processing charge, lower latency, and peering doesn’t chain, so it can’t become a back door |
 | AWS PrivateLink | One team’s service consumed by others across accounts | One-way access to a single service, and overlapping IP ranges don’t matter |
-| No inspection | Traffic inside one segment at the same trust level, and traffic to AWS services through endpoints | Same risk on both sides; security groups, flow logs and GuardDuty still apply |
+| No inspection | Traffic inside one VPC, and traffic to AWS services through endpoints | Same risk on both sides; security groups, flow logs and GuardDuty still apply |
 
-Never allowed: peering prod with non-prod, peering across trust zones, or skipping inspection for anything internet-facing or touching on-premises.
+Never allowed: peering prod with non-prod, peering across trust zones or companies, or skipping inspection for anything internet-facing or touching on-premises.
 
 ### 6.5 Hybrid
 
@@ -260,7 +261,7 @@ Done when: an instance can be reached without SSH, and an audit evidence report 
 ## 13. Bank controls
 
 - Approved services: an SCP allow-list of AWS services that have been risk-assessed under CPS 230. A new service is added by request once it’s assessed.
-- Key custody: KMS customer-managed keys by default. Restricted data uses a KMS external key store backed by the bank’s Thales HSMs (see docs/spec/tooling.md).
+- Key custody: KMS customer-managed keys by default. Restricted data uses a KMS external key store backed by the bank’s Thales HSMs, with a separate area for each company ([0069](../decisions/0069-company-keys.md), see docs/spec/tooling.md).
 - Retention: logs and backups kept for seven years, in Log Archive with Object Lock and in the central vaults with Vault Lock.
 - Disaster recovery by tier: active-active across Sydney and Melbourne for critical, warm standby in Melbourne for important, backup and restore for standard. Each tier is tested at least once a year.
 - Incident response: runbooks in docs/runbooks/, evidence copied to sec-forensics, and AWS Security Incident Response for triage support.

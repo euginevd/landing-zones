@@ -26,6 +26,7 @@ override_data {
 variables {
   app                = "amla"
   environment        = "prod"
+  company            = "bank"
   cost_centre        = "cc-4521"
   data_class         = "restricted"
   criticality        = "critical"

@@ -3,7 +3,7 @@
 data "aws_caller_identity" "this" {}
 
 locals {
-  cost_tags  = ["app-code", "environment", "owner", "cost-centre", "data-classification", "criticality"]
+  cost_tags  = ["app-code", "environment", "owner", "company", "cost-centre", "data-classification", "criticality"]
   cur_bucket = "bank-lz-cur-${data.aws_caller_identity.this.account_id}"
 }
 
@@ -22,6 +22,21 @@ resource "aws_ce_cost_category" "cost_centre" {
     inherited_value {
       dimension_name = "TAG"
       dimension_key  = "cost-centre"
+    }
+  }
+  depends_on = [aws_ce_cost_allocation_tag.this]
+}
+
+# Spend per company in the group (decision 0068); platform accounts land under group.
+resource "aws_ce_cost_category" "company" {
+  name          = "company"
+  rule_version  = "CostCategoryExpression.v1"
+  default_value = "unallocated"
+  rule {
+    type = "INHERITED_VALUE"
+    inherited_value {
+      dimension_name = "TAG"
+      dimension_key  = "company"
     }
   }
   depends_on = [aws_ce_cost_allocation_tag.this]

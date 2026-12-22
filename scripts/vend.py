@@ -42,6 +42,8 @@ BLUEPRINT_VERSIONS = {
 }
 # Pins from before the account-level parts moved to blueprints/base/ (#215); their tenants still call them from the type's folder.
 PRE_BASE = {"aa1a12472341368c0a823b8bb56f78df018a1d93", "b89adb2fdf6ceb678ba134919fe1264a44ef7052", "db1778b67cd7213dcef06f6c519f9bd80096b091"}
+# Pins from before the account-level parts took a company (decision 0068). A re-pinned tenant passes it; drop this set once all have moved.
+PRE_COMPANY = PRE_BASE | {"0a3f4b677549a375da1609a018e6e1ffd6e6d336"}
 # Private DNS zones each Azure workload type's private endpoints use, for the generated tenant tests.
 AZURE_TYPE_ZONES = {
     "data-platform": ["privatelink.dfs.core.windows.net", "privatelink.blob.core.windows.net", "privatelink.vaultcore.azure.net"],
@@ -54,6 +56,11 @@ GCP_TYPE_APIS = {"data-platform": ["bigquery.googleapis.com"]}
 def base_source(workload, cloud, ref):
     """Where the account-level parts live at this pin: the shared base, or the type's own folder before it existed."""
     return f"{SOURCE}/{workload}/{cloud}" if ref in PRE_BASE else f"{SOURCE}/base/{cloud}"
+
+
+def company_line(spec, ref, width):
+    """The company argument, for blueprint pins that take one."""
+    return "" if ref in PRE_COMPANY else f"  {'company':<{width}} = {hcl(spec['company'])}\n"
 
 
 # AWS Budgets work in US dollars only; requests are in AUD. One fixed rate, reviewed each quarter by FinOps.
@@ -311,7 +318,7 @@ module "account" {{
   app                = "{app}"
   owner              = {hcl(spec['owner'])}
   environment        = "{env}"
-  cost_centre        = {hcl(spec['costCentre'])}
+{company_line(spec, ref, 18)}  cost_centre        = {hcl(spec['costCentre'])}
   data_class         = {hcl(spec['dataClass'])}
   criticality        = {hcl(spec['criticality'])}
   customer_data      = {hcl(spec['customerData'])}
@@ -691,7 +698,7 @@ def azure_files(req, request_path, env, region, env_regions):
   owner          = {hcl(spec['owner'])}
   environment    = "{env}"
   region         = "{region}"
-  cost_centre    = {hcl(spec['costCentre'])}
+{company_line(spec, ref, 14)}  cost_centre    = {hcl(spec['costCentre'])}
   data_class     = {hcl(spec['dataClass'])}
   criticality    = {hcl(spec['criticality'])}
   ticket         = {hcl(req['metadata']['ticket'])}
@@ -881,7 +888,7 @@ def gcp_files(req, request_path, env, region, env_regions):
   owner          = {hcl(spec['owner'])}
   environment    = "{env}"
   region         = "{region}"
-  cost_centre    = {hcl(spec['costCentre'])}
+{company_line(spec, ref, 14)}  cost_centre    = {hcl(spec['costCentre'])}
   data_class     = {hcl(spec['dataClass'])}
   criticality    = {hcl(spec['criticality'])}
   ticket         = {hcl(req['metadata']['ticket'])}

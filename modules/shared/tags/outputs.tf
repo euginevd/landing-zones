@@ -4,6 +4,6 @@ output "tags" {
 }
 
 output "keys" {
-  description = "The six required tag keys."
+  description = "The seven required tag keys."
   value       = keys(local.required)
 }

@@ -1,8 +1,34 @@
+# Which accounts belong to which company, from the approved requests (decision aws/0028).
+locals {
+  request_schema = jsondecode(file("${path.module}/../../../requests/schemas/request.v1.json"))
+  companies      = local.request_schema.properties.spec.properties.company.enum
+  requests       = { for f in fileset("${path.module}/../../../requests/teams", "*.yaml") : trimsuffix(f, ".yaml") => yamldecode(file("${path.module}/../../../requests/teams/${f}")) }
+  live_accounts  = { for a in data.aws_organizations_organization.this.accounts : a.name => a.id }
+
+  # company => account name => ID, for AWS accounts that exist. A new account joins at the next apply of this layer.
+  company_accounts = { for c in local.companies : c => merge([
+    for app, r in local.requests : { for env in r.spec.environments : "${app}-${env}" => local.live_accounts["${app}-${env}"] if contains(keys(local.live_accounts), "${app}-${env}") }
+    if r.spec.company == c && r.placement.cloud == "aws"
+  ]...) }
+  restricted_accounts = { for c, accounts in local.company_accounts : c => { for name, id in accounts : name => id if local.requests[split("-", name)[0]].spec.dataClass == "restricted" } }
+
+  company_perimeters = { for c, accounts in local.restricted_accounts : "lz-rcp-perimeter-${c}" => {
+    type        = "RESOURCE_CONTROL_POLICY"
+    description = "GR-12 company perimeter: only ${c} and platform accounts reach ${c}'s Restricted data"
+    # Minified and sorted, so the plan only changes when an account does.
+    content = jsonencode(jsondecode(templatefile("${local.guardrails}/rcp-company-perimeter.json.tftpl", {
+      trusted_accounts = sort(distinct(concat(values(local.company_accounts[c]), values(local.account_ids), [data.aws_organizations_organization.this.master_account_id])))
+    })))
+    targets = var.enforce_company_perimeter ? accounts : {}
+  } if length(accounts) > 0 }
+}
+
 locals {
   tag_keys = [
     { key = "app-code", values = [] },
     { key = "environment", values = ["sbx", "dev", "test", "prod"] },
     { key = "owner", values = [] },
+    { key = "company", values = concat(local.companies, ["group"]) },
     { key = "cost-centre", values = [] },
     { key = "data-classification", values = ["public", "internal", "confidential", "restricted"] },
     { key = "criticality", values = ["critical", "important", "standard"] },
@@ -15,7 +41,7 @@ locals {
   # Transitional gets detective controls only until its accounts move out (docs/spec/aws.md section 10).
   non_sandbox_ous = { for k, v in local.ou_ids : k => v if !contains(["sandbox", "workloads", "transitional"], k) }
 
-  policies = {
+  policies = merge(local.company_perimeters, {
     # --- Day one ---
     "lz-scp-baseline" = {
       type        = "SERVICE_CONTROL_POLICY"
@@ -64,7 +90,7 @@ locals {
     }
     "lz-tag-policy" = {
       type        = "TAG_POLICY"
-      description = "GR-07 the six required tags, with allowed values"
+      description = "GR-07 the seven required tags, with allowed values"
       content     = templatefile("${local.guardrails}/tag-policy.json.tftpl", { tags = local.tag_keys, enforced_for = local.tag_enforced_for })
       targets     = { root = local.root_id }
     }
@@ -165,7 +191,7 @@ locals {
       })
       targets = { root = local.root_id }
     }
-  }
+  })
 
   attachments = merge([
     for name, p in local.policies : { for t, id in p.targets : "${name}|${t}" => { policy = name, target = id } }

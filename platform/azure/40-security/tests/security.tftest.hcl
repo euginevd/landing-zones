@@ -46,7 +46,7 @@ override_data {
     outputs = {
       ops_workspace_id      = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-management-syd/providers/Microsoft.OperationalInsights/workspaces/law-lz-ops-syd"
       sentinel_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000102/resourceGroups/rg-lz-sentinel-syd/providers/Microsoft.OperationalInsights/workspaces/law-lz-sentinel-syd"
-      ama_identity_id  = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-management-syd/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-lz-ama-syd"
+      ama_identity_id       = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-management-syd/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-lz-ama-syd"
       data_collection_rule_ids = {
         vm_insights     = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-management-syd/providers/Microsoft.Insights/dataCollectionRules/dcr-lz-vminsights-syd"
         change_tracking = "/subscriptions/00000000-0000-0000-0000-000000000101/resourceGroups/rg-lz-management-syd/providers/Microsoft.Insights/dataCollectionRules/dcr-lz-changetracking-syd"
@@ -195,7 +195,7 @@ run "operations" {
 run "bank_controls" {
   command = apply
   assert {
-    condition     = !output.bank_controls.hsm_public && !output.bank_controls.byok_kek
+    condition     = !output.bank_controls.hsm_public && length(output.bank_controls.byok_keks) == 0
     error_message = "The Managed HSM is private, and the Thales KEK waits for the security domain ceremony."
   }
   assert {
@@ -205,6 +205,18 @@ run "bank_controls" {
   assert {
     condition     = output.bank_controls.block_moves_in && output.bank_controls.block_moves_out && length(output.bank_controls.exempt_principals) == 1
     error_message = "Subscriptions can't be moved into or out of the tenant except by vending."
+  }
+}
+
+# Each company has its own key exchange key, so revoking one company leaves the others working.
+run "keys_split_by_company" {
+  command = apply
+  variables {
+    hsm_activated = true
+  }
+  assert {
+    condition     = output.bank_controls.byok_keks == { bank = "kek-bank", travel = "kek-travel", health = "kek-health" }
+    error_message = "Every company needs its own key exchange key."
   }
 }
 

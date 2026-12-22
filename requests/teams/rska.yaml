@@ -10,6 +10,8 @@ spec:
   app: rska
   appName: Risk analytics
   owner: rska-owners
+  company: bank
+  businessCapability: Risk management
   costCentre: cc-4710
   workloadType: data-platform
   dataClass: confidential

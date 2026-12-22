@@ -38,6 +38,7 @@ variables {
   app            = "amla"
   environment    = "prod"
   region         = "sydney"
+  company        = "bank"
   cost_centre    = "cc-4521"
   data_class     = "restricted"
   criticality    = "critical"

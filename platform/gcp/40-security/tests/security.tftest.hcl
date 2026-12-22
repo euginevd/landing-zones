@@ -111,8 +111,13 @@ run "operations" {
 run "bank_controls" {
   command = apply
   assert {
-    condition     = output.bank_controls.restricted_key == "EXTERNAL_VPC" && contains(output.bank_controls.autokey_folders, "production")
+    condition     = alltrue([for k in values(output.bank_controls.restricted_keys) : k.protection == "EXTERNAL_VPC"]) && contains(output.bank_controls.autokey_folders, "production")
     error_message = "Restricted data uses Thales-held keys; everything else gets CMEK by Autokey."
+  }
+  # Revoking one company's crypto space leaves the others working, because none is shared.
+  assert {
+    condition     = length(output.bank_controls.restricted_keys) == 3 && length(distinct([for k in values(output.bank_controls.restricted_keys) : k.crypto_space])) == 3
+    error_message = "Every company needs its own crypto space and key."
   }
   assert {
     condition     = output.bank_controls.evidence_locked && output.bank_controls.evidence_days == 2557

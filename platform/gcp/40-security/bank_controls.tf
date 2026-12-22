@@ -3,6 +3,8 @@
 locals {
   keys     = module.config.project_ids.security_tooling
   projects = data.terraform_remote_state.org.outputs.projects
+  # The one list of companies in the group, kept in the request schema (decision 0068).
+  companies = toset(jsondecode(file("${path.module}/../../../requests/schemas/request.v1.json")).properties.spec.properties.company.enum)
 }
 
 # Cloud KMS Autokey: a CMEK per resource, created on demand in sec-security-tooling, for every team folder.
@@ -13,6 +15,7 @@ resource "google_kms_autokey_config" "teams" {
 }
 
 # Restricted data: Cloud EKM over the interconnect to the bank's Thales CipherTrust Manager (keys never leave the bank).
+# Each company has its own crypto space, connection and key, so revoking one leaves the others working (decision 0069).
 resource "google_service_directory_namespace" "ekm" {
   project      = local.keys
   location     = "australia-southeast1"
@@ -35,11 +38,12 @@ resource "google_service_directory_endpoint" "thales" {
 }
 
 resource "google_kms_ekm_connection" "thales" {
+  for_each            = local.companies
   project             = local.keys
-  name                = "ekm-thales-syd"
+  name                = "ekm-${each.key}-syd"
   location            = "australia-southeast1"
   key_management_mode = "CLOUD_KMS"
-  crypto_space_path   = "v0/cryptospaces/bank-restricted"
+  crypto_space_path   = "v0/cryptospaces/${each.key}-restricted"
   service_resolvers {
     service_directory_service = google_service_directory_service.thales.id
     hostname                  = "ekm.bank.internal"
@@ -50,16 +54,18 @@ resource "google_kms_ekm_connection" "thales" {
 }
 
 resource "google_kms_key_ring" "restricted" {
+  for_each = local.companies
   project  = local.keys
-  name     = "kr-restricted-syd"
+  name     = "kr-restricted-${each.key}-syd"
   location = "australia-southeast1"
 }
 
 resource "google_kms_crypto_key" "restricted" {
+  for_each           = local.companies
   name               = "restricted-data"
-  key_ring           = google_kms_key_ring.restricted.id
-  crypto_key_backend = google_kms_ekm_connection.thales.id
-  labels             = local.ops_labels
+  key_ring           = google_kms_key_ring.restricted[each.key].id
+  crypto_key_backend = google_kms_ekm_connection.thales[each.key].id
+  labels             = merge(local.ops_labels, { company = each.key })
   version_template {
     algorithm        = "EXTERNAL_SYMMETRIC_ENCRYPTION"
     protection_level = "EXTERNAL_VPC"

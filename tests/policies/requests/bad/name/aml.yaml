@@ -9,6 +9,8 @@ spec:
   app: amla
   appName: Example app
   owner: amla-owners
+  company: bank
+  businessCapability: Payments
   costCentre: cc-4521
   workloadType: ai-agent
   dataClass: restricted

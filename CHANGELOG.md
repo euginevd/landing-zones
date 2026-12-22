@@ -7,6 +7,8 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- Company split: `spec.company` and `spec.businessCapability` are required on every request, `company` is the seventh tag and a cost category (decision 0068), and each company has its own key area in all three clouds (decision 0069).
+- AWS: traffic between accounts in the same segment goes through the inspection firewall (decision aws/0027), and one RCP per company keeps other companies' identities out of its Restricted accounts, off until `enforce_company_perimeter` is set (decision aws/0028).
 - `spec.repo` in a request (AWS): the deploy role trusts a repo the team already has, and vending doesn't create one. amla uses `aml-agents` and tcla `travel-claims` (decision 0067).
 - GR-13 plan check: a Bedrock application inference profile must be named `<app>-<env>-*` (decision aws/0026).
 - The Companion project section links to aml-agents' enterprise view: both repos, what each owns and how each deploys.

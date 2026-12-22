@@ -11,6 +11,8 @@ spec:
   appName: AML agents
   repo: aml-agents
   owner: amla-owners
+  company: bank
+  businessCapability: Financial crime
   costCentre: cc-4521
   workloadType: ai-agent
   dataClass: restricted

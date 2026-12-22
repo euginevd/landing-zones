@@ -162,7 +162,7 @@ Done when: patch status shows for every server, and a platform fault raises an a
 ## 13. Bank controls
 
 - Approved services: an allowed resource types policy, extended by request once a service is risk-assessed.
-- Key custody: customer-managed keys by default; restricted data on Azure Managed HSM with keys brought from the bank’s Thales HSMs.
+- Key custody: customer-managed keys by default; restricted data on Azure Managed HSM with keys brought from the bank’s Thales HSMs, each company with its own keys ([0069](../decisions/0069-company-keys.md)).
 - Retention: seven years, in immutable storage and locked backup vaults.
 - Disaster recovery by tier, using Australia East and Southeast as the region pair; each tier tested yearly.
 - Resource locks on platform resources, and tenant policies that stop subscriptions being created outside vending or moved in from other tenants.

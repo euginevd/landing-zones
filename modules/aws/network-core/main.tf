@@ -3,10 +3,11 @@
 locals {
   segments = ["prod", "nonprod", "shared", "hybrid"]
 
-  # Cross-segment paths, all via inspection; prod and nonprod never reach each other.
+  # Every path between accounts goes via inspection, inside a segment too, so one company can't reach another
+  # unchecked (decision aws/0027). prod and nonprod never reach each other.
   inspected_paths = {
-    prod    = ["shared", "hybrid"]
-    nonprod = ["shared", "hybrid"]
+    prod    = ["prod", "shared", "hybrid"]
+    nonprod = ["nonprod", "shared", "hybrid"]
   }
 
   # Segments that send internet-bound traffic to inspection (egress through NAT in the hub).
@@ -29,7 +30,7 @@ locals {
       name                          = s
       description                   = "${s} segment"
       require-attachment-acceptance = contains(["prod", "hybrid"], s)
-      isolate-attachments           = false
+      isolate-attachments           = contains(keys(local.inspected_paths), s) # no direct route between two team VPCs
     }]
     network-function-groups = [{
       name                          = "inspection"

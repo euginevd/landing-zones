@@ -173,3 +173,9 @@ variable "mpa_approval_team_arn" {
     error_message = "mpa_approval_team_arn must be an approval team ARN in us-east-1."
   }
 }
+
+variable "enforce_company_perimeter" {
+  description = "GR-12 company perimeter: attaches each company's perimeter policy to its Restricted accounts (decision aws/0028). Off until it has been tried on a Policy Staging account."
+  type        = bool
+  default     = false
+}

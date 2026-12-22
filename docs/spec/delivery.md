@@ -52,7 +52,7 @@ No click ops, meaning no changes made by hand in the cloud console. Everything a
 - A deploy role that trusts only that repo, through OIDC. It’s the only identity that can change anything.
 - Read-only console access for the team’s people, through single sign-on.
 - A guardrail that blocks writes from anyone but the deploy role and a logged, alarmed break-glass role.
-- Required tags on every resource (the six in the [tagging standard](../standards/tagging.md)), so anything in the cloud maps back to its code and anything untagged shows up as click ops.
+- Required tags on every resource (the seven in the [tagging standard](../standards/tagging.md)), so anything in the cloud maps back to its code and anything untagged shows up as click ops.
 
 Sandbox accounts are the one place people can click freely.
 

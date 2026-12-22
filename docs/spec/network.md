@@ -44,7 +44,7 @@ The same standards apply in every cloud; each cloud spec says how.
 | --- | --- |
 | Ingress | Central through each cloud’s edge with a web application firewall: CloudFront in AWS, Front Door in Azure, Cloud Load Balancing with Cloud Armor in GCP |
 | Egress | Central through an inspection hub in each region, running the native firewall by default or Palo Alto as the bank’s choice (see docs/spec/tooling.md) |
-| East-west | Inspected between zones, not within one |
+| East-west | Inspected between accounts, including two in the same environment ([aws/0027](../decisions/aws/0027-inspect-inside-segments.md)) |
 | Platform services | Private endpoints only, no public endpoints |
 
 Not everything goes through the inspection hubs, by design:

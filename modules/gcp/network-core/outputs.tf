@@ -24,8 +24,8 @@ output "security_profile_group" {
 }
 
 output "org_rules" {
-  description = "Org firewall rules by name: direction, action and ranges."
-  value       = { for k, r in google_compute_firewall_policy_rule.org : k => { action = r.action, direction = r.direction, src = r.match[0].src_ip_ranges, dst = r.match[0].dest_ip_ranges } }
+  description = "Org firewall rules by name: priority, direction, action and ranges."
+  value       = { for k, r in google_compute_firewall_policy_rule.org : k => { priority = r.priority, action = r.action, direction = r.direction, src = r.match[0].src_ip_ranges, dst = r.match[0].dest_ip_ranges } }
 }
 
 output "dns" {

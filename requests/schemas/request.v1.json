@@ -72,6 +72,8 @@
         "app",
         "appName",
         "owner",
+        "company",
+        "businessCapability",
         "costCentre",
         "workloadType",
         "dataClass",
@@ -109,6 +111,22 @@
           "type": "string",
           "pattern": "^[a-z][a-z0-9-]{1,29}[a-z0-9]$",
           "description": "Owning team's group ID from the CMDB record, for example amla-owners. Becomes the owner tag. Never an email",
+          "x-source": "cmdb"
+        },
+        "company": {
+          "enum": [
+            "bank",
+            "travel",
+            "health"
+          ],
+          "description": "Company in the group that owns the app, from the CMDB record. Becomes the company tag and decides whose identities reach its Restricted data (decision 0068). The one list of companies: the platform layers read it from here. group is the platform's own value and can't be requested",
+          "x-source": "cmdb"
+        },
+        "businessCapability": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "description": "Business capability the app supports, from the CMDB record, for example Financial crime. Not a tag; reports find it through the app code",
           "x-source": "cmdb"
         },
         "costCentre": {

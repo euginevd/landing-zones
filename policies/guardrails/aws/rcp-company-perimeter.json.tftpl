@@ -1,0 +1,16 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "GR12OnlyThisCompanyReachesItsRestrictedData",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": ["s3:*", "sts:AssumeRole", "kms:*", "secretsmanager:*", "sqs:*", "sns:*", "dynamodb:*", "dsql:*", "bedrock-agentcore:*"],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEqualsIfExists": { "aws:PrincipalAccount": ${jsonencode(trusted_accounts)} },
+        "BoolIfExists": { "aws:PrincipalIsAWSService": "false" }
+      }
+    }
+  ]
+}

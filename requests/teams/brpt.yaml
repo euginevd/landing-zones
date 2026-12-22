@@ -10,6 +10,8 @@ spec:
   app: brpt
   appName: Broker portal
   owner: brpt-owners
+  company: bank
+  businessCapability: Lending
   costCentre: cc-4630
   workloadType: web-app
   dataClass: confidential

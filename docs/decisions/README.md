@@ -58,7 +58,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0043 | [PAM](0043-pam.md) | BeyondTrust | superseded by 0061 | all | security engineering |
 | 0044 | [Identity governance](0044-iga.md) | SailPoint | accepted | all | identity team |
 | 0045 | [Secrets](0045-secrets.md) | HashiCorp Vault Enterprise | superseded by 0062 | all | security engineering |
-| 0046 | [Keys](0046-hsm.md) | Thales Luna and CipherTrust | accepted | all | security engineering |
+| 0046 | [Keys](0046-hsm.md) | Thales Luna and CipherTrust | accepted, partly superseded | all | security engineering |
 | 0047 | [Certificates](0047-certificates.md) | Venafi | accepted | all | security engineering |
 | 0048 | [Backup](0048-backup.md) | Commvault | accepted | all | platform team |
 | 0049 | [Terraform edition](0049-edition.md) | Free CLI in GitHub Actions | accepted | all | platform team |
@@ -80,6 +80,8 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0065 | [ITSM](0065-itsm.md) | ServiceNow for service management, CMDB and risk | accepted | all | security engineering |
 | 0066 | [Log retention](0066-log-retention.md) | Seven years locked in the archives, one year searchable | accepted | all | security engineering |
 | 0067 | [Team repo names](0067-team-repo-names.md) | A request can name a repo the team already has | accepted | aws | platform team |
+| 0068 | [Company code](0068-company.md) | A company on every request, tag and cost report | accepted | all | platform team |
+| 0069 | [Company keys](0069-company-keys.md) | One key area per company | accepted | all | security engineering |
 | aws/0001 | [Base](aws/0001-base.md) | Control Tower 4.0 | accepted | aws | platform team |
 | aws/0002 | [Vending (first version)](aws/0002-vending-aft.md) | Patterned on AFT | superseded | aws | platform team |
 | aws/0003 | [Org structure](aws/0003-org.md) | Security, Infrastructure, Workloads and more | accepted | aws | platform team |
@@ -106,6 +108,8 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | aws/0024 | [Security Lake](aws/0024-security-lake.md) | One normalised OCSF feed for AWS, one year | accepted | aws | security engineering |
 | aws/0025 | [Models approved by exact version](aws/0025-exact-model-versions.md) | Claude 5.5 and Titan Text Embeddings V2, no wildcards | accepted | aws | ai platform |
 | aws/0026 | [Teams make their own model profiles](aws/0026-team-model-profiles.md) | One per model, cost tags enforced in IAM, name checked on the plan | accepted | aws | ai platform |
+| aws/0027 | [Inspect inside a segment](aws/0027-inspect-inside-segments.md) | Accounts in one segment meet only through the firewall | accepted | aws | network team |
+| aws/0028 | [Company perimeter](aws/0028-company-perimeter.md) | One RCP per company on its Restricted accounts | accepted | aws | security engineering |
 | azure/0001 | [Base](azure/0001-base.md) | AVM for Platform Landing Zone | accepted, partly superseded | azure | platform team |
 | azure/0002 | [Vending](azure/0002-vending.md) | Subscription vending module | accepted | azure | platform team |
 | azure/0003 | [Org structure](azure/0003-org.md) | ALZ hierarchy | accepted | azure | platform team |
