@@ -15,7 +15,7 @@ variable "ou_id" {
 }
 
 variable "tags" {
-  description = "The six mandatory tags, plus backup."
+  description = "The seven mandatory tags, plus backup."
   type        = map(string)
 }
 

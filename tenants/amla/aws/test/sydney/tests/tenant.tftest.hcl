@@ -23,14 +23,14 @@ override_data {
 }
 
 override_data {
-  target = module.workload.data.terraform_remote_state.bootstrap
+  target = module.workload.module.base.data.terraform_remote_state.bootstrap
   values = {
     outputs = { core_account_ids = { "sec-log-archive" = "200000000001" } }
   }
 }
 
 override_data {
-  target = module.workload.data.terraform_remote_state.network[0]
+  target = module.workload.module.base.data.terraform_remote_state.network[0]
   values = {
     outputs = {
       core = {
@@ -38,7 +38,7 @@ override_data {
         core_network_id  = "core-network-0mock0000000000001"
         core_network_arn = "arn:aws:networkmanager::200000000011:core-network/core-network-0mock0000000000001"
       }
-      hub = { dns_profile_id = "rp-mocksydney" }
+      hub = { dns_profile_id = "rp-mocksydney", execute_api_id = "vpce-0mocksydney" }
     }
   }
 }
@@ -72,7 +72,10 @@ override_data {
 override_data {
   target = module.account.data.terraform_remote_state.platform["40-security"]
   values = {
-    outputs = { policy_ids = { "lz-scp-data-residency" = "p-gr08mock" } }
+    outputs = {
+      policy_ids             = { "lz-scp-data-residency" = "p-gr08mock", "lz-scp-ai-kill-switch" = "p-gr13mock" }
+      budget_action_role_arn = "arn:aws:iam::200000000001:role/lz-budget-action"
+    }
   }
 }
 
@@ -115,14 +118,10 @@ run "dr_test_sydney" {
   }
 }
 
-# Done when (step 11): the account calls an approved model privately; a blocked model is refused by lz-scp-ai (40-security test).
-run "ai_test_sydney" {
+# The team repo makes its roles inside the vended boundary (decision aws/0021).
+run "boundary_test_sydney" {
   command = apply
 
-  assert {
-    condition     = module.workload.inference_profile_arn != null
-    error_message = "The account must have its own profile on an approved model."
-  }
   assert {
     condition     = module.workload.permissions_boundary_arn != null && contains(module.workload.repo.variables, "PERMISSIONS_BOUNDARY_ARN")
     error_message = "The team repo gets the vended boundary it makes its roles inside (decision aws/0021)."

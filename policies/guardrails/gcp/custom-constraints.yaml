@@ -12,7 +12,7 @@ constraints:
     display_name: GR-07 Buckets carry the required labels
     resource_types: [storage.googleapis.com/Bucket]
     method_types: [CREATE, UPDATE]
-    condition: "!['app-code', 'environment', 'owner', 'cost-centre', 'data-classification', 'criticality'].all(l, l in resource.labels)"
+    condition: "!['app-code', 'environment', 'owner', 'company', 'cost-centre', 'data-classification', 'criticality'].all(l, l in resource.labels)"
     action_type: DENY
   lzBucketAppCodeLabel:
     gr: GR-07

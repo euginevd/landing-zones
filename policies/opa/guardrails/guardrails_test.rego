@@ -3,7 +3,7 @@ package guardrails_test
 import data.guardrails
 import rego.v1
 
-tags := {"app-code": "amla", "environment": "dev", "owner": "amla-owners", "cost-centre": "cc-1000", "data-classification": "internal", "criticality": "standard"}
+tags := {"app-code": "amla", "environment": "dev", "owner": "amla-owners", "company": "bank", "cost-centre": "cc-1000", "data-classification": "internal", "criticality": "standard"}
 
 bucket(region, t) := {"resource_changes": [{"address": "aws_s3_bucket.b", "type": "aws_s3_bucket", "change": {"actions": ["create"], "after": {"region": region, "tags": t}}}]}
 

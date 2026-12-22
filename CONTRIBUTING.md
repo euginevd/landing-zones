@@ -19,7 +19,7 @@ The rules for people and AI coding agents are the same, and they're in [AGENTS.m
 - Tenant folders are generated from request files. Change the request, not the tenant.
 - Pin versions exactly. Tenants pin blueprints by commit SHA in `scripts/vend.py`.
 - No secrets, state, `.tfvars`, real IDs or personal data. The repo is public.
-- Every resource carries the six mandatory tags ([tagging.md](docs/standards/tagging.md)).
+- Every resource carries the seven mandatory tags ([tagging.md](docs/standards/tagging.md)).
 - A new guardrail gets its ID in [guardrails.md](docs/standards/guardrails.md) before any cloud code.
 - Diagrams are drawn by scripts in `scripts/diagrams/` and follow the style spec in its [README](scripts/diagrams/README.md). Change the script, not the SVG.
 - User-facing changes get one line in [CHANGELOG.md](CHANGELOG.md).

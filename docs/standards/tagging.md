@@ -35,7 +35,7 @@ The `app-code` value must be a four-letter app code ([decision 0060](../decision
 - Azure: `GR-07-app-code.json`, added to the GR-07 set on resource groups; resources inherit the tag.
 - GCP: the `lzBucketAppCodeLabel` custom constraint on buckets. Like every custom constraint, it also runs in dry-run on Transitional.
 
-Tenants pin their blueprint, so `company` reaches a tenant when it moves to a blueprint version that takes it. The plan check and the clouds' own required-tag policies refuse a missing `company` once every tenant has moved.
+The plan check and the clouds' own required-tag policies refuse a resource with any of the seven missing.
 
 ## Exceptions
 

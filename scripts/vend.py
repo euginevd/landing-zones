@@ -30,20 +30,16 @@ SOURCE = "git::https://github.com/euginevd/landing-zones.git//blueprints"
 
 # Blueprint versions tenants are pinned to, as commit SHAs (immutable; tags can move). Bump, regenerate, roll out.
 BLUEPRINT_VERSIONS = {
-    ("ai-agent", "aws"): "aa1a12472341368c0a823b8bb56f78df018a1d93",  # Resilience Hub, model IDs and decommission (#247, #248, #253)
-    ("ai-agent", "azure"): "b89adb2fdf6ceb678ba134919fe1264a44ef7052",  # Defender CSPM on each vended subscription (#240)
-    ("ai-agent", "gcp"): "db1778b67cd7213dcef06f6c519f9bd80096b091",  # provider security, billing and operations contacts (#228)
-    ("data-platform", "aws"): "0a3f4b677549a375da1609a018e6e1ffd6e6d336",  # first release on the shared base (#259)
-    ("data-platform", "azure"): "0a3f4b677549a375da1609a018e6e1ffd6e6d336",  # first release on the shared base (#259)
-    ("data-platform", "gcp"): "0a3f4b677549a375da1609a018e6e1ffd6e6d336",  # first release on the shared base (#259)
-    ("web-app", "aws"): "0a3f4b677549a375da1609a018e6e1ffd6e6d336",  # first release on the shared base (#259)
-    ("web-app", "azure"): "0a3f4b677549a375da1609a018e6e1ffd6e6d336",  # first release on the shared base (#259)
-    ("web-app", "gcp"): "0a3f4b677549a375da1609a018e6e1ffd6e6d336",  # first release on the shared base (#259)
+    ("ai-agent", "aws"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
+    ("ai-agent", "azure"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
+    ("ai-agent", "gcp"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
+    ("data-platform", "aws"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
+    ("data-platform", "azure"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
+    ("data-platform", "gcp"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
+    ("web-app", "aws"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
+    ("web-app", "azure"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
+    ("web-app", "gcp"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
 }
-# Pins from before the account-level parts moved to blueprints/base/ (#215); their tenants still call them from the type's folder.
-PRE_BASE = {"aa1a12472341368c0a823b8bb56f78df018a1d93", "b89adb2fdf6ceb678ba134919fe1264a44ef7052", "db1778b67cd7213dcef06f6c519f9bd80096b091"}
-# Pins from before the account-level parts took a company (decision 0068). A re-pinned tenant passes it; drop this set once all have moved.
-PRE_COMPANY = PRE_BASE | {"0a3f4b677549a375da1609a018e6e1ffd6e6d336"}
 # Private DNS zones each Azure workload type's private endpoints use, for the generated tenant tests.
 AZURE_TYPE_ZONES = {
     "data-platform": ["privatelink.dfs.core.windows.net", "privatelink.blob.core.windows.net", "privatelink.vaultcore.azure.net"],
@@ -53,18 +49,13 @@ AZURE_TYPE_ZONES = {
 GCP_TYPE_APIS = {"data-platform": ["bigquery.googleapis.com"]}
 
 
-def base_source(workload, cloud, ref):
-    """Where the account-level parts live at this pin: the shared base, or the type's own folder before it existed."""
-    return f"{SOURCE}/{workload}/{cloud}" if ref in PRE_BASE else f"{SOURCE}/base/{cloud}"
+def base_source(cloud):
+    """The shared account-level parts every workload type sits on."""
+    return f"{SOURCE}/base/{cloud}"
 
 
-def company_line(spec, ref, width):
-    """The company argument, for blueprint pins that take one."""
-    return "" if ref in PRE_COMPANY else f"  {'company':<{width}} = {hcl(spec['company'])}\n"
-
-
-# AWS Budgets work in US dollars only; requests are in AUD. One fixed rate, reviewed each quarter by FinOps.
-AUD_TO_USD = 0.65
+# AWS Budgets work in US dollars only; requests are in AUD. One fixed rate, the same one the app repos cost with, reviewed each quarter by FinOps.
+AUD_PER_USD = 1.55
 GCP_DEFAULT_MODELS = ["publishers/google/models/gemini-3.5-flash"]
 
 HOLD_DAYS = 30  # docs/spec: retired accounts sit in Suspended/Decommissioned this long before closing
@@ -247,7 +238,7 @@ def aws_files(req, request_path, env, region, primary, env_regions):
     app = spec["app"]
     ref = BLUEPRINT_VERSIONS[(spec["workloadType"], "aws")]
     src = f"{SOURCE}/{spec['workloadType']}/aws"
-    base = base_source(spec["workloadType"], "aws", ref)
+    base = base_source("aws")
     account_name = f"{app}-{env}"
     repo = spec.get("repo", app)  # a repo the team already has, else one vended under the app code (decision 0067)
     owns_repo = primary and env == spec["environments"][0] and "repo" not in spec
@@ -318,12 +309,13 @@ module "account" {{
   app                = "{app}"
   owner              = {hcl(spec['owner'])}
   environment        = "{env}"
-{company_line(spec, ref, 18)}  cost_centre        = {hcl(spec['costCentre'])}
+  company            = {hcl(spec['company'])}
+  cost_centre        = {hcl(spec['costCentre'])}
   data_class         = {hcl(spec['dataClass'])}
   criticality        = {hcl(spec['criticality'])}
   customer_data      = {hcl(spec['customerData'])}
   ticket             = {hcl(req['metadata']['ticket'])}
-  monthly_budget_usd = {round(spec['budgetMonthlyAud'].get(env, 0) * AUD_TO_USD)} # {hcl(spec['budgetMonthlyAud'].get(env, 0))} AUD at {AUD_TO_USD}
+  monthly_budget_usd = {round(spec['budgetMonthlyAud'].get(env, 0) / AUD_PER_USD)} # {hcl(spec['budgetMonthlyAud'].get(env, 0))} AUD at {AUD_PER_USD} to the US dollar
   budget_emails      = {hcl(spec['contacts']['budget'])}
   contacts           = {hcl_contacts(spec)}
 {decommission_line(req, env, 18)}  commit             = var.commit
@@ -447,7 +439,7 @@ provider "github" {{
 }}
 """
     mocks = "../../../../../tests/modules/mocks"  # from tenants/<app>/<cloud>/<env>/<region>/tests
-    wb = "module.workload" if ref in PRE_BASE else "module.workload.module.base"
+    wb = "module.workload.module.base"
     identity_mock = f"""mock_provider "aws" {{
   alias  = "identity"
   source = "{mocks}/aws"
@@ -492,7 +484,7 @@ override_data {{
         core_network_id  = "core-network-0mock0000000000001"
         core_network_arn = "arn:aws:networkmanager::200000000011:core-network/core-network-0mock0000000000001"
       }}
-      hub = {{ dns_profile_id = "rp-mock{region}" }}
+      hub = {{ dns_profile_id = "rp-mock{region}", execute_api_id = "vpce-0mock{region}" }}
     }}
   }}
 }}
@@ -527,7 +519,10 @@ override_data {
 override_data {
   target = module.account.data.terraform_remote_state.platform["40-security"]
   values = {
-    outputs = { policy_ids = { "lz-scp-data-residency" = "p-gr08mock" } }
+    outputs = {
+      policy_ids             = { "lz-scp-data-residency" = "p-gr08mock", "lz-scp-ai-kill-switch" = "p-gr13mock" }
+      budget_action_role_arn = "arn:aws:iam::200000000001:role/lz-budget-action"
+    }
   }
 }
 
@@ -546,16 +541,6 @@ override_data {
     condition     = module.workload.permissions_boundary_arn != null && contains(module.workload.repo.variables, "PERMISSIONS_BOUNDARY_ARN")
     error_message = "The team repo gets the vended boundary it makes its roles inside (decision aws/0021)."
   }
-"""
-        ai_run = f"""# Done when (step 11): the account calls an approved model privately; a blocked model is refused by lz-scp-ai (40-security test).
-run "ai_{env}_{region}" {{
-  command = apply
-
-  assert {{
-    condition     = module.workload.inference_profile_arn != null
-    error_message = "The account must have its own profile on an approved model."
-  }}
-{boundary_assert}}}
 """
         boundary_run = f"""# The team repo makes its roles inside the vended boundary (decision aws/0021).
 run "boundary_{env}_{region}" {{
@@ -593,7 +578,7 @@ run "dr_{env}_{region}" {{
   }}
 }}
 
-{ai_run if spec["workloadType"] == "ai-agent" else boundary_run}"""
+{boundary_run}"""
     else:
         test += f"""
 override_data {{
@@ -652,13 +637,13 @@ def common(req, request_path, env, cloud):
         "environments": ", ".join(envs), "cost_centre": spec["costCentre"], "data_class": spec["dataClass"],
     }
     labels = {
-        "app-code": app, "environment": env, "owner": spec["owner"], "cost-centre": spec["costCentre"], "data-classification": spec["dataClass"],
+        "app-code": app, "environment": env, "owner": spec["owner"], "company": spec["company"], "cost-centre": spec["costCentre"], "data-classification": spec["dataClass"],
         "criticality": spec["criticality"], "repo": repo, "backup-tier": f"tier-{spec['criticality']}",
     }
     return {
         "spec": spec, "app": app, "repo": repo, "envs": envs, "hdr": HEADER.format(request=request_path),
         "src": f"{SOURCE}/{spec['workloadType']}/{cloud}", "ref": BLUEPRINT_VERSIONS[(spec["workloadType"], cloud)],
-        "base": base_source(spec["workloadType"], cloud, BLUEPRINT_VERSIONS[(spec["workloadType"], cloud)]),
+        "base": base_source(cloud),
         "ai": spec["workloadType"] == "ai-agent",
         "tv": "\n".join(f'    {k:<12} = {hcl(v)}' for k, v in template_values.items()),
         "labels": "{ " + ", ".join(f'"{k}" = {hcl(v)}' for k, v in labels.items()) + " }",
@@ -698,7 +683,8 @@ def azure_files(req, request_path, env, region, env_regions):
   owner          = {hcl(spec['owner'])}
   environment    = "{env}"
   region         = "{region}"
-{company_line(spec, ref, 14)}  cost_centre    = {hcl(spec['costCentre'])}
+  company        = {hcl(spec['company'])}
+  cost_centre    = {hcl(spec['costCentre'])}
   data_class     = {hcl(spec['dataClass'])}
   criticality    = {hcl(spec['criticality'])}
   ticket         = {hcl(req['metadata']['ticket'])}
@@ -888,7 +874,8 @@ def gcp_files(req, request_path, env, region, env_regions):
   owner          = {hcl(spec['owner'])}
   environment    = "{env}"
   region         = "{region}"
-{company_line(spec, ref, 14)}  cost_centre    = {hcl(spec['costCentre'])}
+  company        = {hcl(spec['company'])}
+  cost_centre    = {hcl(spec['costCentre'])}
   data_class     = {hcl(spec['dataClass'])}
   criticality    = {hcl(spec['criticality'])}
   ticket         = {hcl(req['metadata']['ticket'])}

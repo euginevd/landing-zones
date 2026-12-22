@@ -21,6 +21,7 @@
             "app-code": "amla",
             "environment": "prod",
             "owner": "amla-owners",
+            "company": "bank",
             "data-classification": "restricted",
             "repo": "amla",
             "commit": "0123456789abcdef0123456789abcdef01234567"

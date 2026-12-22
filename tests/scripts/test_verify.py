@@ -18,7 +18,7 @@ def state(*resources):
 
 
 def tags(app, env, owner, cc, dc, crit):
-    return {"app-code": app, "environment": env, "owner": owner, "cost-centre": cc, "data-classification": dc, "criticality": crit, "repo": app}
+    return {"app-code": app, "environment": env, "owner": owner, "company": "bank", "cost-centre": cc, "data-classification": dc, "criticality": crit, "repo": app}
 
 
 AWS = state(

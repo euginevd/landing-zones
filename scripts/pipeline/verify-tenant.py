@@ -7,7 +7,7 @@
 
 With no drift, checks on the state are checks on the cloud. Each folder must show the account, subscription or project
 in its environment's OU, management group or folder; its guardrails attached; a deploy identity that trusts only the
-team repo's environment; a budget; and the six mandatory tags matching the request.
+team repo's environment; a budget; and the seven mandatory tags matching the request.
 """
 import json
 import pathlib
@@ -18,7 +18,7 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 REQUESTS = [ROOT / "requests/teams"]
 GITHUB_OWNER = "reef"
-MANDATORY_TAGS = ["app-code", "environment", "owner", "cost-centre", "data-classification", "criticality"]
+MANDATORY_TAGS = ["app-code", "environment", "owner", "company", "cost-centre", "data-classification", "criticality"]
 AWS_OU = {"prod": "workloads_prod", "test": "workloads_nonprod", "dev": "workloads_nonprod", "sbx": "sandbox"}
 GCP_FOLDER = {"prod": "production", "test": "nonproduction", "dev": "development", "sbx": "sandbox"}
 
@@ -56,10 +56,10 @@ def expected(root):
 
 def check_tags(tags, req, env):
     spec = req["spec"]
-    want = {"app-code": spec["app"], "environment": env, "owner": spec["owner"], "cost-centre": spec["costCentre"],
+    want = {"app-code": spec["app"], "environment": env, "owner": spec["owner"], "company": spec["company"], "cost-centre": spec["costCentre"],
             "data-classification": spec["dataClass"], "criticality": spec["criticality"]}
     wrong = [k for k in MANDATORY_TAGS if (tags or {}).get(k) != want[k]]
-    return not wrong, "all six match the request" if not wrong else f"missing or wrong: {', '.join(wrong)}"
+    return not wrong, "all seven match the request" if not wrong else f"missing or wrong: {', '.join(wrong)}"
 
 
 def check_subjects(subjects, spec, env):

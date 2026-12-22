@@ -17,6 +17,7 @@
             "app-code": "amla",
             "environment": "prod",
             "owner": "amla-owners",
+            "company": "bank",
             "cost-centre": "cc-4521",
             "data-classification": "restricted",
             "criticality": "critical",

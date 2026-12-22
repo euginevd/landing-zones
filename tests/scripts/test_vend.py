@@ -213,14 +213,9 @@ class WorkloadTypes(unittest.TestCase):
                         out = subprocess.run(["terraform", "fmt", "-check", "-"], input=files[name], capture_output=True, text=True)
                         self.assertEqual(out.returncode, 0, name + out.stdout)
 
-    def test_old_pins_take_no_company(self):
-        for ref in vend.PRE_COMPANY:
-            self.assertEqual(vend.company_line({"company": "bank"}, ref, 18), "")
-
-    def test_old_pins_keep_the_old_paths(self):
-        for ref in vend.PRE_BASE:
-            self.assertEqual(vend.base_source("ai-agent", "aws", ref), f"{vend.SOURCE}/ai-agent/aws")
-        self.assertEqual(vend.base_source("ai-agent", "aws", "f" * 40), f"{vend.SOURCE}/base/aws")
+    def test_every_type_sits_on_the_shared_base(self):
+        for cloud in ("aws", "azure", "gcp"):
+            self.assertEqual(vend.base_source(cloud), f"{vend.SOURCE}/base/{cloud}")
 
 
 def cli(*args):
