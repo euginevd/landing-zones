@@ -30,6 +30,7 @@ jobs:
           version: 1.23.3
       - run: pip install -q -r scripts/pipeline/requirements.txt
       - name: Validate, place and check tenant folders
+        id: check
         env:
           BASE: origin/${{ github.base_ref }}
         run: |
@@ -40,10 +41,11 @@ jobs:
           for f in "${files[@]}"; do
             case "$f" in requests/teams/*) python3 scripts/vend.py place "$f" >> "$RUNNER_TEMP/placement.md"; echo >> "$RUNNER_TEMP/placement.md";; esac
           done
+          if [ -s "$RUNNER_TEMP/placement.md" ]; then echo "placed=true" >> "$GITHUB_OUTPUT"; fi
           mapfile -t teams < <(printf '%s\n' "${files[@]}" | grep '^requests/teams/' || true)
           for f in "${teams[@]}"; do if grep -q '^placement:' "$f"; then python3 scripts/vend.py generate --check "$f"; fi; done
       - name: Comment the placement
-        if: hashFiles(format('{0}/placement.md', runner.temp)) != ''
+        if: steps.check.outputs.placed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
