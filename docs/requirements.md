@@ -1,6 +1,6 @@
 # Requirements
 
-Ten things every platform and app in the group has to meet, each traced from a risk or driver in the [context](context.md) to the control that meets it and the test that proves it. An app's own repo points to these by number and adds its own.
+Eleven things every platform and app in the group has to meet, each traced from a risk or driver in the [context](context.md) to the control that meets it and the test that proves it. The table is the group's requirements traceability matrix, which links each requirement to its reason, its control and its test. An app's own repo points to these by number and adds its own.
 
 | ID | Risk or driver | Requirement | Control here | Owner | Proved by |
 | --- | --- | --- | --- | --- | --- |
@@ -14,6 +14,7 @@ Ten things every platform and app in the group has to meet, each traced from a r
 | REQ-08 | Model risk | Every agent has its own identity and can be stopped | [AI agent standard](standards/ai-agents.md), [kill switch](runbooks/ai-kill-switch.md) | Head of cloud | A kill switch drill |
 | REQ-09 | Clean record with regulators | Every change has a reason, an approver and a pipeline run | GR-05 and the [delivery spec](spec/delivery.md) | Head of cloud | A change by hand is refused or flagged |
 | REQ-10 | Clean record with regulators | Logs are complete, locked and kept for seven years | GR-06, [retention](decisions/0034-retention.md) | CISO | Turning a log off is refused |
+| REQ-11 | Lower cost to serve | Every account stays inside its monthly budget, and someone acts on each alert | A budget with alerts on each account ([cost standard](standards/cost.md)) | Head of cloud | An alert that reached its owner |
 
 ## Evidence
 
@@ -26,6 +27,8 @@ Four levels say how far each control has got. Every platform and app in the grou
 
 This repo is code only ([0026](decisions/0026-code-only.md)), so its evidence stops at level 3. An organisation that deploys it runs the last column and records the date.
 
+Inherent risk is the level before any controls, and residual risk is what's left once they work. A residual risk counts only once its controls are proven live, so until then each risk is treated as if it's still at its inherent level.
+
 | Control | Requirements | Level | What a live test adds |
 | --- | --- | --- | --- |
 | Guardrails GR-01 to GR-14 | REQ-02, 03, 07, 09, 10 | Tested with mocks | Each cloud refuses or flags the real call |
@@ -35,6 +38,7 @@ This repo is code only ([0026](decisions/0026-code-only.md)), so its evidence st
 | Exit plan on the request | REQ-05 | Tested with mocks | A rehearsed exit, with its date |
 | AI kill switch, by hand and at the budget | REQ-08 | Tested with mocks | A drill that stops a running agent |
 | Pipeline trust: only the approved plan, from the right repo and environment | REQ-09 | Tested with mocks | The same attempts in a sandbox |
+| Budget with alerts at 80% and 100% on each account | REQ-11 | Tested with mocks | An alert that reaches its owner, and someone acts on it |
 | Requests through ServiceNow | REQ-09 | Designed | A request approved in ServiceNow opens its pull request |
 
 ## Service levels

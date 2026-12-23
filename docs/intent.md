@@ -41,7 +41,7 @@ Not in scope:
 
 ## Group principles
 
-The platform's own principles above follow from the group's, which every platform and app follows. A project that departs from one records why in a decision.
+The platform's own principles above follow from the group's, which every platform and app follows. A project that departs from one needs an exception, which only the architecture review board can allow. It records the reason, an owner and an end date within 12 months in a decision. When the exception ends, the project fixes it or asks again.
 
 | Principle | What it says | What it means for a project |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ Every agent meets these ten points before the model risk committee approves it. 
 
 ## Key requirements
 
-The ten requirements every platform and app meets, and the test behind each, are in [requirements](requirements.md). The platform's own are below.
+The eleven requirements every platform and app meets, and the test behind each, are in [requirements](requirements.md). The platform's own are below.
 
 ### Security
 
