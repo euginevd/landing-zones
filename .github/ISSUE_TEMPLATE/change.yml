@@ -19,3 +19,9 @@ body:
         - label: Changes a standard in docs/standards/
         - label: Switches on a workflow, hook or ruleset
         - label: Changes prod outside a vend request
+  - type: textarea
+    id: depends
+    attributes:
+      label: Impact assessment
+      description: "What depends on the guardrail or standard you're changing, up and down: the requirements it meets, every company and tenant on it, and any exception to it. Start with what points straight to it, then what points to those, and stop when nothing new turns up."
+    validations: { required: true }

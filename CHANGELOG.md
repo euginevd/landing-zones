@@ -7,6 +7,8 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- The change form asks for an impact assessment: what depends on the guardrail or standard, up and down. It can't be sent without one (#326).
+- REQ-11 in [requirements](docs/requirements.md): every account stays inside its monthly budget. The table is named the requirements traceability matrix, residual risk is defined, and only the architecture review board can allow an exception to a group principle, with an end date within 12 months, as in reef-architecture (#327).
 - Resiliency in Azure is an approved service: the intent names each cloud's readiness view (decision 0079).
 - The forensics group is `cld-security` in every cloud: Azure and Google Cloud evidence and signing rights moved from placeholder SOC and SecOps groups to it, matching AWS and the Sentinel alert (decision 0076).
 - [First deploy checks](docs/runbooks/first-deploy-checks.md): every control only a live cloud can prove, by stage, each with how to check it and a result to record. New live-only steps go there instead of keeping their issue open.
