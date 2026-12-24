@@ -56,18 +56,7 @@ The platform's own principles above follow from the group's, which every platfor
 
 ## AI policy
 
-Every agent meets these ten points before the model risk committee approves it. They're based on Australia's AI Ethics Principles. The [AI agent standard](standards/ai-agents.md) says which of them the platform provides.
-
-1. **Owned:** a named business owner and model owner.
-2. **Registered:** in the model inventory and risk-rated.
-3. **Human decision:** a person decides anything that materially affects a customer, money or a regulatory report. Code may make small payments within a limit the business owner signs; a model never does.
-4. **Approved models:** only those on the list, with Restricted data processed in Australia.
-5. **Least data:** each step sees only what it needs, and Restricted data never trains a model.
-6. **Tested:** evaluated and red-teamed before release, monitored after.
-7. **Fair:** checked for bias across customer groups.
-8. **Traceable:** every output traced to its inputs and versions.
-9. **Secure:** an identity per agent, least privilege, no long-lived keys.
-10. **Stoppable:** a tested kill switch, which stops a team's agents in minutes, and a manual fallback.
+The group's AI policy is [POL-002](https://github.com/euginevd/reef-architecture/blob/main/policies/pol-002-responsible-ai.md) in reef-architecture, and it's still a draft. Under it are ten standards that every agent meets before the model risk committee approves it, [STD-026](https://github.com/euginevd/reef-architecture/blob/main/standards/std-026-agent-ownership.md) to [STD-035](https://github.com/euginevd/reef-architecture/blob/main/standards/std-035-agent-kill-switch.md). The [AI agent standard](standards/ai-agents.md) says which parts the platform provides.
 
 ## Key requirements
 
@@ -124,7 +113,7 @@ Moving is a Modify request that changes the cloud. The placement standard runs a
 
 ## Constraints
 
-- APRA CPS 234 and CPS 230, the Privacy Act 1988 and the group's information security policy apply ([compliance](standards/compliance.md)).
+- APRA CPS 234 and CPS 230, the Privacy Act 1988 and the group's [information security policy](https://github.com/euginevd/reef-architecture/blob/main/policies/pol-001-information-security.md) apply ([compliance](standards/compliance.md)).
 - Terraform for the platform, GitHub for code and pipelines, ServiceNow for requests and change records.
 - The group's existing estate comes in over time through a Transitional area in each cloud, and must not break on the way ([delivery spec](spec/delivery.md#brownfield-intake)).
 - A public reference: fictional names, IDs and data only.

@@ -19,7 +19,7 @@
 
 3. Never analyse in the affected account, subscription or project.
 4. Eradicate and recover through pull requests.
-5. Notify: risk and compliance decide on APRA notice (CPS 234: within 72 hours of a material incident) and OAIC for notifiable data breaches.
+5. Notify: the affected company's risk team decides who has to be told, and sends each notice. The group's [deadlines](https://github.com/euginevd/reef-architecture/blob/main/compliance/deadlines.md) list every regulator and how long there is. The shortest is 12 hours from when the company becomes aware, so call the risk team as soon as an incident looks reportable.
 
 ## Preserve evidence
 

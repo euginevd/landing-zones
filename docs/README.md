@@ -5,7 +5,7 @@ The docs follow [Diátaxis](https://diataxis.fr/): each page is one type, so you
 | Type | For | Where |
 | --- | --- | --- |
 | How-to | Getting a job done | [Walkthrough](guides/walkthrough.md), [taking it to production](guides/production.md), [connecting ServiceNow](guides/servicenow.md), [runbooks](runbooks/README.md) |
-| Reference | Looking something up | [Requirements](requirements.md), [specs](spec/), [roadmap](roadmap.md), [standards](standards/README.md), [compatibility](compatibility.md), [information security policy](policies/information-security-policy.md) |
+| Reference | Looking something up | [Requirements](requirements.md), [specs](spec/), [roadmap](roadmap.md), [standards](standards/README.md), [compatibility](compatibility.md), [information security policy](https://github.com/euginevd/reef-architecture/blob/main/policies/pol-001-information-security.md) in reef-architecture |
 | Explanation | Understanding why | [Context](context.md), [intent](intent.md), [architecture](architecture.md), [decision records](decisions/README.md), [lessons](lessons.md) |
 
 ## Conventions

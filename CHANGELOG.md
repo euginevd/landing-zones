@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- The group's policies, risks, appetite, laws and regulator deadlines are linked from reef-architecture, and the copies here are gone (decision 0080, superseding 0028).
 - The change form asks for an impact assessment: what depends on the guardrail or standard, up and down. It can't be sent without one (#326).
 - REQ-11 in [requirements](docs/requirements.md): every account stays inside its monthly budget. The table is named the requirements traceability matrix, residual risk is defined, and only the architecture review board can allow an exception to a group principle, with an end date within 12 months, as in reef-architecture (#327).
 - Resiliency in Azure is an approved service: the intent names each cloud's readiness view (decision 0079).
