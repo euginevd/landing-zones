@@ -18,7 +18,7 @@ Rules:
 - No access keys, client secrets or service account keys anywhere (GR-09).
 - Group membership comes from SailPoint with manager approval; the platform team never adds members.
 - Human sessions last at most 8 hours; admin elevation at most 4.
-- Offshore engineers get no role in `restricted` prod accounts.
+- Offshore engineers get no role in `restricted` or `confidential` prod accounts (decision 0081).
 - On AWS, team repos make IAM roles only through `modules/aws/app-role`: named `<app>-<env>-*`, carrying the account's `<app>-<env>-boundary`, never with admin policies or `*` on `*`.
 
 ## Enforcement

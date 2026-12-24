@@ -1,5 +1,7 @@
 # 0016. Offshore access
 
+> Superseded by [0081](0081-overseas-access.md).
+
 ## Context
 
 Part of the engineering team works from Bengaluru, and production customer data must stay under Australian obligations.

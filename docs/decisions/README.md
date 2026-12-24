@@ -28,7 +28,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0013 | [No click ops](0013-no-click-ops.md) | Changes only through GitHub | accepted | all | security engineering |
 | 0014 | [Pipeline sign-in](0014-oidc.md) | OIDC, no stored secrets | accepted | all | security engineering |
 | 0015 | [AI agents](0015-agents.md) | Agents open PRs, never merge | accepted | all | platform team |
-| 0016 | [Offshore access](0016-offshore.md) | Code yes, prod data no | accepted | all | security engineering |
+| 0016 | [Offshore access](0016-offshore.md) | Code yes, prod data no | superseded | all | security engineering |
 | 0017 | [Intake](0017-intake.md) | ServiceNow or a pull request | accepted | all | platform team |
 | 0018 | [Placement](0018-placement.md) | A standard recommends, the platform team approves | accepted | all | cloud centre of excellence |
 | 0019 | [Vending](0019-vending.md) | Everything in one request | accepted | all | platform team |
@@ -93,6 +93,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0078 | [Clean recovery](0078-clean-recovery.md) | One empty, isolated recovery environment per cloud in Melbourne; restores from the central copy, just-in-time access | accepted | all | platform SRE |
 | 0079 | [Readiness by tier](0079-readiness-by-tier.md) | Critical and important workloads registered with each cloud's readiness view, with a detective check | accepted | all | platform team |
 | 0080 | [Group policies](0080-group-policies.md) | Link to the group's policies, risks and rules in reef-architecture, and keep no copy; cloud standards stay next to the code | accepted | all | security engineering |
+| 0081 | [Overseas access](0081-overseas-access.md) | Code yes, Confidential and Restricted data no; the platform's own designs are Internal | accepted | all | security engineering |
 | aws/0001 | [Base](aws/0001-base.md) | Control Tower 4.0 | accepted | aws | platform team |
 | aws/0002 | [Vending (first version)](aws/0002-vending-aft.md) | Patterned on AFT | superseded | aws | platform team |
 | aws/0003 | [Org structure](aws/0003-org.md) | Security, Infrastructure, Workloads and more | accepted | aws | platform team |
