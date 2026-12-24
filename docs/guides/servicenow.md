@@ -84,7 +84,7 @@ If the record is missing a value, the form shows that field as editable and flag
 
 ### Set by the platform, never on the form
 
-`apiVersion: v1`, `kind`, `metadata.ticket` (the requested item number), `metadata.requestedBy` (the requester's ServiceNow user ID), `metadata.history` and `metadata.attestedOn` (today on a new request, then each time the app owner completes the yearly [attestation](../standards/attestation.md) task). The flow never fills in `placement`; the platform team does that in review. [requests/teams/doca.yaml](../../requests/teams/doca.yaml) shows a finished file.
+`apiVersion: v1`, `kind`, `metadata.ticket` (the requested item number), `metadata.requestedBy` (the requester's ServiceNow user ID), `metadata.history` and `metadata.attestedOn` (today on a new request, then each time the app owner completes the yearly [attestation](../standards/attestation.md) task). The flow never fills in `placement`; the platform team does that in review. [requests/teams/amla.yaml](../../requests/teams/amla.yaml) shows a finished file.
 
 When the schema changes, bump `apiVersion` and update the form in the same release, so old requests stay valid.
 

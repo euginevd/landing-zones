@@ -1,5 +1,7 @@
 # 0028. Standards
 
+> Superseded by [0080](0080-group-policies.md).
+
 ## Context
 
 A policy, its standard and the code that enforces it tend to drift when kept apart.

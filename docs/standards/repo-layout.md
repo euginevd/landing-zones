@@ -18,8 +18,6 @@ landing-zones/
 │   ├── data-platform/
 │   └── web-app/
 ├── docs/
-│   ├── policies/
-│   │   └── information-security-policy.md
 │   ├── runbooks/
 │   ├── standards/
 │   │   ├── backup.md

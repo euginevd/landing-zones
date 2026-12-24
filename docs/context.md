@@ -24,13 +24,7 @@ Risk, technology, security, finance, legal, people and internal audit are group 
 
 ## Top risks
 
-- **Customer data:** stolen, leaked, or mixed between companies.
-- **Service outages:** payments or claims down for longer than their limit.
-- **Third parties:** a key supplier fails or changes its terms.
-- **Contagion:** a problem in one company spreads to another.
-- **Model risk:** a model, artificial intelligence (AI) included, gives wrong answers that people rely on.
-
-The group has no appetite for customer data reaching another company without a lawful reason, a low one for data, security and outages, and a moderate one for change that's tested and can be undone.
+The group's risks, its appetite for each kind and who owns them are in reef-architecture: [risks](https://github.com/euginevd/reef-architecture/blob/main/risk/risks.md) and [appetite](https://github.com/euginevd/reef-architecture/blob/main/risk/appetite.md).
 
 ## Who decides
 
@@ -40,14 +34,7 @@ The group has no appetite for customer data reaching another company without a l
 
 ## Rules that apply
 
-| Rule | Bank | Travel | Health |
-| --- | --- | --- | --- |
-| APRA CPS 230, operational risk | Yes | Through the group and its underwriter | Yes |
-| APRA CPS 234, information security | Yes | Through the group and its underwriter | Yes |
-| Financial Accountability Regime | Yes | No, unless it becomes material to the parent | Yes |
-| Privacy Act 1988 | Yes | Yes, medical claims are sensitive | Yes, nearly everything is sensitive |
-| Anti-money laundering and counter-terrorism financing Act | Yes | No | No |
+The laws each company has to meet are in [reef-architecture's rules](https://github.com/euginevd/reef-architecture/blob/main/compliance/rules.md), with [what covers each one](https://github.com/euginevd/reef-architecture/blob/main/compliance/obligations.md) and [who gets told, by when](https://github.com/euginevd/reef-architecture/blob/main/compliance/deadlines.md). For this platform:
 
-- **The parent counts too:** CPS 230 applies to an authorised holding company, which has to see that it's applied across every company. So this platform and the big cloud providers are managed like key suppliers.
-- **Data stays apart:** companies can't share health data or anything about a suspicious matter report. Other customer data crosses only through an approved interface that returns the smallest answer that works.
-- **The platform is built to the strictest rule any company faces,** and one set of controls covers all three.
+- **It's managed like a key supplier,** and so are the big cloud providers, because CPS 230, the operational risk standard, applies to the holding company as well.
+- **It's built to the strictest rule any company faces,** and one set of controls covers all three.
