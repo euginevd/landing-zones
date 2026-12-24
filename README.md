@@ -10,8 +10,6 @@
 
 Secure cloud foundations for AWS, Azure and Google Cloud, built in Terraform for a fictional Australian financial group. One set of rules covers all three clouds, and a team gets its cloud environment from one request file.
 
-Everything here is tested offline. Nothing has run in a live cloud yet: [Status and evidence](#status-and-evidence) says what that does and doesn't prove.
-
 [![Terraform](https://img.shields.io/badge/Terraform-1.17.3-844FBA?logo=terraform&logoColor=white)](.terraform-version)
 [![AWS provider](https://img.shields.io/badge/aws-6.75.0-232F3E?logo=amazonwebservices&logoColor=white)](docs/compatibility.md)
 [![azurerm](https://img.shields.io/badge/azurerm-5.16.0-0078D4?logo=microsoftazure&logoColor=white)](docs/compatibility.md)
