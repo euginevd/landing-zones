@@ -20,6 +20,7 @@ GitHub serves SVGs opened on their own with a policy that blocks embedded images
 | [identity.svg](../../docs/images/identity.svg) | Identity and access: people, pipelines, AI agents and break-glass | [identity.py](identity.py) |
 | [network.svg](../../docs/images/network.svg) | Network, private by default: edge, inspection, hubs and failover in all three clouds | [network.py](network.py) |
 | [resilience.svg](../../docs/images/resilience.svg) | Resilience: recovery tiers, backups and CPS 230 in all three clouds | [resilience.py](resilience.py) |
+| [reef-logo.svg](../../docs/images/reef-logo.svg) | The group's logo, for the README | Copied from [reef-architecture](https://github.com/euginevd/reef-architecture) |
 | [social.png](../../docs/images/social.png) | GitHub social preview | [social.py](social.py) |
 
 GitHub doesn't read the social preview from the repo: after you redraw it, upload it by hand under Settings, Social preview. `social.py` needs the Playwright CLI.
