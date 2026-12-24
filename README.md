@@ -1,10 +1,8 @@
 <div align="center">
 
-<a href="https://github.com/euginevd/reef-architecture"><img src="docs/images/reef-logo.svg" alt="Reef Financial Group logo" width="72"></a>
-
 # Enterprise Multi-Cloud Landing Zones
 
-[Reef Financial Group](https://github.com/euginevd/reef-architecture) · Shared cloud platform
+Reef Financial Group · Shared cloud platform
 
 **Secure by design. Automated by default.**
 
@@ -16,6 +14,8 @@ Secure cloud foundations for AWS, Azure and Google Cloud, built in Terraform for
 [![google](https://img.shields.io/badge/google-8.12.0-4285F4?logo=googlecloud&logoColor=white)](docs/compatibility.md)<br>
 [![Offline tests](https://img.shields.io/badge/offline%20tests-98%20folders%2C%20348%20runs-2EA44F)](#status-and-evidence)
 [![Runs locally](https://img.shields.io/badge/runs%20locally-no%20cloud%20account%20needed-0B6B74)](#run-it-locally)
+
+<a href="https://github.com/euginevd/reef-architecture"><img src="docs/images/icon-reef.svg" alt="Reef Financial Group" width="18" align="absmiddle"> reef-architecture</a> &nbsp;&nbsp; <a href="https://github.com/euginevd/aml-agents"><img src="docs/images/icon-bank.svg" alt="Reef Bank" width="18" align="absmiddle"> aml-agents</a> &nbsp;&nbsp; <a href="https://github.com/euginevd/travel-claims"><img src="docs/images/icon-umbrella.svg" alt="UnderCover" width="18" align="absmiddle"> travel-claims</a>
 
 [Architecture](#architecture) · [See it work](#see-it-work) · [Security](#security-by-design) · [Operating model](#operating-model) · [Run it locally](#run-it-locally) · [Status](#status-and-evidence)
 
