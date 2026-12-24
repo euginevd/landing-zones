@@ -2,7 +2,7 @@
 
 # Enterprise Multi-Cloud Landing Zones
 
-<sub>Part of [Reef Financial Group](https://github.com/euginevd/reef-architecture) · shared by every company</sub>
+<sub>[Reef Financial Group](https://github.com/euginevd/reef-architecture) · shared by every company</sub>
 
 **Secure by design. Automated by default.**
 
