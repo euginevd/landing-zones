@@ -1,9 +1,10 @@
 # The only file that differs between region folders.
 locals {
-  region        = "ap-southeast-2"
-  region_code   = "syd"
-  azs           = ["ap-southeast-2a", "ap-southeast-2b"]
-  create_global = true # IPAM, Cloud WAN, DX gateway, delegations and CloudFront policies, created once from Sydney.
+  region            = "ap-southeast-2"
+  region_code       = "syd"
+  azs               = ["ap-southeast-2a", "ap-southeast-2b"]
+  create_global     = true # IPAM, Cloud WAN, DX gateway, delegations and CloudFront policies, created once from Sydney.
+  firewall_log_days = 90
   direct_connect = {
     location          = "EqSY3"
     bandwidth         = "10Gbps"

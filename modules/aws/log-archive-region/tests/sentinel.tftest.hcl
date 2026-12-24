@@ -177,3 +177,20 @@ run "guardduty_may_write_only_under_its_prefix" {
     error_message = "Only the GuardDuty admin account's detectors may encrypt findings with the archive key."
   }
 }
+
+# Decision 0084: Sydney's archive also takes Singapore's logs, and only for the regions it's told to.
+run "archive_stands_in_for_singapore" {
+  command = apply
+  variables {
+    guardduty_account_id = "200000000002"
+    central_for_regions  = ["ap-southeast-1"]
+  }
+  assert {
+    condition     = one([for s in jsondecode(aws_s3_bucket_policy.logs.policy).Statement : s if s.Sid == "GuardDutyPutFindings"]).Condition.ArnLike["aws:SourceArn"] == ["arn:aws:guardduty:ap-southeast-2:200000000002:detector/*", "arn:aws:guardduty:ap-southeast-1:200000000002:detector/*"]
+    error_message = "Detectors in Sydney and Singapore may export here, and no others."
+  }
+  assert {
+    condition     = one([for s in jsondecode(aws_kms_key.logs.policy).Statement : s if s.Sid == "CentralLogGroups"]).Condition.ArnLike["kms:EncryptionContext:aws:logs:arn"] == "arn:aws:logs:ap-southeast-2:200000000001:log-group:/lz/central/*" && aws_kms_key.logs.tags["LogsManaged"] == "true"
+    error_message = "CloudWatch may use the archive key for the copied log groups only."
+  }
+}

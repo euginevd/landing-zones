@@ -74,6 +74,7 @@ locals {
   kms_key_arn  = module.base.kms_key_arn
   log_bucket   = module.base.log_bucket
   region_codes = { sydney = "syd", melbourne = "mel", singapore = "sgp" }
+  logs_copied  = var.region == "singapore" # No log archive there: logs are copied to Sydney (decision 0084).
 }
 
 moved {

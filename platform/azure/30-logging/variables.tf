@@ -33,7 +33,7 @@ variable "setup_ips" {
 }
 
 variable "aws_feeds" {
-  description = "AWS feeds for Sentinel's S3 connector, copied from each AWS 30-logging region's sentinel_feed output: region code (syd, mel, sgp) => role ARN and queue URL per log type. Empty for none."
+  description = "AWS feeds for Sentinel's S3 connector, copied from each AWS 30-logging region's sentinel_feed output: region code (syd, mel) => role ARN and queue URL per log type. Empty for none."
   type = map(object({
     role_arn = string
     sqs_urls = map(string)

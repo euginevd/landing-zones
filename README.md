@@ -18,7 +18,7 @@ Assurance today is offline: every layer, module, blueprint and tenant is validat
 [![AWS provider](https://img.shields.io/badge/aws-6.75.0-232F3E?logo=amazonwebservices&logoColor=white)](docs/compatibility.md)
 [![azurerm](https://img.shields.io/badge/azurerm-5.16.0-0078D4?logo=microsoftazure&logoColor=white)](docs/compatibility.md)
 [![google](https://img.shields.io/badge/google-8.12.0-4285F4?logo=googlecloud&logoColor=white)](docs/compatibility.md)<br>
-[![Offline tests](https://img.shields.io/badge/offline%20tests-98%20folders%2C%20346%20runs-2EA44F)](#status-and-evidence)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-98%20folders%2C%20348%20runs-2EA44F)](#status-and-evidence)
 [![Guardrails](https://img.shields.io/badge/guardrails-14%20defined%20in%20code-0B6B74)](docs/standards/guardrails.md)
 [![Runs locally](https://img.shields.io/badge/runs%20locally-no%20cloud%20account%20needed-0B6B74)](#run-it-locally)
 
@@ -137,7 +137,7 @@ Each cloud has the same seven layers, applied in number order, each in its own T
 | `00-bootstrap` | State storage, pipeline identities and OIDC trust. Run once by hand |
 | `10-org` | OUs, management groups or folders, and the platform accounts |
 | `20-identity` | Entra ID federation, access groups and permission sets |
-| `30-logging` | Central logs and the security data lake, per region |
+| `30-logging` | Central logs and the security data lake, in Sydney and Melbourne |
 | `40-security` | Guardrails, security services and backup |
 | `50-network` | IP plan, core network, inspection, ingress and hybrid links, per region |
 | `60-transitional` | Intake for existing accounts, subscriptions and projects, in audit mode |
@@ -325,7 +325,7 @@ Every layer, module, blueprint and tenant is built and tested offline, on Reef F
 
 | Kind | What it proves | Status |
 | --- | --- | --- |
-| Terraform tests on mocked providers | Validates expected resource configuration and control assertions using mocked providers, for each layer, module, blueprint and tenant, including the [threat controls](#threats-and-controls) | 98 folders, 346 runs, pass |
+| Terraform tests on mocked providers | Validates expected resource configuration and control assertions using mocked providers, for each layer, module, blueprint and tenant, including the [threat controls](#threats-and-controls) | 98 folders, 348 runs, pass |
 | Policy tests on sample plans and requests | OPA and Checkov refuse insecure plans, placement and vending follow the rules, tenants match their requests, and every guardrail maps to a control | Pass |
 | Tests in a live cloud | The clouds honour the controls at runtime: the sandbox rollout, DR tests and the phase-two tools | Next stage, in the production guide |
 

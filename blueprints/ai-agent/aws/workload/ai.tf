@@ -142,11 +142,64 @@ resource "aws_bedrock_model_invocation_logging_configuration" "this" {
     embedding_data_delivery_enabled = false
     image_data_delivery_enabled     = false
     video_data_delivery_enabled     = false
-    s3_config {
-      bucket_name = local.log_bucket
-      key_prefix  = "bedrock/${local.account_id}"
+    dynamic "s3_config" {
+      for_each = local.logs_copied ? [] : [1]
+      content {
+        bucket_name = local.log_bucket
+        key_prefix  = "bedrock/${local.account_id}"
+      }
+    }
+    dynamic "cloudwatch_config" {
+      for_each = aws_cloudwatch_log_group.model_calls
+      content {
+        log_group_name = cloudwatch_config.value.name
+        role_arn       = aws_iam_role.model_calls[0].arn
+      }
     }
   }
+  depends_on = [aws_iam_role_policy.model_calls]
+}
+
+# Bedrock only logs inside its own region, and Singapore has no log archive. So there it writes to CloudWatch, which copies
+# each call to the archive account in Sydney as it arrives and drops this one after a day (decision 0084).
+resource "aws_cloudwatch_log_group" "model_calls" {
+  count             = local.logs_copied ? 1 : 0
+  region            = local.aws_region
+  name              = "/lz/bedrock/${var.account_name}"
+  retention_in_days = 1
+  kms_key_id        = local.kms_key_arn
+  tags              = var.tags
+}
+
+resource "aws_iam_role" "model_calls" {
+  count = local.logs_copied ? 1 : 0
+  name  = "${var.account_name}-${local.region_codes[var.region]}-model-call-logs"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "bedrock.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+      Condition = {
+        StringEquals = { "aws:SourceAccount" = local.account_id }
+        ArnLike      = { "aws:SourceArn" = "arn:aws:bedrock:${local.aws_region}:${local.account_id}:*" }
+      }
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "model_calls" {
+  count = local.logs_copied ? 1 : 0
+  name  = "write-model-call-logs"
+  role  = aws_iam_role.model_calls[0].id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+      Resource = "arn:aws:logs:${local.aws_region}:${local.account_id}:log-group:/lz/bedrock/${var.account_name}:log-stream:aws/bedrock/modelinvocations"
+    }]
+  })
 }
 
 # Transaction Search (decision aws/0023): X-Ray sends spans to aws/spans, which AgentCore Observability and online

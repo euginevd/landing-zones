@@ -50,6 +50,19 @@ run "sydney_creates_global_roles_and_replicates" {
   }
 }
 
+# Decision 0084: Singapore's CloudWatch logs are copied here as they arrive.
+run "singapore_logs_land_in_sydney" {
+  command = apply
+  assert {
+    condition     = one(aws_observabilityadmin_centralization_rule_for_organization.central["central"].rule[0].source[*].regions) == toset(["ap-southeast-1"]) && aws_observabilityadmin_centralization_rule_for_organization.central["central"].rule[0].source[0].scope == "OrganizationId = 'o-reef000001'"
+    error_message = "Every account's Singapore log groups must be copied."
+  }
+  assert {
+    condition     = aws_observabilityadmin_centralization_rule_for_organization.central["central"].rule[0].destination[0].account == "200000000001" && aws_observabilityadmin_centralization_rule_for_organization.central["central"].rule[0].destination[0].region == "ap-southeast-2"
+    error_message = "The copies must land in sec-log-archive, in Sydney."
+  }
+}
+
 run "metrics_logs_and_traces_reach_observability" {
   command = plan
 

@@ -63,8 +63,9 @@ Layer 30, per region.
 
 - Organisation CloudTrail and the Config aggregator from Control Tower, landing in Log Archive.
 - VPC flow logs and Route 53 DNS query logs sent to Log Archive.
+- No log store in Singapore: its logs land in Sydney ([decision 0084](../decisions/0084-singapore-logs.md)).
 - Log buckets with S3 Object Lock and KMS encryption.
-- Amazon Security Lake in the Log Archive account, collecting logs and findings in the open OCSF format, so Sentinel and Wiz can read AWS alongside Azure and GCP.
+- Amazon Security Lake in the Log Archive account, in Sydney and Melbourne, collecting logs and findings in the open OCSF format, so Sentinel and Wiz can read AWS alongside Azure and GCP.
 
 Done when: an action in any account shows up in Log Archive.
 

@@ -71,5 +71,6 @@ module "log_archive" {
   replication_role_arn        = length(local.replicate_to) > 0 ? local.replication_role : null
   guardduty_account_id        = var.guardduty_export ? data.terraform_remote_state.bootstrap.outputs.core_account_ids["sec-security-tooling"] : null
   sentinel                    = local.sentinel
+  central_for_regions         = local.central_for
   depends_on                  = [aws_iam_role_policy_attachment.meta_store]
 }

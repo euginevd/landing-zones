@@ -39,6 +39,9 @@ locals {
     Condition = { StringEquals = { "aws:SourceAccount" = var.account_id } }
   }]
 
+  # Detectors in this region, and in the regions this archive stands in for.
+  guardduty_detectors = [for r in concat([var.region], var.central_for_regions) : "arn:aws:guardduty:${r}:${var.guardduty_account_id == null ? "" : var.guardduty_account_id}:detector/*"]
+
   guardduty_key_statements = var.guardduty_account_id == null ? [] : [{
     Sid       = "GuardDutyFindingsExport"
     Effect    = "Allow"
@@ -47,7 +50,7 @@ locals {
     Resource  = "*"
     Condition = {
       StringEquals = { "aws:SourceAccount" = var.guardduty_account_id }
-      ArnLike      = { "aws:SourceArn" = "arn:aws:guardduty:${var.region}:${var.guardduty_account_id}:detector/*" }
+      ArnLike      = { "aws:SourceArn" = local.guardduty_detectors }
     }
   }]
 
@@ -60,7 +63,7 @@ locals {
       Resource  = aws_s3_bucket.logs.arn
       Condition = {
         StringEquals = { "aws:SourceAccount" = var.guardduty_account_id }
-        ArnLike      = { "aws:SourceArn" = "arn:aws:guardduty:${var.region}:${var.guardduty_account_id}:detector/*" }
+        ArnLike      = { "aws:SourceArn" = local.guardduty_detectors }
       }
     },
     {
@@ -71,7 +74,7 @@ locals {
       Resource  = "${aws_s3_bucket.logs.arn}/guardduty/*"
       Condition = {
         StringEquals = { "aws:SourceAccount" = var.guardduty_account_id }
-        ArnLike      = { "aws:SourceArn" = "arn:aws:guardduty:${var.region}:${var.guardduty_account_id}:detector/*" }
+        ArnLike      = { "aws:SourceArn" = local.guardduty_detectors }
       }
     }
   ]

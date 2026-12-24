@@ -184,7 +184,8 @@ resource "aws_config_organization_custom_policy_rule" "app_code" {
 
 # --- GuardDuty findings to the log archive, read by Sentinel (decision 0040) ---
 locals {
-  region_folders = { "ap-southeast-2" = "sydney", "ap-southeast-4" = "melbourne", "ap-southeast-1" = "singapore" }
+  # The 30-logging folder that holds each region's archive. Singapore has none, so its findings go to Sydney (decision 0084).
+  archive_folders = { "ap-southeast-2" = "sydney", "ap-southeast-4" = "melbourne", "ap-southeast-1" = "sydney" }
 }
 
 data "terraform_remote_state" "logging" {
@@ -192,7 +193,7 @@ data "terraform_remote_state" "logging" {
   backend  = "s3"
   config = {
     bucket       = var.state_bucket
-    key          = "platform/aws/30-logging/${local.region_folders[each.value]}.tfstate"
+    key          = "platform/aws/30-logging/${local.archive_folders[each.value]}.tfstate"
     region       = var.home_region
     use_lockfile = true
   }

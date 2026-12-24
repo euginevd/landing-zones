@@ -13,6 +13,11 @@ output "kms_key_arn" {
   value       = aws_kms_key.logs.arn
 }
 
+output "central_log_group_prefix" {
+  description = "Where CloudWatch puts the log groups it copies from regions with no archive of their own."
+  value       = local.central_log_group_prefix
+}
+
 output "security_lake_arn" {
   description = "Security Lake data lake ARN for this region."
   value       = aws_securitylake_data_lake.this.arn

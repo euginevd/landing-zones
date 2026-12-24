@@ -152,7 +152,7 @@ C1=[('Every account',None,[('i','aws-cloudtrail','Organisation CloudTrail','Mana
     ('Every project',None,[('i','gcp-logging','Organisation log sinks','Audit, VPC flow, DNS and firewall logs'),
                           ('n','spec','Data Access audit logs','Explicitly enabled for services with customer data'),
                           ('n','check','Cloud Identity sign-ins','Caught by the same sinks')],('c','GR-06: IAM deny protects log sinks'))]
-C2=[('sec-log-archive account',None,[('i','aws-s3','Sydney, Melbourne, Singapore archives','Singapore holds no Australian customer data'),
+C2=[('sec-log-archive account',None,[('i','aws-s3','Sydney and Melbourne archives','Singapore logs land in Sydney'),
                                      ('i','aws-security-lake','Amazon Security Lake','OCSF store for Wiz and investigation'),
                                      ('i','aws-kms','KMS key per region','Encrypts the buckets and the lake')],('c','Object Lock in compliance mode')),
     ('Two workspaces, one archive',None,[('i','azure-log-analytics','law-lz-ops-syd','Operations, in infra-management, 90 days'),

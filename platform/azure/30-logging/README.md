@@ -22,7 +22,7 @@ One state. Azure keeps one operations workspace for every region, in Australia E
 
 Switch on the Sentinel data lake in the Defender portal (decision azure/0021); it has no Terraform resource yet.
 
-AWS logs reach Sentinel through its AWS S3 connector (decision 0040). The clouds don't read each other's state, so the values are copied once: `sentinel_workspace_guid` from this layer goes into `sentinel` in each AWS `30-logging` region, and each region's `sentinel_feed` output comes back here as `aws_feeds`, keyed by region code.
+AWS logs reach Sentinel through its AWS S3 connector (decision 0040). The clouds don't read each other's state, so the values are copied once: `sentinel_workspace_guid` from this layer goes into `sentinel` in each AWS `30-logging` region with an archive (Sydney and Melbourne), and each one's `sentinel_feed` output comes back here as `aws_feeds`, keyed by region code.
 
 ## Done when
 

@@ -24,7 +24,7 @@ Hub VPCs are carved from the region's `shared` range in the IP plan: inspection 
 | `firewall_vendor` | native (AWS Network Firewall) or paloalto (Palo Alto Cloud NGFW through a Gateway Load Balancer endpoint). | `string` | `"native"` | no |
 | `interface_endpoints` | Interface endpoints shared from this region's endpoints VPC. | `list(string)` | see `variables.tf` | no |
 | `internal_cidrs` | Private ranges reachable through the core network (all clouds and on-premises). | `list(string)` | `["10.0.0.0/8", "172.16.0.0/12"]` | no |
-| `log_retention_days` | Days to keep firewall logs in CloudWatch (the archive copy is kept seven years). | `number` | `90` | no |
+| `log_retention_days` | Days to keep firewall logs in this region's CloudWatch. One day in Singapore, whose logs are copied to Sydney as they arrive (decision 0084). | `number` | `90` | no |
 | `ngfw_endpoint_service_name` | Cloud NGFW endpoint service name, when firewall_vendor is paloalto. | `string` | `null` | no |
 
 ## Outputs
