@@ -58,7 +58,7 @@ output "kms_key_arn" {
 }
 
 output "log_bucket" {
-  description = "Log Archive bucket for this region."
+  description = "Log Archive bucket for this region's logs. Singapore's is Sydney's (decision 0084)."
   value       = local.log_bucket
 }
 

@@ -47,6 +47,7 @@ locals {
     "malware-protection.guardduty.amazonaws.com",
     "member.org.stacksets.cloudformation.amazonaws.com",
     "networkmanager.amazonaws.com",
+    "observabilityadmin.amazonaws.com",
     "ram.amazonaws.com",
     "securityhub.amazonaws.com",
     "securitylake.amazonaws.com",

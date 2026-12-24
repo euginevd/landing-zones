@@ -19,6 +19,7 @@ One region's slice of the log archive in sec-log-archive: an Object Lock (compli
 | Name | Description | Type | Default | Required |
 | --- | --- | --- | --- | --- |
 | `account_id` | The sec-log-archive account ID. | `string` | n/a | yes |
+| `central_for_regions` | Other regions whose logs land here because they have no archive of their own (Singapore, in Sydney; decision 0084). GuardDuty in them may export here, and CloudWatch Logs copies made from them are encrypted with the archive key. | `list(string)` | `[]` | no |
 | `guardduty_account_id` | GuardDuty delegated admin (sec-security-tooling). Set, its detectors may export findings under guardduty/ in this bucket. Null for none. | `string` | `null` | no |
 | `meta_store_manager_role_arn` | Security Lake meta store manager role (created once, in the Sydney folder). | `string` | n/a | yes |
 | `org_id` | AWS Organizations ID; only the org may deliver logs. | `string` | n/a | yes |
@@ -38,6 +39,7 @@ One region's slice of the log archive in sec-log-archive: an Object Lock (compli
 | --- | --- |
 | `bucket_arn` | Log archive bucket for flow, DNS and access logs in this region. |
 | `bucket_name` | Log archive bucket name. |
+| `central_log_group_prefix` | Where CloudWatch puts the log groups it copies from regions with no archive of their own. |
 | `kms_key_arn` | Log archive key in this region. |
 | `security_lake_arn` | Security Lake data lake ARN for this region. |
 | `sentinel` | What Sentinel's AWS S3 connectors need: the role ARN and a queue URL per log type. Null when sentinel is unset. |

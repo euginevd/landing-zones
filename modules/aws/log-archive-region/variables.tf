@@ -69,6 +69,12 @@ variable "guardduty_account_id" {
   }
 }
 
+variable "central_for_regions" {
+  description = "Other regions whose logs land here because they have no archive of their own (Singapore, in Sydney; decision 0084). GuardDuty in them may export here, and CloudWatch Logs copies made from them are encrypted with the archive key."
+  type        = list(string)
+  default     = []
+}
+
 variable "sentinel" {
   description = "Microsoft Sentinel's AWS S3 connector (decision 0040): the workspace ID (GUID), an existing Sentinel OIDC provider ARN (null creates it; create it once per account), the log types read from this bucket, and an opt-in CloudTrail bucket. Null builds nothing."
   type = object({

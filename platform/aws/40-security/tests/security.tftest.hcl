@@ -619,6 +619,10 @@ run "guardduty_findings_reach_the_log_archive_for_sentinel" {
     error_message = "Every region's detector must export its findings."
   }
   assert {
+    condition     = local.archive_folders["ap-southeast-1"] == "sydney"
+    error_message = "Singapore's findings go to Sydney's archive: it has none of its own (decision 0084)."
+  }
+  assert {
     condition     = alltrue([for d in aws_guardduty_publishing_destination.log_archive : d.destination_arn == "arn:aws:s3:::lz-log-archive-syd-200000000001/guardduty" && d.kms_key_arn == "arn:aws:kms:ap-southeast-2:200000000001:key/00000000-0000-0000-0000-0000000010a1"])
     error_message = "Findings go under guardduty/ in the log archive, encrypted with the archive key, where Sentinel's queue is notified."
   }

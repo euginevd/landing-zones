@@ -13,7 +13,7 @@ GR-08 covers both classes: in the pipeline, in the policy each AWS account gets 
 ## Consequences
 
 - A Confidential workload can't be built in Singapore. Public and Internal ones still can.
-- The platform's own Singapore log archive (`platform/aws/30-logging/singapore`) is tagged `confidential`, so the pipeline refuses its plan. Where Singapore's logs go is still to be decided, and that has to happen before the Singapore region is deployed.
+- The platform's own Singapore log archive was tagged `confidential`, so this rule would have refused it. [0084](0084-singapore-logs.md) takes it out and sends Singapore's logs to Sydney.
 
 ## Alternatives
 

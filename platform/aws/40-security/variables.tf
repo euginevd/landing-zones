@@ -181,7 +181,7 @@ variable "enforce_company_perimeter" {
 }
 
 variable "guardduty_export" {
-  description = "Export GuardDuty findings to each region's log archive bucket under guardduty/, for Sentinel's AWS S3 connector (decision 0040). Set guardduty_export in 30-logging first, so the bucket lets GuardDuty write."
+  description = "Export GuardDuty findings to each region's log archive bucket (Sydney's for Singapore) under guardduty/, for Sentinel's AWS S3 connector (decision 0040). Set guardduty_export in 30-logging first, so the bucket lets GuardDuty write."
   type        = bool
   default     = false
 }

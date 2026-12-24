@@ -59,6 +59,10 @@ run "singapore_hub" {
     error_message = "Global pieces are created once, from Sydney."
   }
   assert {
+    condition     = local.firewall_log_days == 1
+    error_message = "Singapore keeps its firewall logs for the shortest time it can: the copy is in Sydney (decision 0084)."
+  }
+  assert {
     condition     = module.hub.vpc_cidrs.inspection == "10.84.0.0/20"
     error_message = "The hub must sit in this region's shared range."
   }

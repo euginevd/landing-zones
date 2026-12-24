@@ -9,7 +9,7 @@ The AWS landing zone, built on Control Tower and AWS Organizations, following th
 | [00-bootstrap](00-bootstrap/) | Organisation, Control Tower 4.0, state bucket, `lz-plan` and `lz-deploy` roles | One, run once by hand |
 | [10-org](10-org/) | OUs, platform accounts, delegated admins, cost tracking | One |
 | [20-identity](20-identity/) | IAM Identity Center with Entra ID, permission sets, root access, break-glass | One |
-| [30-logging](30-logging/) | Log archive with Object Lock, Security Lake | Per region |
+| [30-logging](30-logging/) | Log archive with Object Lock, Security Lake. Singapore's logs land in Sydney | Per region |
 | [40-security](40-security/) | SCPs and RCPs, Security Hub, GuardDuty, backup vaults, Bedrock guardrail | One |
 | [50-network](50-network/) | IPAM, Cloud WAN, inspection, Direct Connect, Firewall Manager | Per region |
 | [60-transitional](60-transitional/) | Existing accounts, moved to Workloads once they pass the check | One |

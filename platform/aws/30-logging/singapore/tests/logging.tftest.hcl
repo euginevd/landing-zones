@@ -1,7 +1,4 @@
 mock_provider "aws" {
-  source = "../../../../tests/modules/mocks/aws"
-}
-mock_provider "aws" {
   alias  = "management"
   source = "../../../../tests/modules/mocks/aws"
 }
@@ -28,17 +25,16 @@ override_data {
   }
 }
 
-run "logging" {
-  command = apply
-  # An action in any account shows up in Log Archive: the org trail comes from Control Tower,
-  # and Security Lake here collects management events from every account in this region.
+# Decision 0084: nothing here holds logs, so nothing here is Confidential (GR-08).
+run "singapore_keeps_no_logs" {
+  command = plan
   assert {
-    condition     = contains(keys(module.log_archive), "security_lake_arn")
-    error_message = "Security Lake must be set up in this region."
+    condition     = module.tags.tags["data-classification"] == "internal"
+    error_message = "Confidential data can't sit in Singapore."
   }
   assert {
-    condition     = startswith(module.log_archive.bucket_name, "lz-log-archive-${local.region_code}-200000000001")
-    error_message = "Logs must land in sec-log-archive."
+    condition     = length(regexall("log-archive-region|aws_s3_bucket|aws_securitylake|aws_cloudwatch_log_group", join("", [for f in fileset(path.module, "*.tf") : file("${path.module}/${f}")]))) == 0
+    error_message = "Singapore has no log store of its own: its logs land in Sydney."
   }
 }
 
@@ -52,16 +48,5 @@ run "metrics_logs_and_traces_reach_observability" {
   assert {
     condition     = one(aws_cloudformation_stack_instances.oam_link.deployment_targets).organizational_unit_ids == toset(["r-abcd"])
     error_message = "Every account, including new ones, links to the sink."
-  }
-}
-
-run "region_uses_the_global_sentinel_provider" {
-  command = plan
-  variables {
-    sentinel = { workspace_id = "00000000-0000-0000-0000-00000000a001" }
-  }
-  assert {
-    condition     = local.sentinel.oidc_provider_arn == "arn:aws:iam::200000000001:oidc-provider/sts.windows.net/33e01921-4d64-4f8c-a055-5bdaffd5e33d/"
-    error_message = "Only Sydney creates the Sentinel OIDC provider; other regions trust it."
   }
 }

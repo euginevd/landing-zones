@@ -1,5 +1,7 @@
 # 0024. Security Lake
 
+> Singapore is left out by [0084](../0084-singapore-logs.md): the lake would keep Confidential logs there.
+
 Dated 20 December 2026.
 
 ## Context
@@ -12,7 +14,7 @@ Amazon Security Lake in sec-log-archive is the one normalised store for AWS: Clo
 
 Why: without the lake, every log source would have to be wired into the SIEM and the CNAPP separately, for every account. With it, each source lands once in OCSF, a new account is covered with no extra pipeline, and a new tool subscribes once.
 
-Sources switched on in every account and region (`modules/aws/log-archive-region`):
+Sources switched on in every account, in Sydney and Melbourne (`modules/aws/log-archive-region`):
 
 | Source | What it records |
 | --- | --- |

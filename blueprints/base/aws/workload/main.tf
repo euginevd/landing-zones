@@ -12,7 +12,8 @@ locals {
 
   account_id   = data.aws_caller_identity.this.account_id
   region_codes = { sydney = "syd", melbourne = "mel", singapore = "sgp" }
-  log_bucket   = "lz-log-archive-${local.region_codes[var.region]}-${data.terraform_remote_state.bootstrap.outputs.core_account_ids["sec-log-archive"]}"
+  log_regions  = { sydney = "syd", melbourne = "mel", singapore = "syd" } # Singapore has no log archive, so its logs go to Sydney (decision 0084).
+  log_bucket   = "lz-log-archive-${local.log_regions[var.region]}-${data.terraform_remote_state.bootstrap.outputs.core_account_ids["sec-log-archive"]}"
 }
 
 module "baseline" {

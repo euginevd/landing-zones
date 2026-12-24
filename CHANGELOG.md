@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- Singapore's logs land in Sydney, and it has no log store of its own: flow logs and GuardDuty findings go straight there, and CloudWatch copies the rest (decision 0084).
 - GR-08 keeps Confidential data in Sydney and Melbourne too, in the pipeline, AWS and Azure (decision 0083).
 - A line under the README title says where this repo sits in the group, and every new team repo starts with one.
 - The plan for post-quantum evidence signing: two signatures by the end of 2028, the new one only after 2030 (decision 0082).

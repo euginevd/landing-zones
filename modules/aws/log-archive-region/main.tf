@@ -3,6 +3,17 @@
 # collecting logs and findings in OCSF so Sentinel and Wiz can read AWS next to Azure and GCP.
 locals {
   bucket_name = "lz-log-archive-${var.region_code}-${var.account_id}"
+
+  # Log groups CloudWatch copies here from regions with no archive of their own (decision 0084).
+  central_log_group_prefix = "/lz/central"
+  central_key_statements = length(var.central_for_regions) == 0 ? [] : [{
+    Sid       = "CentralLogGroups"
+    Effect    = "Allow"
+    Principal = { Service = "logs.${var.region}.amazonaws.com" }
+    Action    = ["kms:Encrypt", "kms:Decrypt", "kms:ReEncrypt*", "kms:GenerateDataKey*", "kms:DescribeKey"]
+    Resource  = "*"
+    Condition = { ArnLike = { "kms:EncryptionContext:aws:logs:arn" = "arn:aws:logs:${var.region}:${var.account_id}:log-group:${local.central_log_group_prefix}/*" } }
+  }]
 }
 
 resource "aws_kms_key" "logs" {
@@ -28,8 +39,10 @@ resource "aws_kms_key" "logs" {
         Resource  = "*"
         Condition = { StringEquals = { "aws:SourceOrgID" = var.org_id } }
       }
-    ], local.guardduty_key_statements, local.sentinel_key_statements)
+    ], local.central_key_statements, local.guardduty_key_statements, local.sentinel_key_statements)
   })
+  # CloudWatch Logs only uses a customer key for its copies when the key carries this tag.
+  tags = length(var.central_for_regions) == 0 ? null : { LogsManaged = "true" }
 }
 
 resource "aws_s3_bucket" "logs" {

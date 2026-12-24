@@ -110,7 +110,7 @@ variable "cloud_vpn_peers" {
 }
 
 variable "log_retention_days" {
-  description = "Days to keep firewall logs in CloudWatch (the archive copy is kept seven years)."
+  description = "Days to keep firewall logs in this region's CloudWatch. One day in Singapore, whose logs are copied to Sydney as they arrive (decision 0084)."
   type        = number
   default     = 90
 }

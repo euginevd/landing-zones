@@ -111,6 +111,7 @@ module "hub" {
   ngfw_endpoint_service_name = var.ngfw_endpoint_service_name
   dns_forwarders             = var.dns_forwarders
   direct_connect             = local.direct_connect
+  log_retention_days         = local.firewall_log_days
   cloud_vpn_peers            = local.cloud_vpn_peers
 }
 

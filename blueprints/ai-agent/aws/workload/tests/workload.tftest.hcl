@@ -100,6 +100,34 @@ run "logs_and_private_gateway" {
   }
 }
 
+# Decision 0084: Bedrock only logs in its own region, so Singapore's calls go through CloudWatch to Sydney.
+run "singapore_model_calls_are_copied_to_sydney" {
+  command = plan
+  variables {
+    account_name = "amla-dev"
+    environment  = "dev"
+    backup_tier  = "tier-standard"
+    region       = "singapore"
+    regions      = ["singapore"]
+    tags = {
+      app-code            = "amla", environment = "dev", owner = "amla-owners", cost-centre = "cc-4521"
+      data-classification = "internal", criticality = "critical", repo = "amla", commit = "abc123"
+    }
+  }
+  assert {
+    condition     = length(aws_bedrock_model_invocation_logging_configuration.this.logging_config[0].s3_config) == 0 && aws_bedrock_model_invocation_logging_configuration.this.logging_config[0].cloudwatch_config[0].log_group_name == "/lz/bedrock/amla-dev"
+    error_message = "Singapore has no archive bucket for Bedrock to write to."
+  }
+  assert {
+    condition     = aws_cloudwatch_log_group.model_calls[0].retention_in_days == 1
+    error_message = "The Singapore copy is kept for the shortest time CloudWatch allows."
+  }
+  assert {
+    condition     = local.log_bucket == "lz-log-archive-syd-200000000001"
+    error_message = "Everything else goes straight to Sydney's archive."
+  }
+}
+
 # Decision aws/0023: Cedar at the gateway in a platform-owned engine, and spans for online evaluation.
 run "gateway_policy_engine" {
   command = apply

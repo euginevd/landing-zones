@@ -1,9 +1,10 @@
 # The only file that differs between region folders.
 locals {
-  region        = "ap-southeast-4"
-  region_code   = "mel"
-  azs           = ["ap-southeast-4a", "ap-southeast-4b"]
-  create_global = false
+  region            = "ap-southeast-4"
+  region_code       = "mel"
+  azs               = ["ap-southeast-4a", "ap-southeast-4b"]
+  create_global     = false
+  firewall_log_days = 90
   direct_connect = {
     location          = "EqME2"
     bandwidth         = "10Gbps"
