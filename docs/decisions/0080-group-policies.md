@@ -4,7 +4,7 @@
 
 ## Context
 
-Decision 0028 kept a read-only copy of the information security policy in docs/policies/. The group's policies, risks and rules now have a master copy in [reef-architecture](https://github.com/euginevd/reef-architecture/blob/main/policies/README.md) ([DEC-25](https://github.com/euginevd/reef-architecture/blob/main/decisions/dec-25-one-master-copy.md)), and a second copy here can fall out of step with it.
+Decision 0028 kept a read-only copy of the information security policy in docs/policies/. The group's policies, risks and rules now have a master copy in [reef-architecture](https://github.com/euginevd/reef-architecture/blob/main/policies/README.md) ([DEC-25](https://github.com/euginevd/reef-architecture/blob/main/decisions/dec-25-master-copy.md)), and a second copy here can fall out of step with it.
 
 ## Decision
 

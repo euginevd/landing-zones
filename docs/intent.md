@@ -56,7 +56,7 @@ The platform's own principles above follow from the group's, which every platfor
 
 ## AI policy
 
-The group's AI policy is [POL-002](https://github.com/euginevd/reef-architecture/blob/main/policies/pol-002-responsible-ai.md) in reef-architecture, and it's still a draft. Under it are ten standards that every agent meets before the model risk committee approves it, [STD-026](https://github.com/euginevd/reef-architecture/blob/main/standards/std-026-agent-ownership.md) to [STD-035](https://github.com/euginevd/reef-architecture/blob/main/standards/std-035-agent-kill-switch.md). The [AI agent standard](standards/ai-agents.md) says which parts the platform provides.
+The group's AI policy is [POL-002](https://github.com/euginevd/reef-architecture/blob/main/policies/pol-002-responsible-ai.md) in reef-architecture, and it's still a draft. Under it are ten standards that every agent meets before the model risk committee approves it, [STD-026](https://github.com/euginevd/reef-architecture/blob/main/standards/std-026-agent-ownership.md) to [STD-035](https://github.com/euginevd/reef-architecture/blob/main/standards/std-035-kill-switch.md). The [AI agent standard](standards/ai-agents.md) says which parts the platform provides.
 
 ## Key requirements
 

@@ -4,7 +4,7 @@
 
 ## Context
 
-Part of the engineering team works from Bengaluru. Decision 0016 kept them away from production customer data, but the data classification standard still let Confidential data be read from overseas. The group's rule, [STD-001](https://github.com/euginevd/reef-architecture/blob/main/standards/std-001-customer-data-stays-in-australia.md), keeps Confidential data in Sydney and Melbourne as well as Restricted.
+Part of the engineering team works from Bengaluru. Decision 0016 kept them away from production customer data, but the data classification standard still let Confidential data be read from overseas. The group's rule, [STD-001](https://github.com/euginevd/reef-architecture/blob/main/standards/std-001-residency.md), keeps Confidential data in Sydney and Melbourne as well as Restricted.
 
 ## Decision
 
