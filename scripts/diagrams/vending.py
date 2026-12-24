@@ -231,7 +231,7 @@ shield(gx+16,ly+ch2-42,22); text(gx+46,ly+ch2-25,'Each deploy identity: OIDC tru
 ex=gx+16+3*bw+2*og+18; ew=gx+gw-16-ex
 rect(ex,ly+72,ew,ch2-88,TINT,'#B9D6D8',8)
 text(ex+16,ly+100,'Delivered to the team',18,600,TEAL)
-ev=[('github','i','Team repo, keyless deploy'),('entra-id','i','Read-only console access'),('gate','n','Infrastructure changes via pipeline'),('shield','n','14 guardrails, six tags'),('decision','n','Private network, if asked'),('tag','n','Budgets and cost alerts')]
+ev=[('github','i','Team repo, keyless deploy'),('entra-id','i','Read-only console access'),('gate','n','Infrastructure changes via pipeline'),('shield','n','14 guardrails, seven tags'),('decision','n','Private network, if asked'),('tag','n','Budgets and cost alerts')]
 for j,(h,kind,t) in enumerate(ev):
     yy=ly+112+j*27
     if kind=='i': img(h,ex+16,yy,20)
