@@ -75,7 +75,7 @@ locals {
     }
     "lz-scp-data-residency" = {
       type        = "SERVICE_CONTROL_POLICY"
-      description = "GR-08 customer data stays in Australia; attached to restricted-class accounts at vending"
+      description = "GR-08 customer data stays in Australia; attached to confidential and restricted accounts at vending"
       content = templatefile("${local.guardrails}/scp-data-residency.json.tftpl", {
         australian_regions = var.australian_regions
         exempt_roles       = ["arn:aws:iam::*:role/AWSControlTowerExecution", "arn:aws:iam::*:role/lz-break-glass"]

@@ -11,7 +11,7 @@ Four classes. Customer data is always `restricted`.
 
 The class on each request drives:
 
-- Region: `confidential` and `restricted` can't be placed or recovered in Singapore. The placement policy refuses both, and GR-08 also refuses `restricted` in the cloud itself.
+- Region: `confidential` and `restricted` can't be placed or recovered in Singapore. The placement policy refuses both, and so does GR-08 in the cloud itself ([decision 0083](../decisions/0083-confidential-residency.md)).
 - Placement: the first hard rule in requests/placement/.
 - Offshore access: engineers in Bengaluru get no role in `prod` accounts tagged `restricted` or `confidential` ([decision 0081](../decisions/0081-overseas-access.md)).
 - Keys: see keys-and-secrets.md.

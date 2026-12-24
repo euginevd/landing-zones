@@ -35,7 +35,7 @@ locals {
   security = data.terraform_remote_state.platform["40-security"].outputs
 
   ou_key       = { prod = "workloads_prod", test = "workloads_nonprod", dev = "workloads_nonprod", sbx = "sandbox" }[var.environment]
-  restricted   = var.customer_data || var.data_class == "restricted"
+  in_australia = var.customer_data || contains(["confidential", "restricted"], var.data_class) # GR-08
   readonly_grp = "${module.naming.group_prefix}-readonly"
 }
 
@@ -56,7 +56,7 @@ module "account" {
   monthly_budget_usd       = var.monthly_budget_usd
   budget_emails            = var.budget_emails
   contacts                 = var.contacts
-  data_residency_policy_id = local.restricted ? local.security.policy_ids["lz-scp-data-residency"] : null
+  data_residency_policy_id = local.in_australia ? local.security.policy_ids["lz-scp-data-residency"] : null
   decommission             = var.decommission
   ai_cap = {
     policy_id = local.security.policy_ids["lz-scp-ai-kill-switch"]

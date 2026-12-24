@@ -4,6 +4,7 @@ import importlib.util
 import json
 import pathlib
 import unittest
+import unittest.mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("verify_tenant", ROOT / "scripts/pipeline/verify-tenant.py")
@@ -65,6 +66,20 @@ class Verify(unittest.TestCase):
         st["values"]["root_module"]["child_modules"][0]["resources"] = [r for r in st["values"]["root_module"]["child_modules"][0]["resources"] if r["type"] not in ("aws_organizations_policy_attachment", "aws_budgets_budget")]
         self.assertEqual(self.failed("tenants/amla/aws/prod/sydney", st), [
             "Account in its OU", "Budget", "Deploy identity trusts only the team repo", "Guardrails attached", "Mandatory tags"])
+
+    def test_confidential_account_needs_gr08(self):
+        load = vt.yaml.safe_load
+        for data_class, expected in (("confidential", ["Guardrails attached"]), ("internal", [])):
+            def request(stream, data_class=data_class):
+                doc = load(stream)
+                if isinstance(doc, dict) and doc.get("spec", {}).get("app") == "amla":
+                    doc["spec"].update(customerData=False, dataClass=data_class)
+                return doc
+            st = copy.deepcopy(AWS)
+            values(st, "aws_organizations_account")[0]["tags"]["data-classification"] = data_class
+            st["values"]["root_module"]["child_modules"][0]["resources"] = [r for r in st["values"]["root_module"]["child_modules"][0]["resources"] if r["type"] != "aws_organizations_policy_attachment"]
+            with self.subTest(data_class=data_class), unittest.mock.patch.object(vt.yaml, "safe_load", request):
+                self.assertEqual(self.failed("tenants/amla/aws/prod/sydney", st), expected)
 
     def test_deploy_role_must_trust_the_repo_in_the_request(self):
         st = copy.deepcopy(AWS)

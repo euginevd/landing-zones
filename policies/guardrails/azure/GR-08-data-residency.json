@@ -2,13 +2,13 @@
   "name": "data-residency",
   "properties": {
     "displayName": "GR-08 Customer data stays in Australia",
-    "description": "Resources tagged data-classification restricted must be in Australia East or Australia Southeast.",
+    "description": "Resources tagged data-classification confidential or restricted must be in Australia East or Australia Southeast.",
     "policyType": "Custom",
     "mode": "Indexed",
     "metadata": {
       "category": "Guardrails",
       "grId": "GR-08",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "source": "https://github.com/euginevd/landing-zones"
     },
     "parameters": {
@@ -31,7 +31,7 @@
           "australiasoutheast"
         ],
         "metadata": {
-          "displayName": "Allowed locations for restricted data",
+          "displayName": "Allowed locations for confidential and restricted data",
           "strongType": "location"
         }
       }
@@ -41,7 +41,10 @@
         "allOf": [
           {
             "field": "tags['data-classification']",
-            "equals": "restricted"
+            "in": [
+              "confidential",
+              "restricted"
+            ]
           },
           {
             "field": "location",

@@ -140,7 +140,7 @@ The blueprint is split into parts so each part runs with one set of credentials.
 
 | Part | Runs in | Builds |
 | --- | --- | --- |
-| `account` | Management account | Entra read-only group, the account in the Workloads OU (Control Tower enrols it), budget alerts, the GR-08 residency policy for customer data. Uses [modules/aws/account-vending](../../modules/aws/account-vending/) |
+| `account` | Management account | Entra read-only group, the account in the Workloads OU (Control Tower enrols it), budget alerts, the GR-08 residency policy for confidential and restricted data. Uses [modules/aws/account-vending](../../modules/aws/account-vending/) |
 | `access` | infra-identity | Read-only permission set for the team in IAM Identity Center |
 | `workload` | The team's new account | State bucket, OIDC plan and deploy roles trusting only the team repo, KMS key, backup vault, a permissions boundary for roles the team makes, the team repo and its GitHub environment, the AI pieces, and the private VPC |
 

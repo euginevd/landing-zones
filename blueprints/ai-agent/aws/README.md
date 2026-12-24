@@ -6,7 +6,7 @@ The `account` and `access` parts and the common workload pieces (state, backup, 
 
 | Part | Runs in | What it builds |
 | --- | --- | --- |
-| account | management | Entra read-only group, the account in its registered OU (Control Tower enrols it), budget with 80% and 100% alerts, GR-08 for customer data |
+| account | management | Entra read-only group, the account in its registered OU (Control Tower enrols it), budget with 80% and 100% alerts, GR-08 for confidential and restricted data |
 | access | infra-identity | Read-only permission set for the team's group on its account |
 | workload | the team's account | State bucket, OIDC plan and deploy roles trusting only the team repo, KMS key, EBS and S3 defaults, backup role and `lz-local` vault, the team repo and its GitHub environment, the AI pieces, and a private VPC when the request asks for one |
 

@@ -57,7 +57,7 @@ variable "contacts" {
 }
 
 variable "data_residency_policy_id" {
-  description = "GR-08 data residency SCP, attached when the account holds Australian customer data. Null to skip."
+  description = "GR-08 data residency SCP, attached when the account holds customer data or its class is confidential or restricted. Null to skip."
   type        = string
   default     = null
 }
