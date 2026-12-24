@@ -14,7 +14,7 @@ The base overview is in [../../README.md](../../README.md).
 | `contacts` | Provider notice contacts from the request: security, billing and operations mailboxes, and a phone number. | `object(…)` | n/a | yes |
 | `cost_centre` | Cost centre. | `string` | n/a | yes |
 | `criticality` | critical, important or standard. | `string` | n/a | yes |
-| `customer_data` | Holds Australian customer data: attaches GR-08. | `bool` | n/a | yes |
+| `customer_data` | Holds Australian customer data: attaches GR-08, as the confidential and restricted classes do. | `bool` | n/a | yes |
 | `data_class` | Data classification. | `string` | n/a | yes |
 | `environment` | Environment code: sbx, dev, test or prod. | `string` | n/a | yes |
 | `monthly_budget_usd` | Monthly budget for this environment. | `number` | n/a | yes |

@@ -33,6 +33,17 @@ test_restricted_data_in_singapore_is_denied if {
 	startswith(m, "GR-08")
 }
 
+test_confidential_data_in_singapore_is_denied if {
+	t := object.union(tags, {"data-classification": "confidential"})
+	some m in guardrails.deny with input as bucket("ap-southeast-1", t)
+	startswith(m, "GR-08")
+}
+
+test_confidential_data_in_melbourne_is_allowed if {
+	t := object.union(tags, {"data-classification": "confidential"})
+	count(guardrails.deny) == 0 with input as bucket("ap-southeast-4", t)
+}
+
 test_internal_data_in_singapore_is_allowed if {
 	count(guardrails.deny) == 0 with input as bucket("ap-southeast-1", tags)
 }

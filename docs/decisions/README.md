@@ -95,6 +95,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0080 | [Group policies](0080-group-policies.md) | Link to the group's policies, risks and rules in reef-architecture, and keep no copy; cloud standards stay next to the code | accepted | all | security engineering |
 | 0081 | [Overseas access](0081-overseas-access.md) | Code yes, Confidential and Restricted data no; the platform's own designs are Internal | accepted | all | security engineering |
 | 0082 | [Evidence signing](0082-evidence-signing.md) | Two signatures on evidence by the end of 2028, ML-DSA-87 only after 2030. Adds to 0076 and 0057 | accepted | all | security engineering |
+| 0083 | [Confidential data residency](0083-confidential-residency.md) | GR-08 keeps Confidential data in Sydney and Melbourne too. Adds to 0004 and 0081 | accepted | all | data governance |
 | aws/0001 | [Base](aws/0001-base.md) | Control Tower 4.0 | accepted | aws | platform team |
 | aws/0002 | [Vending (first version)](aws/0002-vending-aft.md) | Patterned on AFT | superseded | aws | platform team |
 | aws/0003 | [Org structure](aws/0003-org.md) | Security, Infrastructure, Workloads and more | accepted | aws | platform team |

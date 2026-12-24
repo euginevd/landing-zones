@@ -9,7 +9,7 @@ AWS allows five SCPs (and five RCPs) per target, so controls are grouped:
 | `scp-baseline.json.tftpl` | SCP | GR-01, GR-06, GR-09, no leaving the org, no root user | Root |
 | `scp-pipeline-only.json.tftpl` | SCP | GR-05 | Every OU except Sandbox |
 | `scp-network.json.tftpl` | SCP | GR-02 | Root |
-| `scp-data-residency.json.tftpl` | SCP | GR-08 | Restricted-class accounts (at vending) |
+| `scp-data-residency.json.tftpl` | SCP | GR-08 | Confidential and restricted accounts (at vending) |
 | `scp-recovery-isolation.json.tftpl` | SCP | Clean recovery: no network path or internet, no exemptions (decision 0078) | sec-recovery |
 | `scp-approved-services.json.tftpl` | SCP | GR-10, GR-11, GR-13 (phase two) | Policy Staging first, then Workloads |
 | `rcp-data-perimeter.json.tftpl` | RCP | GR-10, GR-12 (phase two) | Policy Staging first, then root |

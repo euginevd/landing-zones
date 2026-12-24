@@ -61,6 +61,22 @@ run "dev_goes_to_nonprod" {
     condition     = output.account_name == "amla-dev"
     error_message = "Dev account name."
   }
+  assert {
+    condition     = local.in_australia
+    error_message = "A confidential account gets GR-08, with or without customer data."
+  }
+}
+
+run "internal_account_can_use_singapore" {
+  command = plan
+  variables {
+    customer_data = false
+    data_class    = "internal"
+  }
+  assert {
+    condition     = !local.in_australia
+    error_message = "GR-08 is only for confidential and restricted accounts."
+  }
 }
 
 run "decommissioned_account_suspended" {

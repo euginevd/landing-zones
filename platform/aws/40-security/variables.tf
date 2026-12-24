@@ -11,7 +11,7 @@ variable "regions" {
 }
 
 variable "australian_regions" {
-  description = "Regions allowed for restricted (customer) data (GR-08)."
+  description = "Regions allowed for confidential and restricted data (GR-08)."
   type        = list(string)
   default     = ["ap-southeast-2", "ap-southeast-4"]
 }

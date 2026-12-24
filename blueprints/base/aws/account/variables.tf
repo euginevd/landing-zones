@@ -29,7 +29,7 @@ variable "criticality" {
 }
 
 variable "customer_data" {
-  description = "Holds Australian customer data: attaches GR-08."
+  description = "Holds Australian customer data: attaches GR-08, as the confidential and restricted classes do."
   type        = bool
 }
 

@@ -219,14 +219,15 @@ deny contains msg if {
 	msg := sprintf("GR-07 %s expired on %s: remove it or set a later date", [rc.address, expiry])
 }
 
-# GR-08 Customer data stays in Australia
+# GR-08 Customer data stays in Australia, and so does everything else confidential or restricted (decision 0083)
 deny contains msg if {
 	some rc in plan.changes
-	plan.tags(rc)["data-classification"] == "restricted"
+	class := plan.tags(rc)["data-classification"]
+	class in {"confidential", "restricted"}
 	r := plan.region(rc)
 	not r in australian_regions
 	r != "global"
-	msg := sprintf("GR-08 %s holds restricted data in %s", [rc.address, r])
+	msg := sprintf("GR-08 %s holds %s data in %s", [rc.address, class, r])
 }
 
 # GR-09 No long-lived keys

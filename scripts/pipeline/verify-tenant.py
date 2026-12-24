@@ -80,8 +80,7 @@ def verify_aws(state, req, env, decom):
         checks["Account in its OU"] = (True, "checked in the primary region's folder")
     else:
         checks["Account in its OU"] = (False, "no account in state")
-    restricted = spec["customerData"] or spec["dataClass"] == "restricted"
-    if restricted:
+    if spec["customerData"] or spec["dataClass"] in ("confidential", "restricted"):  # GR-08
         scp = (remote_output(state, "policy_ids") or {}).get("lz-scp-data-residency")
         attached = {a.get("policy_id") for a in of_type(state, "aws_organizations_policy_attachment")}
         checks["Guardrails attached"] = (scp is not None and scp in attached, "GR-08 data residency SCP")
