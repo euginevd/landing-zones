@@ -7,7 +7,7 @@
 
 ## Steps
 
-1. Open an incident in ServiceNow and page SecOps. Severity follows the group's incident standard.
+1. Open an incident in ServiceNow and page SecOps. Severity follows the group's [incident levels](https://github.com/euginevd/reef-architecture/blob/main/risk/incidents.md#levels).
 2. Triage, contain and preserve evidence with the cloud's tools:
 
    | Step | AWS | Azure | GCP |
