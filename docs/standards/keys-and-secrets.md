@@ -17,6 +17,7 @@ Incident evidence is signed at collection and at every hand-off with an HSM-back
 - One signing key per cloud: KMS `alias/lz-evidence-custody` (key usage `SIGN_VERIFY`), Key Vault `evidence-custody` (`EC-HSM`, sign and verify only), Cloud KMS `evidence-custody` (`ASYMMETRIC_SIGN`, `HSM`).
 - Only the forensics group signs. On AWS the key policy denies `kms:Sign` to every other principal; on Azure and Google Cloud the role is granted on the key alone.
 - Verification uses the exported public key and needs no cloud access. Keep old key versions while any manifest they signed is retained: AWS and Cloud KMS don't rotate asymmetric keys automatically, and Key Vault's yearly rotation keeps the old versions.
+- The keys move to post-quantum signing by the dates in the [crypto transition plan](#crypto-transition-plan). By the end of 2028 a second key, ML-DSA-87 in AWS KMS, signs every new record from all three clouds beside the first one ([decision 0082](../decisions/0082-evidence-signing.md)). It isn't built yet.
 - Every read of the evidence stores goes to Sentinel, which alerts when the reader is outside the forensics group.
 
 ## Secrets
@@ -35,6 +36,7 @@ TLS 1.3 everywhere, with hybrid post-quantum key exchange where each cloud suppo
 | Public edge (CloudFront, Front Door, Cloud Load Balancing) | 2027 | 2029 |
 | Internal TLS (Private CA) | 2028 | 2030 |
 | Code and image signing | 2028 | 2030 |
+| Incident evidence signing | 2028: two signatures on every new record, the old one and ML-DSA-87 | 2030: every record still kept has a new signature as well, and the old key stops signing |
 
 ## Enforcement
 

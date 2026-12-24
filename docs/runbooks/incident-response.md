@@ -57,6 +57,7 @@ Object Lock stops deletion; the custody manifest ([decision 0076](../decisions/0
 
 4. **Export to legal.** Verify, record the `export-legal` hand-off, then send the evidence, its manifest and the public key. Legal, a regulator or an insurer can verify with the script and the public key alone, without cloud access.
 5. **Logs as evidence.** A log export used in an incident carries its integrity check from [log delivery health](log-delivery-health.md#integrity-are-the-logs-intact): `aws cloudtrail validate-logs` over the incident window for CloudTrail, and the archive's immutability lock for Azure and Google Cloud. Save the output with the export and collect it like any other item.
+6. **Second signature, by the end of 2028.** Each new record also gets an ML-DSA-87 signature from one key in AWS KMS, whichever cloud it came from, and `verify` checks both ([decision 0082](../decisions/0082-evidence-signing.md)). It isn't built yet, so until then there's one signature.
 
 If the alert fires, find the matching hand-off in the custody log. With none, treat it as a breach of custody: record it in the incident and the manifest (`--action other`), and tell legal.
 
