@@ -2,6 +2,8 @@
 
 # Enterprise Multi-Cloud Landing Zones
 
+<sub>Part of [Reef Financial Group](https://github.com/euginevd/reef-architecture) · shared by every company</sub>
+
 **Secure by design. Automated by default.**
 
 An enterprise reference implementation for building, securing and operating cloud foundations across AWS, Azure and Google Cloud using Terraform.

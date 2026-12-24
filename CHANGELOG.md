@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- A line under the README title says where this repo sits in the group, and every new team repo starts with one.
 - The plan for post-quantum evidence signing: two signatures by the end of 2028, the new one only after 2030 (decision 0082).
 - Staff overseas can't read Confidential data, and the shared platform's own designs are Internal (decision 0081, superseding 0016).
 - The group's policies, risks, appetite, laws and regulator deadlines are linked from reef-architecture, and the copies here are gone (decision 0080, superseding 0028).
