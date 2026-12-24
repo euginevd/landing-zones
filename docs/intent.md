@@ -67,7 +67,7 @@ The eleven requirements every platform and app meets, and the test behind each, 
 - Least privilege and no long-lived keys. Pipelines sign in through OIDC.
 - One cloud-neutral guardrail catalogue (GR-01 to GR-14), built natively in each cloud and mapped to APRA, ASD Essentials, CIS and the ISM ([guardrails](standards/guardrails.md)).
 - Logs can't be turned off, and they are kept seven years, locked against deletion.
-- Offshore engineers work on all code but never see production customer data.
+- Offshore engineers work on all code but never see Confidential data or production customer data.
 
 ### Data residency
 

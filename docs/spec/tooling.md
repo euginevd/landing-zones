@@ -121,7 +121,7 @@ Done when: every running server in every cloud reports a healthy agent.
 
 ### 3.4 Vulnerabilities
 
-- Qualys runs authenticated scans on every server, in every cloud and on-premises, and reports patch status against the group's timeframes. Its agent sits in the machine images alongside Cortex XDR.
+- Qualys runs authenticated scans on every server, in every cloud and on-premises, and reports patch status against the group's timeframes ([STD-049](https://github.com/euginevd/reef-architecture/blob/main/standards/std-049-vulnerability-management.md)). Its agent sits in the machine images alongside Cortex XDR.
 - Wiz covers cloud and container vulnerabilities; Qualys is the system of record for server patching.
 - Tenable is the alternative.
 
