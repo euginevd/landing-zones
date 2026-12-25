@@ -1,5 +1,7 @@
 # 0010. Identity
 
+**Status:** Accepted, 19 December 2026
+
 ## Context
 
 AWS access needs a home outside the management account.
@@ -8,9 +10,11 @@ AWS access needs a home outside the management account.
 
 IAM Identity Center and Managed Microsoft AD in infra-identity.
 
+## Rationale
+
 Keeps the management account clean, with all identity in one place.
 
-## Consequences
+## Implications
 
 - The management account holds no identity resources.
 - Identity Center is replicated to Melbourne.

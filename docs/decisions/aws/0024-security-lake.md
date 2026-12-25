@@ -1,8 +1,8 @@
 # 0024. Security Lake
 
-> Singapore is left out by [0084](../0084-singapore-logs.md): the lake would keep Confidential logs there.
+**Status:** Accepted, 20 December 2026
 
-Dated 20 December 2026.
+Singapore is left out by [0084](../0084-singapore-logs.md): the lake would keep Confidential logs there.
 
 ## Context
 
@@ -11,8 +11,6 @@ Logs and findings from every AWS account need to reach several tools without eac
 ## Decision
 
 Amazon Security Lake in sec-log-archive is the one normalised store for AWS: CloudTrail, VPC flow, DNS, Security Hub findings and the other native sources from every account, in OCSF. It keeps one searchable year ([0066](../0066-log-retention.md)); the seven-year record stays in the Control Tower archive and the regional archive.
-
-Why: without the lake, every log source would have to be wired into the SIEM and the CNAPP separately, for every account. With it, each source lands once in OCSF, a new account is covered with no extra pipeline, and a new tool subscribes once.
 
 Sources switched on in every account, in Sydney and Melbourne (`modules/aws/log-archive-region`):
 
@@ -37,7 +35,11 @@ What connects to it:
 | Sentinel | Stays on its AWS S3 connector for now; native ingestion from Security Lake is the likely next step |
 | Threat hunting | Athena queries over OCSF across all accounts |
 
-## Consequences
+## Rationale
+
+Why: without the lake, every log source would have to be wired into the SIEM and the CNAPP separately, for every account. With it, each source lands once in OCSF, a new account is covered with no extra pipeline, and a new tool subscribes once.
+
+## Implications
 
 - A new tool gets a Security Lake subscriber, not access to every account.
 - Security Lake storage and normalisation cost grows with log volume.

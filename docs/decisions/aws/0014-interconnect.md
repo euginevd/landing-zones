@@ -1,5 +1,7 @@
 # 0014. Interconnect in code
 
+**Status:** Accepted, 19 December 2026
+
 ## Context
 
 Decision aws/0009 picked AWS Interconnect - multicloud, but AWS provider 6.75.0 has no resource for it.
@@ -8,8 +10,10 @@ Decision aws/0009 picked AWS Interconnect - multicloud, but AWS provider 6.75.0 
 
 The Direct Connect gateway it attaches to, and the hybrid segment it lands in, are in code. The interconnect itself is ordered outside Terraform until the AWS provider has a resource for it. IPsec VPN covers region pairs it doesn't offer (assumed: Singapore).
 
+## Rationale
+
 AWS provider 6.75.0 has no resource for AWS Interconnect - multicloud.
 
-## Consequences
+## Implications
 
 - The interconnect is ordered by hand until the provider supports it.

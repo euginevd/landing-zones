@@ -1,6 +1,8 @@
 # 0079. Readiness by tier
 
-> Dated 23 December 2026. Adds to [0008](0008-resilience.md).
+**Status:** Accepted, 23 December 2026
+
+Adds to [0008](0008-resilience.md).
 
 ## Context
 
@@ -16,14 +18,14 @@ Every blueprint, through its shared base, registers critical and important workl
 
 Each cloud uses only what its GA API and the pinned providers support. Where a target can't be expressed, the resilience standard says so instead of approximating it.
 
-## Consequences
+## Alternatives
+
+- Azure preview goal APIs with regional objectives: rejected, since a preview API in a bank's landing zone can change under us and can't express the critical RPO.
+- An EventBridge rule on Resilience Hub assessment results: not possible, as Resilience Hub sends only CloudTrail API events to EventBridge.
+
+## Implications
 
 - Readiness drift shows between DR tests on all three clouds, and a missed recovery point raises a finding or alert.
 - RTO and RPO are checked by Resilience Hub only. Azure's regional RTO and RPO goals are preview-only and can't express a 5-minute RPO, and Backup and DR has no RTO, so on those clouds the DR test stays the only proof of the targets.
 - The Azure workload identity needs rights to create service groups and add members. The GCP alert notifies only channels the platform passes, and no Sentinel rule raises an incident on Azure audit events yet. Both are follow-ups in the platform layers.
 - Readiness doesn't replace the DR test: a workload has met its tier only once its test has.
-
-## Alternatives
-
-- Azure preview goal APIs with regional objectives: rejected, since a preview API in a bank's landing zone can change under us and can't express the critical RPO.
-- An EventBridge rule on Resilience Hub assessment results: not possible, as Resilience Hub sends only CloudTrail API events to EventBridge.

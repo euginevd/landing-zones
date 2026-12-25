@@ -1,6 +1,8 @@
 # 0025. Models approved by exact version
 
-> Partly supersedes [aws/0023](../aws/0023-agent-gateway-policy-and-traces.md) (which models are on the approved list).
+**Status:** Accepted, 19 December 2026
+
+Partly supersedes [aws/0023](../aws/0023-agent-gateway-policy-and-traces.md) (which models are on the approved list).
 
 ## Context
 
@@ -17,13 +19,13 @@ The variable refuses a wildcard in a model or `au.` profile. `application-infere
 
 A new version is a pull request to this list, with the vendor's retirement date and data residency checked first.
 
-## Consequences
+## Alternatives
+
+- A pattern per model family, such as `anthropic.claude-sonnet-5*`: fewer edits, but it still approves versions nobody has looked at.
+
+## Implications
 
 - A team can't move to a new version until it's approved here. Old and new sit side by side on the list while teams move, then the old one comes off.
 - The Opus judge from aws/0023 stays approved, as Opus 5.5.
 - Before this is applied, check the model invocation logs for calls to any other version. They'd be refused.
 - Rollback: revert the pull request and apply 40-security.
-
-## Alternatives
-
-- A pattern per model family, such as `anthropic.claude-sonnet-5*`: fewer edits, but it still approves versions nobody has looked at.

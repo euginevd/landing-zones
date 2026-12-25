@@ -1,8 +1,8 @@
 # 0062. Secrets
 
-> Supersedes [0045](0045-secrets.md).
+**Status:** Accepted, 20 December 2026
 
-Dated 20 December 2026.
+Supersedes [0045](archive/0045-secrets.md).
 
 ## Context
 
@@ -16,9 +16,11 @@ CyberArk for app and pipeline secrets across all three clouds and on premises:
 - Secrets Hub syncs each secret into the cloud's own store (Secrets Manager, Key Vault, Secret Manager), so apps read secrets the native way, with no agent.
 - Workloads that run outside a cloud, and pipelines, sign in to CyberArk with their own identity (OIDC or a cloud role), never a stored token.
 
-Why CyberArk over HashiCorp Vault ([0045](0045-secrets.md)): one vendor and one audit trail for privileged credentials and app secrets.
+## Rationale
 
-## Consequences
+Why CyberArk over HashiCorp Vault ([0045](archive/0045-secrets.md)): one vendor and one audit trail for privileged credentials and app secrets.
+
+## Implications
 
 - Secrets never go in the repo or in Terraform state.
 - Apps get short-lived credentials where the target supports it.

@@ -1,6 +1,8 @@
 # 0023. Gateway policy engine, Transaction Search and evaluation judges
 
-> Builds on [aws/0021](../aws/0021-app-roles.md) (team repos own their roles) and [aws/0022](../aws/0022-role-guardrails.md) (role guardrails). Partly superseded by [aws/0025](../aws/0025-exact-model-versions.md) (models approved by exact version).
+**Status:** Accepted, 19 December 2026
+
+Builds on [aws/0021](../aws/0021-app-roles.md) (team repos own their roles) and [aws/0022](../aws/0022-role-guardrails.md) (role guardrails). Partly superseded by [aws/0025](../aws/0025-exact-model-versions.md) (models approved by exact version).
 
 ## Context
 
@@ -21,16 +23,16 @@ The workload part of the AWS ai-agent blueprint, in every region folder:
 
 In `lz-scp-ai`, `GR13BedrockOnlyThroughEndpoints` no longer applies to roles named `*-evaluations`. `GR13ApprovedModelsOnly` still does, and the Opus judge is already on the list (the `au.` profiles and `anthropic.claude-*` in Sydney and Melbourne), so nothing is added to it.
 
-## Consequences
+## Alternatives
+
+- Let the team repo create and attach the engine: fewer landing zone changes, but the team could detach the engine or leave it in `LOG_ONLY` with no one noticing.
+- Exempt every app role from the endpoint rule for services: simpler, but it would let an agent call models from outside the VPC too.
+- Leave the endpoint rule as it is and give up custom judges: online evaluation would only have AWS's built-in judges, which GR-13 can't govern anyway.
+
+## Implications
 
 - Cedar is enforced outside the team's code, in front of any check in its tools Lambda, in prod from the start, and in dev and test once a tenant switches. Until then denials there are only logged.
 - Spans carry prompts and answers, so `aws/spans` holds customer data in prod. It stays in the account and region, under the log group's default retention; a retention rule for it is a follow-up.
 - Any role named `<app>-<env>-*-evaluations` can call an approved model without a VPC endpoint. The boundary still caps it to approved models in its own account, and the team owns the role's trust policy, which should name only `bedrock-agentcore.amazonaws.com`. A role-name exemption is weaker than a condition key; AWS offers none that marks a call made by a service with an assumed role.
 - Built-in judges are outside GR-13. From Sydney, AgentCore Evaluations routes them through its Asia Pacific geography (Tokyo, Seoul, Osaka, Mumbai, Hyderabad, Singapore, Sydney, Melbourne). For restricted data that's a data-residency call for the team's model risk owner before prod scores live traffic with them.
 - Rollback: pass `gateway_policy_mode = "LOG_ONLY"` for the tenant (vending has no request field for it yet); drop the `ArnNotLike` condition from `lz-scp-ai`. Turning off Transaction Search means setting the destination back to `XRay`.
-
-## Alternatives
-
-- Let the team repo create and attach the engine: fewer landing zone changes, but the team could detach the engine or leave it in `LOG_ONLY` with no one noticing.
-- Exempt every app role from the endpoint rule for services: simpler, but it would let an agent call models from outside the VPC too.
-- Leave the endpoint rule as it is and give up custom judges: online evaluation would only have AWS's built-in judges, which GR-13 can't govern anyway.

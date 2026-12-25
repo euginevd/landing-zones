@@ -1,6 +1,8 @@
 # 0026. Teams make their own model profiles
 
-> Partly supersedes [aws/0016](../aws/0016-ai-previews.md) (one application inference profile per app, made by vending).
+**Status:** Accepted, 19 December 2026
+
+Partly supersedes [aws/0016](../aws/0016-ai-previews.md) (one application inference profile per app, made by vending).
 
 ## Context
 
@@ -14,14 +16,14 @@ The team repo makes its own profiles, one per approved model, each copied from t
 - **Name, on the plan.** The name starts with `<app>-<env>-`. IAM has no condition key for a profile's name, and its ARN holds a random ID, so an OPA rule under GR-13 checks the name on every plan.
 - **Model, in the SCP.** GR-13 still decides which models a profile can copy and call ([aws/0025](../aws/0025-exact-model-versions.md)).
 
-## Consequences
+## Alternatives
+
+- A list of models as a blueprint input: the platform team would be in the way of every model choice, for no extra control.
+- A shared module for profiles: more to version, and the deploy role's rules hold with or without it.
+
+## Implications
 
 - Spend splits by app, environment, cost centre and model.
 - A wrong name can only get past if the plan check is skipped. The cost tags would still be right, so spend still reaches its owner.
 - Tenants pin the blueprint, so nothing changes for them until they're re-pinned. Re-pinning deletes the vended profile, so every app on the blueprint makes its own profiles first.
 - Rollback: put the tenant's old pin back and apply. The vended profile comes back with a new ARN.
-
-## Alternatives
-
-- A list of models as a blueprint input: the platform team would be in the way of every model choice, for no extra control.
-- A shared module for profiles: more to version, and the deploy role's rules hold with or without it.

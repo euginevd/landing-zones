@@ -1,6 +1,6 @@
 # 0074. Agent merges of Sensitive changes while the repo has one maintainer
 
-> Dated 22 December 2026.
+**Status:** Accepted, 22 December 2026
 
 ## Context
 
@@ -10,12 +10,12 @@ AGENTS.md rule 9 lets an agent merge Docs and Standard pull requests once requir
 
 While the repo has a single maintainer, the owner may tell an agent, in the session, to merge a named Sensitive pull request once its required checks pass. The instruction names the pull request or issue; a general "merge everything" doesn't count. Intent pull requests still wait for the owner. The pull request says that the owner allowed the merge, and when.
 
-## Consequences
+## Alternatives
+
+- Keep rule 9 and have the owner click merge on each Sensitive pull request. Kept for any bank that copies this repo.
+
+## Implications
 
 - Sensitive changes land without the extra click, and the record of who allowed each one stays in the pull request.
 - This removes the second person from Sensitive changes. A bank doesn't take this: it keeps rule 9 as it was, with two reviewers, one from security (rule 4).
 - It ends when a second maintainer joins.
-
-## Alternatives
-
-- Keep rule 9 and have the owner click merge on each Sensitive pull request. Kept for any bank that copies this repo.

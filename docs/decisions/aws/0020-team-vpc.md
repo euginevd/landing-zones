@@ -1,6 +1,8 @@
 # 0020. Team VPCs
 
-> Supersedes [0030](../0030-parked.md) (tenant network patterns).
+**Status:** Accepted, 19 December 2026
+
+Supersedes [0030](../0030-parked.md) (tenant network patterns).
 
 ## Context
 
@@ -20,17 +22,19 @@ The VPC is built by `modules/aws/team-vpc` in the team's own account, attached t
 
 It's built for AWS first. Placement refuses the option on another cloud, and for Sandbox, which has no segment.
 
+## Rationale
+
 A few fixed choices keep every VPC inside the IP plan and behind the same inspection, which a free-form network setting wouldn't.
 
 The shared interface endpoints save every team from paying for its own set.
 
-## Consequences
+## Alternatives
+
+- Subnets in one shared VPC: a VPC per account keeps each team's limits, cost and blast radius in its own account, and Cloud WAN already does the joining up.
+
+## Implications
 
 - IPAM pools match on a `segment` tag, not `environment`, because dev and test share the nonprod pool.
 - The core network is shared with the workload OUs. AWS only allows that share from us-east-1 ([Cloud WAN guide](https://docs.aws.amazon.com/network-manager/latest/cloudwan/cloudwan-share-network.html)).
 - The network team accepts each prod attachment. A team can ask to join prod but can't let itself in.
 - Internet access stays a separate decision. `none` is the only value until there's a need for more.
-
-## Alternatives
-
-- Subnets in one shared VPC: a VPC per account keeps each team's limits, cost and blast radius in its own account, and Cloud WAN already does the joining up.

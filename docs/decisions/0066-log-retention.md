@@ -1,8 +1,8 @@
 # 0066. Log retention
 
-> Partly supersedes [0034](0034-retention.md) (logs; backups are unchanged).
+**Status:** Accepted, 20 December 2026
 
-Dated 20 December 2026.
+Partly supersedes [0034](0034-retention.md) (logs; backups are unchanged).
 
 ## Context
 
@@ -19,9 +19,11 @@ Banks keep records seven years (the AML/CTF Act and the Corporations Act), and C
 | Security Lake (AWS, [aws/0024](aws/0024-security-lake.md)) and Sentinel | Normalised copies for search and detection | 1 year | Normal access controls |
 | Sentinel data lake (Azure) | Long-term search over Sentinel tables | Set by the SOC, up to 12 years | Normal access controls |
 
+## Rationale
+
 Why: one locked seven-year record per source is enough, and Control Tower already protects its own bucket, so we add only the one rule it lacks.
 
-## Consequences
+## Implications
 
 - Investigations past a year read the archive, not Sentinel or Security Lake.
 - Security Lake storage stops growing after a year.

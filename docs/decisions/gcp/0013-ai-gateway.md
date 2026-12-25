@@ -1,5 +1,7 @@
 # 0013. AI gateway
 
+**Status:** Accepted, 19 December 2026
+
 ## Context
 
 The AI gateway needs the hub VPC, its PSC endpoints and the internal DNS zone.
@@ -10,9 +12,11 @@ The Apigee AI gateway, Model Armor and Agent Gateway are built by `platform/gcp/
 
 Done by hand and recorded: switching on Security Command Center's AI protection (an Enterprise tier setting with no Terraform resource), and registering approved agent templates in Agent Registry once the security team signs them off.
 
+## Rationale
+
 Same placement as the Azure gateway (decision azure/0015), so both clouds put shared AI plumbing next to the network it depends on.
 
-## Consequences
+## Implications
 
 - Same placement as the Azure gateway (azure/0015).
 - SCC AI protection and agent template registration are done by hand.

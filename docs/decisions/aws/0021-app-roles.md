@@ -1,6 +1,8 @@
 # 0021. App roles
 
-> Supersedes [aws/0016](../aws/0016-ai-previews.md) (who creates agent roles and AgentCore workload identities).
+**Status:** Accepted, 19 December 2026
+
+Supersedes [aws/0016](../aws/0016-ai-previews.md) (who creates agent roles and AgentCore workload identities).
 
 ## Context
 
@@ -16,9 +18,17 @@ Team repos create their own roles and workload identities, inside a permissions 
 - Team repos make roles through the shared [`modules/aws/app-role`](../../../modules/aws/app-role/), pinned to a commit like the blueprints. It names the role, attaches the boundary and refuses another account's. Checkov `CKV_LZ_5` fails a raw `aws_iam_role` in a team repo's pull request, with a message pointing at the module.
 - AgentCore workload identities carry no permissions, so team repos create them directly, named `<app>-<env>-<agent>`.
 
+## Rationale
+
 The boundary is the ceiling, the team's own policies are the grant. Teams get roles in the same pull request as the code that uses them, and the platform still decides the most any role can do.
 
-## Consequences
+## Alternatives
+
+- Keep agent roles and workload identities in the landing zone: one source for every identity, but each agent change waits on a platform release, and the app's other roles still have nowhere to come from.
+- Give the deploy role IAM without a boundary: simplest, but a team pipeline could escalate past every guardrail.
+- Move only the workload identities: fixes agent churn, but leaves the app's other roles uncreatable.
+
+## Implications
 
 - Adding or renaming an agent is one team pull request. Only a change to the boundary needs a landing zone change.
 - The blueprint no longer creates agent roles or workload identities; tenants pick this up when `scripts/vend.py` re-pins it. No account has been applied yet, so nothing live moves.
@@ -26,9 +36,3 @@ The boundary is the ceiling, the team's own policies are the grant. Teams get ro
 - CloudTrail still names each agent through its own role, and the per-agent identity rule in the [AI agent standard](../../standards/ai-agents.md) still holds: the team repo now owns it.
 - A service the boundary leaves out needs a landing zone change. That's the point, but it's also friction a team will feel.
 - Azure and GCP are unchanged: their agent identities are granted roles at vending, and their deploy identities can grant only an approved list.
-
-## Alternatives
-
-- Keep agent roles and workload identities in the landing zone: one source for every identity, but each agent change waits on a platform release, and the app's other roles still have nowhere to come from.
-- Give the deploy role IAM without a boundary: simplest, but a team pipeline could escalate past every guardrail.
-- Move only the workload identities: fixes agent churn, but leaves the app's other roles uncreatable.

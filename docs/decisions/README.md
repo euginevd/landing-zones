@@ -4,10 +4,10 @@ Architecture decision records (ADRs): one short file per decision, in the compac
 
 How they work:
 
-- Each record is Context, Decision, Consequences, and Alternatives where there were real ones. Status, clouds and owner live in the table below, and a superseded or superseding record says so under its title.
-- Records change only by pull request. A reversed decision gets a new record that supersedes the old one; the old one stays, marked superseded, so the history is kept.
+- A record is Context, Risks, Decision, Rationale, Alternatives where there were real ones, Implications and Review. Older records leave out a heading they never had an answer for. Its status is under its title: Proposed, Accepted, Superseded or Withdrawn. Clouds and owner live in the table below.
+- Records change only by pull request. A reversed decision gets a new record that supersedes the old one; the old one is marked Superseded and moves to an `archive/` folder beside it, so the history is kept.
 - Wording fixes and new links are fine in place. A change of substance needs a new record.
-- Start a new record from [template.md](template.md), take the next number in its folder, and add a row below.
+- Start a new record from [template.md](template.md), take the next number in its folder, and add a row below. The format is the same in every repo, and [reef-architecture](https://github.com/euginevd/reef-architecture/blob/main/decisions/README.md#records-in-other-repos) explains it.
 
 All records are dated 19 December 2026; a later record gives its date under its title.
 
@@ -28,7 +28,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0013 | [No click ops](0013-no-click-ops.md) | Changes only through GitHub | accepted | all | security engineering |
 | 0014 | [Pipeline sign-in](0014-oidc.md) | OIDC, no stored secrets | accepted | all | security engineering |
 | 0015 | [AI agents](0015-agents.md) | Agents open PRs, never merge | accepted | all | platform team |
-| 0016 | [Offshore access](0016-offshore.md) | Code yes, prod data no | superseded | all | security engineering |
+| 0016 | [Offshore access](archive/0016-offshore.md) | Code yes, prod data no | superseded | all | security engineering |
 | 0017 | [Intake](0017-intake.md) | ServiceNow or a pull request | accepted | all | platform team |
 | 0018 | [Placement](0018-placement.md) | A standard recommends, the platform team approves | accepted | all | cloud centre of excellence |
 | 0019 | [Vending](0019-vending.md) | Everything in one request | accepted | all | platform team |
@@ -40,7 +40,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0025 | [Change records](0025-change-records.md) | A ServiceNow change per prod apply | accepted | all | platform team |
 | 0026 | [Deploy target](0026-code-only.md) | Code only, never applied | accepted | all | platform team |
 | 0027 | [Ownership](0027-ownership.md) | CODEOWNERS per area | accepted | all | platform team |
-| 0028 | [Standards](0028-standards.md) | Standards next to the code | superseded | all | security engineering |
+| 0028 | [Standards](archive/0028-standards.md) | Standards next to the code | superseded | all | security engineering |
 | 0029 | [Brownfield](0029-brownfield.md) | Transitional area, audit then deny | accepted | all | platform team |
 | 0030 | [Parked](0030-parked.md) | Developer portal parked | accepted, partly superseded | all | platform team |
 | 0031 | [Guardrails](0031-guardrails.md) | One catalogue, native per cloud | accepted | all | security engineering |
@@ -55,9 +55,9 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0040 | [SIEM](0040-siem.md) | Microsoft Sentinel | accepted | all | security engineering |
 | 0041 | [EDR](0041-edr.md) | Palo Alto Cortex XDR | accepted | all | security engineering |
 | 0042 | [Vulnerabilities](0042-vulnerabilities.md) | Qualys | accepted | all | security engineering |
-| 0043 | [PAM](0043-pam.md) | BeyondTrust | superseded by 0061 | all | security engineering |
+| 0043 | [PAM](archive/0043-pam.md) | BeyondTrust | superseded by 0061 | all | security engineering |
 | 0044 | [Identity governance](0044-iga.md) | SailPoint | accepted | all | identity team |
-| 0045 | [Secrets](0045-secrets.md) | HashiCorp Vault Enterprise | superseded by 0062 | all | security engineering |
+| 0045 | [Secrets](archive/0045-secrets.md) | HashiCorp Vault Enterprise | superseded by 0062 | all | security engineering |
 | 0046 | [Keys](0046-hsm.md) | Thales Luna and CipherTrust | accepted, partly superseded | all | security engineering |
 | 0047 | [Certificates](0047-certificates.md) | Venafi | accepted | all | security engineering |
 | 0048 | [Backup](0048-backup.md) | Commvault | accepted | all | platform team |
@@ -67,7 +67,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0052 | [Coding agents](0052-coding-agents.md) | Copilot, and Claude Code via Bedrock | accepted | all | security engineering |
 | 0053 | [Observability](0053-observability.md) | Datadog | accepted | all | platform team |
 | 0054 | [Cost](0054-finops.md) | Apptio Cloudability | accepted | all | finops |
-| 0055 | [Private access](0055-zero-trust.md) | Prisma Access, no VPN | withdrawn | all | security engineering |
+| 0055 | [Private access](archive/0055-zero-trust.md) | Prisma Access, no VPN | withdrawn | all | security engineering |
 | 0056 | [AI agent inventory](0056-agent-inventory.md) | ServiceNow, fed by each cloud | accepted | all | security engineering |
 | 0057 | [Crypto readiness](0057-post-quantum.md) | Inventory, hybrid PQC, dated plan | accepted | all | security engineering |
 | 0058 | [Tool connectors](0058-connectors.md) | One connector catalogue | accepted | all | security engineering |
@@ -98,7 +98,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0083 | [Confidential data residency](0083-confidential-residency.md) | GR-08 keeps Confidential data in Sydney and Melbourne too. Adds to 0004 and 0081 | accepted | all | data governance |
 | 0084 | [Singapore's logs](0084-singapore-logs.md) | No log store in Singapore: its logs land in Sydney. Closes 0083's open point, and adds to aws/0024 and 0066 | accepted | aws | security engineering |
 | aws/0001 | [Base](aws/0001-base.md) | Control Tower 4.0 | accepted | aws | platform team |
-| aws/0002 | [Vending (first version)](aws/0002-vending-aft.md) | Patterned on AFT | superseded | aws | platform team |
+| aws/0002 | [Vending (first version)](aws/archive/0002-vending-aft.md) | Patterned on AFT | superseded | aws | platform team |
 | aws/0003 | [Org structure](aws/0003-org.md) | Security, Infrastructure, Workloads and more | accepted | aws | platform team |
 | aws/0004 | [Security admin](aws/0004-security-admin.md) | One delegated admin | accepted | aws | security engineering |
 | aws/0005 | [Policy testing](aws/0005-policy-testing.md) | Policy Staging OU | accepted | aws | security engineering |

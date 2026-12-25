@@ -1,6 +1,8 @@
 # 0075. Detections as code
 
-> Dated 23 December 2026. Puts into practice the "detection rules as code" line of [0040](0040-siem.md).
+**Status:** Accepted, 23 December 2026
+
+Puts into practice the "detection rules as code" line of [0040](0040-siem.md).
 
 ## Context
 
@@ -19,16 +21,16 @@ A samples file says which applies (`evaluate: offline` or `live`). The offline e
 
 Log delivery health becomes rules too: a source silent for an hour against its seven-day baseline, failures in the `SentinelHealth` table, and a canary rule for a monthly synthetic event from each cloud.
 
-## Consequences
+## Alternatives
+
+- Rules in HCL, as before: no place for samples, and the query isn't testable without Terraform.
+- Sentinel repositories (Sentinel pulling rules from GitHub): deploys outside the pipeline, with no plan, no policy gate and a stored connection.
+- A full KQL engine offline (Kusto emulator): a heavier dependency for a handful of rules; the live job covers what the subset can't.
+
+## Implications
 
 - A new rule needs samples, a MITRE mapping and an owner before it merges.
 - Offline evaluation is an approximation of KQL. It proves the samples and the rule agree on simple filters; only the live job proves the query runs in Sentinel. The checker reports which rules ran where.
 - The live job needs a test workspace with no real data and a reader identity, and stays off until the owner switches it on (AGENTS.md rule 17).
 - azurerm 5.16 has no sub-technique field, so rules map to parent techniques (T1562, not T1562.008).
 - Sentinel's portal can still edit a rule; the next apply puts it back.
-
-## Alternatives
-
-- Rules in HCL, as before: no place for samples, and the query isn't testable without Terraform.
-- Sentinel repositories (Sentinel pulling rules from GitHub): deploys outside the pipeline, with no plan, no policy gate and a stored connection.
-- A full KQL engine offline (Kusto emulator): a heavier dependency for a handful of rules; the live job covers what the subset can't.
