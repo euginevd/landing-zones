@@ -10,7 +10,7 @@ data "terraform_remote_state" "org" {
 }
 
 module "account" {
-  source             = "git::https://github.com/euginevd/landing-zones.git//blueprints/base/aws/account?ref=4bfeee681e976104054564c48ef2c3cb549d106c"
+  source             = "git::https://github.com/euginevd/landing-zones.git//blueprints/base/aws/account?ref=c54ee4b22a5df5440495a852fbb0ca4733ce0f5d"
   app                = "arch"
   owner              = "arch-owners"
   environment        = "dev"
@@ -27,7 +27,7 @@ module "account" {
 }
 
 module "access" {
-  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/base/aws/access?ref=4bfeee681e976104054564c48ef2c3cb549d106c"
+  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/base/aws/access?ref=c54ee4b22a5df5440495a852fbb0ca4733ce0f5d"
   providers = {
     aws = aws.identity
   }
@@ -36,7 +36,7 @@ module "access" {
 }
 
 module "workload" {
-  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/web-app/aws/workload?ref=4bfeee681e976104054564c48ef2c3cb549d106c"
+  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/web-app/aws/workload?ref=c54ee4b22a5df5440495a852fbb0ca4733ce0f5d"
   providers = {
     aws = aws.account
   }
@@ -74,7 +74,7 @@ module "workload" {
 
 # The hub firewall's lists: the approved destinations this network may reach, and whether on-premises may reach it.
 module "firewall" {
-  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/base/aws/firewall?ref=4bfeee681e976104054564c48ef2c3cb549d106c"
+  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/base/aws/firewall?ref=c54ee4b22a5df5440495a852fbb0ca4733ce0f5d"
   providers = {
     aws = aws.network
   }
