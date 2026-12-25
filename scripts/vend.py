@@ -252,6 +252,8 @@ def aws_files(req, request_path, env, region, primary, env_regions):
     tv = "\n".join(f'    {k:<12} = {hcl(v)}' for k, v in template_values.items())
     net = spec.get("network", {})
     vpc = net.get("vpc", False)  # off by default: without it the tenant doesn't mention the network at all
+    destinations = net.get("destinations", []) if net.get("internet") == "approved" else []  # decision aws/0033
+    web = spec.get("webApp", {})  # optional parts of a web app, left out of the tenant when off
 
     versions = hdr + """terraform {
   required_version = ">= 1.17.3, < 1.18.0"
@@ -301,6 +303,7 @@ variable "home_region" {
   }}
 }}
 """
+    needs_org = primary or bool(destinations)
     if primary:
         account_role = "module.account.execution_role_arn"
         main = hdr + platform_state + f"""
@@ -333,7 +336,7 @@ module "access" {{
         tags = "module.account.tags"
     else:
         account_role = 'data.terraform_remote_state.primary.outputs.execution_role_arn'
-        main = hdr + f"""data "terraform_remote_state" "primary" {{
+        main = hdr + (platform_state + "\n" if needs_org else "") + f"""data "terraform_remote_state" "primary" {{
   backend = "s3"
   config = {{
     bucket       = var.state_bucket
@@ -350,6 +353,8 @@ module "access" {{
     on_prem  = {hcl(net.get('onPrem', False))}
   }}
 """ if vpc else ""
+    options = ("  ai                = true\n" if web.get("ai") else "") + (
+        f"  database          = {hcl(web['database'])}\n" if web.get("database", "none") != "none" else "")
     main += f"""
 module "workload" {{
   source = "{src}/workload?ref={ref}"
@@ -369,10 +374,24 @@ module "workload" {{
   tags              = {tags}
   backup_tier       = "tier-{spec['criticality']}"
   team_slug         = "{app}"
-{decommission_line(req, env, 17)}{network}  template_values = {{
+{options}{decommission_line(req, env, 17)}{network}  template_values = {{
 {tv}
   }}
 }}
+"""
+    if destinations:
+        main += f"""
+# The approved way out: the hub firewall lets this network reach these destinations only.
+module "egress" {{
+  source = "{base}/egress?ref={ref}"
+  providers = {{
+    aws = aws.network
+  }}
+  account_name = "{account_name}"
+  region       = "{region}"
+  cidr         = module.workload.vpc_cidr
+  destinations = {hcl(destinations)}
+{decommission_line(req, env, 12, "true")}}}
 """
     outputs = hdr + (f"""output "account_id" {{
   description = "The team's {env} account."
@@ -417,12 +436,21 @@ output "subnet_ids" {
   }
 }
 """ if primary else ""
+    network_provider = """
+provider "aws" {
+  alias  = "network"
+  region = var.home_region
+  assume_role {
+    role_arn = "arn:aws:iam::${data.terraform_remote_state.org.outputs.account_ids["infra-network"]}:role/AWSControlTowerExecution"
+  }
+}
+""" if destinations else ""
     providers = hdr + f"""# Management account, through the pipeline's vending role.
 provider "aws" {{
   region = "{AWS_REGIONS[region]}"
 }}
 
-{identity_provider}
+{identity_provider}{network_provider}
 # The team's account. On the first apply, module.account is applied first (-target).
 provider "aws" {{
   alias  = "account"
@@ -445,18 +473,24 @@ provider "github" {{
   source = "{mocks}/aws"
 }}
 """ if primary else ""
-    org_override = """
-override_data {
+    network_mock = f"""mock_provider "aws" {{
+  alias  = "network"
+  source = "{mocks}/aws"
+}}
+""" if destinations else ""
+    network_account = ', "infra-network" = "200000000011"' if destinations else ""
+    org_override = f"""
+override_data {{
   target = data.terraform_remote_state.org
-  values = {
-    outputs = { account_ids = { "infra-identity" = "200000000021" } }
-  }
-}
-""" if primary else ""
+  values = {{
+    outputs = {{ account_ids = {{ "infra-identity" = "200000000021"{network_account} }} }}
+  }}
+}}
+""" if needs_org else ""
     test = hdr + f"""mock_provider "aws" {{
   source = "{mocks}/aws"
 }}
-{identity_mock}mock_provider "aws" {{
+{identity_mock}{network_mock}mock_provider "aws" {{
   alias  = "account"
   source = "{mocks}/aws"
 }}
@@ -502,6 +536,39 @@ run "network_{env}_{region}" {{
     error_message = "The team repo's {env} environment must get the network IDs."
   }}
 """ if primary else "") + "}\n"
+    if destinations:
+        lists = ", ".join(f'"{d}" = "pl-0mock{d}"' for d in destinations)
+        test += f"""
+override_data {{
+  target = module.egress.data.terraform_remote_state.network
+  values = {{
+    outputs = {{ hub = {{ firewall_vendor = "native", destination_lists = {{ {lists} }} }} }}
+  }}
+}}
+
+# The app's network reaches the destinations its request names and nothing else (decision aws/0033).
+run "egress_{env}_{region}" {{
+  command = plan
+
+  assert {{
+    condition     = jsonencode(module.egress.destinations) == jsonencode({hcl([] if decommission_start(req, env) else sorted(destinations))})
+    error_message = "The way out must match the approved request."
+  }}
+}}
+"""
+    if primary and (web.get("ai") or web.get("database", "none") != "none"):
+        checks = (["module.workload.ai"] if web.get("ai") else []) + (["module.workload.database != null"] if web.get("database", "none") != "none" and decommission_start(req, env) is None else [])
+        test += f"""
+# The optional parts the request switched on (decisions aws/0031 and aws/0032).
+run "options_{env}_{region}" {{
+  command = plan
+
+  assert {{
+    condition     = {" && ".join(checks)}
+    error_message = "The app must get the optional parts its request asks for."
+  }}
+}}
+""" if checks else ""
     if primary:
         test += """
 override_data {
@@ -630,6 +697,8 @@ def common(req, request_path, env, cloud):
     app = spec["app"]
     if "repo" in spec:
         raise VendError(f"spec/repo is built for AWS only so far; leave it out for {cloud}")
+    if "webApp" in spec:
+        raise VendError(f"spec/webApp is built for AWS only so far; leave it out for {cloud}")
     repo = app
     envs = spec["environments"]
     template_values = {

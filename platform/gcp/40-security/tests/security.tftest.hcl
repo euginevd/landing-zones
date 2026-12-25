@@ -127,7 +127,7 @@ run "reef_controls" {
   }
   # Revoking one company's crypto space leaves the others working, because none is shared.
   assert {
-    condition     = length(output.reef_controls.restricted_keys) == 3 && length(distinct([for k in values(output.reef_controls.restricted_keys) : k.crypto_space])) == 3
+    condition     = length(output.reef_controls.restricted_keys) == 4 && length(distinct([for k in values(output.reef_controls.restricted_keys) : k.crypto_space])) == 4
     error_message = "Every company needs its own crypto space and key."
   }
   assert {

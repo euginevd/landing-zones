@@ -92,6 +92,11 @@ gates contains "Rule 5: new material arrangement, flag to risk for APRA notice" 
 	input.kind == "Create"
 }
 
+gates contains msg if {
+	spec.network.internet == "approved"
+	msg := sprintf("Network: a route out to %s needs the network team and security engineering to approve it", [concat(", ", sort(spec.network.destinations))])
+}
+
 # 6. Heavy dependencies pull a workload to that system's cloud.
 dependency_cloud := c if {
 	clouds := {d.cloud | some d in object.get(spec, "dependsOn", []); d.volume == "high"; d.cloud in candidates}

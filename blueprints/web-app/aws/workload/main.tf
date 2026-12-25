@@ -1,4 +1,5 @@
 # Web app blueprint, workload part: the shared base plus an image registry and an ECS cluster, under the account's key.
+# Optional parts: AI (ai.tf) and a PostgreSQL database (database.tf).
 
 locals {
   web        = var.account_level
@@ -28,7 +29,8 @@ module "base" {
   decommission           = var.decommission
   hold_days              = var.hold_days
   boundary_actions       = ["ecs:*", "ecr:*", "elasticloadbalancing:*", "application-autoscaling:*", "servicediscovery:*", "lambda:*", "apigateway:*", "execute-api:*", "dynamodb:*", "s3:*", "sqs:*", "sns:*", "events:*", "states:*", "acm:DescribeCertificate", "acm:ListCertificates"]
-  extra_repo_variables   = local.repo_extra
+  boundary_statements    = local.ai_boundary
+  extra_repo_variables   = merge(local.repo_extra, local.database_variables)
 }
 
 resource "aws_ecr_repository" "app" {

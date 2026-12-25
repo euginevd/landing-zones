@@ -117,9 +117,10 @@
           "enum": [
             "bank",
             "travel",
-            "health"
+            "health",
+            "group"
           ],
-          "description": "Company in the group that owns the app, from the CMDB record. Becomes the company tag and decides whose identities reach its Restricted data (decision 0068). The one list of companies: the platform layers read it from here. group is the platform's own value and can't be requested",
+          "description": "Company in the group that owns the app, from the CMDB record. Becomes the company tag and decides whose identities reach its Restricted data (decision 0068). The one list of companies: the platform layers read it from here. group is Reef Financial Group itself, for an app every company uses and for the platform's own resources (decision 0085)",
           "x-source": "cmdb"
         },
         "businessCapability": {
@@ -298,6 +299,27 @@
           "description": "ai-agent workloads: each agent gets its own identity",
           "x-source": "requester"
         },
+        "webApp": {
+          "type": "object",
+          "description": "Optional parts of a web app, all off by default. Built for AWS so far",
+          "additionalProperties": false,
+          "properties": {
+            "ai": {
+              "type": "boolean",
+              "default": false,
+              "description": "Claude through Amazon Bedrock in Sydney and Melbourne, approved models only (decision aws/0031). List claude in aiServices too, so placement checks it"
+            },
+            "database": {
+              "enum": [
+                "none",
+                "postgres"
+              ],
+              "default": "none",
+              "description": "A managed PostgreSQL database in the app's private network (decision aws/0032)"
+            }
+          },
+          "x-source": "requester"
+        },
         "dependsOn": {
           "type": "array",
           "items": {
@@ -352,10 +374,23 @@
             },
             "internet": {
               "enum": [
-                "none"
+                "none",
+                "approved"
               ],
               "default": "none",
-              "description": "Internet access from the VPC. Only none for now"
+              "description": "Internet access from the VPC: none, or approved for the destinations listed and nothing else (decision aws/0033)"
+            },
+            "destinations": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "microsoft-sign-in",
+                  "github"
+                ]
+              },
+              "description": "What an approved route may reach. The hosts behind each name are in modules/aws/network-hub (app_destinations). Built for web apps so far"
             },
             "onPrem": {
               "type": "boolean",
@@ -515,6 +550,33 @@
           }
         }
       }
+    },
+    {
+      "$comment": "The optional parts belong to the web app blueprint",
+      "if": {"properties": {"spec": {"required": ["webApp"]}}},
+      "then": {"properties": {"spec": {"properties": {"workloadType": {"const": "web-app"}}}}}
+    },
+    {
+      "$comment": "AI in a web app stays in Sydney and Melbourne, and placement has to see it",
+      "if": {"properties": {"spec": {"properties": {"webApp": {"properties": {"ai": {"const": true}}, "required": ["ai"]}}, "required": ["webApp"]}}},
+      "then": {"properties": {"spec": {
+        "required": ["aiServices"],
+        "properties": {
+          "aiServices": {"contains": {"const": "claude"}},
+          "regions": {"properties": {"primary": {"enum": ["sydney", "melbourne"]}, "recovery": {"enum": ["sydney", "melbourne"]}}}
+        }
+      }}}
+    },
+    {
+      "$comment": "The database lives in the app's own VPC",
+      "if": {"properties": {"spec": {"properties": {"webApp": {"properties": {"database": {"const": "postgres"}}, "required": ["database"]}}, "required": ["webApp"]}}},
+      "then": {"properties": {"spec": {"required": ["network"], "properties": {"network": {"required": ["vpc"], "properties": {"vpc": {"const": true}}}}}}}
+    },
+    {
+      "$comment": "An approved route needs a VPC and names its destinations; without one, no destinations",
+      "if": {"properties": {"spec": {"properties": {"network": {"properties": {"internet": {"const": "approved"}}, "required": ["internet"]}}, "required": ["network"]}}},
+      "then": {"properties": {"spec": {"properties": {"workloadType": {"const": "web-app"}, "network": {"required": ["vpc", "destinations"], "properties": {"vpc": {"const": true}}}}}}},
+      "else": {"properties": {"spec": {"properties": {"network": {"properties": {"destinations": false}}}}}}
     },
     {
       "if": {

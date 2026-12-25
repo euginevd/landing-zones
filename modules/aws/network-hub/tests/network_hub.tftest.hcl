@@ -114,3 +114,21 @@ run "paloalto_needs_service" {
 
   expect_failures = [aws_vpc_endpoint.ngfw]
 }
+
+# Decision aws/0033: a team network reaches only the exact hosts behind the destinations approved for it.
+run "approved_destinations" {
+  command = plan
+
+  assert {
+    condition     = strcontains(aws_networkfirewall_rule_group.app_egress[0].rule_group[0].rules_source[0].rules_string, "pass tls @GITHUB any -> !$INTERNAL 443 (msg:\"github\"; flow:to_server, established; tls.sni; content:\"api.github.com\"; startswith; endswith;")
+    error_message = "Each rule passes one destination's networks to one exact host."
+  }
+  assert {
+    condition     = one(aws_networkfirewall_rule_group.egress[0].rule_group[0].rule_variables[0].ip_sets).ip_set[0].definition == toset(["10.68.0.0/20"])
+    error_message = "The hub's own wide list must not cover team networks."
+  }
+  assert {
+    condition     = jsonencode(sort(keys(var.app_destinations))) == jsonencode(sort(jsondecode(file("../../../requests/schemas/request.v1.json")).properties.spec.properties.network.properties.destinations.items.enum))
+    error_message = "The request schema offers exactly the destinations the hub knows."
+  }
+}

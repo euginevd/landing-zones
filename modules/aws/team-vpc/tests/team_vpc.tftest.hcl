@@ -137,3 +137,14 @@ run "detached" {
     error_message = "A detached VPC has no Cloud WAN attachment, core routes or hub DNS."
   }
 }
+
+run "approved_egress_goes_to_the_hub" {
+  command = plan
+  variables {
+    approved_egress = true
+  }
+  assert {
+    condition     = aws_route.approved_egress[0].destination_cidr_block == "0.0.0.0/0" && aws_route.approved_egress[0].core_network_arn == var.core_network_arn
+    error_message = "An approved route out goes over the core network to the hub firewall."
+  }
+}

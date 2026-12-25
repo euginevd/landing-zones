@@ -48,6 +48,15 @@ resource "aws_networkfirewall_rule_group" "egress" {
     key_id = aws_kms_key.firewall[0].arn
   }
   rule_group {
+    # The same scope the service falls back to, written down so this wide list never covers a team network.
+    rule_variables {
+      ip_sets {
+        key = "HOME_NET"
+        ip_set {
+          definition = [local.vpcs.inspection]
+        }
+      }
+    }
     rules_source {
       rules_source_list {
         generated_rules_type = "ALLOWLIST"
@@ -79,6 +88,10 @@ resource "aws_networkfirewall_firewall_policy" "this" {
     stateful_rule_group_reference {
       priority     = 100
       resource_arn = aws_networkfirewall_rule_group.egress[0].arn
+    }
+    stateful_rule_group_reference {
+      priority     = 200
+      resource_arn = aws_networkfirewall_rule_group.app_egress[0].arn
     }
   }
 }
