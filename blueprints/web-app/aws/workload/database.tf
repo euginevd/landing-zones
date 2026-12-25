@@ -76,6 +76,16 @@ resource "aws_db_parameter_group" "postgres" {
   tags = local.database_tags
 }
 
+# RDS writes to this name. Made here first, so it has the account's key and an end date.
+resource "aws_cloudwatch_log_group" "postgres" {
+  count             = local.database ? 1 : 0
+  region            = module.base.aws_region
+  name              = "/aws/rds/instance/${local.database_name}/postgresql"
+  retention_in_days = 90
+  kms_key_id        = module.base.kms_key_arn
+  tags              = var.tags
+}
+
 resource "aws_db_instance" "postgres" {
   count                           = local.database ? 1 : 0
   region                          = module.base.aws_region
@@ -100,6 +110,7 @@ resource "aws_db_instance" "postgres" {
   auto_minor_version_upgrade      = true
   backup_retention_period         = 7
   copy_tags_to_snapshot           = true
+  enabled_cloudwatch_logs_exports = ["postgresql"]
   performance_insights_enabled    = true
   performance_insights_kms_key_id = module.base.kms_key_arn
   # Decommissioning lifts the lock in step 2, so the database can go with the VPC after the hold.
@@ -107,4 +118,5 @@ resource "aws_db_instance" "postgres" {
   skip_final_snapshot       = false
   final_snapshot_identifier = "${local.database_name}-final"
   tags                      = local.database_tags
+  depends_on                = [aws_cloudwatch_log_group.postgres]
 }

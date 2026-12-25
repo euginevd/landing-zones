@@ -130,6 +130,10 @@ run "postgres" {
     error_message = "The prod database is encrypted, private, in two zones and locked against deletion, with no password in code."
   }
   assert {
+    condition     = contains(aws_db_instance.postgres[0].enabled_cloudwatch_logs_exports, "postgresql") && aws_cloudwatch_log_group.postgres[0].kms_key_id != null
+    error_message = "The database's logs are kept, under the account's key."
+  }
+  assert {
     condition     = aws_vpc_security_group_ingress_rule.database[0].referenced_security_group_id == aws_security_group.database_clients[0].id
     error_message = "Only the app's tasks reach the database."
   }

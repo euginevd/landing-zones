@@ -17,6 +17,7 @@ A web app can ask for a database with `webApp: { database: postgres }`. Vending 
 - Private subnets only. Only tasks in its client security group reach it, over TLS.
 - Encrypted with the account's key. The admin login is made and rotated by AWS in Secrets Manager, so no password is in code.
 - Prod runs in two availability zones and can't be deleted until the app is decommissioned.
+- PostgreSQL logs go to CloudWatch, encrypted, for 90 days.
 - Seven days of point-in-time recovery, plus the backup tier's own copies ([backup standard](../../standards/backup.md)).
 
 The team repo gets the address, the database name, the secret and the security group as Actions variables. The app makes its own database users and never runs as the admin.

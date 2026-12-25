@@ -26,6 +26,7 @@ A new version is a pull request to this list, with the vendor's retirement date 
 ## Implications
 
 - A team can't move to a new version until it's approved here. Old and new sit side by side on the list while teams move, then the old one comes off.
+- Sonnet 5.6 isn't on the list. On 25 December 2026, [Amazon's model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-5-6.html) offered it from Sydney and Melbourne through global routing only, which can send data outside Australia. It can be added once it has an `au.` profile.
 - The Opus judge from aws/0023 stays approved, as Opus 5.5.
 - Before this is applied, check the model invocation logs for calls to any other version. They'd be refused.
 - Rollback: revert the pull request and apply 40-security.
