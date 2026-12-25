@@ -12,7 +12,7 @@ Secure cloud foundations for AWS, Azure and Google Cloud, built in Terraform for
 [![AWS provider](https://img.shields.io/badge/aws-6.75.0-232F3E?logo=amazonwebservices&logoColor=white)](docs/compatibility.md)
 [![azurerm](https://img.shields.io/badge/azurerm-5.16.0-0078D4?logo=microsoftazure&logoColor=white)](docs/compatibility.md)
 [![google](https://img.shields.io/badge/google-8.12.0-4285F4?logo=googlecloud&logoColor=white)](docs/compatibility.md)<br>
-[![Offline tests](https://img.shields.io/badge/offline%20tests-102%20folders%2C%20376%20runs-2EA44F)](#status-and-evidence)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-102%20folders%2C%20378%20runs-2EA44F)](#status-and-evidence)
 [![Runs locally](https://img.shields.io/badge/runs%20locally-no%20cloud%20account%20needed-0B6B74)](#run-it-locally)
 
 <a href="https://github.com/euginevd/reef-architecture"><img src="docs/images/icon-reef.svg" alt="Reef Financial Group" width="18" align="absmiddle"> reef-architecture</a> &nbsp;&nbsp; <a href="https://github.com/euginevd/aml-agents"><img src="docs/images/icon-bank.svg" alt="Reef Bank" width="18" align="absmiddle"> aml-agents</a> &nbsp;&nbsp; <a href="https://github.com/euginevd/arch-desk"><img src="docs/images/icon-reef.svg" alt="Reef Financial Group" width="18" align="absmiddle"> arch-desk</a> &nbsp;&nbsp; <a href="https://github.com/euginevd/travel-claims"><img src="docs/images/icon-umbrella.svg" alt="UnderCover" width="18" align="absmiddle"> travel-claims</a>
@@ -360,7 +360,7 @@ python3 scripts/vend.py place requests/teams/amla.yaml   # see where a sample te
 
 | Kind | What it proves | Status |
 | --- | --- | --- |
-| Terraform tests on mocked providers | Validates expected resource configuration and control assertions using mocked providers, for each layer, module, blueprint and tenant, including the threat controls above | 102 folders, 376 runs, pass |
+| Terraform tests on mocked providers | Validates expected resource configuration and control assertions using mocked providers, for each layer, module, blueprint and tenant, including the threat controls above | 102 folders, 378 runs, pass |
 | Policy tests on sample plans and requests | OPA and Checkov refuse insecure plans, placement and vending follow the rules, tenants match their requests, and every guardrail maps to a control | Pass |
 | Tests in a live cloud | The clouds honour the controls at runtime: the sandbox rollout, DR tests and the phase-two tools | Next stage, in the production guide |
 

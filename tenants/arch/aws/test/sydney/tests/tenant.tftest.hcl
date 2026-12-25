@@ -70,19 +70,19 @@ run "network_test_sydney" {
 }
 
 override_data {
-  target = module.egress.data.terraform_remote_state.network
+  target = module.firewall.data.terraform_remote_state.network
   values = {
-    outputs = { hub = { firewall_vendor = "native", destination_lists = { "microsoft-sign-in" = "pl-0mockmicrosoft-sign-in", "github" = "pl-0mockgithub" } } }
+    outputs = { hub = { firewall_vendor = "native", destination_lists = { "microsoft-sign-in" = "pl-0mockmicrosoft-sign-in", "github" = "pl-0mockgithub" }, on_prem_list = "pl-0mockonprem" } }
   }
 }
 
-# The app's network reaches the destinations its request names and nothing else (decision aws/0033).
-run "egress_test_sydney" {
+# The app's network is on the lists its request asks for and no others (decisions aws/0033 and aws/0034).
+run "firewall_test_sydney" {
   command = plan
 
   assert {
-    condition     = jsonencode(module.egress.destinations) == jsonencode(["github", "microsoft-sign-in"])
-    error_message = "The way out must match the approved request."
+    condition     = jsonencode(module.firewall.lists) == jsonencode(["github", "microsoft-sign-in", "on-premises"])
+    error_message = "The hub firewall lists must match the request."
   }
 }
 

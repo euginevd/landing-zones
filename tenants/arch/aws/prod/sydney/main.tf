@@ -10,7 +10,7 @@ data "terraform_remote_state" "org" {
 }
 
 module "account" {
-  source             = "git::https://github.com/euginevd/landing-zones.git//blueprints/base/aws/account?ref=7008c2d808bf4a69444b6a1390d653c60a71bda1"
+  source             = "git::https://github.com/euginevd/landing-zones.git//blueprints/base/aws/account?ref=4bfeee681e976104054564c48ef2c3cb549d106c"
   app                = "arch"
   owner              = "arch-owners"
   environment        = "prod"
@@ -27,7 +27,7 @@ module "account" {
 }
 
 module "access" {
-  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/base/aws/access?ref=7008c2d808bf4a69444b6a1390d653c60a71bda1"
+  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/base/aws/access?ref=4bfeee681e976104054564c48ef2c3cb549d106c"
   providers = {
     aws = aws.identity
   }
@@ -36,7 +36,7 @@ module "access" {
 }
 
 module "workload" {
-  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/web-app/aws/workload?ref=7008c2d808bf4a69444b6a1390d653c60a71bda1"
+  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/web-app/aws/workload?ref=4bfeee681e976104054564c48ef2c3cb549d106c"
   providers = {
     aws = aws.account
   }
@@ -72,9 +72,9 @@ module "workload" {
   }
 }
 
-# The approved way out: the hub firewall lets this network reach these destinations only.
-module "egress" {
-  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/base/aws/egress?ref=7008c2d808bf4a69444b6a1390d653c60a71bda1"
+# The hub firewall's lists: the approved destinations this network may reach, and whether on-premises may reach it.
+module "firewall" {
+  source = "git::https://github.com/euginevd/landing-zones.git//blueprints/base/aws/firewall?ref=4bfeee681e976104054564c48ef2c3cb549d106c"
   providers = {
     aws = aws.network
   }
@@ -82,4 +82,5 @@ module "egress" {
   region       = "sydney"
   cidr         = module.workload.vpc_cidr
   destinations = ["microsoft-sign-in", "github"]
+  on_prem      = true
 }
