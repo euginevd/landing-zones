@@ -36,7 +36,7 @@ BLUEPRINT_VERSIONS = {
     ("data-platform", "aws"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
     ("data-platform", "azure"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
     ("data-platform", "gcp"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
-    ("web-app", "aws"): "4bfeee681e976104054564c48ef2c3cb549d106c",  # AI, PostgreSQL and approved destinations (#351)
+    ("web-app", "aws"): "c54ee4b22a5df5440495a852fbb0ca4733ce0f5d",  # AI, PostgreSQL and approved destinations (#351)
     ("web-app", "azure"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
     ("web-app", "gcp"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
 }
