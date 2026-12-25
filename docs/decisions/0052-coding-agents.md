@@ -1,5 +1,7 @@
 # 0052. Coding agents
 
+**Status:** Accepted, 19 December 2026
+
 ## Context
 
 Engineers use coding agents either way; unapproved ones can send code offshore with no audit trail.
@@ -8,9 +10,11 @@ Engineers use coding agents either way; unapproved ones can send code offshore w
 
 GitHub Copilot as the baseline; Claude Code through Bedrock in Sydney for agentic work; central settings and logging for both.
 
+## Rationale
+
 Engineers use agents either way; approved ones keep code in Australia and leave an audit trail.
 
-## Consequences
+## Implications
 
 - Copilot is the baseline; Claude Code runs through Bedrock in Sydney for agentic work.
 - Both have central settings and logging.

@@ -1,5 +1,7 @@
 # 0058. Tool connectors
 
+**Status:** Accepted, 19 December 2026
+
 ## Context
 
 Each security and ops tool needs access to every cloud, and hand-made access drifts.
@@ -12,9 +14,11 @@ Cortex XDR and Qualys agents are installed on every server by Systems Manager Di
 
 `policies/tooling/capabilities.yaml` records where each capability is hooked in per cloud; `scripts/check-capabilities.py` (part of the policy tests) fails if a path goes missing or a required capability isn't built in every cloud.
 
+## Rationale
+
 One catalogue keeps a new tool to one pull request across three clouds, and keeps vendor access reviewable in one file. Vendor IDs in the catalogue are placeholders to replace at onboarding.
 
-## Consequences
+## Implications
 
 - A new tool is one pull request across three clouds.
 - Vendor access is reviewable in one file; vendor IDs are placeholders until onboarding.

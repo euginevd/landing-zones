@@ -1,5 +1,7 @@
 # 0008. Ingress
 
+**Status:** Accepted, 19 December 2026
+
 ## Context
 
 Apps need public entry points without public endpoints in team subscriptions.
@@ -8,8 +10,10 @@ Apps need public entry points without public endpoints in team subscriptions.
 
 Front Door Premium with WAF and Private Link origins.
 
+## Rationale
+
 No public endpoints in team subscriptions, like CloudFront in AWS.
 
-## Consequences
+## Implications
 
 - Team subscriptions have no public endpoints.

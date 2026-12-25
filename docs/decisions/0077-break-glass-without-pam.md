@@ -1,6 +1,8 @@
 # 0077. Break-glass without PAM
 
-> Dated 23 December 2026. Partly supersedes [0061](0061-pam.md): break-glass credentials leave CyberArk.
+**Status:** Accepted, 23 December 2026
+
+Partly supersedes [0061](0061-pam.md): break-glass credentials leave CyberArk.
 
 ## Context
 
@@ -15,16 +17,18 @@ Everything needed to use a break-glass account sits in two dual-control safes at
 - **GCP:** the super admins sit in their own OU, where a Cloud Identity policy accepts only hardware security keys as passkeys. 2-Step Verification enforcement and the security-key-only method are set in the Admin console, because the Policy API can't write them. Passwords are sealed and split as on AWS.
 - Each account has two keys, one per safe. Opening a safe takes two people. Use and the quarterly test follow [the break-glass runbook](../runbooks/break-glass.md).
 
+## Rationale
+
 A vault the outage can take down can't be the only way in, and a second copy in CyberArk would be one more place to rotate and one more path to the most privileged accounts.
-
-## Consequences
-
-- Break-glass works with Entra, CyberArk, SailPoint and the pipeline all down.
-- The landing zone, not the identity team, now owns the Entra passkey method policy. A change to passkeys for everyone goes through this repo.
-- Registering keys, the safes and their custodians, and the quarterly test are people's work, recorded in the runbook. CyberArk no longer audits break-glass checkout; the paper log, seal numbers and the sign-in alerts do.
-- Safes cost money and floor space at two sites, and custodians must be kept current as people leave.
 
 ## Alternatives
 
 - Keep passwords in CyberArk with a printed copy in the safe: two stores to keep in step, and the safe copy was the real fallback anyway.
 - Certificate-based authentication for the Azure accounts: Microsoft's other option, but it depends on a PKI the group would have to keep up during the same outage.
+
+## Implications
+
+- Break-glass works with Entra, CyberArk, SailPoint and the pipeline all down.
+- The landing zone, not the identity team, now owns the Entra passkey method policy. A change to passkeys for everyone goes through this repo.
+- Registering keys, the safes and their custodians, and the quarterly test are people's work, recorded in the runbook. CyberArk no longer audits break-glass checkout; the paper log, seal numbers and the sign-in alerts do.
+- Safes cost money and floor space at two sites, and custodians must be kept current as people leave.

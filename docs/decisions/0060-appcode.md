@@ -1,6 +1,8 @@
 # 0060. App codes and tags
 
-> Partly superseded by [0067](0067-team-repo-names.md) (a team can bring a repo with its own name) and [0068](0068-company.md) (a seventh tag, `company`).
+**Status:** Accepted, 19 December 2026
+
+Partly superseded by [0067](0067-team-repo-names.md) (a team can bring a repo with its own name) and [0068](0068-company.md) (a seventh tag, `company`).
 
 ## Context
 
@@ -18,7 +20,13 @@ Six tags are mandatory, each because it drives a control: `app-code`, `environme
 
 The tags are a guardrail (GR-07). The schema, `modules/shared/naming`, `modules/shared/tags` and the OPA rule refuse a missing tag or a bad app code on every plan. The required-tag policies in each cloud now list the six. The app-code format check in the clouds is built but off, behind `enforce_app_code_tag`: an AWS Config Guard rule, an Azure policy in the GR-07 set and a GCP custom constraint on buckets.
 
-## Consequences
+## Alternatives
+
+- Up to 16 characters with dashes: readable, but too long once environment and region are added.
+- Two to four letters or digits: more codes available, but letters only is easier to read and say.
+- Nine tags, adding `tech-owner`, `support-contact` and `managed-by`: the first drifts from `owner`, the second is on the CMDB record, and drift detection finds unmanaged resources better than a tag.
+
+## Implications
 
 - Names fit every cloud's limits without hashing.
 - The three example teams became `amla`, `doca` and `frda`, with their tenant folders and team repos.
@@ -26,9 +34,3 @@ The tags are a guardrail (GR-07). The schema, `modules/shared/naming`, `modules/
 - Six tags instead of eight: fewer to keep right, and no two owner tags drifting apart.
 - AWS can only detect a bad app tag after the fact, since tag policies can't match a pattern.
 - The CMDB has to hold an app code and owner for every app before it can request an account.
-
-## Alternatives
-
-- Up to 16 characters with dashes: readable, but too long once environment and region are added.
-- Two to four letters or digits: more codes available, but letters only is easier to read and say.
-- Nine tags, adding `tech-owner`, `support-contact` and `managed-by`: the first drifts from `owner`, the second is on the CMDB record, and drift detection finds unmanaged resources better than a tag.

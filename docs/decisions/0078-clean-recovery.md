@@ -1,6 +1,6 @@
 # 0078. Clean recovery environment
 
-> Dated 23 December 2026.
+**Status:** Accepted, 23 December 2026
 
 ## Context
 
@@ -16,14 +16,14 @@ Each cloud has one empty recovery environment in Melbourne, `sec-recovery`, buil
 - **Scanning uses the cloud's own services**, which need no internet path from the restored workload (malware and posture scanning from the security tooling accounts).
 - **Cut-over doesn't serve from `sec-recovery`.** After the scans pass, the pipeline redeploys the app into a vended environment and the clean data moves there through the backup service; `sec-recovery` is emptied for the next use.
 
-## Consequences
+## Alternatives
+
+- Restore into a fresh vended account each time. Slower in an incident, and the guardrails would need to be proven on a new account first.
+- Keep break-glass exempt from the AWS isolation, as every other guardrail does. Rejected: the people restoring use break-glass, so the exemption would give them the network path the environment exists to remove.
+
+## Implications
 
 - A restored host can't call back to an attacker or reach production while it's being checked.
 - Tooling that needs the internet, such as a scanner that pulls signatures, can't run inside; it has to scan from outside or be brought in as an image.
 - Azure Cross Subscription Restore is on by default and must stay on for the central vault. It doesn't support VMs with ADE or customer-managed-key encrypted disks; those need another restore path, proven in the DR test.
 - A DR test restores a standard-tier workload into one of these environments and scans it clean before #233 closes.
-
-## Alternatives
-
-- Restore into a fresh vended account each time. Slower in an incident, and the guardrails would need to be proven on a new account first.
-- Keep break-glass exempt from the AWS isolation, as every other guardrail does. Rejected: the people restoring use break-glass, so the exemption would give them the network path the environment exists to remove.

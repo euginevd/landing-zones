@@ -1,5 +1,7 @@
 # 0059. Apply the approved plan
 
+**Status:** Accepted, 19 December 2026
+
 ## Context
 
 If the pipeline plans again after approval, the reviewer approves one change and another can run.
@@ -8,11 +10,13 @@ If the pipeline plans again after approval, the reviewer approves one change and
 
 After a merge, each root is planned with the read-only identity, and the job then waits for the reviewer in the cloud's prod environment. The apply job downloads that plan, checks its attestation and applies it without planning again. A new AWS or Azure tenant goes through twice: first the module that creates its account or subscription, then the whole folder.
 
-Planning again after the approval means the reviewer approves one change and another can run. Terraform also refuses a saved plan once the state has moved. The two passes are needed because the workload provider signs in to an account that has to exist first.
-
 Saved plans can hold sensitive values, so the artifact lasts one day and the workflow refuses to run in a public repo.
 
-## Consequences
+## Rationale
+
+Planning again after the approval means the reviewer approves one change and another can run. Terraform also refuses a saved plan once the state has moved. The two passes are needed because the workload provider signs in to an account that has to exist first.
+
+## Implications
 
 - The saved plan is the change that runs, or nothing does.
 - A new AWS or Azure tenant goes through twice: account first, then the folder.

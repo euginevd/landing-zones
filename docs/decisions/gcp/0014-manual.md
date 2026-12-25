@@ -1,5 +1,7 @@
 # 0014. Manual controls
 
+**Status:** Accepted, 19 December 2026
+
 ## Context
 
 Some controls need people, contracts or offline key material by design.
@@ -15,8 +17,10 @@ Some section 12 and 13 controls are not Terraform:
 
 GR-11 (approved services) is enforced from Policy Staging and goes live at the organisation when the owner switches on guardrails; vending already refuses an unapproved API at plan time.
 
+## Rationale
+
 These need people, contracts or offline key material by design, and keep root CA and Thales material out of state.
 
-## Consequences
+## Implications
 
 - They stay out of state, which keeps root CA and Thales material out of it.

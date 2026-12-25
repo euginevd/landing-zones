@@ -1,5 +1,7 @@
 # 0007. Layers
 
+**Status:** Accepted, 19 December 2026
+
 ## Context
 
 A landing zone is built in a fixed order: you can't attach a network to an organisation that doesn't exist yet. One big Terraform state for everything would be slow to plan and risky to change. A small mistake in a firewall rule could also touch the org structure.
@@ -26,15 +28,15 @@ Each cloud's platform is split into seven numbered layers under `platform/<cloud
 
 A layer reads earlier layers' outputs and never writes to them. Regional layers (30 and 50) have a folder per region. In 50-network, Sydney goes first because it creates the global pieces. Tenants sit outside the layers and only read platform outputs. The numbers are the same in AWS, Azure and GCP.
 
-## Consequences
+## Alternatives
+
+- One state per cloud: simple, but slow plans and a big blast radius.
+- Layers named without numbers: the apply order would live only in the docs.
+
+## Implications
 
 - A change only touches one layer's state, so a network change can't break the org.
 - Building from scratch is a walk from 00 to 60. Nothing has to be applied twice to fill in IDs.
 - A layer can't depend on a later one. When it needs to (Azure policy needs workspace IDs), the work is split across layers, as in azure/0012.
 - The gaps in the numbering leave room for a new layer without renumbering.
 - Seven states per cloud plus regional folders means more pipeline runs. `scripts/check.sh --changed` keeps that to what's affected.
-
-## Alternatives
-
-- One state per cloud: simple, but slow plans and a big blast radius.
-- Layers named without numbers: the apply order would live only in the docs.

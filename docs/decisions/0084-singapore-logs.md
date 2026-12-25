@@ -1,6 +1,8 @@
 # 0084. Singapore's logs
 
-> Dated 24 December 2026. Closes the point [0083](0083-confidential-residency.md) left open. Adds to [aws/0024](aws/0024-security-lake.md) and [0066](0066-log-retention.md).
+**Status:** Accepted, 24 December 2026
+
+Closes the point [0083](0083-confidential-residency.md) left open. Adds to [aws/0024](aws/0024-security-lake.md) and [0066](0066-log-retention.md).
 
 ## Context
 
@@ -22,11 +24,18 @@ Singapore has no log store of its own. Its logs land in the central log archive 
 
 GR-08 doesn't change, and nothing gets an exception.
 
+## Rationale
+
 **Why no Security Lake:** it always keeps a bucket in the region it collects from, even when it copies to another one. A short life for that bucket would still put Confidential logs in Singapore, which GR-08 refuses.
 
 **Why the one-day copies pass:** Confidential workloads can't be in Singapore, so these are the logs of Public and Internal ones, and of the shared network, which is Internal.
 
-## Consequences
+## Alternatives
+
+- An exception to GR-08 for platform logs. It would loosen the rule for the data it's there to protect.
+- Tag the Singapore archive `internal`. The logs would be the same, so the tag would be wrong.
+
+## Implications
 
 - Singapore's DNS lookups, S3 and Lambda data events, WAF requests and any EKS audit logs that don't go to CloudWatch have no central copy, because only Security Lake collects them. A workload that needs one has to send it to Sydney itself.
 - Bedrock leaves any prompt or answer over 100 KB out of the CloudWatch log, because the larger ones need a bucket in Singapore.
@@ -35,8 +44,3 @@ GR-08 doesn't change, and nothing gets an exception.
 - Sending logs between regions costs data transfer.
 - `platform/aws/30-logging/singapore` keeps only the live view that lets operators see each account's metrics and logs. It stores nothing, so it's tagged `internal`.
 - AWS's guides don't say whether flow logs can go to a bucket in another region, and nothing is deployed to prove it. [First deploy checks](../runbooks/first-deploy-checks.md) has a row for it. If they can't, they go through CloudWatch like the firewall logs.
-
-## Alternatives
-
-- An exception to GR-08 for platform logs. It would loosen the rule for the data it's there to protect.
-- Tag the Singapore archive `internal`. The logs would be the same, so the tag would be wrong.

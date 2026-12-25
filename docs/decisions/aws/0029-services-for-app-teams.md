@@ -1,5 +1,7 @@
 # 0029. What app teams get from the platform
 
+**Status:** Accepted, 19 December 2026
+
 ## Context
 
 `tcla` is the first app to use Aurora DSQL, Textract, Cognito and its own API Gateway API on the `ai-agent` blueprint (#273). Some of what it needs was missing for it alone, and some for every tenant.
@@ -20,14 +22,14 @@ Two things stay as they are:
 - **WAF.** Firewall Manager puts the web ACL on every CloudFront distribution in the organisation, so there's no ID to publish and no tag to add.
 - **Plans against dev.** A pull request can't use a tenant's `dev` environment. Its deploy role trusts that environment, so unmerged code would be able to deploy. Pull requests plan with the read-only plan role.
 
-## Consequences
+## Alternatives
+
+- Let a tenant ask for each service in its request: more fields and a longer review, when the assessment is per service, not per team.
+- Drop the `execute-api` zone so public names resolve: the VPC has no route to the internet, so the call would still fail.
+
+## Implications
 
 - Four more services to keep in the CPS 230 assessment.
 - Two more shared endpoints in each region, paid for once by the network account.
 - `EXECUTE_API_ID` reaches a team only if its request asks for a network.
 - Rollback: put the tenant's old pin back. Log groups and clusters encrypted with the key need the new key policy, so move them off it first.
-
-## Alternatives
-
-- Let a tenant ask for each service in its request: more fields and a longer review, when the assessment is per service, not per team.
-- Drop the `execute-api` zone so public names resolve: the VPC has no route to the internet, so the call would still fail.

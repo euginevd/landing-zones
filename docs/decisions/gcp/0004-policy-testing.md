@@ -1,5 +1,7 @@
 # 0004. Policy testing
 
+**Status:** Accepted, 19 December 2026
+
 ## Context
 
 Organisation policies need testing without blocking anything.
@@ -8,8 +10,10 @@ Organisation policies need testing without blocking anything.
 
 Organization policies in dry-run on the Policy Staging folder.
 
+## Rationale
+
 Google’s built-in way to test a policy without blocking anything.
 
-## Consequences
+## Implications
 
 - A policy is seen in dry-run before it blocks anything.

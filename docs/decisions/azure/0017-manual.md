@@ -1,5 +1,7 @@
 # 0017. Manual controls
 
+**Status:** Accepted, 19 December 2026
+
 ## Context
 
 Some controls need people, contracts or offline key material by design.
@@ -14,8 +16,10 @@ Some section 13 controls are not Terraform:
 
 Subscriptions created outside vending land in Decommissioned (hierarchy settings, decision 0012), and the tenant subscription policy blocks moving subscriptions in or out of the tenant except by the vending identity.
 
+## Rationale
+
 These need people, contracts or offline key material by design. Keeping them out of the pipeline keeps the security domain and Thales keys out of state.
 
-## Consequences
+## Implications
 
 - They stay out of the pipeline, which keeps the security domain and Thales keys out of state.

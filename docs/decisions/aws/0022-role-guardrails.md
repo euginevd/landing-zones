@@ -1,6 +1,8 @@
 # 0022. Role guardrails
 
-> Builds on [aws/0021](../aws/0021-app-roles.md) (app roles inside a vended boundary).
+**Status:** Accepted, 19 December 2026
+
+Builds on [aws/0021](../aws/0021-app-roles.md) (app roles inside a vended boundary).
 
 ## Context
 
@@ -32,7 +34,7 @@ The SCPs already in place cover the rest of what a role could reach:
 | Models | `lz-scp-ai` GR13ApprovedModelsOnly, GR13BedrockOnlyThroughEndpoints, GR13GuardrailsCantBeRemoved |
 | Pipeline identities | `lz-scp-pipeline-only` GR05OnlyThePipelineWrites, GR05ProtectPipelineIdentities |
 
-## Consequences
+## Implications
 
 - A misconfigured deploy role, a skipped pull request check or a bad module version still can't produce an unbounded, misnamed or admin role.
 - `lz-scp-pipeline-only` is now minified to stay under the 5,120-character SCP limit.

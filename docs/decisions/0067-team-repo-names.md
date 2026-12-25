@@ -1,6 +1,8 @@
 # 0067. Team repo names
 
-> Partly supersedes [0060](0060-appcode.md) (the team repo is named after the app code).
+**Status:** Accepted, 19 December 2026
+
+Partly supersedes [0060](0060-appcode.md) (the team repo is named after the app code).
 
 ## Context
 
@@ -18,14 +20,14 @@ Leave the field out and vending makes a repo named after the app code, as it doe
 
 It's built for AWS. Azure and Google Cloud refuse the field until their blueprints take a repo name.
 
-## Consequences
+## Alternatives
+
+- Rename both repos to their app codes: no code to write, but it breaks public links, and the readable name is the better one.
+- Import the existing repos into vending: the platform would keep its branch rules, but the first apply would overwrite the README and workflows.
+
+## Implications
 
 - The tenant folders of amla and tcla change with no new blueprint version.
 - An existing repo keeps its own branch rules, so the platform no longer guarantees a review on its main branch. Deploys still come only from main, and prod still waits for a reviewer. The team turns on required reviews before its first deploy.
 - The account's `repo` tag still holds the app code, because the account blueprint sets it. Cost reports use `app-code`, so nothing depends on it.
 - Rollback: take `spec.repo` out and generate again.
-
-## Alternatives
-
-- Rename both repos to their app codes: no code to write, but it breaks public links, and the readable name is the better one.
-- Import the existing repos into vending: the platform would keep its branch rules, but the first apply would overwrite the README and workflows.

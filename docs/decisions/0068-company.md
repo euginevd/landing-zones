@@ -1,6 +1,8 @@
 # 0068. Company code
 
-> Partly supersedes [0060](0060-appcode.md) (six mandatory tags).
+**Status:** Accepted, 19 December 2026
+
+Partly supersedes [0060](0060-appcode.md) (six mandatory tags).
 
 ## Context
 
@@ -14,14 +16,14 @@ Every request carries `spec.company` and `spec.businessCapability`, both from th
 - `company` becomes the seventh mandatory tag and a cost category in the billing account.
 - The business capability isn't a tag. Reports reach it through the app code, like the readable name.
 
-## Consequences
+## Alternatives
+
+- Work the company out from the cost centre: no new field, but cost centres move between companies and nobody would notice.
+- One organisation per company: the strongest split, but three sets of guardrails, networks and security tooling to run.
+
+## Implications
 
 - Spend, accounts and findings split by company.
 - The network, data perimeter and key decisions ([aws/0027](aws/0027-inspect-inside-segments.md), [aws/0028](aws/0028-company-perimeter.md), [0069](0069-company-keys.md)) build on it.
 - Tenants pin their blueprint, so the tag reached them when they were re-pinned. From then on, the plan check, the clouds' required-tag policies and the verify step all refuse a resource without `company`.
 - A new company is one line in the schema and its own key area.
-
-## Alternatives
-
-- Work the company out from the cost centre: no new field, but cost centres move between companies and nobody would notice.
-- One organisation per company: the strongest split, but three sets of guardrails, networks and security tooling to run.

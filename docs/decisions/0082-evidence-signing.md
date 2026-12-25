@@ -1,6 +1,8 @@
 # 0082. Post-quantum evidence signing
 
-> Dated 24 December 2026. Adds to [0076](0076-evidence-custody.md) and [0057](0057-post-quantum.md).
+**Status:** Accepted, 24 December 2026
+
+Adds to [0076](0076-evidence-custody.md) and [0057](0057-post-quantum.md).
 
 ## Context
 
@@ -21,12 +23,12 @@ Incident evidence is signed with ECDSA P-256, which the Australian Signals Direc
 
 This is the plan only. The key and the code come later.
 
-## Consequences
+## Implications
 
 - When it's built, a test should show that a record with a broken new signature is refused, and that one signed only the old way fails after 2030.
 - Until then `scripts/custody.py` makes and checks one signature, as 0076 says.
 - Evidence from Azure and Google Cloud will depend on AWS KMS for its second signature.
 
-## Sources
+### Sources
 
 Read on 24 December 2026: ASD's [plan for post-quantum cryptography](https://www.cyber.gov.au/publication/planning-for-post-quantum-cryptography) and its [December 2026 manual](https://www.cyber.gov.au/ism/2026-12/guidelines-for-cryptography), and the key pages from [AWS](https://docs.aws.amazon.com/kms/latest/cryptographic-details/crypto-primitives.html), [Google](https://docs.cloud.google.com/kms/docs/algorithms) and [Azure](https://learn.microsoft.com/en-us/azure/key-vault/keys/about-keys).

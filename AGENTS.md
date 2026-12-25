@@ -74,7 +74,7 @@ scripts/vend.py                # regenerate tenant folders from requests/teams/*
 23. Platform layers apply in number order and read earlier layers through remote state. Tenants call blueprints, blueprints call modules, and nothing calls a tenant. Never hand-edit `tenants/`.
 24. Guardrail code carries its GR ID in its name, description or metadata.
 25. Comments are one line, and only where the code can't say it.
-26. A design change, or reversing a decision, is a new record that supersedes the old one.
+26. A design change, or reversing a decision, is a new record that supersedes the old one. A new decision starts from [docs/decisions/template.md](docs/decisions/template.md), and its name is its topic in a word or two. When one replaces another, mark the old one Superseded and move it to an `archive/` folder beside it in the same pull request.
 27. Diagrams follow the style spec in [scripts/diagrams/README.md](scripts/diagrams/README.md). Edit the generator in `scripts/diagrams/`, never the SVG, then rebuild and run `svg-for-github.py`. A lesson from a diagram review that applies to every image goes into that spec once.
 
 ## 7. Operational work
