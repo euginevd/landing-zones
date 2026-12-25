@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- A runbook for red teaming an AI agent, from scope to sign-off, for every company's agents (#354).
 - On-premises networks can reach an AWS web app on 443 when its request has `onPrem: true`, and no other app (decision aws/0034).
 - The AWS hub firewall passes team networks to the shared interface endpoints on 443. No rule did, so it would have dropped calls to Bedrock, Secrets Manager and the rest (decision aws/0027).
 - arch-desk has a request and its dev, test and prod folders (`arch`), the first web app and the first app the group owns (#351).
