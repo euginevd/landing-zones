@@ -28,7 +28,7 @@ locals {
     { key = "app-code", values = [] },
     { key = "environment", values = ["sbx", "dev", "test", "prod"] },
     { key = "owner", values = [] },
-    { key = "company", values = concat(local.companies, ["group"]) },
+    { key = "company", values = local.companies },
     { key = "cost-centre", values = [] },
     { key = "data-classification", values = ["public", "internal", "confidential", "restricted"] },
     { key = "criticality", values = ["critical", "important", "standard"] },

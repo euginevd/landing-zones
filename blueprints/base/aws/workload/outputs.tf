@@ -37,6 +37,16 @@ output "vpc_id" {
   value       = one(module.vpc[*].vpc_id)
 }
 
+output "vpc_cidr" {
+  description = "Range IPAM gave the VPC, or null without one."
+  value       = one(module.vpc[*].cidr)
+}
+
+output "has_vpc" {
+  description = "Whether the VPC is there: asked for, and not yet removed by decommissioning. Known at plan time."
+  value       = length(module.vpc) > 0
+}
+
 output "subnet_ids" {
   description = "Private subnet IDs, one per availability zone."
   value       = flatten(module.vpc[*].subnet_ids)

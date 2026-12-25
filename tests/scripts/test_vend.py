@@ -66,7 +66,7 @@ class Requests(unittest.TestCase):
     def test_company_and_capability_are_required(self):
         """Without a company nobody could report on an account or keep other companies out of it (decision 0068)."""
         req = yaml.safe_load((ROOT / "requests/teams/amla.yaml").read_text())
-        for field, value in (("company", None), ("businessCapability", None), ("company", "group"), ("company", "Bank")):
+        for field, value in (("company", None), ("businessCapability", None), ("company", "Bank")):
             with self.subTest(field=field, value=value):
                 bad = copy.deepcopy(req)
                 bad["spec"].pop(field)
@@ -100,6 +100,45 @@ class Requests(unittest.TestCase):
         self.assertIn('"x$${file(\\"/etc/passwd\\")}\\"@reef.example.com"', main)
         out = subprocess.run(["terraform", "fmt", "-check", "-"], input=main, capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stderr)
+
+
+class WebAppParts(unittest.TestCase):
+    """Optional parts of a web app and its approved way out (decisions 0085, aws/0031 to aws/0033)."""
+
+    def setUp(self):
+        self.req = yaml.safe_load((ROOT / "requests/teams/arch.yaml").read_text())
+
+    def valid(self, **spec):
+        req = copy.deepcopy(self.req)
+        for field, value in spec.items():
+            req["spec"].pop(field) if value is None else req["spec"].update({field: value})
+        with tempfile.TemporaryDirectory() as d:
+            f = pathlib.Path(d) / "arch.yaml"
+            f.write_text(yaml.safe_dump(req, sort_keys=False))
+            return vend.validate(str(f))
+
+    def test_the_group_can_own_an_app(self):
+        self.assertEqual(self.req["spec"]["company"], "group")
+        self.assertTrue(self.valid())
+
+    def test_unsafe_combinations_are_refused(self):
+        vpc = {"vpc": True, "internet": "approved", "destinations": ["github"]}
+        for why, spec in {
+            "AI outside Australia": {"regions": {"primary": "singapore"}},
+            "AI that placement can't see": {"aiServices": []},
+            "a database with no VPC": {"network": None},
+            "a route with no destination": {"network": {"vpc": True, "internet": "approved"}},
+            "an unknown destination": {"network": {**vpc, "destinations": ["example.com"]}},
+            "destinations with no route": {"network": {**vpc, "internet": "none"}},
+            "web app parts on another blueprint": {"workloadType": "ai-agent"},
+            "an approved route on another blueprint": {"workloadType": "ai-agent", "webApp": None, "network": vpc},
+        }.items():
+            with self.subTest(why=why):
+                self.assertFalse(self.valid(**spec))
+
+    def test_other_clouds_refuse_the_optional_parts(self):
+        self.req["spec"].pop("repo")
+        self.assertRaises(vend.VendError, lambda: list(vend.tenant_files(self.req, "requests/teams/arch.yaml", "azure")))
 
 
 class TeamRepo(unittest.TestCase):

@@ -80,7 +80,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0065 | [ITSM](0065-itsm.md) | ServiceNow for service management, CMDB and risk | accepted | all | security engineering |
 | 0066 | [Log retention](0066-log-retention.md) | Seven years locked in the archives, one year searchable | accepted | all | security engineering |
 | 0067 | [Team repo names](0067-team-repo-names.md) | A request can name a repo the team already has | accepted | aws | platform team |
-| 0068 | [Company code](0068-company.md) | A company on every request, tag and cost report | accepted | all | platform team |
+| 0068 | [Company code](0068-company.md) | A company on every request, tag and cost report | accepted, partly superseded | all | platform team |
 | 0069 | [Company keys](0069-company-keys.md) | One key area per company | accepted | all | security engineering |
 | 0070 | [One platform for the group](0070-group.md) | Reef Financial Group, three companies, one landing zone | accepted | all | cloud centre of excellence |
 | 0071 | [Important tier](0071-important-tier.md) | Standby when asked; amla and tcla in Sydney only, accepted risk | accepted | all | technology risk |
@@ -97,6 +97,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0082 | [Evidence signing](0082-evidence-signing.md) | Two signatures on evidence by the end of 2028, ML-DSA-87 only after 2030. Adds to 0076 and 0057 | accepted | all | security engineering |
 | 0083 | [Confidential data residency](0083-confidential-residency.md) | GR-08 keeps Confidential data in Sydney and Melbourne too. Adds to 0004 and 0081 | accepted | all | data governance |
 | 0084 | [Singapore's logs](0084-singapore-logs.md) | No log store in Singapore: its logs land in Sydney. Closes 0083's open point, and adds to aws/0024 and 0066 | accepted | aws | security engineering |
+| 0085 | [Group apps](0085-group-apps.md) | The group can own an app. Partly supersedes 0068 | accepted | all | platform team |
 | aws/0001 | [Base](aws/0001-base.md) | Control Tower 4.0 | accepted | aws | platform team |
 | aws/0002 | [Vending (first version)](aws/archive/0002-vending-aft.md) | Patterned on AFT | superseded | aws | platform team |
 | aws/0003 | [Org structure](aws/0003-org.md) | Security, Infrastructure, Workloads and more | accepted | aws | platform team |
@@ -116,7 +117,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | aws/0017 | [Manual controls](aws/0017-manual.md) | Commercial and one-off items by hand | accepted, partly superseded | aws | platform team |
 | aws/0018 | [Audit Manager](aws/0018-audit-manager.md) | Off unless already in use | accepted | aws | security engineering |
 | aws/0019 | [Cost exports](aws/0019-cost-exports.md) | S3-managed keys, reviewed yearly | accepted | aws | finops |
-| aws/0020 | [Team VPCs](aws/0020-team-vpc.md) | Optional private VPC per account | accepted | aws | network team |
+| aws/0020 | [Team VPCs](aws/0020-team-vpc.md) | Optional private VPC per account | accepted, partly superseded | aws | network team |
 | aws/0021 | [App roles](aws/0021-app-roles.md) | Team repos make their own roles inside a vended boundary | accepted | aws | security engineering |
 | aws/0022 | [Role guardrails](aws/0022-role-guardrails.md) | Pull request check, module, deploy role policy and SCP | accepted | aws | security engineering |
 | aws/0023 | [Gateway policy engine, Transaction Search and evaluation judges](aws/0023-agent-gateway-policy-and-traces.md) | Platform-owned Cedar engine on the tools gateway, spans to `aws/spans`, evaluation roles past the endpoint rule | accepted, partly superseded | aws | ai platform |
@@ -127,6 +128,10 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | aws/0028 | [Company perimeter](aws/0028-company-perimeter.md) | One RCP per company on its Restricted accounts | accepted | aws | security engineering |
 | aws/0029 | [What app teams get](aws/0029-services-for-app-teams.md) | Services, key policy, endpoints and API logging for every tenant | accepted | aws | platform team |
 | aws/0030 | [AI spending cap](aws/0030-ai-spending-cap.md) | The kill switch goes on at 100% of the budget; a person approves in prod | accepted | aws | ai platform |
+| aws/0031 | [AI in web apps](aws/0031-web-app-ai.md) | An optional part of the web app blueprint, no chatbot blueprint | accepted | aws | ai platform |
+| aws/0032 | [Web app database](aws/0032-web-app-database.md) | Optional RDS for PostgreSQL, built by vending | accepted | aws | platform team |
+| aws/0033 | [Approved way out](aws/0033-approved-egress.md) | Named destinations through the hub firewall, per app. Partly supersedes aws/0020 | accepted | aws | network team |
+| aws/0034 | [On-premises to apps](aws/0034-on-premises-to-apps.md) | 443 from on-premises, only to apps that ask | accepted | aws | network team |
 | azure/0001 | [Base](azure/0001-base.md) | AVM for Platform Landing Zone | accepted, partly superseded | azure | platform team |
 | azure/0002 | [Vending](azure/0002-vending.md) | Subscription vending module | accepted | azure | platform team |
 | azure/0003 | [Org structure](azure/0003-org.md) | ALZ hierarchy | accepted | azure | platform team |

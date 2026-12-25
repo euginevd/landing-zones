@@ -128,3 +128,8 @@ test_network_off_changes_nothing if {
 	r := placement.recommendation with input as req
 	count(r.errors) == 0
 }
+
+test_approved_route_needs_sign_off if {
+	req := json.patch(with_vpc, [{"op": "replace", "path": "/spec/network", "value": {"vpc": true, "internet": "approved", "destinations": ["microsoft-sign-in", "github"]}}])
+	"Network: a route out to github, microsoft-sign-in needs the network team and security engineering to approve it" in placement.recommendation.gates with input as req
+}

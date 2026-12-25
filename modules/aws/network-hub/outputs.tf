@@ -13,6 +13,16 @@ output "firewall_vendor" {
   value       = var.firewall_vendor
 }
 
+output "destination_lists" {
+  description = "Approved destination => prefix list of the app networks that may reach it."
+  value       = { for name, list in aws_ec2_managed_prefix_list.app_destination : name => list.id }
+}
+
+output "on_prem_list" {
+  description = "Prefix list of the apps the on-premises networks may reach."
+  value       = aws_ec2_managed_prefix_list.on_prem.id
+}
+
 output "dns_profile_id" {
   description = "Route 53 Profile shared with every VPC (endpoint zones and forwarding rules)."
   value       = aws_route53profiles_profile.this.id

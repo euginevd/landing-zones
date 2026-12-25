@@ -235,7 +235,7 @@ run "keys_split_by_company" {
     hsm_activated = true
   }
   assert {
-    condition     = output.reef_controls.byok_keks == { bank = "kek-bank", travel = "kek-travel", health = "kek-health" }
+    condition     = output.reef_controls.byok_keks == { bank = "kek-bank", travel = "kek-travel", health = "kek-health", group = "kek-group" }
     error_message = "Every company needs its own key exchange key."
   }
 }

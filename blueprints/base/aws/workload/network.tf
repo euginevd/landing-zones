@@ -35,6 +35,7 @@ module "vpc" {
   dns_profile_id      = data.terraform_remote_state.network[0].outputs.hub.dns_profile_id
   flow_log_bucket_arn = "arn:aws:s3:::${local.log_bucket}"
   route_cidrs         = local.network_routes
+  approved_egress     = var.network.internet == "approved"
   attached            = !local.retiring
   tags                = var.tags
 }

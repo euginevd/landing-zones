@@ -33,6 +33,11 @@ output "vpc_id" {
   value       = module.base.vpc_id
 }
 
+output "vpc_cidr" {
+  description = "Range IPAM gave the VPC, or null without one."
+  value       = module.base.vpc_cidr
+}
+
 output "subnet_ids" {
   description = "Private subnet IDs, one per availability zone."
   value       = module.base.subnet_ids

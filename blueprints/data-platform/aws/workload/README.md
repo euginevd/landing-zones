@@ -43,5 +43,6 @@ The blueprint overview is in [../../README.md](../../README.md).
 | `repo` | Team repo, GitHub environment and the variables the pipeline reads (account-level folders only). |
 | `repo_files` | Starter files written to the team repo (owning folder only). |
 | `subnet_ids` | Private subnet IDs, one per availability zone. |
+| `vpc_cidr` | Range IPAM gave the VPC, or null without one. |
 | `vpc_id` | The team's private VPC in this region, or null if the request didn't ask for one. |
 <!-- END_TF_DOCS -->

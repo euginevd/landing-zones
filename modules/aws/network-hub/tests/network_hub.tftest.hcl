@@ -7,6 +7,8 @@ variables {
   region_code      = "syd"
   azs              = ["ap-southeast-2a", "ap-southeast-2b"]
   shared_cidr      = "10.68.0.0/15"
+  onprem_cidrs     = ["10.0.0.0/12", "10.16.0.0/12", "172.16.0.0/12"]
+  team_cidrs       = ["10.64.0.0/15", "10.66.0.0/15"]
   core_network_id  = "core-network-0mock0000000000001"
   core_network_arn = "arn:aws:networkmanager::200000000011:core-network/core-network-0mock0000000000001"
   dx_gateway_id    = "11111111-2222-3333-4444-555555555555"
@@ -113,4 +115,46 @@ run "paloalto_needs_service" {
   }
 
   expect_failures = [aws_vpc_endpoint.ngfw]
+}
+
+# Decision aws/0033: a team network reaches only the exact hosts behind the destinations approved for it.
+run "approved_destinations" {
+  command = plan
+
+  assert {
+    condition     = strcontains(aws_networkfirewall_rule_group.app_egress[0].rule_group[0].rules_source[0].rules_string, "pass tls @GITHUB any -> !$INTERNAL 443 (msg:\"github\"; flow:to_server, established; tls.sni; content:\"api.github.com\"; startswith; endswith;")
+    error_message = "Each rule passes one destination's networks to one exact host."
+  }
+  assert {
+    condition     = one(aws_networkfirewall_rule_group.egress[0].rule_group[0].rule_variables[0].ip_sets).ip_set[0].definition == toset(["10.68.0.0/20"])
+    error_message = "The hub's own wide list must not cover team networks."
+  }
+  assert {
+    condition     = jsonencode(sort(keys(var.app_destinations))) == jsonencode(sort(jsondecode(file("../../../requests/schemas/request.v1.json")).properties.spec.properties.network.properties.destinations.items.enum))
+    error_message = "The request schema offers exactly the destinations the hub knows."
+  }
+}
+
+# Decision aws/0027: every path between accounts is inspected, so the shared endpoints need a rule of their own.
+run "shared_endpoints_pass" {
+  command = plan
+
+  assert {
+    condition     = strcontains(aws_networkfirewall_rule_group.endpoints[0].rule_group[0].rules_source[0].rules_string, "pass tcp $TEAMS any -> $ENDPOINTS 443 (")
+    error_message = "Team networks must reach the shared endpoints, on 443 only."
+  }
+  assert {
+    condition     = { for s in aws_networkfirewall_rule_group.endpoints[0].rule_group[0].rule_variables[0].ip_sets : s.key => s.ip_set[0].definition } == { TEAMS = toset(var.team_cidrs), ENDPOINTS = toset(["10.68.16.0/20"]) }
+    error_message = "The rule covers team networks and the endpoints VPC, nothing wider."
+  }
+}
+
+# Decision aws/0034: on-premises reaches only the apps that ask.
+run "on_premises_reaches_listed_apps" {
+  command = plan
+
+  assert {
+    condition     = strcontains(aws_networkfirewall_rule_group.on_prem[0].rule_group[0].rules_source[0].rules_string, "pass tcp $ONPREM any -> @ONPREM_APPS 443 (")
+    error_message = "On-premises networks reach the listed apps, on 443 only."
+  }
 }

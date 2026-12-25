@@ -63,12 +63,22 @@ resource "aws_networkmanager_vpc_attachment" "this" {
   tags            = merge(var.tags, { Name = var.name, segment = var.segment })
 }
 
-# Named ranges only, never 0.0.0.0/0.
+# Named ranges only. The one default route is below.
 resource "aws_route" "core" {
   for_each               = var.attached ? toset(var.route_cidrs) : toset([])
   region                 = var.region
   route_table_id         = aws_route_table.private.id
   destination_cidr_block = each.value
+  core_network_arn       = var.core_network_arn
+  depends_on             = [aws_networkmanager_vpc_attachment.this]
+}
+
+# Internet-bound traffic goes to the hub firewall, which drops all but the app's approved destinations (decision aws/0033).
+resource "aws_route" "approved_egress" {
+  count                  = var.attached && var.approved_egress ? 1 : 0
+  region                 = var.region
+  route_table_id         = aws_route_table.private.id
+  destination_cidr_block = "0.0.0.0/0"
   core_network_arn       = var.core_network_arn
   depends_on             = [aws_networkmanager_vpc_attachment.this]
 }

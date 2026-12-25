@@ -11,6 +11,7 @@ A listed holding company, authorised by the Australian Prudential Regulation Aut
 | Reef Bank | `bank` | A bank licensed by APRA | About 2 million customers and A$100 billion in assets | [aml-agents](https://github.com/euginevd/aml-agents) |
 | The travel company | `travel` | Sells travel insurance that an outside insurer underwrites | About 40,000 claims a year | [travel-claims](https://github.com/euginevd/travel-claims) |
 | The health fund | `health` | A private health fund, with hospital and extras cover | About 300,000 members | Nothing yet |
+| Reef Financial Group | `group` | The holding company, for apps every company uses | | [arch-desk](https://github.com/euginevd/arch-desk) |
 
 Risk, technology, security, finance, legal, people and internal audit are group functions, shared by every company.
 

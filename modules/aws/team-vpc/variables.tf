@@ -61,7 +61,7 @@ variable "route_cidrs" {
   }
   validation {
     condition     = alltrue([for c in var.route_cidrs : try(tonumber(split("/", c)[1]) > 0, false)])
-    error_message = "A team VPC has no default route (GR-02)."
+    error_message = "A default route comes only from approved_egress, never from this list (GR-02)."
   }
   validation {
     # The enterprise and on-premises ranges all sit inside RFC 1918.
@@ -71,6 +71,12 @@ variable "route_cidrs" {
     ]), false)])
     error_message = "Team VPCs route only private (RFC 1918) ranges to the core network."
   }
+}
+
+variable "approved_egress" {
+  description = "Adds a default route to the core network, so the hub firewall can pass the destinations approved for the app. Still no internet gateway or NAT here."
+  type        = bool
+  default     = false
 }
 
 variable "dns_profile_id" {

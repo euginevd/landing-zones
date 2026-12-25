@@ -8,4 +8,15 @@ An internal web app, reachable only from the group's networks, on top of the [sh
 | Azure | A Linux App Service on Premium v3: HTTPS only, TLS 1.2, no FTP or basic publishing, public access off, a private endpoint for inbound, VNet integration on its own delegated subnet with all outbound traffic through the VNet, and a health check. Critical and important apps run three workers across zones. The deploy identity gets Website Contributor on the app only |
 | GCP | A Cloud Run service that takes traffic only from an internal load balancer, runs as its own service account, uses an HSM key, and sends all outbound traffic through the Shared VPC when the project has a subnet. An Artifact Registry repository in Sydney with immutable tags on the same key. The deploy service account may act as the runtime identity |
 
-The team repo gets the names it deploys to as Actions variables (`ECR_REPOSITORY`, `ECS_CLUSTER`; `WEB_APP_NAME`, `WEB_RESOURCE_GROUP`; `IMAGE_REGISTRY`, `CLOUD_RUN_SERVICE`, `RUNTIME_SA`).
+## Optional parts
+
+Off by default, and AWS only so far. The request's `webApp` block switches them on.
+
+| Part | Request | What it adds |
+| --- | --- | --- |
+| AI | `ai: true` | App roles may call approved Claude models through Bedrock in Sydney and Melbourne. Every call is logged to the log archive, and model profiles must carry the account's cost tags ([aws/0031](../../docs/decisions/aws/0031-web-app-ai.md)) |
+| PostgreSQL | `database: postgres` | An RDS for PostgreSQL instance in the app's private subnets: encrypted, TLS only, admin login in Secrets Manager, two zones in prod ([aws/0032](../../docs/decisions/aws/0032-web-app-database.md)) |
+
+An app that signs staff in with Microsoft or reads GitHub also asks for `network: { internet: approved, destinations: [...] }` ([aws/0033](../../docs/decisions/aws/0033-approved-egress.md)).
+
+The team repo gets the names it deploys to as Actions variables (`ECR_REPOSITORY`, `ECS_CLUSTER`, and with a database `DATABASE_HOST`, `DATABASE_NAME`, `DATABASE_SECRET_ARN`, `DATABASE_CLIENT_SG_ID`; `WEB_APP_NAME`, `WEB_RESOURCE_GROUP`; `IMAGE_REGISTRY`, `CLOUD_RUN_SERVICE`, `RUNTIME_SA`).

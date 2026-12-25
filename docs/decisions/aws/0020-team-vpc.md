@@ -2,7 +2,7 @@
 
 **Status:** Accepted, 19 December 2026
 
-Supersedes [0030](../0030-parked.md) (tenant network patterns).
+Supersedes [0030](../0030-parked.md) (tenant network patterns). Partly superseded by [aws/0033](0033-approved-egress.md) (a request can ask for approved destinations).
 
 ## Context
 

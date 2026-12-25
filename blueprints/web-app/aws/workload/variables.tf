@@ -90,7 +90,7 @@ variable "home_region" {
 }
 
 variable "network" {
-  description = "From the request's network block: a private VPC, its internet access (none for now) and on-premises routes."
+  description = "From the request's network block: a private VPC, its internet access (none, or approved for the destinations the request names) and on-premises routes."
   type = object({
     vpc      = optional(bool, false)
     internet = optional(string, "none")
@@ -98,8 +98,12 @@ variable "network" {
   })
   default = {}
   validation {
-    condition     = var.network.internet == "none"
-    error_message = "Team VPCs have no internet access; only \"none\" is supported."
+    condition     = contains(["none", "approved"], var.network.internet)
+    error_message = "Team VPCs have no open internet access; internet is \"none\" or \"approved\"."
+  }
+  validation {
+    condition     = var.network.vpc || var.network.internet == "none"
+    error_message = "An approved route out needs a VPC."
   }
   validation {
     condition     = var.network.vpc || !var.network.on_prem
@@ -108,6 +112,30 @@ variable "network" {
   validation {
     condition     = !(var.network.vpc && var.environment == "sbx")
     error_message = "Sandbox has no Cloud WAN segment, so it can't have a vended VPC."
+  }
+}
+
+variable "ai" {
+  description = "Lets the app's roles call approved Claude models through Bedrock in Sydney and Melbourne, and logs every call. Off by default."
+  type        = bool
+  default     = false
+  validation {
+    condition     = !var.ai || contains(["sydney", "melbourne"], var.region)
+    error_message = "AI in a web app runs in Sydney or Melbourne only."
+  }
+}
+
+variable "database" {
+  description = "Managed database in the app's VPC: none or postgres."
+  type        = string
+  default     = "none"
+  validation {
+    condition     = contains(["none", "postgres"], var.database)
+    error_message = "database must be none or postgres."
+  }
+  validation {
+    condition     = var.database == "none" || var.network.vpc
+    error_message = "A database needs a VPC."
   }
 }
 

@@ -22,6 +22,16 @@ variable "shared_cidr" {
   type        = string
 }
 
+variable "team_cidrs" {
+  description = "This region's prod and nonprod ranges from the IP plan: the networks that may use the shared endpoints."
+  type        = list(string)
+}
+
+variable "onprem_cidrs" {
+  description = "On-premises ranges from the IP plan: what may reach the apps that ask for on-premises."
+  type        = list(string)
+}
+
 variable "core_network_id" {
   description = "Cloud WAN core network ID."
   type        = string
@@ -59,9 +69,26 @@ variable "ngfw_endpoint_service_name" {
 }
 
 variable "egress_allowed_domains" {
-  description = "Domains the hub lets out to the internet (TLS SNI and HTTP host). Everything else is dropped."
+  description = "Domains the hub's own inspection VPC may reach on the internet (TLS SNI and HTTP host). Team networks don't get this list; they get app_destinations."
   type        = list(string)
   default     = [".amazonaws.com", ".github.com", ".githubusercontent.com", ".microsoft.com", ".googleapis.com", ".paloaltonetworks.com", ".wiz.io"]
+}
+
+variable "app_destinations" {
+  description = "What an app can ask to reach on the internet: name => exact hosts, on 443 only. The names are the choices in the request schema (decision aws/0033)."
+  type        = map(list(string))
+  default = {
+    microsoft-sign-in = ["login.microsoftonline.com"]
+    github            = ["api.github.com"]
+  }
+  validation {
+    condition     = length(var.app_destinations) <= 5
+    error_message = "A firewall rule group can reference five prefix lists at most."
+  }
+  validation {
+    condition     = alltrue([for h in flatten(values(var.app_destinations)) : can(regex("^[a-z0-9-]+(\\.[a-z0-9-]+)+$", h))])
+    error_message = "Each host is a full name, with no wildcard."
+  }
 }
 
 variable "interface_endpoints" {

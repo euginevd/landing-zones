@@ -14,7 +14,7 @@ variable "region" {
 }
 
 variable "company" {
-  description = "Company in the group that owns the app, from the request: bank, travel or health. Becomes the company tag."
+  description = "Company in the group that owns the app, from the request: bank, travel, health or group. Becomes the company tag."
   type        = string
 }
 

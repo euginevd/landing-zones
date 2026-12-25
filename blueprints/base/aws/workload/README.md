@@ -27,7 +27,7 @@ The base overview is in [../../README.md](../../README.md).
 | `first_environment` | Environment the repo's pull request plans run against. | `string` | `"dev"` | no |
 | `hold_days` | Days before a decommissioned account closes; the VPC goes then too. | `number` | `30` | no |
 | `home_region` | Home region. | `string` | `"ap-southeast-2"` | no |
-| `network` | From the request's network block: a private VPC, its internet access (none for now) and on-premises routes. | `object(…)` | `{}` | no |
+| `network` | From the request's network block: a private VPC, its internet access (none, or approved for the destinations the request names) and on-premises routes. | `object(…)` | `{}` | no |
 | `owns_repo` | True in the one folder that creates the team repo. | `bool` | `false` | no |
 | `platform_role_names` | Platform roles the type adds, besides deploy and plan, that app roles and the deploy role must leave alone. | `list(string)` | `[]` | no |
 | `prod_reviewer_team_ids` | GitHub teams that approve prod deployments. | `list(number)` | `[]` | no |
@@ -43,6 +43,7 @@ The base overview is in [../../README.md](../../README.md).
 | `backup_vault` | Local backup vault in this region. |
 | `deploy_role_arn` | Deploy role the team's repo assumes (account-level folders only). |
 | `dr` | DR pattern and targets for this workload's tier. |
+| `has_vpc` | Whether the VPC is there: asked for, and not yet removed by decommissioning. Known at plan time. |
 | `kms_key_arn` | The account's KMS key in this region. |
 | `log_bucket` | Log Archive bucket for this region. |
 | `permissions_boundary_arn` | The boundary every team-made role must carry (account-level folders only). |
@@ -50,5 +51,6 @@ The base overview is in [../../README.md](../../README.md).
 | `repo` | Team repo, GitHub environment and the variables the pipeline reads (account-level folders only). |
 | `repo_files` | Starter files written to the team repo (owning folder only). |
 | `subnet_ids` | Private subnet IDs, one per availability zone. |
+| `vpc_cidr` | Range IPAM gave the VPC, or null without one. |
 | `vpc_id` | The team's private VPC in this region, or null if the request didn't ask for one. |
 <!-- END_TF_DOCS -->

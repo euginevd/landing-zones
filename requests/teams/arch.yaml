@@ -1,0 +1,39 @@
+# arch-desk: AI agents review solution designs; people approve every one.
+apiVersion: v1
+kind: Create
+metadata:
+  ticket: RITM0010427
+  requestedBy: arch-product-owner
+  approvedBy: cc-2714-owner
+  attestedOn: '2026-12-25'
+spec:
+  app: arch
+  appName: arch-desk
+  repo: arch-desk
+  owner: arch-owners
+  company: group
+  businessCapability: Enterprise architecture
+  costCentre: cc-2714
+  workloadType: web-app
+  dataClass: confidential
+  customerData: false
+  criticality: standard
+  regions:
+    primary: sydney
+  environments: [dev, test, prod]
+  budgetMonthlyAud:   # A$5,000 a month in all, the app's A$60,000 a year to run
+    dev: 775     # US$500 at the rate in scripts/vend.py
+    test: 775    # US$500
+    prod: 3450
+  contacts:
+    team: arch@reef.example.com
+    budget: [arch@reef.example.com, cc-2714-owner@reef.example.com]
+  techStack: [typescript, containers, postgres]
+  aiServices: [claude]
+  webApp: { ai: true, database: postgres }
+  network: { vpc: true, internet: approved, destinations: [microsoft-sign-in, github], onPrem: true }
+  materialProvider: false
+placement:
+  cloud: aws
+  decidedBy: platform
+  overrideReason: null

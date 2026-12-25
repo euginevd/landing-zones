@@ -33,6 +33,11 @@ output "vpc_id" {
   value       = module.base.vpc_id
 }
 
+output "vpc_cidr" {
+  description = "Range IPAM gave the VPC, or null without one."
+  value       = module.base.vpc_cidr
+}
+
 output "subnet_ids" {
   description = "Private subnet IDs, one per availability zone."
   value       = module.base.subnet_ids
@@ -44,4 +49,18 @@ output "web" {
     repository = one(aws_ecr_repository.app[*].name)
     cluster    = aws_ecs_cluster.this.name
   }
+}
+
+output "ai" {
+  description = "Whether the app's roles may call approved Claude models."
+  value       = var.ai
+}
+
+output "database" {
+  description = "PostgreSQL address, the secret holding its admin login, and the security group its clients join. Null without one."
+  value = one([for d in aws_db_instance.postgres : {
+    host                   = d.address
+    secret_arn             = d.master_user_secret[0].secret_arn
+    clients_security_group = aws_security_group.database_clients[0].id
+  }])
 }

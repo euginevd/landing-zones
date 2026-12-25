@@ -25,6 +25,10 @@ Content filtering (Bedrock Guardrails, Azure AI Content Safety, Model Armor) run
 - A tool or MCP server is registered with the platform before an agent can reach it; an unregistered one isn't reachable through the gateway.
 - The kill switch is tested on each team at least once a year, in non-production, by the drill in the [runbook](../runbooks/ai-kill-switch.md#yearly-drill).
 
+## AI in a web app
+
+A web app with AI switched on ([aws/0031](../decisions/aws/0031-web-app-ai.md)) follows this standard too. It gets the approved models, private paths, call logs, budget stop and kill switch. It has no AgentCore, so keeping sessions apart (contract 4) and limiting which tools its agents reach (contract 2) are the app's own job.
+
 ## AI data
 
 Prompts, answers, agent memory, embeddings and evaluation sets are data like any other, so the [four classes](data-classification.md) apply. *An embedding is a list of numbers that stands for a piece of text, so an agent can search by meaning.*

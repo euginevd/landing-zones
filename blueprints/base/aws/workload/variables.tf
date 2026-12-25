@@ -90,7 +90,7 @@ variable "home_region" {
 }
 
 variable "network" {
-  description = "From the request's network block: a private VPC, its internet access (none for now) and on-premises routes."
+  description = "From the request's network block: a private VPC, its internet access (none, or approved for the destinations the request names) and on-premises routes."
   type = object({
     vpc      = optional(bool, false)
     internet = optional(string, "none")
@@ -98,8 +98,12 @@ variable "network" {
   })
   default = {}
   validation {
-    condition     = var.network.internet == "none"
-    error_message = "Team VPCs have no internet access; only \"none\" is supported."
+    condition     = contains(["none", "approved"], var.network.internet)
+    error_message = "Team VPCs have no open internet access; internet is \"none\" or \"approved\"."
+  }
+  validation {
+    condition     = var.network.vpc || var.network.internet == "none"
+    error_message = "An approved route out needs a VPC."
   }
   validation {
     condition     = var.network.vpc || !var.network.on_prem
