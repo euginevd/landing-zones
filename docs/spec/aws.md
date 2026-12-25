@@ -171,7 +171,7 @@ The rule for going direct: same trust zone, heavy traffic, approved and recorded
 | --- | --- | --- |
 | VPC peering | An app and its own data platform; analytics or ML pipelines moving large datasets; one app replicating between Sydney and Melbourne | No hourly or processing charge, lower latency, and peering doesn’t chain, so it can’t become a back door |
 | AWS PrivateLink | One team’s service consumed by others across accounts | One-way access to a single service, and overlapping IP ranges don’t matter |
-| No inspection | Traffic inside one VPC, and traffic to AWS services through endpoints | Same risk on both sides; security groups, flow logs and GuardDuty still apply |
+| No inspection | Traffic inside one VPC, and traffic to AWS services through gateway endpoints | Same risk on both sides; security groups, flow logs and GuardDuty still apply |
 
 Never allowed: peering prod with non-prod, peering across trust zones or companies, or skipping inspection for anything internet-facing or touching on-premises.
 

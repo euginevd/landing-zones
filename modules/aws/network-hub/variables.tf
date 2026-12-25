@@ -22,6 +22,11 @@ variable "shared_cidr" {
   type        = string
 }
 
+variable "team_cidrs" {
+  description = "This region's prod and nonprod ranges from the IP plan: the networks that may use the shared endpoints."
+  type        = list(string)
+}
+
 variable "core_network_id" {
   description = "Cloud WAN core network ID."
   type        = string

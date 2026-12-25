@@ -7,6 +7,7 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- The AWS hub firewall passes team networks to the shared interface endpoints on 443. No rule did, so it would have dropped calls to Bedrock, Secrets Manager and the rest (decision aws/0027).
 - arch-desk has a request and its dev, test and prod folders (`arch`), the first web app and the first app the group owns (#351).
 - The group can own an app: `group` is a company a request can name (decision 0085, partly superseding 0068).
 - Web apps on AWS can switch on AI: Claude through Bedrock in Sydney and Melbourne, approved models only (decision aws/0031).

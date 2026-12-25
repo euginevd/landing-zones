@@ -49,7 +49,7 @@ The same standards apply in every cloud; each cloud spec says how.
 
 Not everything goes through the inspection hubs, by design:
 
-- Calls to cloud APIs through private endpoints (VPC endpoints, Private Link, Private Service Connect) and gateway endpoints for S3 stay in the spoke. They're controlled by endpoint policies and GR-12, not the firewall.
+- Calls to cloud APIs through private endpoints in the spoke (Private Link, Private Service Connect) and gateway endpoints for S3 stay there. They're controlled by endpoint policies and GR-12, not the firewall. AWS's shared interface endpoints are the exception: they sit in the hub, so calls to them pass the firewall on 443.
 - Traffic inside one VPC, VNet or subnet, and between zones in one region, isn't inspected unless it crosses a trust zone.
 - Managed services replicate and back up over the provider's network (cross-region replication, backup copies, managed database replicas).
 - Control-plane traffic, the console and provider telemetry never touch the group's network.

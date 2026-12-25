@@ -6,6 +6,8 @@ Hub VPCs are carved from the region's `shared` range in the IP plan: inspection 
 
 An app reaches the internet only through `app_egress.tf`: one list of app networks per approved destination, and a firewall rule that passes each list to that destination's exact hosts ([decision aws/0033](../../../docs/decisions/aws/0033-approved-egress.md)). Those rules are for AWS Network Firewall; Palo Alto needs its own.
 
+Team networks reach the shared interface endpoints through the same firewall, on 443 only. Palo Alto needs that rule too.
+
 <!-- BEGIN_TF_DOCS -->
 ## Inputs
 
@@ -19,6 +21,7 @@ An app reaches the internet only through `app_egress.tf`: one list of app networ
 | `region` | AWS region for this hub. | `string` | n/a | yes |
 | `region_code` | Short region code used in names (syd, mel, sin). | `string` | n/a | yes |
 | `shared_cidr` | This region's shared-environment range from the IP plan; hub VPCs are carved from it. | `string` | n/a | yes |
+| `team_cidrs` | This region's prod and nonprod ranges from the IP plan: the networks that may use the shared endpoints. | `list(string)` | n/a | yes |
 | `app_destinations` | What an app can ask to reach on the internet: name => exact hosts, on 443 only. The names are the choices in the request schema (decision aws/0033). | `map(list(string))` | see `variables.tf` | no |
 | `cloud_vpn_peers` | IPsec fallback to other clouds where AWS Interconnect - multicloud isn't offered: name => { ip, asn }. | `map(…)` | `{}` | no |
 | `direct_connect` | Direct Connect into this region, encrypted with MACsec, with VPN backup. Null for none. | `object(…)` | `null` | no |

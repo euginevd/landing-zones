@@ -26,5 +26,7 @@ Sources: [service insertion](https://docs.aws.amazon.com/network-manager/latest/
 ## Implications
 
 - An app that calls another app needs a firewall rule, even inside one company.
+- The shared endpoints VPC is on an inspected path too. The hub firewall passes 443 from the region's prod and nonprod ranges to it, and nothing else.
+- On-premises to an app has no rule yet, so the firewall drops it, even with `onPrem: true`.
 - More traffic is inspected, so firewall cost goes up. Heavy pairs in one company can still use VPC peering by approval.
 - Rollback: turn isolation off and take the segment out of its own list, in the same change. AWS refuses a policy that inspects inside a segment without isolation.

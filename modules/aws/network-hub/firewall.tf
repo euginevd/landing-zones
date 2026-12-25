@@ -70,6 +70,41 @@ resource "aws_networkfirewall_rule_group" "egress" {
   }
 }
 
+# Team networks reach the shared endpoints through this firewall (decision aws/0027), which drops what no rule passes.
+resource "aws_networkfirewall_rule_group" "endpoints" {
+  count    = local.native ? 1 : 0
+  region   = var.region
+  name     = "${local.name}-shared-endpoints"
+  type     = "STATEFUL"
+  capacity = 10
+  encryption_configuration {
+    type   = "CUSTOMER_KMS"
+    key_id = aws_kms_key.firewall[0].arn
+  }
+  rule_group {
+    rule_variables {
+      ip_sets {
+        key = "TEAMS"
+        ip_set {
+          definition = var.team_cidrs
+        }
+      }
+      ip_sets {
+        key = "ENDPOINTS"
+        ip_set {
+          definition = [local.vpcs.endpoints]
+        }
+      }
+    }
+    rules_source {
+      rules_string = "pass tcp $TEAMS any -> $ENDPOINTS 443 (msg:\"shared endpoints\"; sid:1000801; rev:1;)"
+    }
+    stateful_rule_options {
+      rule_order = "STRICT_ORDER"
+    }
+  }
+}
+
 resource "aws_networkfirewall_firewall_policy" "this" {
   count  = local.native ? 1 : 0
   region = var.region
@@ -92,6 +127,10 @@ resource "aws_networkfirewall_firewall_policy" "this" {
     stateful_rule_group_reference {
       priority     = 200
       resource_arn = aws_networkfirewall_rule_group.app_egress[0].arn
+    }
+    stateful_rule_group_reference {
+      priority     = 300
+      resource_arn = aws_networkfirewall_rule_group.endpoints[0].arn
     }
   }
 }
