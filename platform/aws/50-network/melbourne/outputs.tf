@@ -17,6 +17,7 @@ output "hub" {
     vpc_cidrs         = module.hub.vpc_cidrs
     firewall_vendor   = module.hub.firewall_vendor
     destination_lists = module.hub.destination_lists
+    on_prem_list      = module.hub.on_prem_list
     dns_profile_id    = module.hub.dns_profile_id
     execute_api_id    = module.hub.execute_api_endpoint_id
   }

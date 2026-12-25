@@ -188,7 +188,7 @@ A team that needs a network asks for it in the request's `network` block ([decis
 - Private subnets across three availability zones for critical workloads and two for the rest, with gateway endpoints for S3 and DynamoDB, and flow logs to Log Archive.
 - No internet gateway or NAT. `internet: none` is the default, with no default route.
 - `internet: approved` with a list of `destinations` adds a default route to the hub, whose firewall passes only the exact hosts behind each one ([decision aws/0033](../decisions/aws/0033-approved-egress.md)): `microsoft-sign-in` and `github` so far. The network team and security engineering approve it on the pull request.
-- Routes go to the AWS block of the IP plan, and to the on-premises ranges as well when `onPrem: true`.
+- Routes go to the AWS block of the IP plan, and to the on-premises ranges as well when `onPrem: true`. That also lets the on-premises networks reach the app on 443 ([decision aws/0034](../decisions/aws/0034-on-premises-to-apps.md)).
 - The shared Route 53 Profile is associated with the VPC, so the interface endpoints in infra-network and on-premises names resolve.
 - The network team accepts each prod attachment. Nonprod ones join straight away.
 - The team repo's GitHub environment gets `VPC_ID`, `SUBNET_IDS_JSON` and `EXECUTE_API_ID`, the shared endpoint a private API allows ([decision aws/0029](../decisions/aws/0029-services-for-app-teams.md)).

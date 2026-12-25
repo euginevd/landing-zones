@@ -27,6 +27,11 @@ variable "team_cidrs" {
   type        = list(string)
 }
 
+variable "onprem_cidrs" {
+  description = "On-premises ranges from the IP plan: what may reach the apps that ask for on-premises."
+  type        = list(string)
+}
+
 variable "core_network_id" {
   description = "Cloud WAN core network ID."
   type        = string

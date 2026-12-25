@@ -6,7 +6,7 @@ Hub VPCs are carved from the region's `shared` range in the IP plan: inspection 
 
 An app reaches the internet only through `app_egress.tf`: one list of app networks per approved destination, and a firewall rule that passes each list to that destination's exact hosts ([decision aws/0033](../../../docs/decisions/aws/0033-approved-egress.md)). Those rules are for AWS Network Firewall; Palo Alto needs its own.
 
-Team networks reach the shared interface endpoints through the same firewall, on 443 only. Palo Alto needs that rule too.
+Team networks reach the shared interface endpoints through the same firewall, on 443 only. The on-premises networks reach only the apps on their own list, on 443 ([decision aws/0034](../../../docs/decisions/aws/0034-on-premises-to-apps.md)). Palo Alto needs both rules too.
 
 <!-- BEGIN_TF_DOCS -->
 ## Inputs
@@ -14,6 +14,7 @@ Team networks reach the shared interface endpoints through the same firewall, on
 | Name | Description | Type | Default | Required |
 | --- | --- | --- | --- | --- |
 | `azs` | Two availability zones for the hub. | `list(string)` | n/a | yes |
+| `onprem_cidrs` | On-premises ranges from the IP plan: what may reach the apps that ask for on-premises. | `list(string)` | n/a | yes |
 | `core_network_arn` | Cloud WAN core network ARN, for routes. | `string` | n/a | yes |
 | `core_network_id` | Cloud WAN core network ID. | `string` | n/a | yes |
 | `dx_gateway_id` | Direct Connect gateway ID. | `string` | n/a | yes |
@@ -38,6 +39,7 @@ Team networks reach the shared interface endpoints through the same firewall, on
 | Name | Description |
 | --- | --- |
 | `destination_lists` | Approved destination => prefix list of the app networks that may reach it. |
+| `on_prem_list` | Prefix list of the apps the on-premises networks may reach. |
 | `dns_profile_id` | Route 53 Profile shared with every VPC (endpoint zones and forwarding rules). |
 | `execute_api_endpoint_id` | Shared execute-api endpoint: a team's private API Gateway API allows calls through this one only. |
 | `firewall_vendor` | Inspection firewall in use. |

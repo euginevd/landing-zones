@@ -132,6 +132,10 @@ resource "aws_networkfirewall_firewall_policy" "this" {
       priority     = 300
       resource_arn = aws_networkfirewall_rule_group.endpoints[0].arn
     }
+    stateful_rule_group_reference {
+      priority     = 400
+      resource_arn = aws_networkfirewall_rule_group.on_prem[0].arn
+    }
   }
 }
 

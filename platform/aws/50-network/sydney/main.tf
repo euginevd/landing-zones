@@ -104,6 +104,7 @@ module "hub" {
   azs                        = local.azs
   shared_cidr                = module.ip_plan.plan["aws"][local.region_name].environments["shared"]
   team_cidrs                 = [for e in ["prod", "nonprod"] : module.ip_plan.plan["aws"][local.region_name].environments[e]]
+  onprem_cidrs               = module.ip_plan.onprem_ranges
   core_network_id            = local.core.core_network_id
   core_network_arn           = local.core.core_network_arn
   dx_gateway_id              = local.core.dx_gateway_id

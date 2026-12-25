@@ -16,10 +16,17 @@ variable "cidr" {
 variable "destinations" {
   description = "Approved destinations from the request, for example microsoft-sign-in and github."
   type        = set(string)
+  default     = []
+}
+
+variable "on_prem" {
+  description = "Lets the on-premises networks reach the app on 443. From the request's network.onPrem."
+  type        = bool
+  default     = false
 }
 
 variable "decommission" {
-  description = "True closes the route (step 2 of decommissioning)."
+  description = "True takes the app off every list (step 2 of decommissioning)."
   type        = bool
   default     = false
 }

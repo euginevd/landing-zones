@@ -131,6 +131,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | aws/0031 | [AI in web apps](aws/0031-web-app-ai.md) | An optional part of the web app blueprint, no chatbot blueprint | accepted | aws | ai platform |
 | aws/0032 | [Web app database](aws/0032-web-app-database.md) | Optional RDS for PostgreSQL, built by vending | accepted | aws | platform team |
 | aws/0033 | [Approved way out](aws/0033-approved-egress.md) | Named destinations through the hub firewall, per app. Partly supersedes aws/0020 | accepted | aws | network team |
+| aws/0034 | [On-premises to apps](aws/0034-on-premises-to-apps.md) | 443 from on-premises, only to apps that ask | accepted | aws | network team |
 | azure/0001 | [Base](azure/0001-base.md) | AVM for Platform Landing Zone | accepted, partly superseded | azure | platform team |
 | azure/0002 | [Vending](azure/0002-vending.md) | Subscription vending module | accepted | azure | platform team |
 | azure/0003 | [Org structure](azure/0003-org.md) | ALZ hierarchy | accepted | azure | platform team |

@@ -395,7 +395,7 @@
             "onPrem": {
               "type": "boolean",
               "default": false,
-              "description": "Route to the on-premises ranges through the hub"
+              "description": "Route to the on-premises ranges through the hub, and lets those networks reach the app on 443 (decision aws/0034)"
             }
           },
           "if": {

@@ -40,6 +40,8 @@ BLUEPRINT_VERSIONS = {
     ("web-app", "azure"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
     ("web-app", "gcp"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
 }
+# AWS types whose pinned version has the hub firewall part. The others join when they're next re-pinned (decision aws/0034).
+HUB_LIST_TYPES = {"web-app"}
 # Private DNS zones each Azure workload type's private endpoints use, for the generated tenant tests.
 AZURE_TYPE_ZONES = {
     "data-platform": ["privatelink.dfs.core.windows.net", "privatelink.blob.core.windows.net", "privatelink.vaultcore.azure.net"],
@@ -253,6 +255,8 @@ def aws_files(req, request_path, env, region, primary, env_regions):
     net = spec.get("network", {})
     vpc = net.get("vpc", False)  # off by default: without it the tenant doesn't mention the network at all
     destinations = net.get("destinations", []) if net.get("internet") == "approved" else []  # decision aws/0033
+    staff = net.get("onPrem", False) and spec["workloadType"] in HUB_LIST_TYPES  # decision aws/0034
+    lists = [*destinations, *(["on-premises"] if staff else [])]
     web = spec.get("webApp", {})  # optional parts of a web app, left out of the tenant when off
 
     versions = hdr + """terraform {
@@ -303,7 +307,7 @@ variable "home_region" {
   }}
 }}
 """
-    needs_org = primary or bool(destinations)
+    needs_org = primary or bool(lists)
     if primary:
         account_role = "module.account.execution_role_arn"
         main = hdr + platform_state + f"""
@@ -379,11 +383,11 @@ module "workload" {{
   }}
 }}
 """
-    if destinations:
+    if lists:
         main += f"""
-# The approved way out: the hub firewall lets this network reach these destinations only.
-module "egress" {{
-  source = "{base}/egress?ref={ref}"
+# The hub firewall's lists: the approved destinations this network may reach, and whether on-premises may reach it.
+module "firewall" {{
+  source = "{base}/firewall?ref={ref}"
   providers = {{
     aws = aws.network
   }}
@@ -391,6 +395,7 @@ module "egress" {{
   region       = "{region}"
   cidr         = module.workload.vpc_cidr
   destinations = {hcl(destinations)}
+  on_prem      = {hcl(staff)}
 {decommission_line(req, env, 12, "true")}}}
 """
     outputs = hdr + (f"""output "account_id" {{
@@ -444,7 +449,7 @@ provider "aws" {
     role_arn = "arn:aws:iam::${data.terraform_remote_state.org.outputs.account_ids["infra-network"]}:role/AWSControlTowerExecution"
   }
 }
-""" if destinations else ""
+""" if lists else ""
     providers = hdr + f"""# Management account, through the pipeline's vending role.
 provider "aws" {{
   region = "{AWS_REGIONS[region]}"
@@ -477,8 +482,8 @@ provider "github" {{
   alias  = "network"
   source = "{mocks}/aws"
 }}
-""" if destinations else ""
-    network_account = ', "infra-network" = "200000000011"' if destinations else ""
+""" if lists else ""
+    network_account = ', "infra-network" = "200000000011"' if lists else ""
     org_override = f"""
 override_data {{
   target = data.terraform_remote_state.org
@@ -546,23 +551,23 @@ run "network_{env}_{region}" {{
     error_message = "The team repo's {env} environment must get the network IDs."
   }}
 """ if primary else "") + "}\n"
-    if destinations:
-        lists = ", ".join(f'"{d}" = "pl-0mock{d}"' for d in destinations)
+    if lists:
+        mocks = ", ".join(f'"{d}" = "pl-0mock{d}"' for d in destinations)
         test += f"""
 override_data {{
-  target = module.egress.data.terraform_remote_state.network
+  target = module.firewall.data.terraform_remote_state.network
   values = {{
-    outputs = {{ hub = {{ firewall_vendor = "native", destination_lists = {{ {lists} }} }} }}
+    outputs = {{ hub = {{ firewall_vendor = "native", destination_lists = {{ {mocks} }}, on_prem_list = "pl-0mockonprem" }} }}
   }}
 }}
 
-# The app's network reaches the destinations its request names and nothing else (decision aws/0033).
-run "egress_{env}_{region}" {{
+# The app's network is on the lists its request asks for and no others (decisions aws/0033 and aws/0034).
+run "firewall_{env}_{region}" {{
   command = plan
 
   assert {{
-    condition     = jsonencode(module.egress.destinations) == jsonencode({hcl([] if decommission_start(req, env) else sorted(destinations))})
-    error_message = "The way out must match the approved request."
+    condition     = jsonencode(module.firewall.lists) == jsonencode({hcl([] if decommission_start(req, env) else sorted(lists))})
+    error_message = "The hub firewall lists must match the request."
   }}
 }}
 """
