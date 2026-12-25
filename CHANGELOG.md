@@ -7,6 +7,11 @@ This file keeps the current and previous year. Older years move to `docs/changel
 ## Unreleased
 
 ### Added
+- arch-desk has a request and its dev, test and prod folders (`arch`), the first web app and the first app the group owns (#351).
+- The group can own an app: `group` is a company a request can name (decision 0085, partly superseding 0068).
+- Web apps on AWS can switch on AI: Claude through Bedrock in Sydney and Melbourne, approved models only (decision aws/0031).
+- Web apps on AWS can ask for a managed PostgreSQL database (decision aws/0032).
+- An approved way out: a web app's request can name destinations, Microsoft sign-in and GitHub so far, and the hub firewall passes only those (decision aws/0033, partly superseding aws/0020).
 - Singapore's logs land in Sydney, and it has no log store of its own: flow logs and GuardDuty findings go straight there, and CloudWatch copies the rest (decision 0084).
 - GR-08 keeps Confidential data in Sydney and Melbourne too, in the pipeline, AWS and Azure (decision 0083).
 - A line under the README title says where this repo sits in the group, and every new team repo starts with one.

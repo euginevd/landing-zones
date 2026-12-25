@@ -1,4 +1,4 @@
-# arch-desk: architects draft and check solution designs with an AI assistant; people review and approve every design.
+# arch-desk: AI agents review solution designs; people approve every one.
 apiVersion: v1
 kind: Create
 metadata:

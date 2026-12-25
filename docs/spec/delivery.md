@@ -56,7 +56,7 @@ No click ops, meaning no changes made by hand in the cloud console. Everything a
 
 Sandbox accounts are the one place people can click freely.
 
-Network is picked on the request form: whether the team needs a VPC, and whether it connects to on-premises. Vending builds it private, from the IP plan, and attaches it to the hub. It’s off unless asked for, it starts with AWS, and internet access isn’t offered yet.
+Network is picked on the request form: whether the team needs a VPC, and whether it connects to on-premises. Vending builds it private, from the IP plan, and attaches it to the hub. It’s off unless asked for, and it starts with AWS. There’s no open internet access: a web app can ask for named destinations, such as Microsoft sign-in, and nothing else ([aws/0033](../decisions/aws/0033-approved-egress.md)).
 
 ## Issues
 

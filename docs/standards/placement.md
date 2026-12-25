@@ -26,6 +26,8 @@ The platform team can place a workload against the recommendation only with an `
 
 A request that asks for a VPC (`network.vpc: true`) is refused on any cloud but AWS, which is the only one with network vending so far, and for Sandbox, which isn't attached to the hub. Teams without a `network` block aren't affected.
 
+A request with an approved way out (`network.internet: approved`) needs the network team and security engineering to sign off, and the comment on the pull request names the destinations ([aws/0033](../decisions/aws/0033-approved-egress.md)).
+
 ## Output
 
 A pull request comment with the recommended cloud and region, the rules that decided it, and the clouds ruled out and why.

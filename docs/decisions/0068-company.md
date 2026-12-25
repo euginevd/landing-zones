@@ -2,7 +2,7 @@
 
 **Status:** Accepted, 19 December 2026
 
-Partly supersedes [0060](0060-appcode.md) (six mandatory tags).
+Partly supersedes [0060](0060-appcode.md) (six mandatory tags). Partly superseded by [0085](0085-group-apps.md) (a request can name `group`).
 
 ## Context
 

@@ -12,10 +12,10 @@ Secure cloud foundations for AWS, Azure and Google Cloud, built in Terraform for
 [![AWS provider](https://img.shields.io/badge/aws-6.75.0-232F3E?logo=amazonwebservices&logoColor=white)](docs/compatibility.md)
 [![azurerm](https://img.shields.io/badge/azurerm-5.16.0-0078D4?logo=microsoftazure&logoColor=white)](docs/compatibility.md)
 [![google](https://img.shields.io/badge/google-8.12.0-4285F4?logo=googlecloud&logoColor=white)](docs/compatibility.md)<br>
-[![Offline tests](https://img.shields.io/badge/offline%20tests-98%20folders%2C%20348%20runs-2EA44F)](#status-and-evidence)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-102%20folders%2C%20375%20runs-2EA44F)](#status-and-evidence)
 [![Runs locally](https://img.shields.io/badge/runs%20locally-no%20cloud%20account%20needed-0B6B74)](#run-it-locally)
 
-<a href="https://github.com/euginevd/reef-architecture"><img src="docs/images/icon-reef.svg" alt="Reef Financial Group" width="18" align="absmiddle"> reef-architecture</a> &nbsp;&nbsp; <a href="https://github.com/euginevd/aml-agents"><img src="docs/images/icon-bank.svg" alt="Reef Bank" width="18" align="absmiddle"> aml-agents</a> &nbsp;&nbsp; <a href="https://github.com/euginevd/travel-claims"><img src="docs/images/icon-umbrella.svg" alt="UnderCover" width="18" align="absmiddle"> travel-claims</a>
+<a href="https://github.com/euginevd/reef-architecture"><img src="docs/images/icon-reef.svg" alt="Reef Financial Group" width="18" align="absmiddle"> reef-architecture</a> &nbsp;&nbsp; <a href="https://github.com/euginevd/aml-agents"><img src="docs/images/icon-bank.svg" alt="Reef Bank" width="18" align="absmiddle"> aml-agents</a> &nbsp;&nbsp; <a href="https://github.com/euginevd/arch-desk"><img src="docs/images/icon-reef.svg" alt="Reef Financial Group" width="18" align="absmiddle"> arch-desk</a> &nbsp;&nbsp; <a href="https://github.com/euginevd/travel-claims"><img src="docs/images/icon-umbrella.svg" alt="UnderCover" width="18" align="absmiddle"> travel-claims</a>
 
 [Architecture](#architecture) · [See it work](#see-it-work) · [Security](#security-by-design) · [Operating model](#operating-model) · [Run it locally](#run-it-locally) · [Status](#status-and-evidence)
 
@@ -250,10 +250,10 @@ Every cloud collects its logs centrally, keeps them locked, raises findings with
 | Capability | AWS | Azure | Google Cloud |
 | --- | --- | --- | --- |
 | Workload isolation | Account in the Workloads OU, enrolled in Control Tower | Subscription in Corp or Online | Project in its environment folder |
-| Network | On request: a private VPC from IPAM, attached to the Cloud WAN hub, with no internet access | VNet from the IPAM pool on the Virtual WAN hub | Subnet in the environment's Shared VPC |
+| Network | On request: a private VPC from IPAM, attached to the Cloud WAN hub, with no internet access except destinations approved by name | VNet from the IPAM pool on the Virtual WAN hub | Subnet in the environment's Shared VPC |
 | Deploy identity | Role trusting only the team repo | Managed identity, federated to the team repo | Service account, federated to the team repo |
 | Human access | Read-only through Identity Center | Reader through Entra | Viewer through Cloud Identity |
-| AI foundations (optional, `ai-agent` blueprint only) | AgentCore with Bedrock in Australia | Foundry Agent Service through the private AI gateway | Agent Runtime through the private Apigee gateway |
+| AI foundations (optional: the `ai-agent` blueprint, or a switch on an AWS web app) | AgentCore with Bedrock in Australia; Claude through Bedrock alone for a web app | Foundry Agent Service through the private AI gateway | Agent Runtime through the private Apigee gateway |
 | Backup and DR | Backup policies and a second region by tier | By tier | By tier |
 | Team repo | Created from [`templates/team-repo`](templates/team-repo) with a keyless deploy workflow | Same | Same |
 
@@ -360,7 +360,7 @@ python3 scripts/vend.py place requests/teams/amla.yaml   # see where a sample te
 
 | Kind | What it proves | Status |
 | --- | --- | --- |
-| Terraform tests on mocked providers | Validates expected resource configuration and control assertions using mocked providers, for each layer, module, blueprint and tenant, including the threat controls above | 98 folders, 348 runs, pass |
+| Terraform tests on mocked providers | Validates expected resource configuration and control assertions using mocked providers, for each layer, module, blueprint and tenant, including the threat controls above | 102 folders, 375 runs, pass |
 | Policy tests on sample plans and requests | OPA and Checkov refuse insecure plans, placement and vending follow the rules, tenants match their requests, and every guardrail maps to a control | Pass |
 | Tests in a live cloud | The clouds honour the controls at runtime: the sandbox rollout, DR tests and the phase-two tools | Next stage, in the production guide |
 
@@ -398,6 +398,8 @@ The [docs map](docs/README.md) lists every page by type.
 ## Companion resources
 
 [aml-agents](https://github.com/euginevd/aml-agents) is an app designed for this platform: AI agents that gather evidence on money laundering alerts and draft reports, with an analyst making every decision. The [enterprise view](https://github.com/euginevd/aml-agents/blob/main/docs/images/enterprise.svg) shows how the two fit together, and the [AI Security Handbook](https://arcvault.com.au/ai) is the guidance behind it.
+
+[arch-desk](https://github.com/euginevd/arch-desk) is the first web app designed for it, and the first app the group owns: AI agents review solution designs, and people approve them. [Its request](requests/teams/arch.yaml) switches on AI and a PostgreSQL database, and names the two outside services it may reach: Microsoft sign-in and GitHub.
 
 ---
 

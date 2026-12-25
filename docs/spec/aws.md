@@ -149,7 +149,7 @@ Each flow has a standard pattern. Exceptions are allowed by request, approved by
 | Flow | Standard | Allowed exception |
 | --- | --- | --- |
 | Ingress | Centralised: CloudFront in infra-network with WAF and Shield Advanced, reaching internal load balancers in team accounts privately through cross-account VPC origins, so team VPCs need no public subnets | Direct ingress in a team account (load balancer or API Gateway), with WAF still forced on by Firewall Manager |
-| Egress | Centralised through the inspection VPC in each region, with NAT and the inspection firewall: AWS Network Firewall by default, Palo Alto Cloud NGFW as the group’s choice | Sandbox only |
+| Egress | Centralised through the inspection VPC in each region, with NAT and the inspection firewall: AWS Network Firewall by default, Palo Alto Cloud NGFW as the group’s choice. A team VPC reaches nothing outside unless its request names approved destinations (6.6) | Sandbox only |
 | East-west | Between accounts, inside a segment or across segments, through the inspection VPC by Cloud WAN service insertion | VPC peering for high-volume pairs inside one trust zone |
 | Endpoints | Gateway endpoints for S3 and DynamoDB in every VPC; interface endpoints shared from one VPC per region | A team keeps its own interface endpoints where volume makes that cheaper |
 | DNS | Route 53 Resolver for on-premises and cross-cloud names, DNS Firewall on every VPC | None |
@@ -186,7 +186,8 @@ A team that needs a network asks for it in the request's `network` block ([decis
 
 - `vpc: true` builds a VPC in each of the team's accounts, with a /22 from the IPAM pool for its region and segment: prod accounts join the prod segment, dev and test join nonprod.
 - Private subnets across three availability zones for critical workloads and two for the rest, with gateway endpoints for S3 and DynamoDB, and flow logs to Log Archive.
-- No internet gateway, NAT or default route. `internet: none` is the only choice for now.
+- No internet gateway or NAT. `internet: none` is the default, with no default route.
+- `internet: approved` with a list of `destinations` adds a default route to the hub, whose firewall passes only the exact hosts behind each one ([decision aws/0033](../decisions/aws/0033-approved-egress.md)): `microsoft-sign-in` and `github` so far. The network team and security engineering approve it on the pull request.
 - Routes go to the AWS block of the IP plan, and to the on-premises ranges as well when `onPrem: true`.
 - The shared Route 53 Profile is associated with the VPC, so the interface endpoints in infra-network and on-premises names resolve.
 - The network team accepts each prod attachment. Nonprod ones join straight away.
@@ -245,6 +246,7 @@ Follows AWS’s enterprise agentic AI platform blueprint: a central platform acc
 - Each gateway has a platform-owned Cedar policy engine the team writes policies into, and Transaction Search is on in every team account and region, so agent spans reach CloudWatch for observability and online evaluation.
 - Each agent gets its own identity through AWS IAM for agents, so CloudTrail records which agent did what.
 - Model invocation logging to Log Archive, and customer-managed KMS keys.
+- A web app can switch on AI without the agent pieces: Claude through Bedrock in Sydney and Melbourne, approved models only ([decision aws/0031](../decisions/aws/0031-web-app-ai.md)).
 - Bedrock Gateway and IAM for agents were in preview at re:Invent 2026. They’re adopted from day one, since the repo is built for 2027 and previews usually reach general availability; per-team IAM roles stay as the fallback if one is delayed.
 
 Done when: the AML agents’ account can call an approved model privately, and a blocked model is refused.

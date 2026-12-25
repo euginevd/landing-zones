@@ -156,7 +156,7 @@ The AI pieces are AgentCore memory, a tool gateway with a Cedar policy engine (e
 
 ### Other workload types
 
-[blueprints/data-platform](../../blueprints/data-platform/README.md) and [blueprints/web-app](../../blueprints/web-app/README.md) use the same base parts and swap in their own workload part. No tenant uses them yet; each has its own tests in all three clouds.
+[blueprints/data-platform](../../blueprints/data-platform/README.md) and [blueprints/web-app](../../blueprints/web-app/README.md) use the same base parts and swap in their own workload part. arch-desk is the first on `web-app` ([its request](../../requests/teams/arch.yaml)), with AI, a PostgreSQL database and an approved way out to Microsoft sign-in and GitHub. No tenant uses `data-platform` yet. Each has its own tests in all three clouds.
 
 ### What the tenant stands on
 

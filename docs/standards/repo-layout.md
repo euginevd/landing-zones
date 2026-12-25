@@ -83,7 +83,9 @@ landing-zones/
 │   ├── placement/
 │   ├── schemas/
 │   └── teams/
-│       └── amla.yaml
+│       ├── amla.yaml
+│       ├── arch.yaml
+│       └── tcla.yaml
 ├── scripts/
 ├── templates/
 │   └── team-repo/

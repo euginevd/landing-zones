@@ -7,7 +7,7 @@ Seven tags are mandatory on every resource ([0060](../decisions/0060-appcode.md)
 | `app-code` | Form, picked from the CMDB | exactly four lowercase letters | `amla` | Join key to the CMDB, names and cost reports |
 | `environment` | Form | `sbx`, `dev`, `test`, `prod` | `prod` | Policies that differ between prod and non-prod |
 | `owner` | CMDB | the owning team's group ID, never an email | `amla-owners` | Who gets paged and who's accountable |
-| `company` | CMDB | `bank`, `travel`, `health`; `group` for the platform's own resources | `bank` | Whose identities reach Restricted data, key areas and spend per company |
+| `company` | CMDB | `bank`, `travel`, `health`; `group` for group-wide apps and the platform's own resources | `bank` | Whose identities reach Restricted data, key areas and spend per company |
 | `cost-centre` | CMDB | `cc-` and 4 digits | `cc-4521` | Chargeback and budgets |
 | `data-classification` | CMDB | `public`, `internal`, `confidential`, `restricted` | `restricted` | Encryption, DLP and placement rules |
 | `criticality` | CMDB | `critical`, `important`, `standard` | `critical` | Backup and DR policy |

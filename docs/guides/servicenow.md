@@ -46,7 +46,9 @@ One catalog item per request type: "Request a cloud account" (Create), "Change a
 | Region | `spec.regions.primary` | Collapsed, defaults to sydney |
 | Recovery region | `spec.regions.recovery` | Criticality is critical or important |
 | Agents | `spec.agents` | Workload type is ai-agent |
-| AI services | `spec.aiServices` | Workload type is ai-agent |
+| AI services | `spec.aiServices` | Workload type is ai-agent, or a web-app with AI ticked |
+| AI, PostgreSQL database | `spec.webApp` | Workload type is web-app. AWS only so far |
+| Approved destinations | `spec.network.destinations` | Workload type is web-app and "Needs to reach an outside service" is ticked. Sets `internet: approved` |
 | Private network, on-premises route | `spec.network` | "Needs private connectivity" is ticked. AWS only so far |
 | Existing repo | `spec.repo` | "The team already has a GitHub repo" is ticked. AWS only so far |
 | Depends on | `spec.dependsOn` | "Talks to other systems" is ticked |

@@ -36,7 +36,7 @@ BLUEPRINT_VERSIONS = {
     ("data-platform", "aws"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
     ("data-platform", "azure"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
     ("data-platform", "gcp"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
-    ("web-app", "aws"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
+    ("web-app", "aws"): "74cafbd097471f9a10cb3ea197219df02f5fb0dd",  # AI, PostgreSQL and approved destinations (#351)
     ("web-app", "azure"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
     ("web-app", "gcp"): "8212e86da9617d48ac24d6f2f3372d9418b0f454",  # company tag, own model profiles, AI spending cap (#295)
 }
@@ -503,6 +503,16 @@ override_data {{
   target = {wb}.data.terraform_remote_state.bootstrap
   values = {{
     outputs = {{ core_account_ids = {{ "sec-log-archive" = "200000000001" }} }}
+  }}
+}}
+"""
+    if primary and web.get("database", "none") != "none":
+        test += f"""
+override_resource {{
+  target = module.workload.aws_db_instance.postgres
+  values = {{
+    address            = "{account_name}-postgres.mock.{AWS_REGIONS[region]}.rds.amazonaws.com"
+    master_user_secret = [{{ secret_arn = "arn:aws:secretsmanager:{AWS_REGIONS[region]}:300000000001:secret:rds-mock", kms_key_id = "mock", secret_status = "active" }}]
   }}
 }}
 """
