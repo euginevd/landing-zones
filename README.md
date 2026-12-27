@@ -397,6 +397,8 @@ The [docs map](docs/README.md) lists every page by type.
 
 ## Companion resources
 
+The [Cloud security handbook](https://arcvault.com.au/resources/cloud-security/) explains the method behind this platform for any cloud, and its worked example follows one request through this repo.
+
 [aml-agents](https://github.com/euginevd/aml-agents) is an app designed for this platform: AI agents that gather evidence on money laundering alerts and draft reports, with an analyst making every decision. The [enterprise view](https://github.com/euginevd/aml-agents/blob/main/docs/images/enterprise.svg) shows how the two fit together, and the [AI Security Handbook](https://arcvault.com.au/ai) is the guidance behind it.
 
 [arch-desk](https://github.com/euginevd/arch-desk) is the first web app designed for it, and the first app the group owns: AI agents review solution designs, and people approve them. [Its request](requests/teams/arch.yaml) switches on AI and a PostgreSQL database, and names the two outside services it may reach: Microsoft sign-in and GitHub.
