@@ -1,6 +1,6 @@
 # 0052. Coding agents
 
-**Status:** Accepted, 19 December 2026
+**Status:** Superseded by [0086](../0086-coding-agents.md). Decided 19 December 2026
 
 ## Context
 
