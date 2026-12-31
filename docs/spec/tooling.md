@@ -256,7 +256,7 @@ Done when: every repo in the organisation has it switched on, and a pushed secre
 ### 6.4 Coding agents
 
 - GitHub Copilot is the baseline for every engineer. It’s covered by the group’s GitHub and Microsoft contracts and comes with IP indemnity.
-- Claude Code is approved for agentic work, such as multi-step changes across a repo. It runs through Amazon Bedrock in Sydney, so code and prompts stay in Australia under the group’s own account.
+- Claude Code is approved for agentic work, such as multi-step changes across a repo. Most teams use Claude Enterprise. Payments, and any repo that holds Confidential or Restricted data, use Amazon Bedrock in Sydney and Melbourne ([decision 0086](../decisions/0086-coding-agents.md)).
 - Both run on enterprise plans with sign-in through Entra ID. Any other agent, such as Cursor, needs a security review first.
 - Settings are managed centrally: approved MCP servers only, no access to secrets, and every session logged to Sentinel.
 - Agents follow each repo’s AGENTS.md, open pull requests like anyone else, and never deploy; agent commits are labelled for review and audit.

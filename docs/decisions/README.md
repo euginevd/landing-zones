@@ -64,7 +64,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0049 | [Terraform edition](0049-edition.md) | Free CLI in GitHub Actions | accepted | all | platform team |
 | 0050 | [Registry](0050-registry.md) | JFrog Artifactory | accepted | all | platform team |
 | 0051 | [Code security](0051-code-scanning.md) | GitHub Advanced Security | accepted | all | security engineering |
-| 0052 | [Coding agents](0052-coding-agents.md) | Copilot, and Claude Code via Bedrock | accepted | all | security engineering |
+| 0052 | [Coding agents (first version)](archive/0052-coding-agents.md) | Copilot, and Claude Code via Bedrock | superseded | all | security engineering |
 | 0053 | [Observability](0053-observability.md) | Datadog | accepted | all | platform team |
 | 0054 | [Cost](0054-finops.md) | Apptio Cloudability | accepted | all | finops |
 | 0055 | [Private access](archive/0055-zero-trust.md) | Prisma Access, no VPN | withdrawn | all | security engineering |
@@ -98,6 +98,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0083 | [Confidential data residency](0083-confidential-residency.md) | GR-08 keeps Confidential data in Sydney and Melbourne too. Adds to 0004 and 0081 | accepted | all | data governance |
 | 0084 | [Singapore's logs](0084-singapore-logs.md) | No log store in Singapore: its logs land in Sydney. Closes 0083's open point, and adds to aws/0024 and 0066 | accepted | aws | security engineering |
 | 0085 | [Group apps](0085-group-apps.md) | The group can own an app. Partly supersedes 0068 | accepted | all | platform team |
+| 0086 | [Coding agents](0086-coding-agents.md) | Copilot, and Claude Code on Claude Enterprise, with Bedrock for payments and data that stays in Australia. Supersedes 0052 | accepted | all | security engineering |
 | aws/0001 | [Base](aws/0001-base.md) | Control Tower 4.0 | accepted | aws | platform team |
 | aws/0002 | [Vending (first version)](aws/archive/0002-vending-aft.md) | Patterned on AFT | superseded | aws | platform team |
 | aws/0003 | [Org structure](aws/0003-org.md) | Security, Infrastructure, Workloads and more | accepted | aws | platform team |
